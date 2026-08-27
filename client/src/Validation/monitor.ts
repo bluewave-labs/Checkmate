@@ -69,6 +69,20 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 	message: "Must be a valid HTTP status code",
 });
 
+// Names are RFC 9110 tokens and values printable ASCII, so a malformed header is caught in the form
+// instead of failing at request time. Kept in sync with server/src/api/validation/monitorValidation.ts
+const headersSchema = z.array(
+	z.object({
+		key: z
+			.string()
+			.regex(
+				/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/,
+				"Header name contains characters that are not allowed"
+			),
+		value: z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII"),
+	})
+);
+
 const httpSchema = baseSchema.extend({
 	type: z.literal("http"),
 	url: urlSchema,
@@ -92,6 +106,7 @@ const httpSchema = baseSchema.extend({
 		.array(httpStatusCode)
 		.optional()
 		.register(monitorStepRegistry, { step: 2 }),
+	headers: headersSchema.optional().register(monitorStepRegistry, { step: 2 }),
 	...geoCheckFields,
 });
 

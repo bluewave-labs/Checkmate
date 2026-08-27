@@ -854,6 +854,20 @@
 					},
 					"heartbeatAutoCreate": "Завдання можуть і самі створювати heartbeat-монітори: додайте <code>?create=true</code> до URL пінгу."
 				},
+				"headers": {
+					"title": "Заголовки запиту",
+					"description": "Користувацькі заголовки, що надсилаються з кожним запитом цього монітора.",
+					"option": {
+						"name": {
+							"placeholder": "Ім'я заголовка"
+						},
+						"value": {
+							"placeholder": "Значення заголовка"
+						},
+						"addButton": "Додати заголовок",
+						"removeAriaLabel": "Видалити заголовок"
+					}
+				},
 				"ignoreTls": {
 					"description": "Налаштуйте перевірку сертифікатів TLS/SSL для HTTPS-з'єднань.",
 					"option": {

@@ -848,6 +848,20 @@
 					},
 					"heartbeatAutoCreate": "งานสามารถสร้างมอนิเตอร์ heartbeat เองได้ด้วย โดยเพิ่ม <code>?create=true</code> ใน URL ของ ping"
 				},
+				"headers": {
+					"title": "ส่วนหัวของคำขอ",
+					"description": "ส่วนหัวที่กำหนดเองซึ่งจะถูกส่งไปพร้อมกับทุกคำขอของมอนิเตอร์นี้",
+					"option": {
+						"name": {
+							"placeholder": "ชื่อส่วนหัว"
+						},
+						"value": {
+							"placeholder": "ค่าของส่วนหัว"
+						},
+						"addButton": "เพิ่มส่วนหัว",
+						"removeAriaLabel": "ลบส่วนหัว"
+					}
+				},
 				"ignoreTls": {
 					"description": "กำหนดค่าการตรวจสอบใบรับรอง TLS/SSL สำหรับการเชื่อมต่อ HTTPS",
 					"option": {
