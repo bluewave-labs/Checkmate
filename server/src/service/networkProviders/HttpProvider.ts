@@ -214,8 +214,12 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 			throw new Error("URL is required for HTTP monitor");
 		}
 
+		// The Capture secret owns Authorization: it is applied last, so it wins over a configured header of that name
+		const headers = Object.fromEntries((monitor.headers ?? []).map(({ key, value }) => [key, value]));
+		if (ctx?.secret) headers.Authorization = `Bearer ${ctx.secret}`;
+
 		const options: Record<string, unknown> = {
-			headers: ctx?.secret ? { Authorization: `Bearer ${ctx.secret}` } : undefined,
+			headers: Object.keys(headers).length > 0 ? headers : undefined,
 		};
 
 		options.agent = ctx?.proxyUrl

@@ -622,6 +622,8 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			tags: tagIds,
 			customUpCodes: doc.customUpCodes ?? [],
 			secretSet: doc.secretSet ?? false,
+			// Subdocuments carry mongoose internals, so map to plain header pairs
+			headers: (doc.headers ?? []).map(({ key, value }) => ({ key, value })),
 			heartbeatSlug: doc.heartbeatSlug ?? undefined,
 			cpuAlertThreshold: doc.cpuAlertThreshold,
 			cpuAlertCounter: doc.cpuAlertCounter,

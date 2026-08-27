@@ -639,6 +639,35 @@ describe("HttpProvider", () => {
 		});
 	});
 
+	// ── request headers ──────────────────────────────────────────────────
+
+	describe("request headers", () => {
+		it("sends the configured headers", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor({ headers: [{ key: "X-Api-Key", value: "abc" }] }));
+
+			expect(mockGot).toHaveBeenCalledWith("https://example.com", expect.objectContaining({ headers: { "X-Api-Key": "abc" } }));
+		});
+
+		it("adds the secret as Authorization, overriding a configured header of that name", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [
+				{ key: "X-Custom", value: "val" },
+				{ key: "Authorization", value: "Bearer user-token" },
+			];
+
+			await provider.handle(makeMonitor({ headers }), { secret: "secret-token" });
+
+			expect(mockGot).toHaveBeenCalledWith(
+				"https://example.com",
+				expect.objectContaining({ headers: { "X-Custom": "val", Authorization: "Bearer secret-token" } })
+			);
+		});
+	});
+
 	// ── HTTP method (GET / HEAD) ─────────────────────────────────────────
 
 	describe("request method", () => {

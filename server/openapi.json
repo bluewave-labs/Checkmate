@@ -1371,6 +1371,21 @@
 					"secretSet": {
 						"type": "boolean"
 					},
+					"headers": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": {
+									"type": "string"
+								},
+								"value": {
+									"type": "string"
+								}
+							},
+							"required": ["key", "value"]
+						}
+					},
 					"heartbeatSlug": {
 						"type": "string"
 					},
@@ -12288,6 +12303,23 @@
 									"secret": {
 										"type": "string"
 									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"type": "string",
+													"pattern": "^[\\t\\x20-\\x7e]+$"
+												}
+											},
+											"required": ["key", "value"]
+										}
+									},
 									"jsonPath": {
 										"anyOf": [
 											{
@@ -12997,6 +13029,24 @@
 												"secret": {
 													"type": "string"
 												},
+												"headers": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"key": {
+																"type": "string",
+																"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+															},
+															"value": {
+																"type": "string",
+																"pattern": "^[\\t\\x20-\\x7e]+$"
+															}
+														},
+														"required": ["key", "value"]
+													},
+													"default": []
+												},
 												"cpuAlertThreshold": {
 													"type": "number",
 													"default": 100
@@ -13576,6 +13626,23 @@
 									},
 									"secret": {
 										"type": "string"
+									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"type": "string",
+													"pattern": "^[\\t\\x20-\\x7e]+$"
+												}
+											},
+											"required": ["key", "value"]
+										}
 									},
 									"ignoreTlsErrors": {
 										"type": "boolean"

@@ -995,3 +995,28 @@ describe("monitorValidation — heartbeat", () => {
 		});
 	});
 });
+
+describe("monitorValidation — request headers", () => {
+	const baseHttpBody = { name: "HTTP check", type: "http" as const, url: "https://example.com" };
+	const headers = [{ key: "X-Api-Key", value: "abc 123" }];
+
+	it("keeps valid headers on create, edit and import", () => {
+		expect(createMonitorBodyValidation.parse({ ...baseHttpBody, headers }).headers).toEqual(headers);
+		expect(editMonitorBodyValidation.parse({ headers }).headers).toEqual(headers);
+		expect(importMonitorsBodyValidation.parse({ monitors: [{ ...baseHttpBody, headers }] }).monitors[0].headers).toEqual(headers);
+	});
+
+	it("treats headers as optional, defaulting to none on import", () => {
+		expect(createMonitorBodyValidation.parse(baseHttpBody).headers).toBeUndefined();
+		expect(importMonitorsBodyValidation.parse({ monitors: [baseHttpBody] }).monitors[0].headers).toEqual([]);
+	});
+
+	it.each(["", "X Api Key", "X-Api-Key:", "X-Api-Key\n", "Ünicode"])("rejects the header name %j", (key) => {
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key, value: "abc" }] }).success).toBe(false);
+	});
+
+	it.each(["", "abc\r\nX-Injected: 1", "café"])("rejects the header value %j", (value) => {
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.safeParse({ headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
+	});
+});

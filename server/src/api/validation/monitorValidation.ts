@@ -22,6 +22,16 @@ import { HEARTBEAT_SLUG_MAX_LENGTH, HEARTBEAT_SLUG_PATTERN } from "@/domain/hear
 
 const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), { message: "Must be a valid HTTP status code" });
 
+// Names are RFC 9110 tokens and values printable ASCII, the same rules Node applies when sending.
+// Rejecting a malformed header here keeps it from failing at request time and showing the monitor as down.
+// Kept in sync with client/src/Validation/monitor.ts
+const headersValidation = z.array(
+	z.object({
+		key: z.string().regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed"),
+		value: z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII"),
+	})
+);
+
 // The client form submits proxyId: "" when no proxy is selected, set it to undefined
 const proxyIdValidation = z
 	.string()
@@ -247,6 +257,7 @@ export const createMonitorBodyValidation = z
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).default([]),
 		secret: z.string().optional(),
+		headers: headersValidation.optional(),
 		jsonPath: z.union([z.string(), z.literal("")]).optional(),
 		expectedValue: z.union([z.string(), z.literal("")]).optional(),
 		matchMethod: z.union([z.enum(MonitorMatchMethods), z.literal("")]).optional(),
@@ -298,6 +309,7 @@ export const editMonitorBodyValidation = z
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).optional(),
 		secret: z.string().optional(),
+		headers: headersValidation.optional(),
 		ignoreTlsErrors: z.boolean().optional(),
 		proxyMode: z.enum(ProxyModes).optional(),
 		proxyId: proxyIdValidation,
@@ -392,6 +404,7 @@ const importedMonitorSchema = z
 		tags: z.array(z.string()).default([]),
 		customUpCodes: z.array(httpStatusCode).default([]),
 		secret: z.string().optional(),
+		headers: headersValidation.default([]),
 		cpuAlertThreshold: z.number().default(100),
 		cpuAlertCounter: z.number().default(5),
 		memoryAlertThreshold: z.number().default(100),
