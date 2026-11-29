@@ -18,6 +18,7 @@ export const notificationSchema = z
 		topic: z.string().optional(),
 		ntfyAuthType: z.enum(NtfyAuthTypes).optional(),
 		ntfyUsername: z.string().optional(),
+		telegramThreadId: z.string().optional(),
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	})

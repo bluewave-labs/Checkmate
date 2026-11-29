@@ -178,6 +178,11 @@ const NotificationsCreatePage = () => {
 									fieldLabel={t("pages.notifications.form.telegram.optionChatId")}
 									placeholder={t("pages.notifications.form.telegram.placeholderChatId")}
 								/>
+								<FormTextField
+									name="telegramThreadId"
+									fieldLabel={t("pages.notifications.form.telegram.optionThreadId")}
+									placeholder={t("pages.notifications.form.telegram.placeholderThreadId")}
+								/>
 							</Stack>
 						}
 					/>

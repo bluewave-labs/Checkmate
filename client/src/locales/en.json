@@ -1547,7 +1547,9 @@
 					"optionBotToken": "Bot token",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Topic ID (optional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover configuration",

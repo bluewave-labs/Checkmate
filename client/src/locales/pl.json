@@ -1454,8 +1454,10 @@
 					"description": "Skonfiguruj swojego bota Telegram, aby wysyłał powiadomienia.",
 					"optionBotToken": "Token bota",
 					"optionChatId": "Identyfikator czatu",
+					"optionThreadId": "ID tematu (opcjonalnie)",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"placeholderChatId": "-1001234567890",
+					"placeholderThreadId": "42",
 					"title": "Konfiguracja Telegram"
 				},
 				"twilio": {

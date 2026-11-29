@@ -1477,7 +1477,9 @@
 					"optionBotToken": "โทเค็นบอท",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "รหัสหัวข้อ (ไม่บังคับ)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "การตั้งค่า Pushover",
