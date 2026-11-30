@@ -216,7 +216,9 @@
 				"month": "Zobrazení statistik za posledních 30 dní.",
 				"year": "Zobrazení statistik za posledních 365 dní.",
 				"all": "Zobrazení statistik za celé období."
-			}
+			},
+			"rangeExceedsRetention": "Doba uchovávání historie kontrol (ve dnech): {{days}}. Pro více dat dobu uchovávání prodlužte.",
+			"retentionSettingsLink": "Otevřít nastavení uchovávání"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Nelze se spojit se serverem",
@@ -1994,7 +1996,6 @@
 		"statusPages": {
 			"deleteSuccess": "Stavová stránka byla úspěšně smazána",
 			"rangeSelectorAria": "Rozsah historie",
-			"rangeExceedsRetention": "Doba uchovávání historie kontrol (ve dnech): {{days}}. Pro více dat dobu uchovávání prodlužte.",
 			"range": {
 				"latest": "Nejnovější",
 				"30d": "30 dní",

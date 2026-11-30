@@ -199,7 +199,9 @@
 				"week": "Tydzień",
 				"year": "Rok",
 				"all": "Wszystkie"
-			}
+			},
+			"rangeExceedsRetention": "Okres przechowywania historii kontroli (dni): {{days}}. Wydłuż go, aby zobaczyć więcej danych.",
+			"retentionSettingsLink": "Otwórz ustawienia retencji"
 		},
 		"imageUpload": {
 			"clickToUpload": "Kliknij, aby przesłać",
@@ -1963,7 +1965,6 @@
 		"statusPages": {
 			"deleteSuccess": "Strona statusu została pomyślnie usunięta",
 			"rangeSelectorAria": "Zakres historii",
-			"rangeExceedsRetention": "Okres przechowywania historii kontroli (dni): {{days}}. Wydłuż go, aby zobaczyć więcej danych.",
 			"range": {
 				"latest": "Najnowsze",
 				"30d": "30 dni",

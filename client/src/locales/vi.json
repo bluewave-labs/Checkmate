@@ -213,7 +213,9 @@
 				"month": "Hiển thị thống kê trong 30 ngày qua.",
 				"year": "Hiển thị thống kê trong 365 ngày qua.",
 				"all": "Hiển thị thống kê của toàn bộ thời gian."
-			}
+			},
+			"rangeExceedsRetention": "Thời gian lưu giữ lịch sử kiểm tra được đặt là {{days}} ngày. Tăng thời gian lưu giữ để có thêm dữ liệu.",
+			"retentionSettingsLink": "Mở cài đặt lưu giữ"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Không thể kết nối đến máy chủ",
@@ -1988,7 +1990,6 @@
 		"statusPages": {
 			"deleteSuccess": "Đã xóa trang trạng thái thành công",
 			"rangeSelectorAria": "Khoảng thời gian lịch sử",
-			"rangeExceedsRetention": "Thời gian lưu giữ lịch sử kiểm tra được đặt là {{days}} ngày. Tăng thời gian lưu giữ để có thêm dữ liệu.",
 			"range": {
 				"latest": "Mới nhất",
 				"30d": "30 ngày",

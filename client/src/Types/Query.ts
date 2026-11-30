@@ -9,6 +9,18 @@ export const DateRanges = [
 ] as const;
 export type DateRange = (typeof DateRanges)[number];
 
+const HOURS_PER_DAY = 24;
+
+export const DateRangeDays: Record<DateRange, number> = {
+	recent: 2 / HOURS_PER_DAY,
+	hour: 1 / HOURS_PER_DAY,
+	day: 1,
+	week: 7,
+	month: 30,
+	year: 365,
+	all: Number.POSITIVE_INFINITY,
+};
+
 export const DefaultHeaderDateRanges = [
 	"recent",
 	"day",

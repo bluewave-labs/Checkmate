@@ -226,7 +226,9 @@
 				"month": "Mostrant estadístiques dels darrers 30 dies.",
 				"year": "Mostrant estadístiques dels darrers 365 dies.",
 				"all": "Mostrant estadístiques de tot el període."
-			}
+			},
+			"rangeExceedsRetention": "La retenció de l'historial de comprovacions està definida en {{days}} dies. Augmenta la retenció per obtenir més dades.",
+			"retentionSettingsLink": "Obre la configuració de retenció"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No es pot arribar al servidor",
@@ -1991,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pàgina d'estat eliminada correctament",
 			"rangeSelectorAria": "Interval de l'historial",
-			"rangeExceedsRetention": "La retenció de l'historial de comprovacions està definida en {{days}} dies. Augmenta la retenció per obtenir més dades.",
 			"range": {
 				"latest": "Recent",
 				"30d": "30 dies",

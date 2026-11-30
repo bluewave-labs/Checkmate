@@ -214,7 +214,9 @@
 				"month": "Son 30 günün istatistikleri gösteriliyor.",
 				"year": "Son 365 günün istatistikleri gösteriliyor.",
 				"all": "Tüm zamanların istatistikleri gösteriliyor."
-			}
+			},
+			"rangeExceedsRetention": "Kontrol geçmişi saklama süresi {{days}} gün olarak ayarlı. Daha fazla veri için saklama süresini artırın.",
+			"retentionSettingsLink": "Saklama ayarlarını aç"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Sunucuya ulaşılamıyor",
@@ -1990,7 +1992,6 @@
 		"statusPages": {
 			"deleteSuccess": "Durum sayfası başarıyla silindi",
 			"rangeSelectorAria": "Geçmiş aralığı",
-			"rangeExceedsRetention": "Kontrol geçmişi saklama süresi {{days}} gün olarak ayarlı. Daha fazla veri için saklama süresini artırın.",
 			"range": {
 				"latest": "En son",
 				"30d": "30 gün",

@@ -213,7 +213,9 @@
 				"month": "显示过去 30 天的统计数据。",
 				"year": "显示过去 365 天的统计数据。",
 				"all": "显示全部时间的统计数据。"
-			}
+			},
+			"rangeExceedsRetention": "检查历史保留期限设置为 {{days}} 天。延长保留期限可获取更多数据。",
+			"retentionSettingsLink": "打开保留设置"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "无法连接到服务器",
@@ -1988,7 +1990,6 @@
 		"statusPages": {
 			"deleteSuccess": "状态页已成功删除",
 			"rangeSelectorAria": "历史范围",
-			"rangeExceedsRetention": "检查历史保留期限设置为 {{days}} 天。延长保留期限可获取更多数据。",
 			"range": {
 				"latest": "最新",
 				"30d": "30 天",
