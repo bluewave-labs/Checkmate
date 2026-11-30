@@ -185,6 +185,78 @@ describe("MongoCheckRollupsRepository.rollUp", () => {
 	});
 });
 
+describe("MongoCheckRollupsRepository row size", () => {
+	const DAY_START = new Date("2026-03-10T00:00:00.000Z");
+	const seedDailyRow = (bucketStart: Date, monitorId = MONITOR_ID) =>
+		CheckRollupModel.collection.insertOne({
+			monitorId,
+			teamId: TEAM_ID,
+			type: "http",
+			bucketStart,
+			bucketMinutes: 1440,
+			totalChecks: 96,
+			upChecks: 96,
+			updatedAt: new Date(),
+		});
+
+	it("writes rows as 15-minute rows", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ createdAt: at(1) });
+		await seedCheck({ createdAt: at(1) }, { type: "hardware", monitorId: OTHER_MONITOR_ID });
+
+		await repo.rollUp(at(0), at(15), [{ monitorId: OTHER_MONITOR_ID.toString(), intervalMs: 60_000 }]);
+
+		const rows = await CheckRollupModel.find().lean();
+		expect(rows).toHaveLength(2);
+		expect(rows.map((row) => row.bucketMinutes)).toEqual([15, 15]);
+	});
+
+	it("keeps a daily row and a 15-minute row that start at the same moment apart", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedDailyRow(DAY_START);
+		await seedCheck({ createdAt: new Date(DAY_START.getTime() + 60_000), responseTime: 250 });
+
+		await repo.rollUp(DAY_START, new Date(DAY_START.getTime() + 15 * 60_000));
+		await repo.rollUp(DAY_START, new Date(DAY_START.getTime() + 15 * 60_000));
+
+		const rows = await CheckRollupModel.find({ monitorId: MONITOR_ID, bucketStart: DAY_START }).sort({ bucketMinutes: 1 }).lean();
+		expect(rows.map((row) => [row.bucketMinutes, row.totalChecks])).toEqual([
+			[15, 1],
+			[1440, 96],
+		]);
+	});
+
+	it("rejects a second row of the same size for the same monitor and moment", async () => {
+		await seedDailyRow(DAY_START);
+
+		await expect(seedDailyRow(DAY_START)).rejects.toThrow(/duplicate key/);
+	});
+
+	it("starts the rollup job from the newest 15-minute row, not a daily row", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ createdAt: at(1) });
+		await repo.rollUp(at(0), at(15));
+		await seedDailyRow(new Date("2026-03-12T00:00:00.000Z"));
+
+		const latest = await repo.findLatestBucketStart();
+
+		expect(latest?.toISOString()).toBe("2026-03-10T10:00:00.000Z");
+	});
+
+	it("deletes rows of both sizes that start before the cutoff", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ createdAt: at(1) });
+		await repo.rollUp(at(0), at(15));
+		await seedDailyRow(new Date("2026-03-09T00:00:00.000Z"));
+		await seedDailyRow(new Date("2026-03-11T00:00:00.000Z"));
+
+		await expect(repo.deleteOlderThan(new Date("2026-03-11T00:00:00.000Z"))).resolves.toBe(2);
+
+		const rows = await CheckRollupModel.find().lean();
+		expect(rows.map((row) => row.bucketMinutes)).toEqual([1440]);
+	});
+});
+
 describe("MongoCheckRollupsRepository.findLatestBucketStart", () => {
 	it("returns null when there are no rows", async () => {
 		const repo = new MongoCheckRollupsRepository();
