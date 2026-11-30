@@ -13,7 +13,7 @@ import { useGet } from "@/Hooks/UseApi";
 import type { HardwareMetricsResponse } from "@/Types/Monitor";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import { useTranslation } from "react-i18next";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 
 const InfrastructureDetails = () => {
 	const { t } = useTranslation();
@@ -64,6 +64,7 @@ const InfrastructureDetails = () => {
 				hasDateRange={true}
 				dateRange={dateRange}
 				setDateRange={setDateRange}
+				ranges={DateRangesWithLongRanges}
 			/>
 			<Tabs
 				value={selectedTab}

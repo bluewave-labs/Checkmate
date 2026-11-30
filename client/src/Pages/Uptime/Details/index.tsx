@@ -29,7 +29,7 @@ import type {
 } from "@/Types/GeoCheck";
 import { t } from "i18next";
 import { Typography } from "@mui/material";
-import { UptimeHeaderDateRanges, isLongDateRange, type DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, isLongDateRange, type DateRange } from "@/Types/Query";
 import { useFormatDate } from "@/Hooks/useFormatDate";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
@@ -221,7 +221,7 @@ const UptimeDetailsPage = () => {
 				hasDateRange={true}
 				dateRange={dateRange}
 				setDateRange={setDateRange}
-				ranges={UptimeHeaderDateRanges}
+				ranges={DateRangesWithLongRanges}
 			/>
 
 			<Stack
