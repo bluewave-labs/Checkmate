@@ -134,8 +134,8 @@ describe("0014_backfillHardwareRollups", () => {
 
 	it("does not roll up the bucket that is still open", async () => {
 		await seedMonitor();
-		await seedCheck(new Date(Date.now() - 1000), reading(0.2, 0));
-		await new MongoCheckRollupsRepository().rollUp(new Date(THREE_DAYS_AGO), new Date(Date.now() + 15 * MINUTE_MS));
+		await seedCheck(new Date(Date.now() + 5 * MINUTE_MS), reading(0.2, 0));
+		await new MongoCheckRollupsRepository().rollUp(new Date(THREE_DAYS_AGO), new Date(Date.now() + 30 * MINUTE_MS));
 		await CheckRollupModel.collection.updateMany({}, { $unset: { hardware: "" } });
 
 		await backfillHardwareRollups(logger);
