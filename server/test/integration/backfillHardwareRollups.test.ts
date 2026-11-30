@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { CheckModel } from "../../src/domain/checks/check.model.ts";
@@ -22,6 +22,10 @@ beforeAll(async () => {
 afterAll(async () => {
 	await mongoose.disconnect();
 	await mongod.stop();
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
 });
 
 beforeEach(async () => {
@@ -93,6 +97,30 @@ describe("0014_backfillHardwareRollups", () => {
 		const [row] = await findRows();
 		expect(row).toMatchObject({ totalChecks: 2, upChecks: 2, responseTimeSum: 200 });
 		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.4, count: 1 });
+	});
+
+	it("reads no checks when there are no rollup rows, as on a first upgrade", async () => {
+		await seedMonitor();
+		await seedCheck(at(THREE_DAYS_AGO, 1), reading(0.2, 0));
+		const aggregate = jest.spyOn(CheckModel, "aggregate");
+
+		await backfillHardwareRollups(logger);
+
+		expect(aggregate).not.toHaveBeenCalled();
+		expect(await CheckRollupModel.countDocuments()).toBe(0);
+	});
+
+	it("reads no checks when every hardware row already has its block", async () => {
+		await seedMonitor();
+		await seedCheck(at(THREE_DAYS_AGO, 1), reading(0.2, 0));
+		await new MongoCheckRollupsRepository().rollUp(new Date(THREE_DAYS_AGO), new Date(), [
+			{ monitorId: MONITOR_ID.toString(), intervalMs: MINUTE_MS },
+		]);
+		const aggregate = jest.spyOn(CheckModel, "aggregate");
+
+		await backfillHardwareRollups(logger);
+
+		expect(aggregate).not.toHaveBeenCalled();
 	});
 
 	it("creates no rows where the rollup job has not written one", async () => {
