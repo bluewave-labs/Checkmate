@@ -66,7 +66,7 @@ export const ThemedInfrastructure = ({ monitor, sxApi }: Props) => {
 			key: "memory",
 			label: t("pages.statusPages.monitorsList.infrastructure.memory"),
 			value: latest.memory.usage_percent * PCT,
-			sub: `${prettyBytes(latest.memory.used_bytes)} / ${prettyBytes(latest.memory.total_bytes)}`,
+			sub: `${prettyBytes(latest.memory.used_bytes, { binary: true })} / ${prettyBytes(latest.memory.total_bytes, { binary: true })}`,
 		});
 	}
 
@@ -80,7 +80,7 @@ export const ThemedInfrastructure = ({ monitor, sxApi }: Props) => {
 			key: "disk",
 			label: t("pages.statusPages.monitorsList.infrastructure.disk"),
 			value: avg,
-			sub: `${prettyBytes(used)} / ${prettyBytes(total)}`,
+			sub: `${prettyBytes(used, { binary: true })} / ${prettyBytes(total, { binary: true })}`,
 		});
 	}
 
