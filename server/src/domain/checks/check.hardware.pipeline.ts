@@ -41,7 +41,7 @@ export type HardwareLevelsFacet = {
 	temperatures: HardwareTemperatureRow[];
 };
 
-const INTERFACE_COUNTERS = {
+export const INTERFACE_COUNTERS = {
 	bytesSent: "bytes_sent",
 	bytesRecv: "bytes_recv",
 	packetsSent: "packets_sent",

@@ -1,5 +1,5 @@
 import { Types, type PipelineStage } from "mongoose";
-import { DISK_COUNTERS, DISK_LEVELS, MS_PER_SECOND, counterPairStages } from "@/domain/checks/check.hardware.pipeline.js";
+import { DISK_COUNTERS, DISK_LEVELS, INTERFACE_COUNTERS, MS_PER_SECOND, counterPairStages } from "@/domain/checks/check.hardware.pipeline.js";
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
 import { ROLLUP_BUCKET_MINUTES, type HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
@@ -71,12 +71,43 @@ export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds
 
 const toMaxGapMs = (interval: HardwareMonitorInterval) => HARDWARE_COUNTER_MAX_GAP_INTERVALS * interval.intervalMs;
 
-export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] => {
+type HardwareListRollup = {
+	list: string;
+	output: string;
+	identity: Record<string, string>;
+	levels: Record<string, string>;
+	counters: Record<string, string>;
+};
+
+const DISK_ROLLUP: HardwareListRollup = {
+	list: "disk",
+	output: "disks",
+	identity: { device: "device", mountpoint: "mountpoint" },
+	levels: DISK_LEVELS,
+	counters: DISK_COUNTERS,
+};
+
+const INTERFACE_ROLLUP: HardwareListRollup = {
+	list: "net",
+	output: "interfaces",
+	identity: { name: "name" },
+	levels: {},
+	counters: INTERFACE_COUNTERS,
+};
+
+const buildHardwareListRollupStages = (
+	from: Date,
+	to: Date,
+	intervals: HardwareMonitorInterval[],
+	{ list, output, identity, levels, counters }: HardwareListRollup
+): PipelineStage[] => {
 	const monitorIds = intervals.map((interval) => new Types.ObjectId(interval.monitorId));
 	const maxGapSeconds = intervals.map((interval) => toMaxGapMs(interval) / MS_PER_SECOND);
 	const lookbackMs = Math.max(0, ...intervals.map(toMaxGapMs));
-	const diskLevels = Object.entries(DISK_LEVELS);
-	const diskCounters = Object.entries(DISK_COUNTERS);
+	const identityKeys = Object.keys(identity);
+	const identityFields = Object.fromEntries(Object.entries(identity).map(([key, field]) => [key, `$${list}.${field}`]));
+	const levelEntries = Object.entries(levels);
+	const counterEntries = Object.entries(counters);
 	return [
 		{
 			$match: {
@@ -87,10 +118,10 @@ export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: 
 			},
 		},
 		{ $set: { maxGapSeconds: { $arrayElemAt: [maxGapSeconds, { $indexOfArray: [monitorIds, "$metadata.monitorId"] }] } } },
-		{ $unwind: "$disk" },
+		{ $unwind: `$${list}` },
 		{
 			$setWindowFields: {
-				partitionBy: { monitorId: "$metadata.monitorId", device: "$disk.device", mountpoint: "$disk.mountpoint" },
+				partitionBy: { monitorId: "$metadata.monitorId", ...identityFields },
 				sortBy: { createdAt: 1 },
 				output: {
 					previous: {
@@ -98,7 +129,7 @@ export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: 
 							by: -1,
 							output: {
 								at: "$createdAt",
-								...Object.fromEntries(diskCounters.map(([name, field]) => [name, `$disk.${field}`])),
+								...Object.fromEntries(counterEntries.map(([name, field]) => [name, `$${list}.${field}`])),
 							},
 						},
 					},
@@ -110,43 +141,48 @@ export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: 
 		{
 			$set: Object.assign(
 				{},
-				...diskCounters.map(([name, field]) => counterPairStages(`$disk.${field}`, `$previous.${name}`, name, "$maxGapSeconds"))
+				...counterEntries.map(([name, field]) => counterPairStages(`$${list}.${field}`, `$previous.${name}`, name, "$maxGapSeconds"))
 			),
 		},
 		{
 			$group: {
-				_id: { monitorId: "$metadata.monitorId", bucketStart, device: "$disk.device", mountpoint: "$disk.mountpoint" },
+				_id: { monitorId: "$metadata.monitorId", bucketStart, ...identityFields },
 				...Object.fromEntries(
-					diskLevels.flatMap(([name, field]) => [
-						[`${name}Sum`, sumOf(`$disk.${field}`)],
-						[`${name}Count`, countOf(`$disk.${field}`)],
+					levelEntries.flatMap(([name, field]) => [
+						[`${name}Sum`, sumOf(`$${list}.${field}`)],
+						[`${name}Count`, countOf(`$${list}.${field}`)],
 					])
 				),
 				...Object.fromEntries(
-					diskCounters.flatMap(([name]) => [
+					counterEntries.flatMap(([name]) => [
 						[`${name}Change`, { $sum: `$${name}Change` }],
 						[`${name}Seconds`, { $sum: `$${name}Seconds` }],
 					])
 				),
 			},
 		},
-		{ $sort: { "_id.device": 1, "_id.mountpoint": 1 } },
+		{ $sort: Object.fromEntries(identityKeys.map((key) => [`_id.${key}`, 1 as const])) },
 		{
 			$group: {
 				_id: { monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart" },
-				disks: {
+				items: {
 					$push: {
-						device: "$_id.device",
-						mountpoint: "$_id.mountpoint",
-						...Object.fromEntries(diskLevels.map(([name]) => [name, { sum: `$${name}Sum`, count: `$${name}Count` }])),
-						...Object.fromEntries(diskCounters.map(([name]) => [name, { change: `$${name}Change`, seconds: `$${name}Seconds` }])),
+						...Object.fromEntries(identityKeys.map((key) => [key, `$_id.${key}`])),
+						...Object.fromEntries(levelEntries.map(([name]) => [name, { sum: `$${name}Sum`, count: `$${name}Count` }])),
+						...Object.fromEntries(counterEntries.map(([name]) => [name, { change: `$${name}Change`, seconds: `$${name}Seconds` }])),
 					},
 				},
 			},
 		},
-		{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { disks: "$disks" } } },
+		{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { [output]: "$items" } } },
 	];
 };
+
+export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] =>
+	buildHardwareListRollupStages(from, to, intervals, DISK_ROLLUP);
+
+export const buildHardwareInterfacesRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] =>
+	buildHardwareListRollupStages(from, to, intervals, INTERFACE_ROLLUP);
 
 export const buildHardwareRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
 	$merge: {

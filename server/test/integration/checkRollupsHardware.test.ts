@@ -63,6 +63,21 @@ const disk = (device: string, mountpoint: string, values: Record<string, number 
 	...values,
 });
 
+const iface = (name: string, values: Record<string, number> = {}) => ({
+	name,
+	bytes_sent: 0,
+	bytes_recv: 0,
+	packets_sent: 0,
+	packets_recv: 0,
+	err_in: 0,
+	err_out: 0,
+	drop_in: 0,
+	drop_out: 0,
+	fifo_in: 0,
+	fifo_out: 0,
+	...values,
+});
+
 const ROOT = ["/dev/sda1", "/"] as const;
 const DATA = ["/dev/sdb1", "/data"] as const;
 const MINUTE_MS = 60 * 1000;
@@ -321,5 +336,100 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		expect(withoutIntervals?.hardware?.cpuUsage.count).toBe(1);
 		expect(withoutIntervals?.hardware?.disks).toBeUndefined();
 		expect(notListed?.hardware?.disks).toBeUndefined();
+	});
+});
+
+describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
+	const findInterfaces = async (monitorId = MONITOR_ID) => {
+		const rows = await findRows(monitorId);
+		return rows.map((row) => row.hardware?.interfaces ?? []);
+	};
+
+	it("stores the change and the seconds of each counter, matching interfaces by name", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 1000, packets_recv: 10, err_in: 5 }), iface("lo")], createdAt: at(1) });
+		await seedCheck({ net: [iface("lo", { bytes_sent: 60 }), iface("eth0", { bytes_sent: 1600, packets_recv: 130, err_in: 8 })], createdAt: at(2) });
+
+		await repo.rollUp(at(0), at(15), INTERVALS);
+
+		const [interfaces] = await findInterfaces();
+		expect(interfaces.map((entry) => entry.name)).toEqual(["eth0", "lo"]);
+		expect(interfaces[0]).toMatchObject({
+			bytesSent: { change: 600, seconds: 60 },
+			packetsRecv: { change: 120, seconds: 60 },
+			errIn: { change: 3, seconds: 60 },
+			dropOut: { change: 0, seconds: 60 },
+		});
+		expect(interfaces[1]?.bytesSent).toEqual({ change: 60, seconds: 60 });
+	});
+
+	it("counts the new value when a counter resets", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 900000 })], createdAt: at(1) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 600 })], createdAt: at(2) });
+
+		await repo.rollUp(at(0), at(15), INTERVALS);
+
+		const [interfaces] = await findInterfaces();
+		expect(interfaces[0]?.bytesSent).toEqual({ change: 600, seconds: 60 });
+	});
+
+	it("skips a pair more than three intervals apart", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: at(1) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 6000 })], createdAt: at(11) });
+
+		await repo.rollUp(at(0), at(15), INTERVALS);
+
+		const [interfaces] = await findInterfaces();
+		expect(interfaces[0]?.bytesSent).toEqual({ change: 0, seconds: 0 });
+	});
+
+	it("bridges a check that has no interface list", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: at(1) });
+		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(2) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 1200 })], createdAt: at(3) });
+
+		await repo.rollUp(at(0), at(15), INTERVALS);
+
+		const [interfaces] = await findInterfaces();
+		expect(interfaces[0]?.bytesSent).toEqual({ change: 1200, seconds: 120 });
+	});
+
+	it("pairs the first check in the window with the one just before it", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: at(14, 30) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 600 })], createdAt: at(15, 30) });
+
+		await repo.rollUp(at(15), at(30), INTERVALS);
+
+		const rows = await findRows();
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.hardware?.interfaces?.[0]?.bytesSent).toEqual({ change: 600, seconds: 60 });
+	});
+
+	it("keeps the levels, the disks and the interfaces beside each other across re-rolls", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], net: [iface("eth0")], createdAt: at(1) });
+
+		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), at(15), INTERVALS);
+
+		const [row] = await findRows();
+		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
+		expect(row?.hardware?.disks).toHaveLength(1);
+		expect(row?.hardware?.interfaces).toHaveLength(1);
+	});
+
+	it("writes no interfaces without intervals", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ ...reading(0.2, 0.4), net: [iface("eth0")], createdAt: at(1) });
+
+		await repo.rollUp(at(0), at(15));
+
+		const [row] = await findRows();
+		expect(row?.hardware?.cpuUsage.count).toBe(1);
+		expect(row?.hardware?.interfaces).toBeUndefined();
 	});
 });

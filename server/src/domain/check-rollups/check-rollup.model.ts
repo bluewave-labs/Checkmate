@@ -5,6 +5,7 @@ import type {
 	CheckRollupChangeSeconds,
 	CheckRollupHardware,
 	CheckRollupHardwareDisk,
+	CheckRollupHardwareInterface,
 	CheckRollupSumCount,
 	CheckRollupUptime,
 } from "@/domain/check-rollups/check-rollup.type.js";
@@ -65,6 +66,23 @@ const hardwareDiskSchema = new Schema<CheckRollupHardwareDisk>(
 	{ _id: false }
 );
 
+const hardwareInterfaceSchema = new Schema<CheckRollupHardwareInterface>(
+	{
+		name: { type: String, required: true },
+		bytesSent: { type: changeSecondsSchema, required: true },
+		bytesRecv: { type: changeSecondsSchema, required: true },
+		packetsSent: { type: changeSecondsSchema, required: true },
+		packetsRecv: { type: changeSecondsSchema, required: true },
+		errIn: { type: changeSecondsSchema, required: true },
+		errOut: { type: changeSecondsSchema, required: true },
+		dropIn: { type: changeSecondsSchema, required: true },
+		dropOut: { type: changeSecondsSchema, required: true },
+		fifoIn: { type: changeSecondsSchema, required: true },
+		fifoOut: { type: changeSecondsSchema, required: true },
+	},
+	{ _id: false }
+);
+
 const hardwareSchema = new Schema<CheckRollupHardware>(
 	{
 		cpuUsage: { type: sumCountSchema, required: true },
@@ -74,6 +92,7 @@ const hardwareSchema = new Schema<CheckRollupHardware>(
 		memoryUsage: { type: sumCountSchema, required: true },
 		temperature: { type: [sumCountSchema], default: [] },
 		disks: { type: [hardwareDiskSchema], default: undefined },
+		interfaces: { type: [hardwareInterfaceSchema], default: undefined },
 	},
 	{ _id: false }
 );
