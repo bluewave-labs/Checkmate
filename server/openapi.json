@@ -3026,6 +3026,9 @@
 					"ntfyUsername": {
 						"type": "string"
 					},
+					"telegramThreadId": {
+						"type": "string"
+					},
 					"createdAt": {
 						"type": "string"
 					},
@@ -3484,6 +3487,18 @@
 					"accessToken": {
 						"type": "string",
 						"minLength": 1
+					},
+					"telegramThreadId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"pattern": "^\\d+$"
+							},
+							{
+								"type": "string",
+								"enum": [""]
+							}
+						]
 					}
 				},
 				"required": ["notificationName", "type", "address", "accessToken"],
@@ -3491,7 +3506,8 @@
 					"notificationName": "Telegram bot",
 					"type": "telegram",
 					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF"
+					"accessToken": "123456:ABC-DEF",
+					"telegramThreadId": "42"
 				}
 			},
 			"PushoverNotification": {

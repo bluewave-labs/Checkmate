@@ -1476,7 +1476,9 @@
 					"optionBotToken": "Token del bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID de chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID del tema (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuración de Pushover",

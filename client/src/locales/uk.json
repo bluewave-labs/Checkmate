@@ -1479,7 +1479,9 @@
 					"optionBotToken": "Токен бота",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID чату",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID теми (необов'язково)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Налаштування Pushover",

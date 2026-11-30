@@ -1479,7 +1479,9 @@
 					"optionBotToken": "Token bota",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID chatu",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID tématu (volitelné)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Konfigurace Pushover",

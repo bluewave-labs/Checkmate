@@ -1473,7 +1473,9 @@
 					"optionBotToken": "Token bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID cuộc trò chuyện",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID chủ đề (tùy chọn)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Cấu hình Pushover",

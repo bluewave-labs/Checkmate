@@ -1473,7 +1473,9 @@
 					"optionBotToken": "机器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "话题 ID（可选）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 配置",

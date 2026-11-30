@@ -1473,7 +1473,9 @@
 					"optionBotToken": "ボットトークン",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "チャットID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "トピック ID（任意）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover の設定",
