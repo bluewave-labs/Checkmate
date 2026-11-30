@@ -3,6 +3,7 @@ import { DISK_COUNTERS, DISK_LEVELS, INTERFACE_COUNTERS, MS_PER_SECOND, counterP
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
 import { ROLLUP_BUCKET_MINUTES, type HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
+import { buildCoreRollupStages, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 
 const HARDWARE_LEVELS = {
 	cpuUsage: "$cpu.usage_percent",
@@ -22,7 +23,7 @@ const readingAt = { $arrayElemAt: ["$$reading", "$$sensor"] };
 
 const bucketStart = { $dateTrunc: { date: "$createdAt", unit: "minute", binSize: ROLLUP_BUCKET_MINUTES } };
 
-export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): PipelineStage[] => [
+export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): UnionWithStage[] => [
 	{
 		$match: {
 			createdAt: { $gte: from, $lt: to },
@@ -68,6 +69,73 @@ export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds
 		},
 	},
 ];
+
+const averageOf = (sum: string, count: string) => ({ $cond: [{ $gt: [count, 0] }, { $divide: [sum, count] }, null] });
+
+const LEVEL_READ_FIELDS = {
+	cpuUsage: "cpuUsage",
+	currentFrequency: "cpuCurrentFrequency",
+	usedBytes: "memoryUsedBytes",
+	availableBytes: "memoryAvailableBytes",
+	memoryUsage: "memoryUsage",
+} as const;
+
+export const buildHardwareLevelsReadStages = ({
+	monitorId,
+	from,
+	rawFrom,
+	now,
+	dateFormat,
+	checksCollectionName,
+}: {
+	monitorId: Types.ObjectId;
+	from: Date;
+	rawFrom: Date;
+	now: Date;
+	dateFormat: string;
+	checksCollectionName: string;
+}): PipelineStage[] => {
+	const bucket = { $dateToString: { format: dateFormat, date: "$bucketStart" } };
+	const readFields = Object.entries(LEVEL_READ_FIELDS);
+	return [
+		{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
+		{ $unionWith: { coll: checksCollectionName, pipeline: buildCoreRollupStages(rawFrom, now, [monitorId]) } },
+		{ $unionWith: { coll: checksCollectionName, pipeline: buildHardwareLevelsRollupStages(rawFrom, now, [monitorId]) } },
+		{
+			$facet: {
+				counts: [{ $group: { _id: null, total: { $sum: "$totalChecks" }, up: { $sum: "$upChecks" } } }],
+				levels: [
+					{
+						$group: {
+							_id: bucket,
+							totalChecks: { $sum: "$totalChecks" },
+							...Object.fromEntries(
+								readFields.flatMap(([name, stored]) => [
+									[`${name}Sum`, { $sum: `$hardware.${stored}.sum` }],
+									[`${name}Count`, { $sum: `$hardware.${stored}.count` }],
+								])
+							),
+						},
+					},
+					{ $match: { totalChecks: { $gt: 0 } } },
+					{ $project: Object.fromEntries(readFields.map(([name]) => [name, averageOf(`$${name}Sum`, `$${name}Count`)])) },
+					{ $sort: { _id: 1 } },
+				],
+				temperatures: [
+					{ $unwind: { path: "$hardware.temperature", includeArrayIndex: "sensor" } },
+					{
+						$group: {
+							_id: { bucket, sensor: "$sensor" },
+							sum: { $sum: "$hardware.temperature.sum" },
+							count: { $sum: "$hardware.temperature.count" },
+						},
+					},
+					{ $project: { value: averageOf("$sum", "$count") } },
+				],
+			},
+		},
+	];
+};
 
 const toMaxGapMs = (interval: HardwareMonitorInterval) => HARDWARE_COUNTER_MAX_GAP_INTERVALS * interval.intervalMs;
 

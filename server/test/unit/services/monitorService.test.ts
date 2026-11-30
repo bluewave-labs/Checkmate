@@ -45,6 +45,7 @@ const createCheckRollupsRepositoryMock = () =>
 	({
 		deleteByMonitorId: jest.fn().mockResolvedValue(0),
 		findUptimeDateRange: jest.fn(),
+		findHardwareMetrics: jest.fn(),
 	}) as unknown as ICheckRollupsRepository;
 
 const createMonitorStatsRepositoryMock = () =>
@@ -719,10 +720,40 @@ describe("MonitorService", () => {
 			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue({ monitorId: MONITOR_ID });
 			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
 
-			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "week" });
+			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" });
 
-			expect(checksRepository.findHardwareMetrics).toHaveBeenCalledWith(MONITOR_ID, "week", monitor.interval);
+			expect(checksRepository.findHardwareMetrics).toHaveBeenCalledWith(MONITOR_ID, "recent", monitor.interval);
 			expect(result).toEqual({ ...hardwareMetrics, monitor, monitorStats: { monitorId: MONITOR_ID } });
+		});
+
+		it.each(["day", "week", "month", "year", "all"] as const)("reads the %s range from rollups", async (dateRange) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitor = makeMonitor({ type: "hardware" });
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+			(checkRollupsRepository.findHardwareMetrics as jest.Mock).mockResolvedValue(hardwareMetrics);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+
+			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findHardwareMetrics).toHaveBeenCalledWith(MONITOR_ID, dateRange, monitor.interval);
+			expect(checksRepository.findHardwareMetrics).not.toHaveBeenCalled();
+			expect(result.buckets).toEqual(hardwareMetrics.buckets);
+		});
+
+		it.each(["recent", "hour"] as const)("reads the %s range from raw checks", async (dateRange) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "hardware" }));
+			(checksRepository.findHardwareMetrics as jest.Mock).mockResolvedValue(hardwareMetrics);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+
+			await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findHardwareMetrics).toHaveBeenCalled();
+			expect(checkRollupsRepository.findHardwareMetrics).not.toHaveBeenCalled();
 		});
 
 		it("returns null stats for a monitor with no evaluated checks yet", async () => {
