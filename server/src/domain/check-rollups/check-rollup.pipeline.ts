@@ -43,6 +43,7 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 			_id: 0,
 			monitorId: "$_id.monitorId",
 			bucketStart: "$_id.bucketStart",
+			bucketMinutes: { $literal: ROLLUP_BUCKET_MINUTES },
 			teamId: 1,
 			type: 1,
 			totalChecks: 1,
@@ -70,7 +71,7 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 export const buildRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
 	$merge: {
 		into: collectionName,
-		on: ["monitorId", "bucketStart"],
+		on: ["monitorId", "bucketStart", "bucketMinutes"],
 		whenMatched: "merge",
 		whenNotMatched: "insert",
 	},

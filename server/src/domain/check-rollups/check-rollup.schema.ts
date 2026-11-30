@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MonitorTypes } from "@/domain/monitors/monitor.type.js";
+import { RollupBucketMinutes } from "@/domain/check-rollups/check-rollup.type.js";
 
 export const checkRollupUptimeSchema = z.object({
 	dnsSum: z.number(),
@@ -74,6 +75,7 @@ export const checkRollupSchema = z.object({
 	teamId: z.string(),
 	type: z.enum(MonitorTypes),
 	bucketStart: z.string(),
+	bucketMinutes: z.literal(RollupBucketMinutes),
 	totalChecks: z.number(),
 	upChecks: z.number(),
 	downChecks: z.number(),
