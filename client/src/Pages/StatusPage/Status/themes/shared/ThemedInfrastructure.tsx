@@ -1,8 +1,8 @@
 import Box from "@mui/material/Box";
-import prettyBytes from "pretty-bytes";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import type { Monitor } from "@/Types/Monitor";
+import { formatBytes } from "@/Utils/FormatUtils";
 
 export type GaugeFillLevel = "ok" | "warm" | "hot";
 
@@ -66,7 +66,7 @@ export const ThemedInfrastructure = ({ monitor, sxApi }: Props) => {
 			key: "memory",
 			label: t("pages.statusPages.monitorsList.infrastructure.memory"),
 			value: latest.memory.usage_percent * PCT,
-			sub: `${prettyBytes(latest.memory.used_bytes, { binary: true })} / ${prettyBytes(latest.memory.total_bytes, { binary: true })}`,
+			sub: `${formatBytes(latest.memory.used_bytes)} / ${formatBytes(latest.memory.total_bytes)}`,
 		});
 	}
 
@@ -80,7 +80,7 @@ export const ThemedInfrastructure = ({ monitor, sxApi }: Props) => {
 			key: "disk",
 			label: t("pages.statusPages.monitorsList.infrastructure.disk"),
 			value: avg,
-			sub: `${prettyBytes(used, { binary: true })} / ${prettyBytes(total, { binary: true })}`,
+			sub: `${formatBytes(used)} / ${formatBytes(total)}`,
 		});
 	}
 
