@@ -16,13 +16,12 @@ export const DefaultHeaderDateRanges = [
 	"month",
 ] as const satisfies readonly DateRange[];
 
-export const UptimeHeaderDateRanges = [
-	...DefaultHeaderDateRanges,
-	"year",
-	"all",
-] as const satisfies readonly DateRange[];
-
 export const LongDateRanges = ["year", "all"] as const satisfies readonly DateRange[];
+
+export const DateRangesWithLongRanges = [
+	...DefaultHeaderDateRanges,
+	...LongDateRanges,
+] as const satisfies readonly DateRange[];
 
 export const isLongDateRange = (dateRange: DateRange): boolean =>
 	LongDateRanges.some((range) => range === dateRange);
