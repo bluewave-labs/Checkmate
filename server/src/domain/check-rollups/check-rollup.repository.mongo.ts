@@ -39,6 +39,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		if (hardwareIntervals.length === 0) {
 			return;
 		}
+		await CheckModel.aggregate([...buildHardwareDisksRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildHardwareInterfacesRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
 	};
 
