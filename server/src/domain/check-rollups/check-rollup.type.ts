@@ -13,6 +13,10 @@ export const ROLLUP_BUCKET_MINUTES = 15;
 export const ROLLUP_BUCKET_MS = ROLLUP_BUCKET_MINUTES * 60 * 1000;
 export const floorToRollupBucket = (ms: number): number => Math.floor(ms / ROLLUP_BUCKET_MS) * ROLLUP_BUCKET_MS;
 
+export const ROLLUP_DAILY_BUCKET_MINUTES = 24 * 60;
+export const RollupBucketMinutes = [ROLLUP_BUCKET_MINUTES, ROLLUP_DAILY_BUCKET_MINUTES] as const;
+export type RollupBucketMinutes = (typeof RollupBucketMinutes)[number];
+
 export const ROLLUP_REROLL_HOURS = 2;
 export const ROLLUP_CHUNK_HOURS = 24;
 export const ROLLUP_RETENTION_MARGIN_HOURS = 2;

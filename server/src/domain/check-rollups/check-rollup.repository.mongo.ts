@@ -20,7 +20,9 @@ import {
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import {
+	ROLLUP_BUCKET_MINUTES,
 	ROLLUP_RAW_TAIL_HOURS,
+	RollupBucketMinutes,
 	floorToRollupBucket,
 	type HardwareMonitorInterval,
 	type UptimeRollupBucket,
@@ -68,7 +70,10 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	};
 
 	findLatestBucketStart = async (): Promise<Date | null> => {
-		const latest = await CheckRollupModel.findOne().sort({ bucketStart: -1 }).select({ bucketStart: 1 }).lean();
+		const latest = await CheckRollupModel.findOne({ bucketMinutes: ROLLUP_BUCKET_MINUTES })
+			.sort({ bucketStart: -1 })
+			.select({ bucketStart: 1 })
+			.lean();
 		return latest?.bucketStart ?? null;
 	};
 
@@ -158,7 +163,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	};
 
 	deleteOlderThan = async (cutoff: Date): Promise<number> => {
-		const result = await CheckRollupModel.deleteMany({ bucketStart: { $lt: cutoff } });
+		const result = await CheckRollupModel.deleteMany({ bucketMinutes: { $in: RollupBucketMinutes }, bucketStart: { $lt: cutoff } });
 		return result.deletedCount ?? 0;
 	};
 

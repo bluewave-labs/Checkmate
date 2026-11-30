@@ -1,5 +1,6 @@
 import { Schema, model, type Types } from "mongoose";
 import { MonitorTypes } from "@/domain/monitors/monitor.type.js";
+import { RollupBucketMinutes } from "@/domain/check-rollups/check-rollup.type.js";
 import type {
 	CheckRollup,
 	CheckRollupChangeSeconds,
@@ -113,6 +114,8 @@ const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	monitorId: { type: Schema.Types.ObjectId, ref: "Monitor", required: true, immutable: true },
 	teamId: { type: Schema.Types.ObjectId, ref: "Team", required: true, immutable: true },
 	type: { type: String, enum: MonitorTypes, required: true },
+	bucketMinutes: { type: Number, enum: RollupBucketMinutes, required: true, immutable: true },
+
 	bucketStart: { type: Date, required: true, immutable: true },
 	totalChecks: { type: Number, default: 0 },
 	upChecks: { type: Number, default: 0 },
@@ -129,9 +132,9 @@ const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	updatedAt: { type: Date, required: true },
 });
 
-CheckRollupSchema.index({ monitorId: 1, bucketStart: 1 }, { unique: true });
+CheckRollupSchema.index({ monitorId: 1, bucketStart: 1, bucketMinutes: 1 }, { unique: true });
 CheckRollupSchema.index({ teamId: 1, bucketStart: 1 });
-CheckRollupSchema.index({ bucketStart: 1 });
+CheckRollupSchema.index({ bucketMinutes: 1, bucketStart: 1 });
 
 const CheckRollupModel = model<CheckRollupDocument>("CheckRollup", CheckRollupSchema);
 
