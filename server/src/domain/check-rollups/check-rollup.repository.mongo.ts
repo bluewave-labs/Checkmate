@@ -21,6 +21,7 @@ import {
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import {
 	ROLLUP_BUCKET_MINUTES,
+	ROLLUP_DAILY_BUCKET_MINUTES,
 	ROLLUP_RAW_TAIL_HOURS,
 	RollupBucketMinutes,
 	floorToRollupBucket,
@@ -40,6 +41,7 @@ import {
 	type HardwareLevelsFacet,
 	type HardwareRaidRow,
 } from "@/domain/checks/check.hardware.pipeline.js";
+import { buildCoreCompactionStages, dayOfFineRows } from "@/domain/check-rollups/check-rollup.compaction.pipeline.js";
 import type { CheckDocument } from "@/domain/checks/check.model.js";
 import type { DailyCheckBucket, HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
@@ -67,6 +69,29 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		}
 		await CheckModel.aggregate([...buildHardwareDisksRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildHardwareInterfacesRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
+	};
+
+	compactDay = async (dayStart: Date): Promise<void> => {
+		const dayEnd = new Date(dayStart.getTime() + MS_PER_DAY);
+		await CheckRollupModel.aggregate(buildCoreCompactionStages(dayStart, dayEnd, CheckRollupModel.collection.collectionName));
+		await CheckRollupModel.deleteMany(dayOfFineRows(dayStart, dayEnd));
+	};
+
+	findOldestBucketStart = async (): Promise<Date | null> => {
+		const oldest = await CheckRollupModel.findOne({ bucketMinutes: ROLLUP_BUCKET_MINUTES })
+			.sort({ bucketStart: 1 })
+			.select({ bucketStart: 1 })
+			.lean();
+		return oldest?.bucketStart ?? null;
+	};
+
+	findCompactedThrough = async (): Promise<Date | null> => {
+		const newest = await CheckRollupModel.findOne({ bucketMinutes: ROLLUP_DAILY_BUCKET_MINUTES })
+			.sort({ bucketStart: -1 })
+			.select({ bucketStart: 1 })
+			.lean();
+		if (!newest) return null;
+		return new Date(newest.bucketStart.getTime() + MS_PER_DAY);
 	};
 
 	findLatestBucketStart = async (): Promise<Date | null> => {

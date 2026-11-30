@@ -4,8 +4,7 @@ import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
 export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
-
-const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
+export const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
 
 const isCounted = { $ne: ["$egressStatus", ONLY_DEGRADED_EGRESS_MATCH.egressStatus] };
 const isUp = { $and: [isCounted, { $eq: ["$status", true] }] };
@@ -77,7 +76,7 @@ export const buildRollupMergeStage = (collectionName: string): PipelineStage.Mer
 	},
 });
 
-const ROLLUP_SUM_FIELDS = [
+export const ROLLUP_SUM_FIELDS = [
 	"totalChecks",
 	"upChecks",
 	"downChecks",
