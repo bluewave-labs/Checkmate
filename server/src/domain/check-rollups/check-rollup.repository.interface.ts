@@ -6,6 +6,7 @@ import type { HardwareMonitorInterval } from "@/domain/check-rollups/check-rollu
 export interface ICheckRollupsRepository {
 	// write
 	rollUp(from: Date, to: Date, hardwareIntervals?: HardwareMonitorInterval[]): Promise<void>;
+	rollUpHardware(from: Date, to: Date, hardwareIntervals?: HardwareMonitorInterval[]): Promise<void>;
 	// single fetch
 	findLatestBucketStart(): Promise<Date | null>;
 	// collection fetch
