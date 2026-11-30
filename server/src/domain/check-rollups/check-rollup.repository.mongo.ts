@@ -9,6 +9,7 @@ import {
 } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import {
 	buildHardwareDisksRollupStages,
+	buildHardwareInterfacesRollupStages,
 	buildHardwareLevelsRollupStages,
 	buildHardwareRollupMergeStage,
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
@@ -38,7 +39,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		if (hardwareIntervals.length === 0) {
 			return;
 		}
-		await CheckModel.aggregate([...buildHardwareDisksRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildHardwareInterfacesRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
 	};
 
 	findLatestBucketStart = async (): Promise<Date | null> => {

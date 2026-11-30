@@ -35,6 +35,20 @@ export const checkRollupHardwareDiskSchema = z.object({
 	writeTime: checkRollupChangeSecondsSchema,
 });
 
+export const checkRollupHardwareInterfaceSchema = z.object({
+	name: z.string(),
+	bytesSent: checkRollupChangeSecondsSchema,
+	bytesRecv: checkRollupChangeSecondsSchema,
+	packetsSent: checkRollupChangeSecondsSchema,
+	packetsRecv: checkRollupChangeSecondsSchema,
+	errIn: checkRollupChangeSecondsSchema,
+	errOut: checkRollupChangeSecondsSchema,
+	dropIn: checkRollupChangeSecondsSchema,
+	dropOut: checkRollupChangeSecondsSchema,
+	fifoIn: checkRollupChangeSecondsSchema,
+	fifoOut: checkRollupChangeSecondsSchema,
+});
+
 export const checkRollupHardwareSchema = z.object({
 	cpuUsage: checkRollupSumCountSchema,
 	cpuCurrentFrequency: checkRollupSumCountSchema,
@@ -43,6 +57,7 @@ export const checkRollupHardwareSchema = z.object({
 	memoryUsage: checkRollupSumCountSchema,
 	temperature: z.array(checkRollupSumCountSchema),
 	disks: z.array(checkRollupHardwareDiskSchema).optional(),
+	interfaces: z.array(checkRollupHardwareInterfaceSchema).optional(),
 });
 
 export const checkRollupSchema = z.object({
