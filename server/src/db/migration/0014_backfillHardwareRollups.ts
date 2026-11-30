@@ -1,4 +1,5 @@
 import { CheckModel } from "../../domain/checks/check.model.js";
+import { CheckRollupModel } from "../../domain/check-rollups/check-rollup.model.js";
 import { MonitorModel } from "../../domain/monitors/monitor.model.js";
 import MongoCheckRollupsRepository from "../../domain/check-rollups/check-rollup.repository.mongo.js";
 import { ROLLUP_CHUNK_HOURS, floorToRollupBucket } from "../../domain/check-rollups/check-rollup.type.js";
@@ -11,6 +12,12 @@ export async function backfillHardwareRollups(logger: ILogger): Promise<void> {
 	const log = logger.child({ service: SERVICE_NAME });
 
 	try {
+		const rowWithoutBlock = await CheckRollupModel.exists({ type: "hardware", hardware: { $exists: false } });
+		if (!rowWithoutBlock) {
+			log.info("No hardware rollup rows without a hardware block, nothing to backfill");
+			return;
+		}
+
 		const monitors = await MonitorModel.find({ type: "hardware" }, { interval: 1 }).lean();
 		if (monitors.length === 0) {
 			log.info("No hardware monitors, nothing to backfill");
