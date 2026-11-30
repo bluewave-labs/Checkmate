@@ -1104,8 +1104,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Ús de disc",
-					"netBytesRecv": "{{name}} - Bytes rebuts",
-					"netBytesSent": "{{name}} - Bytes enviats",
 					"loopbackOnlyNotice": "Capture només veu interfícies de xarxa del contenidor i cap no transporta trànsit real. És normal quan Capture s'executa dins d'un contenidor que només pot observar el seu propi espai de noms de xarxa — les interfícies amb noms de tipus host (eth0, ens3) són les interfícies virtuals del contenidor, no les de l'amfitrió. Executa Capture directament a l'amfitrió per veure l'activitat de xarxa real.",
 					"temp": "Temperatura",
 					"sensor": "Sensor {{number}}",
@@ -1155,21 +1153,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Lliure",
-					"title": "Ús del disc {{idx}}",
 					"upperLabel": "Usat"
 				},
 				"memory": {
-					"lowerLabel": "Lliure",
 					"title": "Ús de memòria",
 					"upperLabel": "Usada"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura mitjana de CPU",
 				"cpuFrequency": "Freqüència de CPU",
 				"cpuLogical": "CPU (lògica)",
 				"cpuPhysical": "CPU (física)",
-				"disk": "Disc",
 				"memory": "Memòria",
 				"os": "SO",
 				"host": "Amfitrió",

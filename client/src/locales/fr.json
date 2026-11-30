@@ -1104,8 +1104,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Utilisation disque",
-					"netBytesRecv": "{{name}} - Octets reçus",
-					"netBytesSent": "{{name}} - Octets envoyés",
 					"loopbackOnlyNotice": "Capture ne voit que les interfaces réseau du conteneur, et aucune ne transporte de trafic réel. C'est normal lorsque Capture s'exécute dans un conteneur qui ne peut observer que son propre espace de noms réseau — les interfaces portant des noms de type hôte (eth0, ens3) sont les interfaces virtuelles du conteneur, et non celles de l'hôte. Exécutez Capture directement sur l'hôte pour voir l'activité réseau réelle.",
 					"temp": "Temp.",
 					"sensor": "Capteur {{number}}",
@@ -1155,21 +1153,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Libre",
-					"title": "Utilisation disque {{idx}}",
 					"upperLabel": "Utilisé"
 				},
 				"memory": {
-					"lowerLabel": "Libre",
 					"title": "Utilisation mémoire",
 					"upperLabel": "Utilisé"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Température moyenne du CPU",
 				"cpuFrequency": "Fréquence CPU",
 				"cpuLogical": "CPU (Logique)",
 				"cpuPhysical": "CPU (Physique)",
-				"disk": "Disque",
 				"memory": "Mémoire",
 				"os": "OS",
 				"host": "Hôte",

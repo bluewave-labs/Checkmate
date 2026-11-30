@@ -1101,8 +1101,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Sử dụng ổ đĩa",
-					"netBytesRecv": "{{name}} - Byte nhận",
-					"netBytesSent": "{{name}} - Byte gửi",
 					"loopbackOnlyNotice": "Capture chỉ thấy các giao diện mạng của container và không giao diện nào có lưu lượng thực. Điều này là bình thường khi Capture chạy bên trong container chỉ có thể quan sát không gian tên mạng của chính nó — các giao diện có tên giống máy chủ (eth0, ens3) là giao diện ảo của container, không phải của máy chủ. Hãy chạy Capture trực tiếp trên máy chủ để xem hoạt động mạng thực.",
 					"temp": "Nhiệt độ",
 					"sensor": "Cảm biến {{number}}",
@@ -1152,21 +1150,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Còn trống",
-					"title": "Sử dụng ổ đĩa {{idx}}",
 					"upperLabel": "Đã dùng"
 				},
 				"memory": {
-					"lowerLabel": "Còn trống",
 					"title": "Sử dụng bộ nhớ",
 					"upperLabel": "Đã dùng"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Nhiệt độ CPU trung bình",
 				"cpuFrequency": "Tần số CPU",
 				"cpuLogical": "CPU (logic)",
 				"cpuPhysical": "CPU (vật lý)",
-				"disk": "Ổ đĩa",
 				"memory": "Bộ nhớ",
 				"os": "Hệ điều hành",
 				"host": "Máy chủ",

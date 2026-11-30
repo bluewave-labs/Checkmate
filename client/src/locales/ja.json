@@ -1101,8 +1101,6 @@
 			"charts": {
 				"labels": {
 					"disk": "ディスク使用率",
-					"netBytesRecv": "{{name}} - 受信バイト数",
-					"netBytesSent": "{{name}} - 送信バイト数",
 					"loopbackOnlyNotice": "Captureからはコンテナのネットワークインターフェースしか見えず、いずれも実際のトラフィックを流していません。これは、Captureが自身のネットワーク名前空間しか観測できないコンテナ内で動作している場合には正常です。ホストのような名前のインターフェース（eth0、ens3）はコンテナの仮想インターフェースであり、ホストのものではありません。実際のネットワークアクティビティを確認するには、Captureをホスト上で直接実行してください。",
 					"temp": "温度",
 					"sensor": "センサー {{number}}",
@@ -1152,21 +1150,17 @@
 				},
 				"disk": {
 					"lowerLabel": "空き",
-					"title": "ディスク{{idx}}使用率",
 					"upperLabel": "使用済み"
 				},
 				"memory": {
-					"lowerLabel": "空き",
 					"title": "メモリ使用率",
 					"upperLabel": "使用済み"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "平均CPU温度",
 				"cpuFrequency": "CPU周波数",
 				"cpuLogical": "CPU（論理）",
 				"cpuPhysical": "CPU（物理）",
-				"disk": "ディスク",
 				"memory": "メモリ",
 				"os": "OS",
 				"host": "ホスト",
