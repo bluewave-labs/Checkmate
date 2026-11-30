@@ -8,11 +8,14 @@ import {
 	buildUptimeReadStages,
 } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import {
+	buildHardwareDisksReadStages,
 	buildHardwareDisksRollupStages,
 	buildHardwareInterfacesRollupStages,
+	buildHardwareInterfacesReadStages,
 	buildHardwareLevelsReadStages,
 	buildHardwareLevelsRollupStages,
 	buildHardwareRaidRollupStages,
+	buildHardwareRaidReadStages,
 	buildHardwareRollupMergeStage,
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
@@ -23,9 +26,6 @@ import {
 	type UptimeRollupBucket,
 } from "@/domain/check-rollups/check-rollup.type.js";
 import {
-	buildHardwareDisksStages,
-	buildHardwareInterfacesStages,
-	buildHardwareRaidStages,
 	hardwareChecksFilter,
 	toHardwareBuckets,
 	toHardwareCheckCounts,
@@ -39,12 +39,7 @@ import {
 	type HardwareRaidRow,
 } from "@/domain/checks/check.hardware.pipeline.js";
 import type { CheckDocument } from "@/domain/checks/check.model.js";
-import {
-	HARDWARE_COUNTER_MAX_GAP_INTERVALS,
-	type DailyCheckBucket,
-	type HardwareMetrics,
-	type UptimeChecksResult,
-} from "@/domain/checks/check.type.js";
+import type { DailyCheckBucket, HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
@@ -99,23 +94,21 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
 		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
 		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
-		const dateFormat = getDateFormat(dateRange);
-		const window = { monitorId: monitorObjectId, from: new Date(from), to: now, dateFormat };
-		const maxGapMs = HARDWARE_COUNTER_MAX_GAP_INTERVALS * intervalMs;
+
+		const window = {
+			monitorId: monitorObjectId,
+			from: new Date(from),
+			rawFrom: new Date(rawFrom),
+			now,
+			dateFormat: getDateFormat(dateRange),
+			checksCollectionName: CheckModel.collection.collectionName,
+		};
+
 		const [facets, diskRows, interfaceRows, raidRows, latest] = await Promise.all([
-			CheckRollupModel.aggregate<HardwareLevelsFacet>(
-				buildHardwareLevelsReadStages({
-					monitorId: monitorObjectId,
-					from: new Date(from),
-					rawFrom: new Date(rawFrom),
-					now,
-					dateFormat,
-					checksCollectionName: CheckModel.collection.collectionName,
-				})
-			),
-			CheckModel.aggregate<HardwareDiskRow>(buildHardwareDisksStages({ ...window, maxGapMs })),
-			CheckModel.aggregate<HardwareInterfaceRow>(buildHardwareInterfacesStages({ ...window, maxGapMs })),
-			CheckModel.aggregate<HardwareRaidRow>(buildHardwareRaidStages(window)),
+			CheckRollupModel.aggregate<HardwareLevelsFacet>(buildHardwareLevelsReadStages(window)),
+			CheckRollupModel.aggregate<HardwareDiskRow>(buildHardwareDisksReadStages(window, intervalMs)),
+			CheckRollupModel.aggregate<HardwareInterfaceRow>(buildHardwareInterfacesReadStages(window, intervalMs)),
+			CheckRollupModel.aggregate<HardwareRaidRow>(buildHardwareRaidReadStages(window)),
 			CheckModel.findOne({ ...hardwareChecksFilter(monitorObjectId), status: true })
 				.sort({ createdAt: -1 })
 				.lean<CheckDocument>(),

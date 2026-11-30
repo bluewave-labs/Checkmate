@@ -80,6 +80,15 @@ const LEVEL_READ_FIELDS = {
 	memoryUsage: "memoryUsage",
 } as const;
 
+export type HardwareReadWindow = {
+	monitorId: Types.ObjectId;
+	from: Date;
+	rawFrom: Date;
+	now: Date;
+	dateFormat: string;
+	checksCollectionName: string;
+};
+
 export const buildHardwareLevelsReadStages = ({
 	monitorId,
 	from,
@@ -87,14 +96,7 @@ export const buildHardwareLevelsReadStages = ({
 	now,
 	dateFormat,
 	checksCollectionName,
-}: {
-	monitorId: Types.ObjectId;
-	from: Date;
-	rawFrom: Date;
-	now: Date;
-	dateFormat: string;
-	checksCollectionName: string;
-}): PipelineStage[] => {
+}: HardwareReadWindow): PipelineStage[] => {
 	const bucket = { $dateToString: { format: dateFormat, date: "$bucketStart" } };
 	const readFields = Object.entries(LEVEL_READ_FIELDS);
 	return [
@@ -168,7 +170,7 @@ const buildHardwareListRollupStages = (
 	to: Date,
 	intervals: HardwareMonitorInterval[],
 	{ list, output, identity, levels, counters }: HardwareListRollup
-): PipelineStage[] => {
+): UnionWithStage[] => {
 	const monitorIds = intervals.map((interval) => new Types.ObjectId(interval.monitorId));
 	const maxGapSeconds = intervals.map((interval) => toMaxGapMs(interval) / MS_PER_SECOND);
 	const lookbackMs = Math.max(0, ...intervals.map(toMaxGapMs));
@@ -246,16 +248,23 @@ const buildHardwareListRollupStages = (
 	];
 };
 
-export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] =>
+export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): UnionWithStage[] =>
 	buildHardwareListRollupStages(from, to, intervals, DISK_ROLLUP);
 
-export const buildHardwareInterfacesRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] =>
+export const buildHardwareInterfacesRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): UnionWithStage[] =>
 	buildHardwareListRollupStages(from, to, intervals, INTERFACE_ROLLUP);
 
 const withoutNull = (field: string) => ({ $setDifference: [field, [null]] });
 
-export const buildHardwareRaidRollupStages = (from: Date, to: Date): PipelineStage[] => [
-	{ $match: { createdAt: { $gte: from, $lt: to }, "metadata.type": "hardware", ...EXCLUDE_DEGRADED_EGRESS_MATCH } },
+export const buildHardwareRaidRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): UnionWithStage[] => [
+	{
+		$match: {
+			createdAt: { $gte: from, $lt: to },
+			"metadata.type": "hardware",
+			...(monitorIds && { "metadata.monitorId": { $in: monitorIds } }),
+			...EXCLUDE_DEGRADED_EGRESS_MATCH,
+		},
+	},
 	{ $unwind: "$raid" },
 	{
 		$group: {
@@ -280,6 +289,82 @@ export const buildHardwareRaidRollupStages = (from: Date, to: Date): PipelineSta
 		},
 	},
 	{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { raid: "$raid" } } },
+];
+
+const buildHardwareListReadStages = (
+	{ monitorId, from, rawFrom, now, dateFormat, checksCollectionName }: HardwareReadWindow,
+	intervalMs: number,
+	rollup: HardwareListRollup
+): PipelineStage[] => {
+	const { output, identity, levels, counters } = rollup;
+	const entry = `$hardware.${output}`;
+	const identityKeys = Object.keys(identity);
+	const levelNames = Object.keys(levels);
+	const counterNames = Object.keys(counters);
+	const interval = { monitorId: monitorId.toString(), intervalMs };
+	return [
+		{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
+		{ $unionWith: { coll: checksCollectionName, pipeline: buildHardwareListRollupStages(rawFrom, now, [interval], rollup) } },
+		{ $unwind: entry },
+		{
+			$group: {
+				_id: {
+					bucket: { $dateToString: { format: dateFormat, date: "$bucketStart" } },
+					...Object.fromEntries(identityKeys.map((key) => [key, `${entry}.${key}`])),
+				},
+				...Object.fromEntries(
+					levelNames.flatMap((name) => [
+						[`${name}Sum`, { $sum: `${entry}.${name}.sum` }],
+						[`${name}Count`, { $sum: `${entry}.${name}.count` }],
+					])
+				),
+				...Object.fromEntries(
+					counterNames.flatMap((name) => [
+						[`${name}Change`, { $sum: `${entry}.${name}.change` }],
+						[`${name}Seconds`, { $sum: `${entry}.${name}.seconds` }],
+					])
+				),
+			},
+		},
+		{
+			$project: {
+				...Object.fromEntries(levelNames.map((name) => [name, averageOf(`$${name}Sum`, `$${name}Count`)])),
+				...Object.fromEntries(counterNames.flatMap((name) => [`${name}Change`, `${name}Seconds`]).map((field) => [field, 1])),
+			},
+		},
+		{ $sort: { ...Object.fromEntries(identityKeys.map((key) => [`_id.${key}`, 1 as const])), "_id.bucket": 1 } },
+	];
+};
+
+export const buildHardwareDisksReadStages = (window: HardwareReadWindow, intervalMs: number): PipelineStage[] =>
+	buildHardwareListReadStages(window, intervalMs, DISK_ROLLUP);
+
+export const buildHardwareInterfacesReadStages = (window: HardwareReadWindow, intervalMs: number): PipelineStage[] =>
+	buildHardwareListReadStages(window, intervalMs, INTERFACE_ROLLUP);
+
+const unionOf = (field: string) => ({ $reduce: { input: field, initialValue: [], in: { $setUnion: ["$$value", "$$this"] } } });
+
+export const buildHardwareRaidReadStages = ({
+	monitorId,
+	from,
+	rawFrom,
+	now,
+	dateFormat,
+	checksCollectionName,
+}: HardwareReadWindow): PipelineStage[] => [
+	{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
+	{ $unionWith: { coll: checksCollectionName, pipeline: buildHardwareRaidRollupStages(rawFrom, now, [monitorId]) } },
+	{ $unwind: "$hardware.raid" },
+	{
+		$group: {
+			_id: { bucket: { $dateToString: { format: dateFormat, date: "$bucketStart" } }, device: "$hardware.raid.device" },
+			states: { $push: "$hardware.raid.states" },
+			syncActions: { $push: "$hardware.raid.syncActions" },
+			maxDegradedDisks: { $max: "$hardware.raid.maxDegradedDisks" },
+		},
+	},
+	{ $project: { states: unionOf("$states"), syncActions: unionOf("$syncActions"), maxDegradedDisks: 1 } },
+	{ $sort: { "_id.device": 1, "_id.bucket": 1 } },
 ];
 
 export const buildHardwareRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
