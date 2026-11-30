@@ -1104,8 +1104,6 @@
 				"labels": {
 					"disk": "Zużycie dysku",
 					"loopbackOnlyNotice": "Przechwytywanie raportuje tylko interfejsy loopback lub container-bridge (lo, lo0, docker0). To normalne, gdy Capture działa wewnątrz kontenera, który widzi tylko własną przestrzeń nazw sieci — uruchom Capture bezpośrednio na hoście, aby zobaczyć rzeczywistą aktywność sieciową.",
-					"netBytesRecv": "{{name}} - Otrzymane bajty",
-					"netBytesSent": "{{name}} - Wysłane bajty",
 					"temp": "Temperatura",
 					"sensor": "Czujnik {{number}}",
 					"available": "Dostępne"
@@ -1159,11 +1157,9 @@
 				},
 				"disk": {
 					"lowerLabel": "Wolne",
-					"title": "Użycie dysku {{idx}}",
 					"upperLabel": "Używane"
 				},
 				"memory": {
-					"lowerLabel": "Wolne",
 					"title": "Zużycie pamięci",
 					"upperLabel": "Użyte"
 				}
@@ -1173,11 +1169,9 @@
 				"title": "Monitory infrastruktury"
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Średnia temperatura CPU",
 				"cpuFrequency": "Częstotliwość CPU",
 				"cpuLogical": "CPU (Logiczne)",
 				"cpuPhysical": "CPU (fizyczny)",
-				"disk": "Dysk",
 				"memory": "Pamięć",
 				"os": "OS",
 				"host": "Host",

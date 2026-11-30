@@ -1101,8 +1101,6 @@
 			"charts": {
 				"labels": {
 					"disk": "磁盘使用率",
-					"netBytesRecv": "{{name}} - 接收字节",
-					"netBytesSent": "{{name}} - 发送字节",
 					"loopbackOnlyNotice": "Capture 只能看到容器的网络接口，且这些接口都没有承载真实流量。当 Capture 运行在只能观察自身网络命名空间的容器中时，这是正常现象——名称类似主机的接口（eth0、ens3）是容器的虚拟接口，而不是主机的接口。请直接在主机上运行 Capture 以查看真实的网络活动。",
 					"temp": "温度",
 					"sensor": "传感器 {{number}}",
@@ -1152,21 +1150,17 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁盘 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "内存使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "CPU 平均温度",
 				"cpuFrequency": "CPU 频率",
 				"cpuLogical": "CPU（逻辑核心）",
 				"cpuPhysical": "CPU（物理核心）",
-				"disk": "磁盘",
 				"memory": "内存",
 				"os": "系统",
 				"host": "主机",

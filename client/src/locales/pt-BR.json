@@ -1172,8 +1172,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Uso de disco",
-					"netBytesRecv": "{{name}} - Bytes recebidos",
-					"netBytesSent": "{{name}} - Bytes enviados",
 					"loopbackOnlyNotice": "O Capture está vendo apenas as interfaces de rede do container, e nenhuma delas está transportando tráfego real. Isso é normal quando o Capture é executado dentro de um container que só consegue observar seu próprio namespace de rede — interfaces com nomes semelhantes aos do host (eth0, ens3) são interfaces virtuais do container, não do host. Execute o Capture diretamente no host para ver a atividade real da rede.",
 					"temp": "Temperatura da CPU",
 					"sensor": "Sensor {{number}}",
@@ -1223,21 +1221,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Livre",
-					"title": "Uso do disco {{idx}}",
 					"upperLabel": "Usado"
 				},
 				"memory": {
-					"lowerLabel": "Livre",
 					"title": "Uso de memória",
 					"upperLabel": "Usado"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura média da CPU",
 				"cpuFrequency": "Frequência da CPU",
 				"cpuLogical": "CPU (Lógica)",
 				"cpuPhysical": "CPU (Física)",
-				"disk": "Disco",
 				"memory": "Memória",
 				"os": "SO",
 				"host": "Host",

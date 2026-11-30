@@ -1103,8 +1103,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Levyn käyttö",
-					"netBytesRecv": "{{name}} - tavua vastaanotettu",
-					"netBytesSent": "{{name}} - tavua lähetetty",
 					"loopbackOnlyNotice": "Capture näkee vain säiliön verkkoliitännät, eikä mikään niistä välitä todellista liikennettä. Tämä on normaalia, kun Capture toimii säiliön sisällä, joka näkee vain oman verkkonimiavaruutensa — isäntää muistuttavilla nimillä (eth0, ens3) olevat liitännät ovat säiliön virtuaaliliitäntöjä, eivät isännän. Suorita Capture suoraan isännässä nähdäksesi todellisen verkkoliikenteen.",
 					"temp": "Lämpö",
 					"sensor": "Anturi {{number}}",
@@ -1154,21 +1152,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Vapaa",
-					"title": "Levy {{idx}} käyttö",
 					"upperLabel": "Käytetty"
 				},
 				"memory": {
-					"lowerLabel": "Vapaa",
 					"title": "Muistin käyttö",
 					"upperLabel": "Käytetty"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Keskimääräinen CPU-lämpötila",
 				"cpuFrequency": "CPU-taajuus",
 				"cpuLogical": "CPU (looginen)",
 				"cpuPhysical": "CPU (fyysinen)",
-				"disk": "Levy",
 				"memory": "Muisti",
 				"os": "Käyttöjärjestelmä",
 				"host": "Isäntä",

@@ -1107,8 +1107,6 @@
 			"charts": {
 				"labels": {
 					"disk": "Využití disku",
-					"netBytesRecv": "{{name}} - přijaté bajty",
-					"netBytesSent": "{{name}} - odeslané bajty",
 					"loopbackOnlyNotice": "Capture vidí pouze síťová rozhraní kontejneru a žádné z nich nepřenáší skutečný provoz. To je normální, když Capture běží uvnitř kontejneru, který vidí pouze svůj vlastní síťový jmenný prostor — rozhraní s názvy jako na hostiteli (eth0, ens3) jsou virtuální rozhraní kontejneru, ne hostitele. Chcete-li vidět skutečnou síťovou aktivitu, spusťte Capture přímo na hostiteli.",
 					"temp": "Teplota",
 					"sensor": "Senzor {{number}}",
@@ -1158,21 +1156,17 @@
 				},
 				"disk": {
 					"lowerLabel": "Volné",
-					"title": "Využití disku {{idx}}",
 					"upperLabel": "Použité"
 				},
 				"memory": {
-					"lowerLabel": "Volné",
 					"title": "Využití paměti",
 					"upperLabel": "Použité"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Průměrná teplota CPU",
 				"cpuFrequency": "Frekvence CPU",
 				"cpuLogical": "CPU (logický)",
 				"cpuPhysical": "CPU (fyzický)",
-				"disk": "Disk",
 				"memory": "Paměť",
 				"os": "OS",
 				"host": "Hostitel",
