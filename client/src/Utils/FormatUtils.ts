@@ -112,7 +112,7 @@ export const formatBytes = (bytes: number | null): string => {
 	if (bytes === null) {
 		return PLACEHOLDER;
 	}
-	return prettyBytes(bytes);
+	return prettyBytes(bytes, { binary: true });
 };
 
 export const formatTemperature = (celsius: number | null): string => {
