@@ -41,7 +41,14 @@ import {
 	type HardwareLevelsFacet,
 	type HardwareRaidRow,
 } from "@/domain/checks/check.hardware.pipeline.js";
-import { buildCoreCompactionStages, dayOfFineRows } from "@/domain/check-rollups/check-rollup.compaction.pipeline.js";
+import {
+	buildCoreCompactionStages,
+	buildHardwareDisksCompactionStages,
+	buildHardwareInterfacesCompactionStages,
+	buildHardwareLevelsCompactionStages,
+	buildHardwareRaidCompactionStages,
+	dayOfFineRows,
+} from "@/domain/check-rollups/check-rollup.compaction.pipeline.js";
 import type { CheckDocument } from "@/domain/checks/check.model.js";
 import type { DailyCheckBucket, HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
@@ -73,7 +80,12 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 
 	compactDay = async (dayStart: Date): Promise<void> => {
 		const dayEnd = new Date(dayStart.getTime() + MS_PER_DAY);
-		await CheckRollupModel.aggregate(buildCoreCompactionStages(dayStart, dayEnd, CheckRollupModel.collection.collectionName));
+		const collectionName = CheckRollupModel.collection.collectionName;
+		await CheckRollupModel.aggregate(buildCoreCompactionStages(dayStart, dayEnd, collectionName));
+		await CheckRollupModel.aggregate(buildHardwareLevelsCompactionStages(dayStart, dayEnd, collectionName));
+		await CheckRollupModel.aggregate(buildHardwareDisksCompactionStages(dayStart, dayEnd, collectionName));
+		await CheckRollupModel.aggregate(buildHardwareInterfacesCompactionStages(dayStart, dayEnd, collectionName));
+		await CheckRollupModel.aggregate(buildHardwareRaidCompactionStages(dayStart, dayEnd, collectionName));
 		await CheckRollupModel.deleteMany(dayOfFineRows(dayStart, dayEnd));
 	};
 

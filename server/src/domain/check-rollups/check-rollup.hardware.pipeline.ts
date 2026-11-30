@@ -6,7 +6,7 @@ import { ROLLUP_BUCKET_MINUTES, type HardwareMonitorInterval } from "@/domain/ch
 import { buildCoreRollupStages, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import { MS_PER_SECOND } from "@/utils/time.js";
 
-const HARDWARE_LEVELS = {
+export const HARDWARE_LEVELS = {
 	cpuUsage: "$cpu.usage_percent",
 	cpuCurrentFrequency: "$cpu.current_frequency",
 	memoryUsedBytes: "$memory.used_bytes",
@@ -143,7 +143,7 @@ export const buildHardwareLevelsReadStages = ({
 
 const toMaxGapMs = (interval: HardwareMonitorInterval) => HARDWARE_COUNTER_MAX_GAP_INTERVALS * interval.intervalMs;
 
-type HardwareListRollup = {
+export type HardwareListRollup = {
 	list: string;
 	output: string;
 	identity: Record<string, string>;
@@ -151,7 +151,7 @@ type HardwareListRollup = {
 	counters: Record<string, string>;
 };
 
-const DISK_ROLLUP: HardwareListRollup = {
+export const DISK_ROLLUP: HardwareListRollup = {
 	list: "disk",
 	output: "disks",
 	identity: { device: "device", mountpoint: "mountpoint" },
@@ -159,7 +159,7 @@ const DISK_ROLLUP: HardwareListRollup = {
 	counters: DISK_COUNTERS,
 };
 
-const INTERFACE_ROLLUP: HardwareListRollup = {
+export const INTERFACE_ROLLUP: HardwareListRollup = {
 	list: "net",
 	output: "interfaces",
 	identity: { name: "name" },
