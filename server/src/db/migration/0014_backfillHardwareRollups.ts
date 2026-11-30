@@ -4,8 +4,9 @@ import { MonitorModel } from "../../domain/monitors/monitor.model.js";
 import MongoCheckRollupsRepository from "../../domain/check-rollups/check-rollup.repository.mongo.js";
 import { ROLLUP_CHUNK_HOURS, floorToRollupBucket } from "../../domain/check-rollups/check-rollup.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
 
-const CHUNK_MS = ROLLUP_CHUNK_HOURS * 60 * 60 * 1000;
+const CHUNK_MS = ROLLUP_CHUNK_HOURS * MS_PER_HOUR;
 
 export async function backfillHardwareRollups(logger: ILogger): Promise<void> {
 	const SERVICE_NAME = "Migration:BackfillHardwareRollups";

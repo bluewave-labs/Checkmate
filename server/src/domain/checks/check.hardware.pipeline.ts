@@ -13,6 +13,7 @@ import type {
 	HardwareMetricsLatest,
 } from "@/domain/checks/check.type.js";
 import { toDateString } from "@/utils/mongoMappers.js";
+import { MS_PER_SECOND } from "@/utils/time.js";
 
 export type HardwareMetricsWindow = {
 	monitorId: Types.ObjectId;
@@ -185,8 +186,6 @@ export const toHardwareLatest = (doc: CheckDocument | null): HardwareMetricsLate
 		})),
 	};
 };
-
-export const MS_PER_SECOND = 1000;
 
 export const DISK_LEVELS = {
 	usedBytes: "used_bytes",
