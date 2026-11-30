@@ -78,6 +78,21 @@ const iface = (name: string, values: Record<string, number> = {}) => ({
 	...values,
 });
 
+const raidArray = (device: string, values: Record<string, unknown> = {}) => ({
+	device,
+	level: "raid1",
+	state: "clean",
+	raid_disks: 2,
+	degraded_disks: 0,
+	sync_action: "idle",
+	sync_progress: null,
+	members: [
+		{ device: "/dev/sda1", state: "in_sync" },
+		{ device: "/dev/sdb1", state: "in_sync" },
+	],
+	...values,
+});
+
 const ROOT = ["/dev/sda1", "/"] as const;
 const DATA = ["/dev/sdb1", "/data"] as const;
 const MINUTE_MS = 60 * 1000;
@@ -431,5 +446,80 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage.count).toBe(1);
 		expect(row?.hardware?.interfaces).toBeUndefined();
+	});
+});
+
+describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
+	const findRaid = async (monitorId = MONITOR_ID) => {
+		const rows = await findRows(monitorId);
+		return rows.map((row) =>
+			(row.hardware?.raid ?? []).map((array) => ({ ...array, states: [...array.states].sort(), syncActions: [...array.syncActions].sort() }))
+		);
+	};
+
+	it("collects the states and sync actions seen in a bucket and the highest degraded count", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ raid: [raidArray("/dev/md0")], createdAt: at(1) });
+		await seedCheck({ raid: [raidArray("/dev/md0", { state: "active", degraded_disks: 1, sync_action: "recover" })], createdAt: at(2) });
+		await seedCheck({ raid: [raidArray("/dev/md0", { state: "active", degraded_disks: 1, sync_action: "recover" })], createdAt: at(3) });
+		await seedCheck({ raid: [raidArray("/dev/md0")], createdAt: at(16) });
+
+		await repo.rollUp(at(0), at(30));
+
+		const [first, second] = await findRaid();
+		expect(first).toEqual([{ device: "/dev/md0", states: ["active", "clean"], syncActions: ["idle", "recover"], maxDegradedDisks: 1 }]);
+		expect(second).toEqual([{ device: "/dev/md0", states: ["clean"], syncActions: ["idle"], maxDegradedDisks: 0 }]);
+	});
+
+	it("keeps arrays apart by device", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ raid: [raidArray("/dev/md1", { state: "inactive" }), raidArray("/dev/md0")], createdAt: at(1) });
+		await seedCheck({ raid: [raidArray("/dev/md0"), raidArray("/dev/md1", { state: "inactive" })], createdAt: at(2) });
+
+		await repo.rollUp(at(0), at(15));
+
+		const [arrays] = await findRaid();
+		expect(arrays?.map((array) => [array.device, array.states])).toEqual([
+			["/dev/md0", ["clean"]],
+			["/dev/md1", ["inactive"]],
+		]);
+	});
+
+	it("leaves null sync actions and degraded counts out, as for a level without redundancy", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ raid: [raidArray("/dev/md2", { level: "raid0", degraded_disks: null, sync_action: null })], createdAt: at(1) });
+
+		await repo.rollUp(at(0), at(15));
+
+		const [arrays] = await findRaid();
+		expect(arrays).toEqual([{ device: "/dev/md2", states: ["clean"], syncActions: [], maxDegradedDisks: null }]);
+	});
+
+	it("writes no raid list for a host that reports no arrays", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ ...reading(0.2, 0.4), raid: [], createdAt: at(1) });
+
+		await repo.rollUp(at(0), at(15));
+
+		const [row] = await findRows();
+		expect(row?.hardware?.cpuUsage.count).toBe(1);
+		expect(row?.hardware?.raid).toBeUndefined();
+	});
+
+	it("needs no intervals, and sits beside the other parts across re-rolls", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], net: [iface("eth0")], raid: [raidArray("/dev/md0")], createdAt: at(1) });
+
+		await repo.rollUp(at(0), at(15));
+		const [withoutIntervals] = await findRows();
+		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), at(15), INTERVALS);
+		const [row] = await findRows();
+
+		expect(withoutIntervals?.hardware?.raid).toHaveLength(1);
+		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
+		expect(row?.hardware?.disks).toHaveLength(1);
+		expect(row?.hardware?.interfaces).toHaveLength(1);
+		expect(row?.hardware?.raid).toHaveLength(1);
 	});
 });

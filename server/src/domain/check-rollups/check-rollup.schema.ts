@@ -49,6 +49,13 @@ export const checkRollupHardwareInterfaceSchema = z.object({
 	fifoOut: checkRollupChangeSecondsSchema,
 });
 
+export const checkRollupHardwareRaidSchema = z.object({
+	device: z.string(),
+	states: z.array(z.string()),
+	syncActions: z.array(z.string()),
+	maxDegradedDisks: z.number().nullable(),
+});
+
 export const checkRollupHardwareSchema = z.object({
 	cpuUsage: checkRollupSumCountSchema,
 	cpuCurrentFrequency: checkRollupSumCountSchema,
@@ -58,6 +65,7 @@ export const checkRollupHardwareSchema = z.object({
 	temperature: z.array(checkRollupSumCountSchema),
 	disks: z.array(checkRollupHardwareDiskSchema).optional(),
 	interfaces: z.array(checkRollupHardwareInterfaceSchema).optional(),
+	raid: z.array(checkRollupHardwareRaidSchema).optional(),
 });
 
 export const checkRollupSchema = z.object({

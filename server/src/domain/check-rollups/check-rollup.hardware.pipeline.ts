@@ -184,6 +184,36 @@ export const buildHardwareDisksRollupStages = (from: Date, to: Date, intervals: 
 export const buildHardwareInterfacesRollupStages = (from: Date, to: Date, intervals: HardwareMonitorInterval[]): PipelineStage[] =>
 	buildHardwareListRollupStages(from, to, intervals, INTERFACE_ROLLUP);
 
+const withoutNull = (field: string) => ({ $setDifference: [field, [null]] });
+
+export const buildHardwareRaidRollupStages = (from: Date, to: Date): PipelineStage[] => [
+	{ $match: { createdAt: { $gte: from, $lt: to }, "metadata.type": "hardware", ...EXCLUDE_DEGRADED_EGRESS_MATCH } },
+	{ $unwind: "$raid" },
+	{
+		$group: {
+			_id: { monitorId: "$metadata.monitorId", bucketStart, device: "$raid.device" },
+			states: { $addToSet: "$raid.state" },
+			syncActions: { $addToSet: "$raid.sync_action" },
+			maxDegradedDisks: { $max: "$raid.degraded_disks" },
+		},
+	},
+	{ $sort: { "_id.device": 1 } },
+	{
+		$group: {
+			_id: { monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart" },
+			raid: {
+				$push: {
+					device: "$_id.device",
+					states: withoutNull("$states"),
+					syncActions: withoutNull("$syncActions"),
+					maxDegradedDisks: "$maxDegradedDisks",
+				},
+			},
+		},
+	},
+	{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { raid: "$raid" } } },
+];
+
 export const buildHardwareRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
 	$merge: {
 		into: collectionName,

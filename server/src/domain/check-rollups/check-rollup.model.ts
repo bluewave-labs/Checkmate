@@ -6,6 +6,7 @@ import type {
 	CheckRollupHardware,
 	CheckRollupHardwareDisk,
 	CheckRollupHardwareInterface,
+	CheckRollupHardwareRaid,
 	CheckRollupSumCount,
 	CheckRollupUptime,
 } from "@/domain/check-rollups/check-rollup.type.js";
@@ -83,6 +84,16 @@ const hardwareInterfaceSchema = new Schema<CheckRollupHardwareInterface>(
 	{ _id: false }
 );
 
+const hardwareRaidSchema = new Schema<CheckRollupHardwareRaid>(
+	{
+		device: { type: String, required: true },
+		states: { type: [String], default: [] },
+		syncActions: { type: [String], default: [] },
+		maxDegradedDisks: { type: Number, default: null },
+	},
+	{ _id: false }
+);
+
 const hardwareSchema = new Schema<CheckRollupHardware>(
 	{
 		cpuUsage: { type: sumCountSchema, required: true },
@@ -93,6 +104,7 @@ const hardwareSchema = new Schema<CheckRollupHardware>(
 		temperature: { type: [sumCountSchema], default: [] },
 		disks: { type: [hardwareDiskSchema], default: undefined },
 		interfaces: { type: [hardwareInterfaceSchema], default: undefined },
+		raid: { type: [hardwareRaidSchema], default: undefined },
 	},
 	{ _id: false }
 );

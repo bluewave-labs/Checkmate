@@ -11,6 +11,7 @@ import {
 	buildHardwareDisksRollupStages,
 	buildHardwareInterfacesRollupStages,
 	buildHardwareLevelsRollupStages,
+	buildHardwareRaidRollupStages,
 	buildHardwareRollupMergeStage,
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
@@ -36,6 +37,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		const collectionName = CheckRollupModel.collection.collectionName;
 		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildHardwareLevelsRollupStages(from, to), buildHardwareRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildHardwareRaidRollupStages(from, to), buildHardwareRollupMergeStage(collectionName)]);
 		if (hardwareIntervals.length === 0) {
 			return;
 		}
