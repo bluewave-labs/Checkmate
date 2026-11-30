@@ -241,6 +241,11 @@ export class CheckService implements ICheckService {
 			return;
 		}
 		const expireAfterSeconds = checkTTLDays === CHECK_TTL_SENTINEL ? null : checkTTLDays * SECONDS_PER_DAY;
+		await this.applyChecksRetention(expireAfterSeconds);
+		await this.applyRollupsRetention(expireAfterSeconds);
+	};
+
+	private applyChecksRetention = async (expireAfterSeconds: number | null): Promise<void> => {
 		try {
 			const ttlApplied = await this.checksRepository.setExpireAfterSeconds(expireAfterSeconds);
 			if (ttlApplied || expireAfterSeconds === null) return;
@@ -250,6 +255,15 @@ export class CheckService implements ICheckService {
 				{ err: error },
 				"Check retention not applied. If the database user lacks the collMod privilege, grant it or upgrade to MongoDB 7.0 or later"
 			);
+		}
+	};
+
+	private applyRollupsRetention = async (expireAfterSeconds: number | null): Promise<void> => {
+		if (expireAfterSeconds === null) return;
+		try {
+			await this.checkRollupsRepository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
+		} catch (error: unknown) {
+			this.logger.error({ err: error }, "Check rollup retention not applied");
 		}
 	};
 }

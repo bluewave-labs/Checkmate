@@ -157,6 +157,11 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		return result.deletedCount ?? 0;
 	};
 
+	deleteOlderThan = async (cutoff: Date): Promise<number> => {
+		const result = await CheckRollupModel.deleteMany({ bucketStart: { $lt: cutoff } });
+		return result.deletedCount ?? 0;
+	};
+
 	private toUptimeChecksResult = (monitorType: UptimeDetailsSupportedType, buckets: UptimeRollupBucket[]): UptimeChecksResult => {
 		const counted = buckets.filter((bucket) => bucket.totalChecks > 0);
 		const totalChecks = counted.reduce((sum, bucket) => sum + bucket.totalChecks, 0);

@@ -241,4 +241,23 @@ describe("MongoCheckRollupsRepository deletes", () => {
 		expect(await findRows()).toHaveLength(2);
 		expect(await findRows(OTHER_MONITOR_ID)).toHaveLength(0);
 	});
+
+	it("deletes rows that start before the cutoff, for every monitor", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedTwoMonitors(repo);
+
+		const deleted = await repo.deleteOlderThan(at(15));
+
+		expect(deleted).toBe(2);
+		expect((await findRows()).map((row) => row.bucketStart.toISOString())).toEqual(["2026-03-10T10:15:00.000Z"]);
+		expect(await findRows(OTHER_MONITOR_ID)).toHaveLength(0);
+	});
+
+	it("deletes nothing when no row is older than the cutoff", async () => {
+		const repo = new MongoCheckRollupsRepository();
+		await seedTwoMonitors(repo);
+
+		await expect(repo.deleteOlderThan(at(0))).resolves.toBe(0);
+		expect(await CheckRollupModel.countDocuments()).toBe(3);
+	});
 });
