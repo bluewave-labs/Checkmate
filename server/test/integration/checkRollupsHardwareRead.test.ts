@@ -38,11 +38,35 @@ const BUCKET_MS = 15 * MINUTE_MS;
 const INTERVAL_MS = MINUTE_MS;
 const INTERVALS = [{ monitorId: MONITOR_ID.toString(), intervalMs: INTERVAL_MS }];
 
-const reading = (cpuUsage: number | null, memoryUsage: number, temperature: (number | null)[] | null = [40, 50]) => ({
+const raidArray = (state: string, degradedDisks: number | null, syncAction: string | null) => ({
+	device: "/dev/md0",
+	level: "raid1",
+	state,
+	raid_disks: 2,
+	degraded_disks: degradedDisks,
+	sync_action: syncAction,
+	sync_progress: null,
+	members: [{ device: "/dev/sda1", state: "in_sync" }],
+});
+
+const reading = (
+	cpuUsage: number | null,
+	memoryUsage: number,
+	temperature: (number | null)[] | null = [40, 50],
+	counter = 0,
+	raid = raidArray("clean", 0, "idle")
+) => ({
 	cpu: { physical_core: 4, logical_core: 8, frequency: 4800, current_frequency: 3000, temperature, usage_percent: cpuUsage },
 	memory: { total_bytes: 1000, available_bytes: 600, used_bytes: 400, usage_percent: memoryUsage },
-	disk: [{ device: "/dev/sda1", mountpoint: "/", usage_percent: 0.3, read_bytes: 0 }],
-	net: [{ name: "eth0", bytes_sent: 0 }],
+	disk: [
+		{ device: "/dev/sda1", mountpoint: "/", usage_percent: memoryUsage, used_inodes: 10, read_bytes: counter, write_time: counter / 2 },
+		{ device: "/dev/sdb1", mountpoint: "/data", usage_percent: 0.5, read_bytes: null, write_time: null },
+	],
+	net: [
+		{ name: "eth0", bytes_sent: counter, packets_recv: counter / 10, err_in: counter / 100 },
+		{ name: "lo", bytes_sent: 0, packets_recv: 0, err_in: 0 },
+	],
+	raid: [raid],
 });
 
 const seedCheck = (ageMs: number, overrides: Record<string, unknown> = {}, monitorId = MONITOR_ID) =>
@@ -72,16 +96,18 @@ const rounded = (value: unknown): unknown => {
 };
 
 const seedHistory = async () => {
-	await seedCheck(20 * DAY_MS, reading(0.2, 0.3));
-	await seedCheck(20 * DAY_MS - MINUTE_MS, reading(0.4, 0.5, [60, 70, 80]));
+	await seedCheck(20 * DAY_MS, reading(0.2, 0.3, [40, 50], 1000));
+	await seedCheck(20 * DAY_MS - MINUTE_MS, reading(0.4, 0.5, [60, 70, 80], 7000, raidArray("active", 1, "recover")));
 	await seedCheck(10 * DAY_MS, { ...reading(0.9, 0.9), egressStatus: "degraded" });
-	await seedCheck(3 * DAY_MS, reading(null, 0.4, null));
+	await seedCheck(3 * DAY_MS, reading(null, 0.4, null, 500000));
 	await seedCheck(3 * DAY_MS - MINUTE_MS, { status: false, statusCode: 5000 });
-	await seedCheck(5 * HOUR_MS, reading(0.6, 0.2, [20, null]));
-	await seedCheck(5 * HOUR_MS - MINUTE_MS, reading(0.8, 0.6));
-	await seedCheck(30 * MINUTE_MS, reading(0.1, 0.7));
+	await seedCheck(3 * DAY_MS - 2 * MINUTE_MS, reading(0.5, 0.4, null, 1200, raidArray("clean", null, null)));
+	await seedCheck(5 * HOUR_MS, reading(0.6, 0.2, [20, null], 3000));
+	await seedCheck(5 * HOUR_MS - MINUTE_MS, reading(0.8, 0.6, [40, 50], 9000));
+	await seedCheck(30 * MINUTE_MS, reading(0.1, 0.7, [40, 50], 10000));
+	await seedCheck(29 * MINUTE_MS, reading(0.1, 0.7, [40, 50], 16000, raidArray("active", 1, "resync")));
 	await seedCheck(20 * MINUTE_MS, { status: false, statusCode: 5000 });
-	await seedCheck(MINUTE_MS, reading(0.3, 0.1));
+	await seedCheck(MINUTE_MS, reading(0.3, 0.1, [40, 50], 20000));
 	await seedCheck(3 * DAY_MS, reading(1, 1), OTHER_MONITOR_ID);
 };
 
@@ -94,6 +120,9 @@ describe("MongoCheckRollupsRepository.findHardwareMetrics", () => {
 		const [fromRollups, fromRaw] = await Promise.all([readRollups(dateRange), readRaw(dateRange)]);
 
 		expect(fromRaw.buckets.length).toBeGreaterThan(1);
+		expect(fromRaw.disks[0]?.buckets.some((bucket) => bucket.readBytesPerSecond !== null)).toBe(true);
+		expect(fromRaw.interfaces[0]?.buckets.some((bucket) => bucket.bytesSentPerSecond !== null)).toBe(true);
+		expect(fromRaw.raid[0]?.buckets.length).toBeGreaterThan(0);
 		expect(rounded(fromRollups)).toEqual(rounded(fromRaw));
 	});
 
@@ -111,6 +140,49 @@ describe("MongoCheckRollupsRepository.findHardwareMetrics", () => {
 		expect(result.buckets[0]?.cpu.usage).toBeCloseTo(0.3);
 		expect(result.buckets[0]?.cpu.temperature).toEqual([40, 50]);
 		expect(result.buckets[0]?.memory.usage).toBeCloseTo(0.4);
+	});
+
+	it("reads disks, interfaces and RAID from rollup rows, not from raw checks", async () => {
+		const { rollUpEverything, readRollups } = setup();
+		await seedCheck(3 * DAY_MS, reading(0.2, 0.3, [40, 50], 1000));
+		await seedCheck(3 * DAY_MS - MINUTE_MS, reading(0.4, 0.5, [40, 50], 7000, raidArray("active", 1, "recover")));
+		await rollUpEverything();
+		await CheckModel.deleteMany({});
+
+		const result = await readRollups("week");
+
+		expect(result.disks.map((disk) => [disk.device, disk.latest])).toEqual([
+			["/dev/sda1", null],
+			["/dev/sdb1", null],
+		]);
+		expect(result.disks[0]?.buckets[0]).toMatchObject({
+			usage: 0.4,
+			readBytesPerSecond: expect.closeTo(100, 1),
+			writeQueueDepth: expect.closeTo(0.05, 3),
+		});
+		expect(result.disks[1]?.buckets[0]).toMatchObject({ usage: 0.5, readBytesPerSecond: null });
+		expect(result.interfaces.map((entry) => entry.name)).toEqual(["eth0", "lo"]);
+		expect(result.interfaces[0]?.buckets[0]).toMatchObject({
+			bytesSentPerSecond: expect.closeTo(100, 1),
+			packetsRecvPerSecond: expect.closeTo(10, 1),
+			errIn: 60,
+		});
+		expect(result.raid[0]?.buckets[0]).toMatchObject({ states: ["active", "clean"], syncActions: ["idle", "recover"], maxDegradedDisks: 1 });
+	});
+
+	it("counts a counter pair across the start of the raw tail once", async () => {
+		const { rollUpEverything, readRollups, readRaw } = setup();
+		const sinceRawTailStart = Date.now() - (Math.floor(Date.now() / BUCKET_MS) * BUCKET_MS - 2 * HOUR_MS);
+		await seedCheck(sinceRawTailStart + 2 * MINUTE_MS, reading(0.2, 0.3, [40, 50], 0));
+		await seedCheck(sinceRawTailStart + MINUTE_MS, reading(0.2, 0.3, [40, 50], 600));
+		await seedCheck(sinceRawTailStart - MINUTE_MS + 1000, reading(0.2, 0.3, [40, 50], 1800));
+		await seedCheck(sinceRawTailStart - 2 * MINUTE_MS + 1000, reading(0.2, 0.3, [40, 50], 2400));
+		await rollUpEverything();
+
+		const [fromRollups, fromRaw] = await Promise.all([readRollups("week"), readRaw("week")]);
+
+		expect(rounded(fromRollups.interfaces)).toEqual(rounded(fromRaw.interfaces));
+		expect(rounded(fromRollups.disks)).toEqual(rounded(fromRaw.disks));
 	});
 
 	it("reads the last two hours from raw checks, including checks that are not rolled up yet", async () => {
