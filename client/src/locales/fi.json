@@ -214,7 +214,9 @@
 				"month": "Näytetään tilastot viimeisiltä 30 päivältä.",
 				"year": "Näytetään tilastot viimeisiltä 365 päivältä.",
 				"all": "Näytetään tilastot koko ajalta."
-			}
+			},
+			"rangeExceedsRetention": "Tarkistushistorian säilytysaika on {{days}} vrk. Pidennä säilytysaikaa nähdäksesi enemmän tietoja.",
+			"retentionSettingsLink": "Avaa säilytysasetukset"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Palvelimeen ei saada yhteyttä",
@@ -1990,7 +1992,6 @@
 		"statusPages": {
 			"deleteSuccess": "Tilasivu poistettu onnistuneesti",
 			"rangeSelectorAria": "Historian aikaväli",
-			"rangeExceedsRetention": "Tarkistushistorian säilytysaika on {{days}} vrk. Pidennä säilytysaikaa nähdäksesi enemmän tietoja.",
 			"range": {
 				"latest": "Viimeisin",
 				"30d": "30 päivää",

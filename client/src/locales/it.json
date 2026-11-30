@@ -226,7 +226,9 @@
 				"month": "Mostra le statistiche degli ultimi 30 giorni.",
 				"year": "Mostra le statistiche degli ultimi 365 giorni.",
 				"all": "Mostra le statistiche dell’intero periodo."
-			}
+			},
+			"rangeExceedsRetention": "La conservazione della cronologia delle verifiche è impostata a {{days}} giorni. Aumenta la conservazione per avere più dati.",
+			"retentionSettingsLink": "Apri le impostazioni di conservazione"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Impossibile raggiungere il server",
@@ -1991,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pagina di stato eliminata correttamente",
 			"rangeSelectorAria": "Intervallo cronologia",
-			"rangeExceedsRetention": "La conservazione della cronologia delle verifiche è impostata a {{days}} giorni. Aumenta la conservazione per avere più dati.",
 			"range": {
 				"latest": "Recente",
 				"30d": "30 giorni",

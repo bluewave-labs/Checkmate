@@ -213,7 +213,9 @@
 				"month": "過去30日間の統計を表示しています。",
 				"year": "過去365日間の統計を表示しています。",
 				"all": "全期間の統計を表示しています。"
-			}
+			},
+			"rangeExceedsRetention": "チェック履歴の保持期間は{{days}}日に設定されています。より多くのデータを表示するには保持期間を延長してください。",
+			"retentionSettingsLink": "保持設定を開く"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "サーバーに接続できません",
@@ -1988,7 +1990,6 @@
 		"statusPages": {
 			"deleteSuccess": "ステータスページが正常に削除されました",
 			"rangeSelectorAria": "履歴の期間",
-			"rangeExceedsRetention": "チェック履歴の保持期間は{{days}}日に設定されています。より多くのデータを表示するには保持期間を延長してください。",
 			"range": {
 				"latest": "最新",
 				"30d": "30日",

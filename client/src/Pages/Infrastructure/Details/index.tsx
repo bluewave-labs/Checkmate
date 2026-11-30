@@ -1,6 +1,6 @@
 import { BasePage, Tab, TabIcon, Tabs } from "@/Components/design-elements";
 import { HardDrive, Layers, LayoutDashboard, Network } from "lucide-react";
-import { HeaderTimeRange } from "@/Components/common";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 import { MonitorStatBoxes, HeaderMonitorControls } from "@/Components/monitors";
 import { TabOverview } from "@/Pages/Infrastructure/Details/Components/TabOverview";
 import { TabDisks } from "@/Pages/Infrastructure/Details/Components/TabDisks";
@@ -66,6 +66,7 @@ const InfrastructureDetails = () => {
 				setDateRange={setDateRange}
 				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 			<Tabs
 				value={selectedTab}
 				variant="scrollable"

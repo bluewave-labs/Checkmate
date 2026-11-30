@@ -1,5 +1,5 @@
 import { BasePage, Icon } from "@/Components/design-elements";
-import { HeaderTimeRange } from "@/Components/common";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 import Stack from "@mui/material/Stack";
 import {
 	HistogramStatus,
@@ -223,6 +223,7 @@ const UptimeDetailsPage = () => {
 				setDateRange={setDateRange}
 				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 
 			<Stack
 				direction={{ xs: "column", md: "row" }}

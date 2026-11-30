@@ -214,7 +214,9 @@
 				"month": "Statistiques des 30 derniers jours.",
 				"year": "Statistiques des 365 derniers jours.",
 				"all": "Statistiques sur toute la période."
-			}
+			},
+			"rangeExceedsRetention": "La conservation de l'historique des vérifications est fixée à {{days}} jours. Augmentez la durée de conservation pour obtenir plus de données.",
+			"retentionSettingsLink": "Ouvrir les paramètres de rétention"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Impossible de joindre le serveur",
@@ -1991,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "Page de statut supprimée avec succès",
 			"rangeSelectorAria": "Période de l'historique",
-			"rangeExceedsRetention": "La conservation de l'historique des vérifications est fixée à {{days}} jours. Augmentez la durée de conservation pour obtenir plus de données.",
 			"range": {
 				"latest": "Récent",
 				"30d": "30 jours",

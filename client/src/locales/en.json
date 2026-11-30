@@ -226,7 +226,9 @@
 				"month": "Showing statistics for past 30 days.",
 				"year": "Showing statistics for past 365 days.",
 				"all": "Showing statistics for all time."
-			}
+			},
+			"rangeExceedsRetention": "Check history retention is set to {{days}} days. Increase retention for more data.",
+			"retentionSettingsLink": "Open retention settings"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Unable to reach server",
@@ -2058,7 +2060,6 @@
 		"statusPages": {
 			"deleteSuccess": "Status page deleted successfully",
 			"rangeSelectorAria": "History range",
-			"rangeExceedsRetention": "Check history retention is set to {{days}} days. Increase retention for more data.",
 			"range": {
 				"latest": "Latest",
 				"30d": "30 days",

@@ -214,7 +214,9 @@
 				"month": "Mostrando estadísticas de los últimos 30 días.",
 				"year": "Mostrando estadísticas de los últimos 365 días.",
 				"all": "Mostrando estadísticas de todo el periodo."
-			}
+			},
+			"rangeExceedsRetention": "La retención del historial de verificaciones está configurada en {{days}} días. Aumenta la retención para obtener más datos.",
+			"retentionSettingsLink": "Abrir la configuración de retención"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No se puede conectar al servidor",
@@ -1991,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "Página de estado eliminada exitosamente",
 			"rangeSelectorAria": "Rango del historial",
-			"rangeExceedsRetention": "La retención del historial de verificaciones está configurada en {{days}} días. Aumenta la retención para obtener más datos.",
 			"range": {
 				"latest": "Reciente",
 				"30d": "30 días",

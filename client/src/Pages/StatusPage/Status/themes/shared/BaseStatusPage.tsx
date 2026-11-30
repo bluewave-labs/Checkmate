@@ -221,7 +221,9 @@ export const BaseStatusPage = ({
 									color={theme.palette.warning.main}
 								/>
 								<Typography>
-									{t("pages.statusPages.rangeExceedsRetention", { days: checkTTLDays })}
+									{t("components.headerTimeRange.rangeExceedsRetention", {
+										days: checkTTLDays,
+									})}
 								</Typography>
 							</Stack>
 						)}

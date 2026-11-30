@@ -214,7 +214,9 @@
 				"month": "Statistiken der letzten 30 Tage.",
 				"year": "Statistiken der letzten 365 Tage.",
 				"all": "Statistiken über den gesamten Zeitraum."
-			}
+			},
+			"rangeExceedsRetention": "Die Aufbewahrung des Check-Verlaufs ist auf {{days}} Tage eingestellt. Erhöhen Sie die Aufbewahrungsdauer für mehr Daten.",
+			"retentionSettingsLink": "Aufbewahrungseinstellungen öffnen"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Server nicht erreichbar",
@@ -1990,7 +1992,6 @@
 		"statusPages": {
 			"deleteSuccess": "Statusseite erfolgreich gelöscht",
 			"rangeSelectorAria": "Verlaufszeitraum",
-			"rangeExceedsRetention": "Die Aufbewahrung des Check-Verlaufs ist auf {{days}} Tage eingestellt. Erhöhen Sie die Aufbewahrungsdauer für mehr Daten.",
 			"range": {
 				"latest": "Aktuell",
 				"30d": "30 Tage",
