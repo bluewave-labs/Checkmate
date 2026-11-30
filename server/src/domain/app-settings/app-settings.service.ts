@@ -10,6 +10,7 @@ import {
 import { AppError, internalError } from "@/utils/AppError.js";
 import { ValidatedEnv } from "@/config/envValidation.js";
 import type { StringValue } from "ms";
+import { MS_PER_MINUTE } from "@/utils/time.js";
 const SERVICE_NAME = "SettingsService";
 
 export type EnvConfig = {
@@ -42,7 +43,7 @@ export interface ISettingsService {
 	updateDbSettings(newSettings: SettingsUpdate): Promise<Settings>;
 }
 
-const DB_SETTINGS_CACHE_TTL_MS = 60_000;
+const DB_SETTINGS_CACHE_TTL_MS = MS_PER_MINUTE;
 
 type CachedSettings = {
 	value: Promise<Settings>;

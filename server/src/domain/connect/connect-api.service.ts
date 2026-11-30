@@ -14,10 +14,11 @@ import type { ConnectEnrollment } from "@/domain/connect/connect.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import { createHash } from "node:crypto";
 import { pipeline as pipeStreams } from "node:stream/promises";
+import { MS_PER_MINUTE } from "@/utils/time.js";
 
 const SERVICE_NAME = "ConnectApiService";
 const TIMEOUT_MS = 15_000;
-const TRANSFER_STALL_MS = 5 * 60 * 1000;
+const TRANSFER_STALL_MS = 5 * MS_PER_MINUTE;
 const MAX_BACKUP_BYTES = 50 * 1024 ** 3;
 const BLOB_HOST_SUFFIX = ".blob.vercel-storage.com";
 const BLOB_API_HOST = "vercel.com";

@@ -13,12 +13,13 @@ import {
 	type ConnectDump,
 } from "@/domain/connect/connect-backup.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
+import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "ConnectBackupTools";
 const TOOL_CHECK_TIMEOUT_MS = 10_000;
 const STDERR_TAIL_CHARS = 2_000;
 const WORK_DIR_PREFIX = "checkmate-connect-";
-const STALE_WORK_DIR_MS = 24 * 60 * 60 * 1000;
+const STALE_WORK_DIR_MS = MS_PER_DAY;
 const RESTORED_NOTHING = /(^|\s)0 document\(s\) restored successfully/;
 
 export interface IConnectBackupTools {

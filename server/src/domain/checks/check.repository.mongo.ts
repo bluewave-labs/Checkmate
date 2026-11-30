@@ -53,6 +53,7 @@ import {
 	getDockerUpChecks,
 } from "@/domain/checks/check.docker.aggregation.js";
 import { PendingCheck } from "@/domain/jobs/job.type.js";
+import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "ChecksRepository";
 const MONGO_UNAUTHORIZED = 13;
@@ -500,7 +501,7 @@ class MongoChecksRepository implements IChecksRepository {
 
 		let totalDeleted = 0;
 		let batchStart = new Date(oldest.createdAt);
-		const batchMs = batchDays * 24 * 60 * 60 * 1000;
+		const batchMs = batchDays * MS_PER_DAY;
 
 		// Delete in 30 day chunks until we reach the cutoff
 		while (batchStart < cutoffDate) {

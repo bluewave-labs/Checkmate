@@ -9,15 +9,16 @@ import { WORKER_STALE_MS } from "@/domain/queue-workers/queue-worker.model.js";
 import { QueueMode } from "@/domain/app-settings/app-settings.type.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.js";
+import { MS_PER_MINUTE, MS_PER_HOUR, MS_PER_DAY } from "@/utils/time.js";
 
 export const POLL_MS = 250; // base poll interval while a loop is actively claiming work
 const SERVICE_NAME = "JobScheduler";
 const HEARTBEAT_MS = WORKER_STALE_MS / 3; // Worker can miss two beats without being considered stale
-const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
-const TELEMETRY_INTERVAL_MS = 24 * 60 * 60 * 1000;
-const TELEMETRY_FIRST_RUN_JITTER_MS = 60 * 60 * 1000;
-const CONNECT_HEARTBEAT_INTERVAL_MS = 60 * 1000;
-const ROLLUP_INTERVAL_MS = ROLLUP_BUCKET_MINUTES * 60 * 1000;
+const CLEANUP_INTERVAL_MS = MS_PER_DAY;
+const TELEMETRY_INTERVAL_MS = MS_PER_DAY;
+const TELEMETRY_FIRST_RUN_JITTER_MS = MS_PER_HOUR;
+const CONNECT_HEARTBEAT_INTERVAL_MS = MS_PER_MINUTE;
+const ROLLUP_INTERVAL_MS = ROLLUP_BUCKET_MINUTES * MS_PER_MINUTE;
 
 export class JobScheduler implements IJobScheduler {
 	static SERVICE_NAME = SERVICE_NAME;

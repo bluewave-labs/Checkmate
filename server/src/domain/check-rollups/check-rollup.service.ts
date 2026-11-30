@@ -11,10 +11,9 @@ import {
 	floorToRollupBucket,
 	type HardwareMonitorInterval,
 } from "@/domain/check-rollups/check-rollup.type.js";
+import { MS_PER_HOUR, MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "CheckRollupService";
-const MS_PER_HOUR = 60 * 60 * 1000;
-const MS_PER_DAY = 24 * MS_PER_HOUR;
 const CHUNK_MS = ROLLUP_CHUNK_HOURS * MS_PER_HOUR;
 const REROLL_MS = ROLLUP_REROLL_HOURS * MS_PER_HOUR; // Roll ups overlap by 2h to account for late checks
 const RETENTION_MARGIN_MS = ROLLUP_RETENTION_MARGIN_HOURS * MS_PER_HOUR;

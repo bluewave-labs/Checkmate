@@ -29,10 +29,10 @@ import type { IQueueWorkersRepository } from "@/domain/queue-workers/queue-worke
 import type { IJobScheduler } from "@/worker/worker.interface.js";
 import { WORKER_STALE_MS } from "@/domain/queue-workers/queue-worker.model.js";
 import { recoveryKeyId } from "@/domain/connect/connect.backup-format.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
 
 const SERVICE_NAME = "ConnectService";
 const RECOVERY_KEY_BYTES = 32;
-const HOUR_MS = 60 * 60 * 1000;
 
 export const isConnectHostAllowed = (url: string, allowedHosts: readonly string[]): boolean => {
 	try {
@@ -159,7 +159,7 @@ export class ConnectService implements IConnectService {
 				await this.scheduler.deleteRecurringGlobalJob("connect-backup");
 				return;
 			}
-			await this.scheduler.addRecurringGlobalJob("connect-backup", schedule.intervalHours * HOUR_MS);
+			await this.scheduler.addRecurringGlobalJob("connect-backup", schedule.intervalHours * MS_PER_HOUR);
 		} catch (error: unknown) {
 			this.logger.error({ err: error }, "Connect could not restore its backup schedule");
 		}
@@ -348,7 +348,7 @@ export class ConnectService implements IConnectService {
 			await this.scheduler.deleteRecurringGlobalJob("connect-backup");
 			return status;
 		}
-		const intervalMs = schedule.intervalHours * HOUR_MS;
+		const intervalMs = schedule.intervalHours * MS_PER_HOUR;
 		const previous = state.schedule;
 		if (previous?.enabled && previous.intervalHours !== schedule.intervalHours) {
 			await this.scheduler.updateRecurringGlobalJob("connect-backup", intervalMs, Date.now() + intervalMs);
