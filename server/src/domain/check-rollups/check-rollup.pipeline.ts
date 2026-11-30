@@ -3,7 +3,7 @@ import { ONLY_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.js";
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
-type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
+export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
 
 const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
 

@@ -10,6 +10,7 @@ import {
 import {
 	buildHardwareDisksRollupStages,
 	buildHardwareInterfacesRollupStages,
+	buildHardwareLevelsReadStages,
 	buildHardwareLevelsRollupStages,
 	buildHardwareRaidRollupStages,
 	buildHardwareRollupMergeStage,
@@ -21,7 +22,29 @@ import {
 	type HardwareMonitorInterval,
 	type UptimeRollupBucket,
 } from "@/domain/check-rollups/check-rollup.type.js";
-import type { DailyCheckBucket, UptimeChecksResult } from "@/domain/checks/check.type.js";
+import {
+	buildHardwareDisksStages,
+	buildHardwareInterfacesStages,
+	buildHardwareRaidStages,
+	hardwareChecksFilter,
+	toHardwareBuckets,
+	toHardwareCheckCounts,
+	toHardwareDisks,
+	toHardwareInterfaces,
+	toHardwareLatest,
+	toHardwareRaid,
+	type HardwareDiskRow,
+	type HardwareInterfaceRow,
+	type HardwareLevelsFacet,
+	type HardwareRaidRow,
+} from "@/domain/checks/check.hardware.pipeline.js";
+import type { CheckDocument } from "@/domain/checks/check.model.js";
+import {
+	HARDWARE_COUNTER_MAX_GAP_INTERVALS,
+	type DailyCheckBucket,
+	type HardwareMetrics,
+	type UptimeChecksResult,
+} from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
@@ -69,6 +92,44 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 			})
 		);
 		return this.toUptimeChecksResult(monitorType, buckets);
+	};
+
+	findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics> => {
+		const now = new Date();
+		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
+		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
+		const dateFormat = getDateFormat(dateRange);
+		const window = { monitorId: monitorObjectId, from: new Date(from), to: now, dateFormat };
+		const maxGapMs = HARDWARE_COUNTER_MAX_GAP_INTERVALS * intervalMs;
+		const [facets, diskRows, interfaceRows, raidRows, latest] = await Promise.all([
+			CheckRollupModel.aggregate<HardwareLevelsFacet>(
+				buildHardwareLevelsReadStages({
+					monitorId: monitorObjectId,
+					from: new Date(from),
+					rawFrom: new Date(rawFrom),
+					now,
+					dateFormat,
+					checksCollectionName: CheckModel.collection.collectionName,
+				})
+			),
+			CheckModel.aggregate<HardwareDiskRow>(buildHardwareDisksStages({ ...window, maxGapMs })),
+			CheckModel.aggregate<HardwareInterfaceRow>(buildHardwareInterfacesStages({ ...window, maxGapMs })),
+			CheckModel.aggregate<HardwareRaidRow>(buildHardwareRaidStages(window)),
+			CheckModel.findOne({ ...hardwareChecksFilter(monitorObjectId), status: true })
+				.sort({ createdAt: -1 })
+				.lean<CheckDocument>(),
+		]);
+		const facet = facets[0];
+
+		return {
+			checks: toHardwareCheckCounts(facet),
+			latest: toHardwareLatest(latest),
+			buckets: toHardwareBuckets(facet),
+			disks: toHardwareDisks(diskRows, latest),
+			interfaces: toHardwareInterfaces(interfaceRows, latest),
+			raid: toHardwareRaid(raidRows, latest),
+		};
 	};
 
 	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]> => {

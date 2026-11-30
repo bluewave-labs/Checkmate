@@ -303,6 +303,13 @@ export class MonitorService implements IMonitorService {
 		};
 	};
 
+	private findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findHardwareMetrics(monitorId, dateRange, intervalMs);
+		}
+		return this.checksRepository.findHardwareMetrics(monitorId, dateRange, intervalMs);
+	};
+
 	getHardwareMetricsById = async ({
 		teamId,
 		monitorId,
@@ -327,7 +334,7 @@ export class MonitorService implements IMonitorService {
 		}
 
 		const [metrics, monitorStats] = await Promise.all([
-			this.checksRepository.findHardwareMetrics(monitor.id, dateRange, monitor.interval),
+			this.findHardwareMetrics(monitor.id, dateRange, monitor.interval),
 			this.monitorStatsRepository.findByMonitorId(monitor.id),
 		]);
 
