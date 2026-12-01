@@ -14,8 +14,15 @@ import { DateRange } from "@/types/query.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
 
 const SERVICE_NAME = "incidentService";
+
+export type IncidentHandlingResult = {
+	incident: Incident | null;
+	created: boolean;
+};
+
 export interface IIncidentService {
-	handleIncident(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<{ incident: Incident | null; created: boolean }>;
+	handleIncident(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null>;
+	handleIncidentWithOutcome(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<IncidentHandlingResult>;
 	resolveIncident(incidentId: string, userId: string, teamId: string, comment?: string, userEmail?: string): Promise<Incident>;
 	getIncidentsByTeam(
 		teamId: string,
@@ -54,11 +61,12 @@ export class IncidentService implements IIncidentService {
 		this.notificationMessageBuilder = notificationMessageBuilder;
 	}
 
-	handleIncident = async (
-		monitor: Monitor,
-		decision: MonitorActionDecision,
-		check: Check
-	): Promise<{ incident: Incident | null; created: boolean }> => {
+	handleIncident = async (monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null> => {
+		const { incident } = await this.handleIncidentWithOutcome(monitor, decision, check);
+		return incident;
+	};
+
+	handleIncidentWithOutcome = async (monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<IncidentHandlingResult> => {
 		const { transition } = decision;
 		if (transition === null) return { incident: null, created: false };
 

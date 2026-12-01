@@ -104,20 +104,20 @@ describe("IncidentService", () => {
 	// ── handleIncident ───────────────────────────────────────────────────────
 
 	describe("handleIncident", () => {
-		it("returns no incident action when neither create nor resolve is requested", async () => {
+		it("returns null when neither create nor resolve is requested", async () => {
 			const { service } = createService();
 			const result = await service.handleIncident(makeMonitor(), makeDecision(), makeCheck());
-			expect(result).toEqual({ incident: null, created: false });
+			expect(result).toBeNull();
 		});
 
-		it("reports no new incident on a down transition when one is already open", async () => {
+		it("returns the existing active incident on a down transition when one is already open", async () => {
 			const existing = makeIncident();
 			const { service, incidentsRepository } = createService();
 			(incidentsRepository.findActiveByMonitorId as jest.Mock).mockResolvedValue(existing);
 
 			const result = await service.handleIncident(makeMonitor(), makeDecision({ transition: "status_down" }), makeCheck({ statusCode: 500 }));
 
-			expect(result).toEqual({ incident: existing, created: false });
+			expect(result).toBe(existing);
 			expect(incidentsRepository.create).not.toHaveBeenCalled();
 		});
 
@@ -129,7 +129,7 @@ describe("IncidentService", () => {
 
 			const result = await service.handleIncident(makeMonitor(), makeDecision({ transition: "status_down" }), makeCheck({ statusCode: 500 }));
 
-			expect(result).toEqual({ incident: created, created: true });
+			expect(result).toBe(created);
 			expect(incidentsRepository.create).toHaveBeenCalledWith(
 				expect.objectContaining({
 					monitorId: "mon-1",
@@ -154,7 +154,7 @@ describe("IncidentService", () => {
 			const decision = makeDecision({ transition: "threshold_breach", thresholdBreaches });
 			const result = await service.handleIncident(monitor, decision, check);
 
-			expect(result).toEqual({ incident: created, created: true });
+			expect(result).toBe(created);
 			expect(notificationMessageBuilder.buildThresholdBreachMessage).toHaveBeenCalledWith(monitor, check, thresholdBreaches);
 			expect(incidentsRepository.create).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -173,7 +173,7 @@ describe("IncidentService", () => {
 
 			const result = await service.handleIncident(makeMonitor(), makeDecision({ transition: "status_up" }), makeCheck());
 
-			expect(result).toEqual({ incident: resolved, created: false });
+			expect(result).toBe(resolved);
 			expect(incidentsRepository.updateById).toHaveBeenCalledWith(
 				"inc-1",
 				"team-1",
@@ -190,7 +190,7 @@ describe("IncidentService", () => {
 
 			const result = await service.handleIncident(makeMonitor(), makeDecision({ transition: "threshold_resolved" }), makeCheck());
 
-			expect(result).toEqual({ incident: resolved, created: false });
+			expect(result).toBe(resolved);
 			expect(incidentsRepository.updateById).toHaveBeenCalledWith(
 				"inc-1",
 				"team-1",
@@ -204,7 +204,7 @@ describe("IncidentService", () => {
 
 			const result = await service.handleIncident(makeMonitor(), makeDecision({ transition: "status_up" }), makeCheck());
 
-			expect(result).toEqual({ incident: null, created: false });
+			expect(result).toBeNull();
 		});
 	});
 
