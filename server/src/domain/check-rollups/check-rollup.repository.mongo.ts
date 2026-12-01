@@ -55,9 +55,10 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 
 	rollUp = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
 		const collectionName = CheckRollupModel.collection.collectionName;
+		// Core rollup
 		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(collectionName)]);
+		// Rollup blocks
 		await this.rollUpHardware(from, to, hardwareIntervals);
-
 		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildDockerHostRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
 	};
