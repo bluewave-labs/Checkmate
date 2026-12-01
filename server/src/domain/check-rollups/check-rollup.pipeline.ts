@@ -4,7 +4,8 @@ import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
 export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
-export const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
+
+const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
 
 const isCounted = { $ne: ["$egressStatus", ONLY_DEGRADED_EGRESS_MATCH.egressStatus] };
 const isUp = { $and: [isCounted, { $eq: ["$status", true] }] };
@@ -42,7 +43,6 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 			_id: 0,
 			monitorId: "$_id.monitorId",
 			bucketStart: "$_id.bucketStart",
-			bucketMinutes: { $literal: ROLLUP_BUCKET_MINUTES },
 			teamId: 1,
 			type: 1,
 			totalChecks: 1,
@@ -70,13 +70,13 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 export const buildRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
 	$merge: {
 		into: collectionName,
-		on: ["monitorId", "bucketStart", "bucketMinutes"],
+		on: ["monitorId", "bucketStart"],
 		whenMatched: "merge",
 		whenNotMatched: "insert",
 	},
 });
 
-export const ROLLUP_SUM_FIELDS = [
+const ROLLUP_SUM_FIELDS = [
 	"totalChecks",
 	"upChecks",
 	"downChecks",

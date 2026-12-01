@@ -2,7 +2,7 @@ import { CheckModel } from "../../domain/checks/check.model.js";
 import { CheckRollupModel } from "../../domain/check-rollups/check-rollup.model.js";
 import { MonitorModel } from "../../domain/monitors/monitor.model.js";
 import MongoCheckRollupsRepository from "../../domain/check-rollups/check-rollup.repository.mongo.js";
-import { ROLLUP_BUCKET_MINUTES, ROLLUP_CHUNK_HOURS, floorToRollupBucket } from "../../domain/check-rollups/check-rollup.type.js";
+import { ROLLUP_CHUNK_HOURS, floorToRollupBucket } from "../../domain/check-rollups/check-rollup.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import { MS_PER_HOUR } from "@/utils/time.js";
 
@@ -13,7 +13,7 @@ export async function backfillHardwareRollups(logger: ILogger): Promise<void> {
 	const log = logger.child({ service: SERVICE_NAME });
 
 	try {
-		const rowWithoutBlock = await CheckRollupModel.exists({ type: "hardware", bucketMinutes: ROLLUP_BUCKET_MINUTES, hardware: { $exists: false } });
+		const rowWithoutBlock = await CheckRollupModel.exists({ type: "hardware", hardware: { $exists: false } });
 		if (!rowWithoutBlock) {
 			log.info("No hardware rollup rows without a hardware block, nothing to backfill");
 			return;

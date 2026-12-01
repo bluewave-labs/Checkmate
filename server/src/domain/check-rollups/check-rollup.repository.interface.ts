@@ -7,11 +7,8 @@ export interface ICheckRollupsRepository {
 	// write
 	rollUp(from: Date, to: Date, hardwareIntervals?: HardwareMonitorInterval[]): Promise<void>;
 	rollUpHardware(from: Date, to: Date, hardwareIntervals?: HardwareMonitorInterval[]): Promise<void>;
-	compactDay(dayStart: Date): Promise<void>;
 	// single fetch
 	findLatestBucketStart(): Promise<Date | null>;
-	findOldestBucketStart(): Promise<Date | null>;
-	findCompactedThrough(): Promise<Date | null>;
 	// collection fetch
 	findUptimeDateRange(monitorId: string, monitorType: UptimeDetailsSupportedType, dateRange: DateRange): Promise<UptimeChecksResult>;
 	findHardwareMetrics(monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics>;
