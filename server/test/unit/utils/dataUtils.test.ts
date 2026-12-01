@@ -46,11 +46,11 @@ describe("getDateFormat", () => {
 });
 
 describe("usesRollups", () => {
-	it.each(["recent", "hour"] as const)("is false for the %s range, which charts per-minute buckets", (range) => {
+	it.each(["recent", "hour", "day"] as const)("is false for the %s range, which charts buckets shorter than a day", (range) => {
 		expect(usesRollups(range)).toBe(false);
 	});
 
-	it.each(["day", "week", "month", "year", "all"] as const)("is true for the %s range", (range) => {
+	it.each(["week", "month", "year", "all"] as const)("is true for the %s range", (range) => {
 		expect(usesRollups(range)).toBe(true);
 	});
 });
