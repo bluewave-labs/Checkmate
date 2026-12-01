@@ -3,6 +3,20 @@ import { updateAppSettingsBodyValidation } from "../../../src/api/validation/set
 import { MAX_EGRESS_TARGETS } from "../../../src/domain/egress/egress.type.ts";
 
 describe("settingsValidation", () => {
+	describe("updateAppSettingsBodyValidation rollupTTL", () => {
+		it.each([1, 30, 365, 366])("accepts %s days", (rollupTTL) => {
+			expect(updateAppSettingsBodyValidation.parse({ rollupTTL }).rollupTTL).toBe(rollupTTL);
+		});
+
+		it.each([0, -1, 367, 30.5])("rejects %s", (rollupTTL) => {
+			expect(() => updateAppSettingsBodyValidation.parse({ rollupTTL })).toThrow();
+		});
+
+		it("is optional", () => {
+			expect(updateAppSettingsBodyValidation.parse({ checkTTL: 30 }).rollupTTL).toBeUndefined();
+		});
+	});
+
 	describe("updateAppSettingsBodyValidation egress fields", () => {
 		it("accepts a full set of valid egress settings", () => {
 			const parsed = updateAppSettingsBodyValidation.parse({
