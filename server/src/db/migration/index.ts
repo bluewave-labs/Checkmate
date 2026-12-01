@@ -12,7 +12,6 @@ import { slimRecentChecks } from "./0010_slimRecentChecks.js";
 import { backfillMonitorProxyMode } from "./0011_backfillMonitorProxyMode.js";
 import { migrateDockerMonitorUrls } from "./0012_migrateDockerMonitorUrls.js";
 import { backfillStatusPageTimezone } from "./0013_backfillStatusPageTimezone.js";
-import { backfillHardwareRollups } from "./0014_backfillHardwareRollups.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 
 type MigrationEntry = {
@@ -34,7 +33,6 @@ const migrations: MigrationEntry[] = [
 	{ name: "0011_backfillMonitorProxyMode", execute: backfillMonitorProxyMode },
 	{ name: "0012_migrateDockerMonitorUrls", execute: migrateDockerMonitorUrls },
 	{ name: "0013_backfillStatusPageTimezone", execute: backfillStatusPageTimezone },
-	{ name: "0014_backfillHardwareRollups", execute: backfillHardwareRollups },
 ];
 
 const runMigrations = async (logger: ILogger) => {
