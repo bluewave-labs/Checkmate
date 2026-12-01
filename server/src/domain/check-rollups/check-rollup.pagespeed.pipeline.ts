@@ -1,8 +1,7 @@
 import type { PipelineStage, Types } from "mongoose";
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { PageSpeedScores } from "@/domain/checks/check.type.js";
-import type { HardwareReadWindow } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
-import { buildCoreRollupStages, countOf, sumOf, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { buildCoreRollupStages, countOf, sumOf, type RollupReadWindow, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 
 export const buildPageSpeedRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): UnionWithStage[] => [
 	{
@@ -45,14 +44,7 @@ export const buildPageSpeedRollupMergeStage = (collectionName: string): Pipeline
 
 const averageOf = (sum: string, count: string) => ({ $cond: [{ $gt: [count, 0] }, { $divide: [sum, count] }, null] });
 
-export const buildPageSpeedReadStages = ({
-	monitorId,
-	from,
-	rawFrom,
-	now,
-	dateFormat,
-	checksCollectionName,
-}: HardwareReadWindow): PipelineStage[] => [
+export const buildPageSpeedReadStages = ({ monitorId, from, rawFrom, now, dateFormat, checksCollectionName }: RollupReadWindow): PipelineStage[] => [
 	{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
 	{ $unionWith: { coll: checksCollectionName, pipeline: buildCoreRollupStages(rawFrom, now, [monitorId]) } },
 	{ $unionWith: { coll: checksCollectionName, pipeline: buildPageSpeedRollupStages(rawFrom, now, [monitorId]) } },

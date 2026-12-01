@@ -3,6 +3,14 @@ import { ONLY_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
 export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
+export type RollupReadWindow = {
+	monitorId: Types.ObjectId;
+	from: Date;
+	rawFrom: Date;
+	now: Date;
+	dateFormat: string;
+	checksCollectionName: string;
+};
 
 const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
 
@@ -89,21 +97,7 @@ const ROLLUP_SUM_FIELDS = [
 	"downResponseTimeCount",
 ] as const;
 
-export const buildUptimeReadStages = ({
-	monitorId,
-	from,
-	rawFrom,
-	now,
-	dateFormat,
-	checksCollectionName,
-}: {
-	monitorId: Types.ObjectId;
-	from: Date;
-	rawFrom: Date;
-	now: Date;
-	dateFormat: string;
-	checksCollectionName: string;
-}): PipelineStage[] => [
+export const buildUptimeReadStages = ({ monitorId, from, rawFrom, now, dateFormat, checksCollectionName }: RollupReadWindow): PipelineStage[] => [
 	{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
 	{ $unionWith: { coll: checksCollectionName, pipeline: buildCoreRollupStages(rawFrom, now, [monitorId]) } },
 	{

@@ -3,7 +3,7 @@ import { DISK_COUNTERS, DISK_LEVELS, INTERFACE_COUNTERS, counterPairStages } fro
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
 import type { HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
-import { buildCoreRollupStages, countOf, sumOf, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { buildCoreRollupStages, countOf, sumOf, type RollupReadWindow, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import { MS_PER_SECOND } from "@/utils/time.js";
 
 const HARDWARE_LEVELS = {
@@ -78,15 +78,6 @@ const LEVEL_READ_FIELDS = {
 	memoryUsage: "memoryUsage",
 } as const;
 
-export type HardwareReadWindow = {
-	monitorId: Types.ObjectId;
-	from: Date;
-	rawFrom: Date;
-	now: Date;
-	dateFormat: string;
-	checksCollectionName: string;
-};
-
 export const buildHardwareLevelsReadStages = ({
 	monitorId,
 	from,
@@ -94,7 +85,7 @@ export const buildHardwareLevelsReadStages = ({
 	now,
 	dateFormat,
 	checksCollectionName,
-}: HardwareReadWindow): PipelineStage[] => {
+}: RollupReadWindow): PipelineStage[] => {
 	const bucket = { $dateToString: { format: dateFormat, date: "$bucketStart" } };
 	const readFields = Object.entries(LEVEL_READ_FIELDS);
 	return [
@@ -290,7 +281,7 @@ export const buildHardwareRaidRollupStages = (from: Date, to: Date, monitorIds?:
 ];
 
 const buildHardwareListReadStages = (
-	{ monitorId, from, rawFrom, now, dateFormat, checksCollectionName }: HardwareReadWindow,
+	{ monitorId, from, rawFrom, now, dateFormat, checksCollectionName }: RollupReadWindow,
 	intervalMs: number,
 	rollup: HardwareListRollup
 ): PipelineStage[] => {
@@ -334,10 +325,10 @@ const buildHardwareListReadStages = (
 	];
 };
 
-export const buildHardwareDisksReadStages = (window: HardwareReadWindow, intervalMs: number): PipelineStage[] =>
+export const buildHardwareDisksReadStages = (window: RollupReadWindow, intervalMs: number): PipelineStage[] =>
 	buildHardwareListReadStages(window, intervalMs, DISK_ROLLUP);
 
-export const buildHardwareInterfacesReadStages = (window: HardwareReadWindow, intervalMs: number): PipelineStage[] =>
+export const buildHardwareInterfacesReadStages = (window: RollupReadWindow, intervalMs: number): PipelineStage[] =>
 	buildHardwareListReadStages(window, intervalMs, INTERFACE_ROLLUP);
 
 const unionOf = (field: string) => ({ $reduce: { input: field, initialValue: [], in: { $setUnion: ["$$value", "$$this"] } } });
@@ -349,7 +340,7 @@ export const buildHardwareRaidReadStages = ({
 	now,
 	dateFormat,
 	checksCollectionName,
-}: HardwareReadWindow): PipelineStage[] => [
+}: RollupReadWindow): PipelineStage[] => [
 	{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
 	{ $unionWith: { coll: checksCollectionName, pipeline: buildHardwareRaidRollupStages(rawFrom, now, [monitorId]) } },
 	{ $unwind: "$hardware.raid" },
