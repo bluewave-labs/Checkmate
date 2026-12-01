@@ -227,7 +227,7 @@
 				"year": "Exibindo estatísticas dos últimos 365 dias.",
 				"all": "Exibindo estatísticas de todo o período."
 			},
-			"rangeExceedsRetention": "A retenção do histórico de verificações está definida como {{days}} dias. Aumente o período de retenção para exibir mais dados.",
+			"rangeExceedsRetention": "O histórico deste intervalo é mantido por {{days}} dias. Aumente a retenção de resumos para ter mais dados.",
 			"retentionSettingsLink": "Abrir configurações de retenção"
 		},
 		"offlineBanner": {
@@ -1727,12 +1727,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenção de verificações",
-					"description": "Defina por quanto tempo os dados de verificação são retidos antes de serem limpos automaticamente.",
+					"title": "Retenção de dados",
+					"description": "Defina por quanto tempo as verificações são mantidas antes de serem limpas automaticamente e por quanto tempo são mantidos os resumos diários usados nos gráficos de semana, mês, ano e todo o período.",
 					"option": {
 						"days": {
-							"label": "Período de retenção (dias)",
+							"label": "Retenção de verificações (dias)",
 							"unlimited": "Ilimitado"
+						},
+						"summaryDays": {
+							"label": "Retenção de resumos (dias)",
+							"validation": {
+								"belowChecks": "A retenção de resumos não pode ser menor que a retenção de verificações"
+							}
 						}
 					}
 				},

@@ -215,7 +215,7 @@
 				"year": "Statistiques des 365 derniers jours.",
 				"all": "Statistiques sur toute la période."
 			},
-			"rangeExceedsRetention": "La conservation de l'historique des vérifications est fixée à {{days}} jours. Augmentez la durée de conservation pour obtenir plus de données.",
+			"rangeExceedsRetention": "L'historique de cette période est conservé pendant {{days}} jours. Augmentez la rétention des résumés pour obtenir plus de données.",
 			"retentionSettingsLink": "Ouvrir les paramètres de rétention"
 		},
 		"offlineBanner": {
@@ -1659,12 +1659,18 @@
 					}
 				},
 				"retention": {
-					"title": "Rétention des vérifications",
-					"description": "Définissez la durée de conservation des données de vérification avant leur nettoyage automatique.",
+					"title": "Rétention des données",
+					"description": "Définissez la durée de conservation des vérifications avant leur nettoyage automatique, ainsi que celle des résumés quotidiens qui alimentent les graphiques semaine, mois, année et historique complet.",
 					"option": {
 						"days": {
-							"label": "Période de rétention (jours)",
+							"label": "Rétention des vérifications (jours)",
 							"unlimited": "Illimité"
+						},
+						"summaryDays": {
+							"label": "Rétention des résumés (jours)",
+							"validation": {
+								"belowChecks": "La rétention des résumés ne peut pas être plus courte que la rétention des vérifications"
+							}
 						}
 					}
 				},

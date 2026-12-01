@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { settingsSchema } from "@/Validation/settings";
+import { ROLLUP_TTL_DEFAULT_DAYS } from "@/Types/Check";
 import type { Settings } from "@/Types/Settings";
 import type { SettingsFormInput } from "@/Validation/settings";
 
@@ -41,6 +42,7 @@ export const useSettingsForm = ({ data = null }: UseSettingsFormOptions = {}) =>
 						: 80,
 			},
 			checkTTL: data?.checkTTL ?? 30,
+			rollupTTL: data?.rollupTTL ?? ROLLUP_TTL_DEFAULT_DAYS,
 			pagespeedApiKey: "",
 			systemEmailPassword: "",
 			globalProxyEnabled: data?.globalProxyEnabled ?? false,

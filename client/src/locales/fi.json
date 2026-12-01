@@ -215,7 +215,7 @@
 				"year": "Näytetään tilastot viimeisiltä 365 päivältä.",
 				"all": "Näytetään tilastot koko ajalta."
 			},
-			"rangeExceedsRetention": "Tarkistushistorian säilytysaika on {{days}} vrk. Pidennä säilytysaikaa nähdäksesi enemmän tietoja.",
+			"rangeExceedsRetention": "Tämän aikavälin historiaa säilytetään {{days}} päivää. Pidennä yhteenvetojen säilytysaikaa saadaksesi enemmän dataa.",
 			"retentionSettingsLink": "Avaa säilytysasetukset"
 		},
 		"offlineBanner": {
@@ -1658,12 +1658,18 @@
 					}
 				},
 				"retention": {
-					"title": "Tarkistusten säilytys",
-					"description": "Aseta kuinka kauan tarkistustietoja säilytetään ennen automaattista poistoa.",
+					"title": "Tietojen säilytys",
+					"description": "Määritä, kuinka kauan tarkistuksia säilytetään ennen automaattista siivousta ja kuinka kauan säilytetään päivittäisiä yhteenvetoja, joihin viikon, kuukauden, vuoden ja koko historian kaaviot perustuvat.",
 					"option": {
 						"days": {
-							"label": "Säilytysaika (päiviä)",
+							"label": "Tarkistusten säilytys (päivää)",
 							"unlimited": "Rajoittamaton"
+						},
+						"summaryDays": {
+							"label": "Yhteenvetojen säilytys (päivää)",
+							"validation": {
+								"belowChecks": "Yhteenvetojen säilytysaika ei voi olla lyhyempi kuin tarkistusten säilytysaika"
+							}
 						}
 					}
 				},

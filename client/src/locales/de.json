@@ -215,7 +215,7 @@
 				"year": "Statistiken der letzten 365 Tage.",
 				"all": "Statistiken über den gesamten Zeitraum."
 			},
-			"rangeExceedsRetention": "Die Aufbewahrung des Check-Verlaufs ist auf {{days}} Tage eingestellt. Erhöhen Sie die Aufbewahrungsdauer für mehr Daten.",
+			"rangeExceedsRetention": "Der Verlauf für diesen Zeitraum wird {{days}} Tage aufbewahrt. Erhöhen Sie die Aufbewahrung der Zusammenfassungen für mehr Daten.",
 			"retentionSettingsLink": "Aufbewahrungseinstellungen öffnen"
 		},
 		"offlineBanner": {
@@ -1658,12 +1658,18 @@
 					}
 				},
 				"retention": {
-					"title": "Check-Aufbewahrung",
-					"description": "Legen Sie fest, wie lange Check-Daten aufbewahrt werden, bevor sie automatisch bereinigt werden.",
+					"title": "Datenaufbewahrung",
+					"description": "Legen Sie fest, wie lange Checks aufbewahrt werden, bevor sie automatisch bereinigt werden, und wie lange die täglichen Zusammenfassungen hinter den Diagrammen für Woche, Monat, Jahr und Gesamtzeitraum aufbewahrt werden.",
 					"option": {
 						"days": {
-							"label": "Aufbewahrungsdauer (Tage)",
+							"label": "Check-Aufbewahrung (Tage)",
 							"unlimited": "Unbegrenzt"
+						},
+						"summaryDays": {
+							"label": "Aufbewahrung der Zusammenfassungen (Tage)",
+							"validation": {
+								"belowChecks": "Die Aufbewahrung der Zusammenfassungen darf nicht kürzer sein als die Check-Aufbewahrung"
+							}
 						}
 					}
 				},

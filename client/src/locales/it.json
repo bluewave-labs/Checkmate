@@ -227,7 +227,7 @@
 				"year": "Mostra le statistiche degli ultimi 365 giorni.",
 				"all": "Mostra le statistiche dell’intero periodo."
 			},
-			"rangeExceedsRetention": "La conservazione della cronologia delle verifiche è impostata a {{days}} giorni. Aumenta la conservazione per avere più dati.",
+			"rangeExceedsRetention": "La cronologia di questo intervallo viene conservata per {{days}} giorni. Aumenta la conservazione dei riepiloghi per avere più dati.",
 			"retentionSettingsLink": "Apri le impostazioni di conservazione"
 		},
 		"offlineBanner": {
@@ -1659,12 +1659,18 @@
 					}
 				},
 				"retention": {
-					"title": "Conservazione delle verifiche",
-					"description": "Imposta per quanto tempo i dati delle verifiche vengono conservati prima di essere eliminati automaticamente.",
+					"title": "Conservazione dei dati",
+					"description": "Imposta per quanto tempo i controlli vengono conservati prima della pulizia automatica e per quanto tempo vengono conservati i riepiloghi giornalieri usati dai grafici di settimana, mese, anno e intero periodo.",
 					"option": {
 						"days": {
-							"label": "Periodo di conservazione (giorni)",
+							"label": "Conservazione dei controlli (giorni)",
 							"unlimited": "Illimitato"
+						},
+						"summaryDays": {
+							"label": "Conservazione dei riepiloghi (giorni)",
+							"validation": {
+								"belowChecks": "La conservazione dei riepiloghi non può essere più breve della conservazione dei controlli"
+							}
 						}
 					}
 				},

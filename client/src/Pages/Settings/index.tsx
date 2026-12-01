@@ -135,6 +135,7 @@ type SettingsTabKey = (typeof SETTINGS_TABS)[number]["key"];
 
 const FIELD_TAB: Record<string, SettingsTabKey> = {
 	checkTTL: "monitoring",
+	rollupTTL: "monitoring",
 	globalThresholds: "monitoring",
 	egressCheckEnabled: "monitoring",
 	egressCheckTargets: "monitoring",
@@ -151,6 +152,7 @@ const tabForField = (field: string): SettingsTabKey =>
 
 const FIELD_LABEL_KEY: Record<string, string> = {
 	checkTTL: "pages.settings.form.retention.option.days.label",
+	rollupTTL: "pages.settings.form.retention.option.summaryDays.label",
 	"globalThresholds.cpu": "pages.settings.form.thresholds.option.cpu.label",
 	"globalThresholds.memory": "pages.settings.form.thresholds.option.memory.label",
 	"globalThresholds.disk": "pages.settings.form.thresholds.option.disk.label",
@@ -203,6 +205,12 @@ const flattenFieldErrors = (errors: unknown, prefix = ""): FieldErrorLeaf[] => {
 export const SettingsPage = () => {
 	const theme = useTheme();
 	const { t, i18n } = useTranslation();
+	const formatRetentionDays = (value: number) => {
+		if (value >= CHECK_TTL_SENTINEL) {
+			return t("pages.settings.form.retention.option.days.unlimited");
+		}
+		return `${value}`;
+	};
 	const dispatch = useDispatch();
 	const isAdmin = useIsAdmin();
 	const { toastError } = useToast();
@@ -774,23 +782,30 @@ export const SettingsPage = () => {
 										title={t("pages.settings.form.retention.title")}
 										subtitle={t("pages.settings.form.retention.description")}
 										rightContent={
-											<FormSliderField
-												name="checkTTL"
-												fieldLabel={t("pages.settings.form.retention.option.days.label")}
-												min={1}
-												max={CHECK_TTL_SENTINEL}
-												valueLabelDisplay="auto"
-												valueLabelFormat={(value: number) =>
-													value >= CHECK_TTL_SENTINEL
-														? t("pages.settings.form.retention.option.days.unlimited")
-														: `${value}`
-												}
-												formatDisplayValue={(value: number) =>
-													value >= CHECK_TTL_SENTINEL
-														? t("pages.settings.form.retention.option.days.unlimited")
-														: `${value}`
-												}
-											/>
+											<Stack gap={theme.spacing(LAYOUT.MD)}>
+												<FormSliderField
+													name="checkTTL"
+													fieldLabel={t(
+														"pages.settings.form.retention.option.days.label"
+													)}
+													min={1}
+													max={CHECK_TTL_SENTINEL}
+													valueLabelDisplay="auto"
+													valueLabelFormat={formatRetentionDays}
+													formatDisplayValue={formatRetentionDays}
+												/>
+												<FormSliderField
+													name="rollupTTL"
+													fieldLabel={t(
+														"pages.settings.form.retention.option.summaryDays.label"
+													)}
+													min={1}
+													max={CHECK_TTL_SENTINEL}
+													valueLabelDisplay="auto"
+													valueLabelFormat={formatRetentionDays}
+													formatDisplayValue={formatRetentionDays}
+												/>
+											</Stack>
 										}
 									/>
 								)}

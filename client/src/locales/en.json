@@ -227,7 +227,7 @@
 				"year": "Showing statistics for past 365 days.",
 				"all": "Showing statistics for all time."
 			},
-			"rangeExceedsRetention": "Check history retention is set to {{days}} days. Increase retention for more data.",
+			"rangeExceedsRetention": "History for this range is kept for {{days}} days. Increase summary retention for more data.",
 			"retentionSettingsLink": "Open retention settings"
 		},
 		"offlineBanner": {
@@ -1726,12 +1726,18 @@
 					}
 				},
 				"retention": {
-					"title": "Check retention",
-					"description": "Set how long check data is retained before being automatically cleaned up.",
+					"title": "Data retention",
+					"description": "Set how long checks are kept before being automatically cleaned up, and how long the daily summaries behind the week, month, year and all-time charts are kept.",
 					"option": {
 						"days": {
-							"label": "Retention period (days)",
+							"label": "Check retention (days)",
 							"unlimited": "Unlimited"
+						},
+						"summaryDays": {
+							"label": "Summary retention (days)",
+							"validation": {
+								"belowChecks": "Summary retention cannot be shorter than check retention"
+							}
 						}
 					}
 				},

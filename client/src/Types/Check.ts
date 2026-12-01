@@ -1,6 +1,7 @@
 import type { EgressStatus } from "@/Types/Egress";
 
 export const CHECK_TTL_SENTINEL = 366;
+export const ROLLUP_TTL_DEFAULT_DAYS = 365;
 
 export interface CheckMetadata {
 	monitorId: string;

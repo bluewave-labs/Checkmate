@@ -214,7 +214,7 @@
 				"year": "Hiển thị thống kê trong 365 ngày qua.",
 				"all": "Hiển thị thống kê của toàn bộ thời gian."
 			},
-			"rangeExceedsRetention": "Thời gian lưu giữ lịch sử kiểm tra được đặt là {{days}} ngày. Tăng thời gian lưu giữ để có thêm dữ liệu.",
+			"rangeExceedsRetention": "Lịch sử cho khoảng thời gian này được lưu trong {{days}} ngày. Hãy tăng thời gian lưu bản tóm tắt để có thêm dữ liệu.",
 			"retentionSettingsLink": "Mở cài đặt lưu giữ"
 		},
 		"offlineBanner": {
@@ -1656,12 +1656,18 @@
 					}
 				},
 				"retention": {
-					"title": "Lưu giữ dữ liệu kiểm tra",
-					"description": "Đặt thời gian lưu giữ dữ liệu kiểm tra trước khi tự động dọn dẹp.",
+					"title": "Lưu giữ dữ liệu",
+					"description": "Đặt thời gian lưu các lần kiểm tra trước khi tự động dọn dẹp và thời gian lưu các bản tóm tắt hằng ngày dùng cho biểu đồ tuần, tháng, năm và toàn bộ thời gian.",
 					"option": {
 						"days": {
-							"label": "Thời gian lưu giữ (ngày)",
+							"label": "Thời gian lưu kiểm tra (ngày)",
 							"unlimited": "Không giới hạn"
+						},
+						"summaryDays": {
+							"label": "Thời gian lưu bản tóm tắt (ngày)",
+							"validation": {
+								"belowChecks": "Thời gian lưu bản tóm tắt không được ngắn hơn thời gian lưu kiểm tra"
+							}
 						}
 					}
 				},
