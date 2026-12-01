@@ -6,6 +6,7 @@ import type {
 	checkRollupHardwareRaidSchema,
 	checkRollupHardwareSchema,
 	checkRollupPageSpeedSchema,
+	checkRollupDockerContainerSchema,
 	checkRollupDockerSchema,
 	checkRollupSchema,
 	checkRollupSumCountSchema,
@@ -30,6 +31,7 @@ export type CheckRollupHardwareInterface = z.infer<typeof checkRollupHardwareInt
 export type CheckRollupHardwareRaid = z.infer<typeof checkRollupHardwareRaidSchema>;
 export type CheckRollupHardware = z.infer<typeof checkRollupHardwareSchema>;
 export type CheckRollupPageSpeed = z.infer<typeof checkRollupPageSpeedSchema>;
+export type CheckRollupDockerContainer = z.infer<typeof checkRollupDockerContainerSchema>;
 export type CheckRollupDocker = z.infer<typeof checkRollupDockerSchema>;
 
 export type CheckRollup = z.infer<typeof checkRollupSchema>;

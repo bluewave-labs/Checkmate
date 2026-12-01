@@ -8,6 +8,7 @@ import type {
 	CheckRollupHardwareInterface,
 	CheckRollupHardwareRaid,
 	CheckRollupPageSpeed,
+	CheckRollupDockerContainer,
 	CheckRollupDocker,
 	CheckRollupSumCount,
 	CheckRollupUptime,
@@ -121,11 +122,24 @@ const pageSpeedSchema = new Schema<CheckRollupPageSpeed>(
 	{ _id: false }
 );
 
+const dockerContainerSchema = new Schema<CheckRollupDockerContainer>(
+	{
+		name: { type: String, required: true },
+		cpuPct: { type: sumCountSchema, required: true },
+		memoryUsedBytes: { type: sumCountSchema, required: true },
+		memoryPct: { type: sumCountSchema, required: true },
+		minRestartCount: { type: Number, default: null },
+		maxRestartCount: { type: Number, default: null },
+	},
+	{ _id: false }
+);
+
 const dockerSchema = new Schema<CheckRollupDocker>(
 	{
 		running: { type: sumCountSchema, required: true },
 		total: { type: sumCountSchema, required: true },
 		unhealthy: { type: sumCountSchema, required: true },
+		containers: { type: [dockerContainerSchema], default: undefined },
 	},
 	{ _id: false }
 );

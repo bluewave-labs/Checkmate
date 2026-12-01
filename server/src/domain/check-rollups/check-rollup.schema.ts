@@ -75,10 +75,20 @@ export const checkRollupPageSpeedSchema = z.object({
 	seo: checkRollupSumCountSchema,
 });
 
+export const checkRollupDockerContainerSchema = z.object({
+	name: z.string(),
+	cpuPct: checkRollupSumCountSchema,
+	memoryUsedBytes: checkRollupSumCountSchema,
+	memoryPct: checkRollupSumCountSchema,
+	minRestartCount: z.number().nullable(),
+	maxRestartCount: z.number().nullable(),
+});
+
 export const checkRollupDockerSchema = z.object({
 	running: checkRollupSumCountSchema,
 	total: checkRollupSumCountSchema,
 	unhealthy: checkRollupSumCountSchema,
+	containers: z.array(checkRollupDockerContainerSchema).optional(),
 });
 
 export const checkRollupSchema = z.object({
