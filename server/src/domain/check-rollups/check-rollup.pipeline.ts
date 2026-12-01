@@ -1,6 +1,5 @@
 import type { PipelineStage, Types } from "mongoose";
 import { ONLY_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
-import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.js";
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
 export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
@@ -21,7 +20,7 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 		$group: {
 			_id: {
 				monitorId: "$metadata.monitorId",
-				bucketStart: { $dateTrunc: { date: "$createdAt", unit: "minute", binSize: ROLLUP_BUCKET_MINUTES } },
+				bucketStart: { $dateTrunc: { date: "$createdAt", unit: "day" } },
 			},
 			teamId: { $first: "$metadata.teamId" },
 			type: { $first: "$metadata.type" },

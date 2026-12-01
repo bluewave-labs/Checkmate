@@ -28,8 +28,9 @@ const TEAM_ID = new mongoose.Types.ObjectId();
 const MONITOR_ID = new mongoose.Types.ObjectId();
 const OTHER_MONITOR_ID = new mongoose.Types.ObjectId();
 
-const BUCKET_START = new Date("2026-03-10T10:00:00.000Z");
+const BUCKET_START = new Date("2026-03-10T00:00:00.000Z");
 const at = (minutes: number, seconds = 0) => new Date(BUCKET_START.getTime() + minutes * 60_000 + seconds * 1000);
+const day = (days: number, minutes = 0, seconds = 0) => at(days * 24 * 60 + minutes, seconds);
 
 const reading = (cpuUsage: number | null, memoryUsage: number | null, temperature: (number | null)[] | null = [40, 50]) => ({
 	cpu: { usage_percent: cpuUsage, current_frequency: 3000, temperature },
@@ -106,7 +107,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(1) });
 		await seedCheck({ ...reading(0.6, 0.5), createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage.sum).toBeCloseTo(0.8);
@@ -125,7 +126,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(1) });
 		await seedCheck({ ...reading(null, 0.6), createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
@@ -139,7 +140,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		await seedCheck({ ...reading(0.2, 0.4, [20, null]), createdAt: at(3) });
 		await seedCheck({ ...reading(0.2, 0.4, null), createdAt: at(4) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.temperature).toEqual([
@@ -153,7 +154,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4, null) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.temperature).toEqual([]);
@@ -163,7 +164,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ status: false, statusCode: 5000 });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row).toMatchObject({ totalChecks: 1, upChecks: 0, downChecks: 1 });
@@ -175,7 +176,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(1) });
 		await seedCheck({ ...reading(0.9, 0.9), createdAt: at(2), egressStatus: "degraded" });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
@@ -185,10 +186,10 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 	it("writes one block per monitor per bucket", async () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(1) });
-		await seedCheck({ ...reading(0.4, 0.4), createdAt: at(16) });
+		await seedCheck({ ...reading(0.4, 0.4), createdAt: day(1, 1) });
 		await seedCheck({ ...reading(0.8, 0.4), createdAt: at(1) }, { monitorId: OTHER_MONITOR_ID });
 
-		await repo.rollUp(at(0), at(30));
+		await repo.rollUp(at(0), day(2));
 
 		const rows = await findRows();
 		const [other] = await findRows(OTHER_MONITOR_ID);
@@ -200,7 +201,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({}, { type: "http" });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.totalChecks).toBe(1);
@@ -210,11 +211,11 @@ describe("MongoCheckRollupsRepository.rollUp hardware block", () => {
 	it("is idempotent and leaves the core fields as the core pipeline wrote them", async () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(1) });
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 		await seedCheck({ ...reading(0.6, 0.4), createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15));
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
+		await repo.rollUp(at(0), day(1));
 
 		const rows = await findRows();
 		expect(rows).toHaveLength(1);
@@ -234,7 +235,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		await seedCheck({ disk: [disk(...ROOT, { usage_percent: 0.2, used_bytes: 200 }), disk(...DATA, { usage_percent: 0.9 })], createdAt: at(1) });
 		await seedCheck({ disk: [disk(...DATA, { usage_percent: 0.7 }), disk(...ROOT, { usage_percent: 0.4, used_bytes: 400 })], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [disks] = await findDisks();
 		expect(disks.map((entry) => [entry.device, entry.mountpoint])).toEqual([
@@ -252,7 +253,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 1600, write_time: 800 })], createdAt: at(2) });
 		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 1900, write_time: 800 })], createdAt: at(3) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [disks] = await findDisks();
 		expect(disks[0]).toMatchObject({
@@ -267,7 +268,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 900000 })], createdAt: at(1) });
 		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 600 })], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [disks] = await findDisks();
 		expect(disks[0]?.readBytes).toEqual({ change: 600, seconds: 60 });
@@ -281,7 +282,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 			await seedCheck({ disk: [disk(...ROOT, { read_bytes: 6000 })], createdAt: at(11) }, { monitorId });
 		}
 
-		await repo.rollUp(at(0), at(15), [...INTERVALS, slow]);
+		await repo.rollUp(at(0), day(1), [...INTERVALS, slow]);
 
 		const [fast] = await findDisks(MONITOR_ID);
 		const [slower] = await findDisks(OTHER_MONITOR_ID);
@@ -291,10 +292,10 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 
 	it("gives a pair that spans two buckets to the bucket of the later check", async () => {
 		const repo = new MongoCheckRollupsRepository();
-		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 0 })], createdAt: at(14, 30) });
-		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 600 })], createdAt: at(15, 30) });
+		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 0 })], createdAt: day(0, 1439, 30) });
+		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 600 })], createdAt: day(1, 0, 30) });
 
-		await repo.rollUp(at(0), at(30), INTERVALS);
+		await repo.rollUp(at(0), day(2), INTERVALS);
 
 		const [first, second] = await findDisks();
 		expect(first?.[0]?.readBytes).toEqual({ change: 0, seconds: 0 });
@@ -303,13 +304,13 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 
 	it("pairs the first check in the window with the one just before it, without rolling up the earlier bucket", async () => {
 		const repo = new MongoCheckRollupsRepository();
-		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 0 })], createdAt: at(14, 30) });
-		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 600 })], createdAt: at(15, 30) });
+		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 0 })], createdAt: day(0, 1439, 30) });
+		await seedCheck({ disk: [disk(...ROOT, { read_bytes: 600 })], createdAt: day(1, 0, 30) });
 
-		await repo.rollUp(at(15), at(30), INTERVALS);
+		await repo.rollUp(day(1), day(2), INTERVALS);
 
 		const rows = await findRows();
-		expect(rows.map((row) => row.bucketStart.toISOString())).toEqual(["2026-03-10T10:15:00.000Z"]);
+		expect(rows.map((row) => row.bucketStart.toISOString())).toEqual(["2026-03-11T00:00:00.000Z"]);
 		expect(rows[0]?.hardware?.disks?.[0]?.readBytes).toEqual({ change: 600, seconds: 60 });
 	});
 
@@ -319,7 +320,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		await seedCheck({ disk: [disk(...ROOT, noIo)], createdAt: at(1) });
 		await seedCheck({ disk: [disk(...ROOT, noIo)], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [disks] = await findDisks();
 		expect(disks[0]).toMatchObject({ readBytes: { change: 0, seconds: 0 }, usage: { count: 2 } });
@@ -329,8 +330,8 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
@@ -343,9 +344,9 @@ describe("MongoCheckRollupsRepository.rollUp hardware disks", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 		const [withoutIntervals] = await findRows();
-		await repo.rollUp(at(0), at(15), [{ monitorId: OTHER_MONITOR_ID.toString(), intervalMs: MINUTE_MS }]);
+		await repo.rollUp(at(0), day(1), [{ monitorId: OTHER_MONITOR_ID.toString(), intervalMs: MINUTE_MS }]);
 		const [notListed] = await findRows();
 
 		expect(withoutIntervals?.hardware?.cpuUsage.count).toBe(1);
@@ -365,7 +366,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 1000, packets_recv: 10, err_in: 5 }), iface("lo")], createdAt: at(1) });
 		await seedCheck({ net: [iface("lo", { bytes_sent: 60 }), iface("eth0", { bytes_sent: 1600, packets_recv: 130, err_in: 8 })], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [interfaces] = await findInterfaces();
 		expect(interfaces.map((entry) => entry.name)).toEqual(["eth0", "lo"]);
@@ -383,7 +384,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 900000 })], createdAt: at(1) });
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 600 })], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [interfaces] = await findInterfaces();
 		expect(interfaces[0]?.bytesSent).toEqual({ change: 600, seconds: 60 });
@@ -394,7 +395,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: at(1) });
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 6000 })], createdAt: at(11) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [interfaces] = await findInterfaces();
 		expect(interfaces[0]?.bytesSent).toEqual({ change: 0, seconds: 0 });
@@ -406,7 +407,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		await seedCheck({ ...reading(0.2, 0.4), createdAt: at(2) });
 		await seedCheck({ net: [iface("eth0", { bytes_sent: 1200 })], createdAt: at(3) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [interfaces] = await findInterfaces();
 		expect(interfaces[0]?.bytesSent).toEqual({ change: 1200, seconds: 120 });
@@ -414,10 +415,10 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 
 	it("pairs the first check in the window with the one just before it", async () => {
 		const repo = new MongoCheckRollupsRepository();
-		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: at(14, 30) });
-		await seedCheck({ net: [iface("eth0", { bytes_sent: 600 })], createdAt: at(15, 30) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 0 })], createdAt: day(0, 1439, 30) });
+		await seedCheck({ net: [iface("eth0", { bytes_sent: 600 })], createdAt: day(1, 0, 30) });
 
-		await repo.rollUp(at(15), at(30), INTERVALS);
+		await repo.rollUp(day(1), day(2), INTERVALS);
 
 		const rows = await findRows();
 		expect(rows).toHaveLength(1);
@@ -428,8 +429,8 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], net: [iface("eth0")], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15), INTERVALS);
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage).toEqual({ sum: 0.2, count: 1 });
@@ -441,7 +442,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware interfaces", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), net: [iface("eth0")], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage.count).toBe(1);
@@ -462,9 +463,9 @@ describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
 		await seedCheck({ raid: [raidArray("/dev/md0")], createdAt: at(1) });
 		await seedCheck({ raid: [raidArray("/dev/md0", { state: "active", degraded_disks: 1, sync_action: "recover" })], createdAt: at(2) });
 		await seedCheck({ raid: [raidArray("/dev/md0", { state: "active", degraded_disks: 1, sync_action: "recover" })], createdAt: at(3) });
-		await seedCheck({ raid: [raidArray("/dev/md0")], createdAt: at(16) });
+		await seedCheck({ raid: [raidArray("/dev/md0")], createdAt: day(1, 1) });
 
-		await repo.rollUp(at(0), at(30));
+		await repo.rollUp(at(0), day(2));
 
 		const [first, second] = await findRaid();
 		expect(first).toEqual([{ device: "/dev/md0", states: ["active", "clean"], syncActions: ["idle", "recover"], maxDegradedDisks: 1 }]);
@@ -476,7 +477,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
 		await seedCheck({ raid: [raidArray("/dev/md1", { state: "inactive" }), raidArray("/dev/md0")], createdAt: at(1) });
 		await seedCheck({ raid: [raidArray("/dev/md0"), raidArray("/dev/md1", { state: "inactive" })], createdAt: at(2) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [arrays] = await findRaid();
 		expect(arrays?.map((array) => [array.device, array.states])).toEqual([
@@ -489,7 +490,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ raid: [raidArray("/dev/md2", { level: "raid0", degraded_disks: null, sync_action: null })], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [arrays] = await findRaid();
 		expect(arrays).toEqual([{ device: "/dev/md2", states: ["clean"], syncActions: [], maxDegradedDisks: null }]);
@@ -499,7 +500,7 @@ describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), raid: [], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 
 		const [row] = await findRows();
 		expect(row?.hardware?.cpuUsage.count).toBe(1);
@@ -510,10 +511,10 @@ describe("MongoCheckRollupsRepository.rollUp hardware raid", () => {
 		const repo = new MongoCheckRollupsRepository();
 		await seedCheck({ ...reading(0.2, 0.4), disk: [disk(...ROOT)], net: [iface("eth0")], raid: [raidArray("/dev/md0")], createdAt: at(1) });
 
-		await repo.rollUp(at(0), at(15));
+		await repo.rollUp(at(0), day(1));
 		const [withoutIntervals] = await findRows();
-		await repo.rollUp(at(0), at(15), INTERVALS);
-		await repo.rollUp(at(0), at(15), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
+		await repo.rollUp(at(0), day(1), INTERVALS);
 		const [row] = await findRows();
 
 		expect(withoutIntervals?.hardware?.raid).toHaveLength(1);

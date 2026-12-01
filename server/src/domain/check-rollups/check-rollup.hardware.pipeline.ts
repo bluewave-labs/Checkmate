@@ -2,7 +2,7 @@ import { Types, type PipelineStage } from "mongoose";
 import { DISK_COUNTERS, DISK_LEVELS, INTERFACE_COUNTERS, counterPairStages } from "@/domain/checks/check.hardware.pipeline.js";
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
-import { ROLLUP_BUCKET_MINUTES, type HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
+import type { HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
 import { buildCoreRollupStages, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import { MS_PER_SECOND } from "@/utils/time.js";
 
@@ -22,7 +22,7 @@ const countOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, 1, 0
 const temperatures = { $ifNull: ["$cpu.temperature", []] };
 const readingAt = { $arrayElemAt: ["$$reading", "$$sensor"] };
 
-const bucketStart = { $dateTrunc: { date: "$createdAt", unit: "minute", binSize: ROLLUP_BUCKET_MINUTES } };
+const bucketStart = { $dateTrunc: { date: "$createdAt", unit: "day" } };
 
 export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): UnionWithStage[] => [
 	{

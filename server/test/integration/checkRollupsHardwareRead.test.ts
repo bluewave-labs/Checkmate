@@ -34,7 +34,7 @@ const TEAM_ID = new mongoose.Types.ObjectId();
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
-const BUCKET_MS = 15 * MINUTE_MS;
+const BUCKET_MS = DAY_MS;
 const INTERVAL_MS = MINUTE_MS;
 const INTERVALS = [{ monitorId: MONITOR_ID.toString(), intervalMs: INTERVAL_MS }];
 
@@ -112,7 +112,7 @@ const seedHistory = async () => {
 };
 
 describe("MongoCheckRollupsRepository.findHardwareMetrics", () => {
-	it.each(["day", "week", "month"] as const)("returns what the raw read returns for the %s range", async (dateRange) => {
+	it.each(["week", "month"] as const)("returns what the raw read returns for the %s range", async (dateRange) => {
 		const { rollUpEverything, readRollups, readRaw } = setup();
 		await seedHistory();
 		await rollUpEverything();
@@ -172,7 +172,7 @@ describe("MongoCheckRollupsRepository.findHardwareMetrics", () => {
 
 	it("counts a counter pair across the start of the raw tail once", async () => {
 		const { rollUpEverything, readRollups, readRaw } = setup();
-		const sinceRawTailStart = Date.now() - (Math.floor(Date.now() / BUCKET_MS) * BUCKET_MS - 2 * HOUR_MS);
+		const sinceRawTailStart = Date.now() - Math.floor((Date.now() - 2 * HOUR_MS) / BUCKET_MS) * BUCKET_MS;
 		await seedCheck(sinceRawTailStart + 2 * MINUTE_MS, reading(0.2, 0.3, [40, 50], 0));
 		await seedCheck(sinceRawTailStart + MINUTE_MS, reading(0.2, 0.3, [40, 50], 600));
 		await seedCheck(sinceRawTailStart - MINUTE_MS + 1000, reading(0.2, 0.3, [40, 50], 1800));
@@ -185,12 +185,12 @@ describe("MongoCheckRollupsRepository.findHardwareMetrics", () => {
 		expect(rounded(fromRollups.disks)).toEqual(rounded(fromRaw.disks));
 	});
 
-	it("reads the last two hours from raw checks, including checks that are not rolled up yet", async () => {
+	it("reads today from raw checks", async () => {
 		const { readRollups } = setup();
 		await seedCheck(30 * MINUTE_MS, reading(0.2, 0.3));
 		await seedCheck(MINUTE_MS, reading(0.6, 0.5));
 
-		const result = await readRollups("day");
+		const result = await readRollups("week");
 
 		expect(result.checks).toEqual({ total: 2, up: 2 });
 		expect(result.buckets.reduce((sum, bucket) => sum + (bucket.cpu.usage ?? 0), 0)).toBeGreaterThan(0);
