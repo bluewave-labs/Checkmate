@@ -2,10 +2,7 @@ import type { PipelineStage, Types } from "mongoose";
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { PageSpeedScores } from "@/domain/checks/check.type.js";
 import type { HardwareReadWindow } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
-import { buildCoreRollupStages, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
-
-const sumOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, field, 0] } });
-const countOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, 1, 0] } });
+import { buildCoreRollupStages, countOf, sumOf, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 
 export const buildPageSpeedRollupStages = (from: Date, to: Date, monitorIds?: Types.ObjectId[]): UnionWithStage[] => [
 	{
