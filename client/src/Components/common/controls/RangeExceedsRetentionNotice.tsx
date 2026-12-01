@@ -28,9 +28,10 @@ export const RangeExceedsRetentionNotice = ({ dateRange }: { dateRange: DateRang
 	const { data } = useGet<AppSettingsResponse>(getSettingsUrl(dateRange), undefined, {
 		revalidateOnFocus: false,
 	});
-	const retentionDays = data?.settings?.checkTTL;
+	const settings = data?.settings;
 
-	if (retentionDays === undefined) return null;
+	if (settings === undefined) return null;
+	const retentionDays = Math.max(settings.checkTTL, settings.rollupTTL);
 	if (retentionDays >= CHECK_TTL_SENTINEL) return null;
 	if (DateRangeDays[dateRange] <= retentionDays) return null;
 

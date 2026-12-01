@@ -217,7 +217,7 @@
 				"year": "Zobrazení statistik za posledních 365 dní.",
 				"all": "Zobrazení statistik za celé období."
 			},
-			"rangeExceedsRetention": "Doba uchovávání historie kontrol (ve dnech): {{days}}. Pro více dat dobu uchovávání prodlužte.",
+			"rangeExceedsRetention": "Historie pro toto období se uchovává {{days}} dní. Pro více dat prodlužte uchovávání souhrnů.",
 			"retentionSettingsLink": "Otevřít nastavení uchovávání"
 		},
 		"offlineBanner": {
@@ -1662,12 +1662,18 @@
 					}
 				},
 				"retention": {
-					"title": "Uchovávání kontrol",
-					"description": "Nastavte, jak dlouho se mají uchovávat data kontrol před automatickým vymazáním.",
+					"title": "Uchovávání dat",
+					"description": "Nastavte, jak dlouho se uchovávají kontroly před automatickým vyčištěním a jak dlouho se uchovávají denní souhrny, ze kterých vycházejí grafy za týden, měsíc, rok a celé období.",
 					"option": {
 						"days": {
-							"label": "Doba uchovávání (dny)",
+							"label": "Uchovávání kontrol (dny)",
 							"unlimited": "Neomezeně"
+						},
+						"summaryDays": {
+							"label": "Uchovávání souhrnů (dny)",
+							"validation": {
+								"belowChecks": "Uchovávání souhrnů nemůže být kratší než uchovávání kontrol"
+							}
 						}
 					}
 				},

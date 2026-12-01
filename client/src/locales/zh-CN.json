@@ -214,7 +214,7 @@
 				"year": "显示过去 365 天的统计数据。",
 				"all": "显示全部时间的统计数据。"
 			},
-			"rangeExceedsRetention": "检查历史保留期限设置为 {{days}} 天。延长保留期限可获取更多数据。",
+			"rangeExceedsRetention": "此范围的历史记录保留 {{days}} 天。增加汇总保留时间以获取更多数据。",
 			"retentionSettingsLink": "打开保留设置"
 		},
 		"offlineBanner": {
@@ -1656,12 +1656,18 @@
 					}
 				},
 				"retention": {
-					"title": "检查数据保留",
-					"description": "设置检查数据在自动清理前保留多长时间。",
+					"title": "数据保留",
+					"description": "设置检查记录在自动清理前保留多久，以及周、月、年和全部时间图表所依据的每日汇总保留多久。",
 					"option": {
 						"days": {
-							"label": "保留期限（天）",
+							"label": "检查保留时间（天）",
 							"unlimited": "无限制"
+						},
+						"summaryDays": {
+							"label": "汇总保留时间（天）",
+							"validation": {
+								"belowChecks": "汇总保留时间不能短于检查保留时间"
+							}
 						}
 					}
 				},

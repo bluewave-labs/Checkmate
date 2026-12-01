@@ -200,7 +200,7 @@
 				"year": "Rok",
 				"all": "Wszystkie"
 			},
-			"rangeExceedsRetention": "Okres przechowywania historii kontroli (dni): {{days}}. Wydłuż go, aby zobaczyć więcej danych.",
+			"rangeExceedsRetention": "Historia dla tego zakresu jest przechowywana przez {{days}} dni. Zwiększ retencję podsumowań, aby uzyskać więcej danych.",
 			"retentionSettingsLink": "Otwórz ustawienia retencji"
 		},
 		"imageUpload": {
@@ -1834,14 +1834,20 @@
 					"title": "Resetowanie systemu"
 				},
 				"retention": {
-					"description": "Ustaw, jak długo dane kontroli będą przechowywane przed ich automatycznym usunięciem.",
+					"description": "Określ, jak długo przechowywane są sprawdzenia przed automatycznym usunięciem oraz jak długo przechowywane są dzienne podsumowania, na których opierają się wykresy tygodnia, miesiąca, roku i całego okresu.",
 					"option": {
 						"days": {
-							"label": "Okres przechowywania (dni)",
+							"label": "Retencja sprawdzeń (dni)",
 							"unlimited": "Bez ograniczeń"
+						},
+						"summaryDays": {
+							"label": "Retencja podsumowań (dni)",
+							"validation": {
+								"belowChecks": "Retencja podsumowań nie może być krótsza niż retencja sprawdzeń"
+							}
 						}
 					},
-					"title": "Sprawdź retencję"
+					"title": "Retencja danych"
 				},
 				"stats": {
 					"description": "Wyczyść całą historię monitorowania i statystyki dla Twojego zespołu. Ta operacja jest nieodwracalna.",

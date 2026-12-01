@@ -227,7 +227,7 @@
 				"year": "Mostrant estadístiques dels darrers 365 dies.",
 				"all": "Mostrant estadístiques de tot el període."
 			},
-			"rangeExceedsRetention": "La retenció de l'historial de comprovacions està definida en {{days}} dies. Augmenta la retenció per obtenir més dades.",
+			"rangeExceedsRetention": "L'historial d'aquest interval es conserva durant {{days}} dies. Augmenteu la retenció de resums per obtenir més dades.",
 			"retentionSettingsLink": "Obre la configuració de retenció"
 		},
 		"offlineBanner": {
@@ -1659,12 +1659,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenció de comprovacions",
-					"description": "Estableix quant de temps es retenen les dades de comprovació abans de ser netejades automàticament.",
+					"title": "Retenció de dades",
+					"description": "Definiu quant de temps es conserven les comprovacions abans de netejar-se automàticament i quant de temps es conserven els resums diaris que alimenten els gràfics de setmana, mes, any i tot l'historial.",
 					"option": {
 						"days": {
-							"label": "Període de retenció (dies)",
+							"label": "Retenció de comprovacions (dies)",
 							"unlimited": "Il·limitat"
+						},
+						"summaryDays": {
+							"label": "Retenció de resums (dies)",
+							"validation": {
+								"belowChecks": "La retenció de resums no pot ser més curta que la retenció de comprovacions"
+							}
 						}
 					}
 				},
