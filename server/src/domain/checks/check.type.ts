@@ -40,6 +40,7 @@ import type {
 } from "@/domain/checks/check.hardware.schema.js";
 
 export const CHECK_TTL_SENTINEL = 366;
+export const ROLLUP_TTL_DEFAULT_DAYS = 365;
 export const HARDWARE_COUNTER_MAX_GAP_INTERVALS = 3;
 
 export const PageSpeedScores = ["performance", "accessibility", "bestPractices", "seo"] as const;
