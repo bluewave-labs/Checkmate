@@ -54,7 +54,6 @@ export const buildHardwareLevelsRollupStages = (from: Date, to: Date, monitorIds
 			_id: 0,
 			monitorId: "$_id.monitorId",
 			bucketStart: "$_id.bucketStart",
-			bucketMinutes: { $literal: ROLLUP_BUCKET_MINUTES },
 			hardware: {
 				...Object.fromEntries(levels.map(([name]) => [name, { sum: `$${name}Sum`, count: `$${name}Count` }])),
 				temperature: {
@@ -246,15 +245,7 @@ const buildHardwareListRollupStages = (
 				},
 			},
 		},
-		{
-			$project: {
-				_id: 0,
-				monitorId: "$_id.monitorId",
-				bucketStart: "$_id.bucketStart",
-				bucketMinutes: { $literal: ROLLUP_BUCKET_MINUTES },
-				hardware: { [output]: "$items" },
-			},
-		},
+		{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { [output]: "$items" } } },
 	];
 };
 
@@ -298,15 +289,7 @@ export const buildHardwareRaidRollupStages = (from: Date, to: Date, monitorIds?:
 			},
 		},
 	},
-	{
-		$project: {
-			_id: 0,
-			monitorId: "$_id.monitorId",
-			bucketStart: "$_id.bucketStart",
-			bucketMinutes: { $literal: ROLLUP_BUCKET_MINUTES },
-			hardware: { raid: "$raid" },
-		},
-	},
+	{ $project: { _id: 0, monitorId: "$_id.monitorId", bucketStart: "$_id.bucketStart", hardware: { raid: "$raid" } } },
 ];
 
 const buildHardwareListReadStages = (
@@ -388,7 +371,7 @@ export const buildHardwareRaidReadStages = ({
 export const buildHardwareRollupMergeStage = (collectionName: string): PipelineStage.Merge => ({
 	$merge: {
 		into: collectionName,
-		on: ["monitorId", "bucketStart", "bucketMinutes"],
+		on: ["monitorId", "bucketStart"],
 		whenMatched: [{ $set: { hardware: { $mergeObjects: ["$hardware", "$$new.hardware"] } } }],
 		whenNotMatched: "discard",
 	},
