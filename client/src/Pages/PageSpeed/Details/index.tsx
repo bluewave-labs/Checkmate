@@ -1,5 +1,5 @@
 import { BasePage } from "@/Components/design-elements";
-import { HeaderTimeRange } from "@/Components/common";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 import type { PageSpeedDetailsResponse } from "@/Types/Monitor";
 import Stack from "@mui/material/Stack";
 import {
@@ -15,7 +15,7 @@ import { useGet } from "@/Hooks/UseApi";
 import { useParams } from "react-router-dom";
 import { useTheme } from "@mui/material";
 import { useState, useMemo } from "react";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
 const PageSpeedDetails = () => {
@@ -70,7 +70,9 @@ const PageSpeedDetails = () => {
 				hasDateRange={true}
 				dateRange={dateRange}
 				setDateRange={setDateRange}
+				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 			<HistogramPageSpeedDetails
 				checks={groupedChecks}
 				range={dateRange}
