@@ -41,6 +41,10 @@ import type {
 
 export const CHECK_TTL_SENTINEL = 366;
 export const HARDWARE_COUNTER_MAX_GAP_INTERVALS = 3;
+
+export const PageSpeedScores = ["performance", "accessibility", "bestPractices", "seo"] as const;
+export type PageSpeedScore = (typeof PageSpeedScores)[number];
+
 export type CheckTimings = z.infer<typeof checkTimingsSchema>;
 export type CheckMetadata = z.infer<typeof checkMetadataSchema>;
 export type CheckCpuInfo = z.infer<typeof checkCpuInfoSchema>;

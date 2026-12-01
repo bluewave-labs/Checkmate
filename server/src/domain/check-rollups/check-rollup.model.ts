@@ -7,6 +7,7 @@ import type {
 	CheckRollupHardwareDisk,
 	CheckRollupHardwareInterface,
 	CheckRollupHardwareRaid,
+	CheckRollupPageSpeed,
 	CheckRollupSumCount,
 	CheckRollupUptime,
 } from "@/domain/check-rollups/check-rollup.type.js";
@@ -109,6 +110,16 @@ const hardwareSchema = new Schema<CheckRollupHardware>(
 	{ _id: false }
 );
 
+const pageSpeedSchema = new Schema<CheckRollupPageSpeed>(
+	{
+		performance: { type: sumCountSchema, required: true },
+		accessibility: { type: sumCountSchema, required: true },
+		bestPractices: { type: sumCountSchema, required: true },
+		seo: { type: sumCountSchema, required: true },
+	},
+	{ _id: false }
+);
+
 const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	monitorId: { type: Schema.Types.ObjectId, ref: "Monitor", required: true, immutable: true },
 	teamId: { type: Schema.Types.ObjectId, ref: "Team", required: true, immutable: true },
@@ -126,6 +137,7 @@ const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	downResponseTimeCount: { type: Number, default: 0 },
 	uptime: { type: uptimeSchema, default: undefined },
 	hardware: { type: hardwareSchema, default: undefined },
+	pagespeed: { type: pageSpeedSchema, default: undefined },
 	updatedAt: { type: Date, required: true },
 });
 
