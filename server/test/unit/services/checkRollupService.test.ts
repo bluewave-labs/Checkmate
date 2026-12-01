@@ -50,23 +50,23 @@ describe("CheckRollupService.rollUpClosedBuckets", () => {
 		]);
 	});
 
-	it("re-rolls the two hours before the latest bucket on a normal run", async () => {
+	it("re-rolls from the bucket that was open two hours ago on a normal run", async () => {
 		const { service, checksRepository, windows } = setup({ latest: new Date("2026-03-10T09:45:00.000Z") });
 
 		await service.rollUpClosedBuckets();
 
-		expect(windows()).toEqual([["2026-03-10T07:45:00.000Z", CURRENT_BUCKET_START]]);
+		expect(windows()).toEqual([["2026-03-10T08:00:00.000Z", CURRENT_BUCKET_START]]);
 		expect(checksRepository.findOldestCreatedAt).not.toHaveBeenCalled();
 	});
 
-	it("catches up in chunks after downtime", async () => {
+	it("catches up in chunks from the bucket after the latest after downtime", async () => {
 		const { service, windows } = setup({ latest: new Date("2026-03-08T12:00:00.000Z") });
 
 		await service.rollUpClosedBuckets();
 
 		expect(windows()).toEqual([
-			["2026-03-08T10:00:00.000Z", "2026-03-09T10:00:00.000Z"],
-			["2026-03-09T10:00:00.000Z", CURRENT_BUCKET_START],
+			["2026-03-08T12:15:00.000Z", "2026-03-09T12:15:00.000Z"],
+			["2026-03-09T12:15:00.000Z", CURRENT_BUCKET_START],
 		]);
 	});
 

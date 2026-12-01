@@ -70,7 +70,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	findUptimeDateRange = async (monitorId: string, monitorType: UptimeDetailsSupportedType, dateRange: DateRange): Promise<UptimeChecksResult> => {
 		const now = new Date();
 		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
-		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
 		const buckets = await CheckRollupModel.aggregate<UptimeRollupBucket>(
 			buildUptimeReadStages({
 				monitorId: new mongoose.Types.ObjectId(monitorId),
@@ -88,7 +88,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		const now = new Date();
 		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
 		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
-		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
 
 		const window = {
 			monitorId: monitorObjectId,

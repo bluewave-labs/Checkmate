@@ -33,11 +33,11 @@ export class CheckRollupService implements ICheckRollupService {
 		private monitorsRepository: IMonitorsRepository
 	) {}
 
-	private findUnclampedStart = async (): Promise<number | null> => {
+	private findUnclampedStart = async (now: number): Promise<number | null> => {
 		const latest = await this.checkRollupsRepository.findLatestBucketStart();
-		// If we already have rollups, find the latest bucket, go back REROLL_MS.
+		// If we already have rollups, start at the bucket that was open REROLL_MS ago or at the bucket after the latest if that is earlier.
 		// This ensures we roll up old data again in case late checks arrive
-		if (latest) return latest.getTime() - REROLL_MS;
+		if (latest) return Math.min(latest.getTime() + ROLLUP_BUCKET_MS, floorToRollupBucket(now - REROLL_MS));
 
 		// Otherwise, this is the first rollup find the oldest check and start from there
 		// If there aren't any checks at all, return null, nothing to do
@@ -47,7 +47,7 @@ export class CheckRollupService implements ICheckRollupService {
 	};
 
 	private findWindowStart = async (now: number): Promise<number | null> => {
-		const start = await this.findUnclampedStart();
+		const start = await this.findUnclampedStart(now);
 		if (start === null) return null;
 
 		// A start date was returned.  If it's older than our check TTL value, we clamp there
