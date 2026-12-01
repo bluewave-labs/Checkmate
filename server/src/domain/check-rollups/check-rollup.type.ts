@@ -9,9 +9,9 @@ import type {
 	checkRollupSumCountSchema,
 	checkRollupUptimeSchema,
 } from "@/domain/check-rollups/check-rollup.schema.js";
-import { MS_PER_MINUTE } from "@/utils/time.js";
-export const ROLLUP_BUCKET_MINUTES = 15;
-export const ROLLUP_BUCKET_MS = ROLLUP_BUCKET_MINUTES * MS_PER_MINUTE;
+import { MS_PER_DAY, MS_PER_HOUR } from "@/utils/time.js";
+export const ROLLUP_BUCKET_MS = MS_PER_DAY;
+export const ROLLUP_JOB_INTERVAL_MS = MS_PER_HOUR;
 export const floorToRollupBucket = (ms: number): number => Math.floor(ms / ROLLUP_BUCKET_MS) * ROLLUP_BUCKET_MS;
 
 export const ROLLUP_REROLL_HOURS = 2;
