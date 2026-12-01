@@ -8,6 +8,7 @@ import type {
 	CheckRollupHardwareInterface,
 	CheckRollupHardwareRaid,
 	CheckRollupPageSpeed,
+	CheckRollupDocker,
 	CheckRollupSumCount,
 	CheckRollupUptime,
 } from "@/domain/check-rollups/check-rollup.type.js";
@@ -120,6 +121,15 @@ const pageSpeedSchema = new Schema<CheckRollupPageSpeed>(
 	{ _id: false }
 );
 
+const dockerSchema = new Schema<CheckRollupDocker>(
+	{
+		running: { type: sumCountSchema, required: true },
+		total: { type: sumCountSchema, required: true },
+		unhealthy: { type: sumCountSchema, required: true },
+	},
+	{ _id: false }
+);
+
 const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	monitorId: { type: Schema.Types.ObjectId, ref: "Monitor", required: true, immutable: true },
 	teamId: { type: Schema.Types.ObjectId, ref: "Team", required: true, immutable: true },
@@ -138,6 +148,7 @@ const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	uptime: { type: uptimeSchema, default: undefined },
 	hardware: { type: hardwareSchema, default: undefined },
 	pagespeed: { type: pageSpeedSchema, default: undefined },
+	docker: { type: dockerSchema, default: undefined },
 	updatedAt: { type: Date, required: true },
 });
 

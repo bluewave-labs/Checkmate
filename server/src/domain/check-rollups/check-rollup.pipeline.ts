@@ -11,6 +11,8 @@ const isUp = { $and: [isCounted, { $eq: ["$status", true] }] };
 const isDown = { $and: [isCounted, { $eq: ["$status", false] }] };
 const hasResponseTime = { $isNumber: "$responseTime" };
 
+export const sumOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, field, 0] } });
+export const countOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, 1, 0] } });
 const countWhen = (condition: object) => ({ $sum: { $cond: [condition, 1, 0] } });
 const sumWhen = (condition: object, value: object | string) => ({ $sum: { $cond: [condition, value, 0] } });
 

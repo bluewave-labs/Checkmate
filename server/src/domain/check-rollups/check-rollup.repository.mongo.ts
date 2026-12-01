@@ -18,6 +18,8 @@ import {
 	buildPageSpeedRollupMergeStage,
 	buildPageSpeedRollupStages,
 } from "@/domain/check-rollups/check-rollup.pagespeed.pipeline.js";
+import { buildDockerHostRollupStages, buildDockerRollupMergeStage } from "@/domain/check-rollups/check-rollup.docker.pipeline.js";
+
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import {
 	ROLLUP_RAW_TAIL_HOURS,
@@ -52,9 +54,13 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	rollUp = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
-		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(CheckRollupModel.collection.collectionName)]);
+		const collectionName = CheckRollupModel.collection.collectionName;
+		// Core rollup
+		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(collectionName)]);
+		// Rollup blocks
 		await this.rollUpHardware(from, to, hardwareIntervals);
-		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(CheckRollupModel.collection.collectionName)]);
+		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildDockerHostRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
 	};
 
 	rollUpHardware = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {

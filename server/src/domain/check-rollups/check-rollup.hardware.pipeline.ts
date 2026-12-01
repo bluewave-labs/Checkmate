@@ -3,7 +3,7 @@ import { DISK_COUNTERS, DISK_LEVELS, INTERFACE_COUNTERS, counterPairStages } fro
 import { EXCLUDE_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
 import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
 import type { HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
-import { buildCoreRollupStages, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { buildCoreRollupStages, countOf, sumOf, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import { MS_PER_SECOND } from "@/utils/time.js";
 
 const HARDWARE_LEVELS = {
@@ -15,9 +15,6 @@ const HARDWARE_LEVELS = {
 } as const;
 
 const levels = Object.entries(HARDWARE_LEVELS);
-
-const sumOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, field, 0] } });
-const countOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, 1, 0] } });
 
 const temperatures = { $ifNull: ["$cpu.temperature", []] };
 const readingAt = { $arrayElemAt: ["$$reading", "$$sensor"] };

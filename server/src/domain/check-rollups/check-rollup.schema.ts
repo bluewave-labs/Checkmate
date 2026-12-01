@@ -75,6 +75,12 @@ export const checkRollupPageSpeedSchema = z.object({
 	seo: checkRollupSumCountSchema,
 });
 
+export const checkRollupDockerSchema = z.object({
+	running: checkRollupSumCountSchema,
+	total: checkRollupSumCountSchema,
+	unhealthy: checkRollupSumCountSchema,
+});
+
 export const checkRollupSchema = z.object({
 	id: z.string(),
 	monitorId: z.string(),
@@ -94,5 +100,6 @@ export const checkRollupSchema = z.object({
 	uptime: checkRollupUptimeSchema.optional(),
 	hardware: checkRollupHardwareSchema.optional(),
 	pagespeed: checkRollupPageSpeedSchema.optional(),
+	docker: checkRollupDockerSchema.optional(),
 	updatedAt: z.string(),
 });
