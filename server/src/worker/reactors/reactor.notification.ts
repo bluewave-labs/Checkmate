@@ -7,6 +7,7 @@ export class NotificationReactor implements IMonitorReactor {
 	constructor(private notificationService: INotificationsService) {}
 
 	react = async (evaluation: MonitorEvaluation) => {
+		if (evaluation.decision.transition === "status_down" && evaluation.incidentCreated === false) return;
 		await this.notificationService.handleNotifications(evaluation.monitor, evaluation.check, evaluation.decision);
 	};
 }

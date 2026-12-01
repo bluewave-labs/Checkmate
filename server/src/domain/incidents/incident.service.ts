@@ -15,7 +15,7 @@ import { incidentErrors } from "@/domain/incidents/incident.errors.js";
 
 const SERVICE_NAME = "incidentService";
 export interface IIncidentService {
-	handleIncident(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null>;
+	handleIncident(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<{ incident: Incident | null; created: boolean }>;
 	resolveIncident(incidentId: string, userId: string, teamId: string, comment?: string, userEmail?: string): Promise<Incident>;
 	getIncidentsByTeam(
 		teamId: string,
@@ -54,19 +54,23 @@ export class IncidentService implements IIncidentService {
 		this.notificationMessageBuilder = notificationMessageBuilder;
 	}
 
-	handleIncident = async (monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null> => {
+	handleIncident = async (
+		monitor: Monitor,
+		decision: MonitorActionDecision,
+		check: Check
+	): Promise<{ incident: Incident | null; created: boolean }> => {
 		const { transition } = decision;
-		if (transition === null) return null;
+		if (transition === null) return { incident: null, created: false };
 
 		const activeIncident = await this.incidentsRepository.findActiveByMonitorId(monitor.id, monitor.teamId);
 
 		switch (transition) {
 			case "status_down":
 			case "threshold_breach": {
-				if (activeIncident) return activeIncident;
+				if (activeIncident) return { incident: activeIncident, created: false };
 				// A threshold breach has no HTTP status
 				const isBreach = transition === "threshold_breach";
-				return await this.incidentsRepository.create({
+				const incident = await this.incidentsRepository.create({
 					monitorId: monitor.id,
 					teamId: monitor.teamId,
 					startTime: Date.now().toString(),
@@ -74,14 +78,16 @@ export class IncidentService implements IIncidentService {
 					statusCode: isBreach ? 9999 : check.statusCode,
 					message: isBreach ? this.notificationMessageBuilder.buildThresholdBreachMessage(monitor, check, decision.thresholdBreaches) : undefined,
 				});
+				return { incident, created: true };
 			}
 			case "status_up":
 			case "threshold_resolved": {
-				if (!activeIncident) return null;
+				if (!activeIncident) return { incident: null, created: false };
 				activeIncident.status = false;
 				activeIncident.endTime = Date.now().toString();
 				activeIncident.resolutionType = "automatic";
-				return await this.incidentsRepository.updateById(activeIncident.id, activeIncident.teamId, activeIncident);
+				const incident = await this.incidentsRepository.updateById(activeIncident.id, activeIncident.teamId, activeIncident);
+				return { incident, created: false };
 			}
 		}
 	};

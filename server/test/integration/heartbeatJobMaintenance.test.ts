@@ -94,6 +94,24 @@ describe("Heartbeat job: maintenance windows", () => {
 		expect(h.bufferStub.addToBuffer).toHaveBeenCalledTimes(1);
 	});
 
+	it("does not resend a down notification when the same outage continues after maintenance", async () => {
+		const monitor = makeMonitor({ status: "down", statusWindow: [] });
+		h.monitorsRepo.seed(monitor);
+		await h.incidentsRepo.create({ monitorId: monitor.id, teamId: monitor.teamId, status: true, statusCode: 503 });
+
+		h.maintenanceWindowsRepo.findByMonitorId.mockResolvedValue([makeMaintenanceWindow()]);
+		await h.heartbeatJob(monitor);
+		expect((await h.monitorsRepo.findById("mon-1", "team-1")).status).toBe("maintenance");
+
+		h.maintenanceWindowsRepo.findByMonitorId.mockResolvedValue([]);
+		h.setNextResponse(false, 503);
+		await h.heartbeatJob(monitor);
+
+		expect((await h.monitorsRepo.findById("mon-1", "team-1")).status).toBe("down");
+		expect(h.incidentsRepo.getAll()).toHaveLength(1);
+		expect(h.notificationsService.handleNotifications).not.toHaveBeenCalled();
+	});
+
 	it("skips checks when window is inactive (active: false)", async () => {
 		const monitor = makeMonitor();
 		h.monitorsRepo.seed(monitor);
