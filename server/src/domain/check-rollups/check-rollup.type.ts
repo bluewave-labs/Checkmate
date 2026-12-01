@@ -18,6 +18,7 @@ export const ROLLUP_REROLL_HOURS = 2;
 export const ROLLUP_CHUNK_HOURS = 24;
 export const ROLLUP_RETENTION_MARGIN_HOURS = 2;
 export const ROLLUP_RAW_TAIL_HOURS = 2;
+export const ROLLUP_TTL_DEFAULT_DAYS = 365;
 
 export type CheckRollupUptime = z.infer<typeof checkRollupUptimeSchema>;
 export type CheckRollupSumCount = z.infer<typeof checkRollupSumCountSchema>;

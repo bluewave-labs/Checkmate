@@ -23,6 +23,7 @@ const egressTargetValidation = z
 export const updateAppSettingsBodyValidation = z
 	.object({
 		checkTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
+		rollupTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
 		systemEmailPort: z.number().nullable().optional(),
 		pagespeedApiKey: z.string().nullable().optional(),
 		language: z.string().optional(),
