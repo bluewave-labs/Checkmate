@@ -296,7 +296,7 @@ describe("MonitorService", () => {
 				(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
 
 				const { service } = createService({ monitorsRepository, checkRollupsRepository, monitorStatsRepository });
-				const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "day" });
+				const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "week" });
 				expect(result.monitorData.monitor.type).toBe(monitorType);
 			}
 		});
@@ -422,7 +422,7 @@ describe("MonitorService", () => {
 			return { service, checksRepository, checkRollupsRepository };
 		};
 
-		it.each(["recent", "hour"] as const)("reads raw checks for the %s range", async (dateRange) => {
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
 			const { service, checksRepository, checkRollupsRepository } = setupRouting();
 
 			await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
@@ -431,7 +431,7 @@ describe("MonitorService", () => {
 			expect(checkRollupsRepository.findUptimeDateRange).not.toHaveBeenCalled();
 		});
 
-		it.each(["day", "week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
 			const { service, checksRepository, checkRollupsRepository } = setupRouting();
 
 			const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
@@ -726,7 +726,7 @@ describe("MonitorService", () => {
 			expect(result).toEqual({ ...hardwareMetrics, monitor, monitorStats: { monitorId: MONITOR_ID } });
 		});
 
-		it.each(["day", "week", "month", "year", "all"] as const)("reads the %s range from rollups", async (dateRange) => {
+		it.each(["week", "month", "year", "all"] as const)("reads the %s range from rollups", async (dateRange) => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
 			const checkRollupsRepository = createCheckRollupsRepositoryMock();
@@ -742,7 +742,7 @@ describe("MonitorService", () => {
 			expect(result.buckets).toEqual(hardwareMetrics.buckets);
 		});
 
-		it.each(["recent", "hour"] as const)("reads the %s range from raw checks", async (dateRange) => {
+		it.each(["recent", "hour", "day"] as const)("reads the %s range from raw checks", async (dateRange) => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
 			const checkRollupsRepository = createCheckRollupsRepositoryMock();
