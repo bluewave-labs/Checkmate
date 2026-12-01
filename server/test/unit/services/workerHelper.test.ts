@@ -36,7 +36,7 @@ const createHelper = (overrides?: Record<string, unknown>) => {
 		deleteByMonitorIdsNotIn: jest.fn().mockResolvedValue(0),
 	};
 	const settingsService = {
-		getDBSettings: jest.fn().mockResolvedValue({ checkTTL: 30 }),
+		getDBSettings: jest.fn().mockResolvedValue({ checkTTL: 30, rollupTTL: 365 }),
 	};
 	const checkService = {
 		applyRetention: jest.fn().mockResolvedValue(undefined),
@@ -165,22 +165,22 @@ describe("WorkerHelper", () => {
 	// ── getCleanupRetentionJob ───────────────────────────────────────────────
 
 	describe("getCleanupRetentionJob", () => {
-		it("applies retention using the configured checkTTL", async () => {
+		it("applies retention using the configured checkTTL and rollupTTL", async () => {
 			const { helper, defaults } = createHelper();
 			const job = helper.getCleanupRetentionJob();
 			await job();
 
-			expect(defaults.checkService.applyRetention).toHaveBeenCalledWith(30);
+			expect(defaults.checkService.applyRetention).toHaveBeenCalledWith(30, 365);
 		});
 
 		it("passes the unlimited sentinel through to the service", async () => {
 			const { helper, defaults } = createHelper({
-				settingsService: { getDBSettings: jest.fn().mockResolvedValue({ checkTTL: 366 }) },
+				settingsService: { getDBSettings: jest.fn().mockResolvedValue({ checkTTL: 366, rollupTTL: 366 }) },
 			});
 			const job = helper.getCleanupRetentionJob();
 			await job();
 
-			expect(defaults.checkService.applyRetention).toHaveBeenCalledWith(366);
+			expect(defaults.checkService.applyRetention).toHaveBeenCalledWith(366, 366);
 		});
 
 		it("logs error on failure without rethrowing", async () => {
