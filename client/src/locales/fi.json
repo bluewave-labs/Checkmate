@@ -1541,6 +1541,10 @@
 				},
 				"pie": {
 					"title": "Suorituskykyraportti"
+				},
+				"scoreHistory": {
+					"title": "Pistehistoria",
+					"scrollToExplore": "selaa nähdäksesi lisää"
 				}
 			},
 			"table": {
