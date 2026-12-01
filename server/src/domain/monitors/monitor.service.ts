@@ -341,6 +341,13 @@ export class MonitorService implements IMonitorService {
 		return { ...metrics, monitor, monitorStats };
 	};
 
+	private findPageSpeedChecks = async (monitorId: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findPageSpeedDateRange(monitorId, dateRange);
+		}
+		return this.checksRepository.findByDateRangeAndMonitorId(monitorId, dateRange, { type: "pagespeed" });
+	};
+
 	getPageSpeedDetailsById = async ({
 		teamId,
 		monitorId,
@@ -364,9 +371,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+		const checksData = await this.findPageSpeedChecks(monitor.id, dateRange);
 
 		if (checksData.monitorType !== "pagespeed") {
 			throw new AppError(internalError, {
