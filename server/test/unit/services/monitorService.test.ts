@@ -46,6 +46,7 @@ const createCheckRollupsRepositoryMock = () =>
 		deleteByMonitorId: jest.fn().mockResolvedValue(0),
 		findUptimeDateRange: jest.fn(),
 		findHardwareMetrics: jest.fn(),
+		findPageSpeedDateRange: jest.fn(),
 	}) as unknown as ICheckRollupsRepository;
 
 const createMonitorStatsRepositoryMock = () =>
@@ -856,21 +857,37 @@ describe("MonitorService", () => {
 			);
 		});
 
-		it("handles pagespeed with different date range", async () => {
+		const setupPageSpeedRouting = () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
 			const monitorStatsRepository = createMonitorStatsRepositoryMock();
-			const monitor = makeMonitor({ type: "pagespeed" });
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({
-				monitorType: "pagespeed",
-				groupedChecks: [],
-			});
+			const pageSpeedChecks = { monitorType: "pagespeed", groupedChecks: [{ bucketDate: "2024-01-01", performance: 95 }] };
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "pagespeed" }));
+			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue(pageSpeedChecks);
+			(checkRollupsRepository.findPageSpeedDateRange as jest.Mock).mockResolvedValue(pageSpeedChecks);
 			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
-			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository, monitorStatsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
 
-			await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "week" });
-			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalled();
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupPageSpeedRouting();
+
+			await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalledWith(MONITOR_ID, dateRange, { type: "pagespeed" });
+			expect(checkRollupsRepository.findPageSpeedDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupPageSpeedRouting();
+
+			const result = await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findPageSpeedDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
+			expect(result.monitorData.groupedChecks).toHaveLength(1);
 		});
 	});
 

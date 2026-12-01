@@ -13,7 +13,11 @@ import {
 	buildHardwareRaidReadStages,
 	buildHardwareRollupMergeStage,
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
-import { buildPageSpeedRollupMergeStage, buildPageSpeedRollupStages } from "@/domain/check-rollups/check-rollup.pagespeed.pipeline.js";
+import {
+	buildPageSpeedReadStages,
+	buildPageSpeedRollupMergeStage,
+	buildPageSpeedRollupStages,
+} from "@/domain/check-rollups/check-rollup.pagespeed.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import {
 	ROLLUP_RAW_TAIL_HOURS,
@@ -35,7 +39,7 @@ import {
 	type HardwareRaidRow,
 } from "@/domain/checks/check.hardware.pipeline.js";
 import type { CheckDocument } from "@/domain/checks/check.model.js";
-import type { HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
+import type { HardwareMetrics, PageSpeedChecksResult, PageSpeedGroupedCheck, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
@@ -120,6 +124,23 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 			interfaces: toHardwareInterfaces(interfaceRows, latest),
 			raid: toHardwareRaid(raidRows, latest),
 		};
+	};
+
+	findPageSpeedDateRange = async (monitorId: string, dateRange: DateRange): Promise<PageSpeedChecksResult> => {
+		const now = new Date();
+		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
+		const groupedChecks = await CheckRollupModel.aggregate<PageSpeedGroupedCheck>(
+			buildPageSpeedReadStages({
+				monitorId: new mongoose.Types.ObjectId(monitorId),
+				from: new Date(from),
+				rawFrom: new Date(rawFrom),
+				now,
+				dateFormat: getDateFormat(dateRange),
+				checksCollectionName: CheckModel.collection.collectionName,
+			})
+		);
+		return { monitorType: "pagespeed", groupedChecks };
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
