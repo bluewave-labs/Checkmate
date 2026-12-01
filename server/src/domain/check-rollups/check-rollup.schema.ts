@@ -68,6 +68,13 @@ export const checkRollupHardwareSchema = z.object({
 	raid: z.array(checkRollupHardwareRaidSchema).optional(),
 });
 
+export const checkRollupPageSpeedSchema = z.object({
+	performance: checkRollupSumCountSchema,
+	accessibility: checkRollupSumCountSchema,
+	bestPractices: checkRollupSumCountSchema,
+	seo: checkRollupSumCountSchema,
+});
+
 export const checkRollupSchema = z.object({
 	id: z.string(),
 	monitorId: z.string(),
@@ -86,5 +93,6 @@ export const checkRollupSchema = z.object({
 	downResponseTimeCount: z.number(),
 	uptime: checkRollupUptimeSchema.optional(),
 	hardware: checkRollupHardwareSchema.optional(),
+	pagespeed: checkRollupPageSpeedSchema.optional(),
 	updatedAt: z.string(),
 });

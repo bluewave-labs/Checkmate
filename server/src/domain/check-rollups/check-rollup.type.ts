@@ -5,6 +5,7 @@ import type {
 	checkRollupHardwareInterfaceSchema,
 	checkRollupHardwareRaidSchema,
 	checkRollupHardwareSchema,
+	checkRollupPageSpeedSchema,
 	checkRollupSchema,
 	checkRollupSumCountSchema,
 	checkRollupUptimeSchema,
@@ -27,6 +28,7 @@ export type CheckRollupHardwareDisk = z.infer<typeof checkRollupHardwareDiskSche
 export type CheckRollupHardwareInterface = z.infer<typeof checkRollupHardwareInterfaceSchema>;
 export type CheckRollupHardwareRaid = z.infer<typeof checkRollupHardwareRaidSchema>;
 export type CheckRollupHardware = z.infer<typeof checkRollupHardwareSchema>;
+export type CheckRollupPageSpeed = z.infer<typeof checkRollupPageSpeedSchema>;
 export type CheckRollup = z.infer<typeof checkRollupSchema>;
 
 export type HardwareMonitorInterval = {

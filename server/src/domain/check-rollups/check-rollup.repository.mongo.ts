@@ -13,6 +13,7 @@ import {
 	buildHardwareRaidReadStages,
 	buildHardwareRollupMergeStage,
 } from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
+import { buildPageSpeedRollupMergeStage, buildPageSpeedRollupStages } from "@/domain/check-rollups/check-rollup.pagespeed.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import {
 	ROLLUP_RAW_TAIL_HOURS,
@@ -49,6 +50,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	rollUp = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
 		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(CheckRollupModel.collection.collectionName)]);
 		await this.rollUpHardware(from, to, hardwareIntervals);
+		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(CheckRollupModel.collection.collectionName)]);
 	};
 
 	rollUpHardware = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
