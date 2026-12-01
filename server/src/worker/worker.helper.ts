@@ -158,7 +158,7 @@ export class WorkerHelper implements IWorkerHelper {
 		return async () => {
 			try {
 				const settings = await this.settingsService.getDBSettings();
-				await this.checkService.applyRetention(settings.checkTTL);
+				await this.checkService.applyRetention(settings.checkTTL, settings.rollupTTL);
 			} catch (error: unknown) {
 				this.logger.error({ err: error }, "Retention cleanup failed");
 			}
