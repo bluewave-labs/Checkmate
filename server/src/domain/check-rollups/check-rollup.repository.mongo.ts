@@ -1,12 +1,7 @@
 import mongoose from "mongoose";
 import { CheckModel } from "@/domain/checks/check.model.js";
 import { CheckRollupModel } from "@/domain/check-rollups/check-rollup.model.js";
-import {
-	buildCoreRollupStages,
-	buildDailyStatusReadStages,
-	buildRollupMergeStage,
-	buildUptimeReadStages,
-} from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { buildCoreRollupStages, buildRollupMergeStage, buildUptimeReadStages } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import {
 	buildHardwareDisksReadStages,
 	buildHardwareDisksRollupStages,
@@ -39,11 +34,11 @@ import {
 	type HardwareRaidRow,
 } from "@/domain/checks/check.hardware.pipeline.js";
 import type { CheckDocument } from "@/domain/checks/check.model.js";
-import type { DailyCheckBucket, HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
+import type { HardwareMetrics, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
-import { MS_PER_HOUR, MS_PER_DAY } from "@/utils/time.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
 
 const SERVICE_NAME = "CheckRollupsRepository";
 const RAW_TAIL_MS = ROLLUP_RAW_TAIL_HOURS * MS_PER_HOUR;
@@ -123,22 +118,6 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 			interfaces: toHardwareInterfaces(interfaceRows, latest),
 			raid: toHardwareRaid(raidRows, latest),
 		};
-	};
-
-	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]> => {
-		const now = new Date();
-		const from = floorToRollupBucket(now.getTime() - days * MS_PER_DAY);
-		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
-		return CheckRollupModel.aggregate<DailyCheckBucket>(
-			buildDailyStatusReadStages({
-				monitorIds: monitorIds.map((id) => new mongoose.Types.ObjectId(id)),
-				from: new Date(from),
-				rawFrom: new Date(rawFrom),
-				now,
-				timezone,
-				checksCollectionName: CheckModel.collection.collectionName,
-			})
-		);
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {

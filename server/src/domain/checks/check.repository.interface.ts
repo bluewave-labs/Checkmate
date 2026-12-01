@@ -2,6 +2,7 @@ import type {
 	Check,
 	ChecksQueryResult,
 	ChecksSummary,
+	DailyCheckBucket,
 	DockerChecksResult,
 	DockerContainerStats,
 	HardwareMetrics,
@@ -46,7 +47,7 @@ export interface IChecksRepository {
 	findHardwareMetrics(monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics>;
 	findSummaryByTeamId(teamId: string, dateRange: DateRange, monitorId?: string): Promise<ChecksSummary>;
 	findUnevaluatedByMonitorId(monitorId: string, pending: PendingCheck[]): Promise<Check[]>;
-
+	getDailyStatusBuckets(monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]>;
 	// update
 	//delete
 	deleteByMonitorId(monitorId: string): Promise<number>;
