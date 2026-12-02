@@ -29,7 +29,7 @@ import type {
 } from "@/Types/GeoCheck";
 import { t } from "i18next";
 import { Typography } from "@mui/material";
-import { DateRangesWithLongRanges, isLongDateRange, type DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { useFormatDate } from "@/Hooks/useFormatDate";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
@@ -138,9 +138,6 @@ const UptimeDetailsPage = () => {
 		if (!monitorId || !supportsGeoCheck(monitor?.type) || !monitor?.geoCheckEnabled) {
 			return null;
 		}
-		if (isLongDateRange(dateRange)) {
-			return null;
-		}
 		const params = new URLSearchParams();
 		params.append("dateRange", dateRange);
 		params.append("continent", selectedLocation);
@@ -158,9 +155,6 @@ const UptimeDetailsPage = () => {
 	// Fetch paginated geo checks for the table
 	const geoChecksTableUrl = useMemo(() => {
 		if (!monitorId || !supportsGeoCheck(monitor?.type) || !monitor?.geoCheckEnabled) {
-			return null;
-		}
-		if (isLongDateRange(dateRange)) {
 			return null;
 		}
 		const params = new URLSearchParams();
@@ -281,7 +275,7 @@ const UptimeDetailsPage = () => {
 				setRowsPerPage={setRowsPerPage}
 			/>
 
-			{monitor?.geoCheckEnabled && !isLongDateRange(dateRange) && (
+			{monitor?.geoCheckEnabled && (
 				<>
 					<Typography variant="h1">Location breakdown</Typography>
 					<HeaderGeoTabs
