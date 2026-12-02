@@ -13,6 +13,7 @@ import { backfillMonitorProxyMode } from "./0011_backfillMonitorProxyMode.js";
 import { migrateDockerMonitorUrls } from "./0012_migrateDockerMonitorUrls.js";
 import { backfillStatusPageTimezone } from "./0013_backfillStatusPageTimezone.js";
 import { clearCheckRollups } from "./0014_clearCheckRollups.js";
+import { rebuildCheckRollups } from "./0015_rebuildCheckRollups.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 
 type MigrationEntry = {
@@ -35,6 +36,7 @@ const migrations: MigrationEntry[] = [
 	{ name: "0012_migrateDockerMonitorUrls", execute: migrateDockerMonitorUrls },
 	{ name: "0013_backfillStatusPageTimezone", execute: backfillStatusPageTimezone },
 	{ name: "0014_clearCheckRollups", execute: clearCheckRollups },
+	{ name: "0015_rebuildCheckRollups", execute: rebuildCheckRollups },
 ];
 
 const runMigrations = async (logger: ILogger) => {
