@@ -6,8 +6,9 @@ import {
 	buildUptimeReadStages,
 	type RollupReadWindow,
 } from "@/domain/check-rollups/check-rollup.pipeline.js";
-import { buildGeoRollupMergeStage, buildGeoRollupStages } from "@/domain/check-rollups/check-rollup.geo.pipeline.js";
+import { buildGeoReadStages, buildGeoRollupMergeStage, buildGeoRollupStages } from "@/domain/check-rollups/check-rollup.geo.pipeline.js";
 import { GeoCheckModel } from "@/domain/geo-checks/geo-check.model.js";
+import type { GeoContinent, GroupedGeoCheck } from "@/domain/geo-checks/geo-check.type.js";
 import {
 	buildHardwareDisksReadStages,
 	buildHardwareDisksRollupStages,
@@ -122,6 +123,12 @@ class MongoCheckRollupsRepository extends MongoRepository implements ICheckRollu
 	findUptimeDateRange = async (monitorId: string, monitorType: UptimeDetailsSupportedType, dateRange: DateRange): Promise<UptimeChecksResult> => {
 		const buckets = await CheckRollupModel.aggregate<UptimeRollupBucket>(buildUptimeReadStages(this.toReadWindow(monitorId, dateRange)));
 		return this.toUptimeChecksResult(monitorType, buckets);
+	};
+
+	findGeoDateRange = async (monitorId: string, dateRange: DateRange, continents?: GeoContinent[]): Promise<GroupedGeoCheck[]> => {
+		return CheckRollupModel.aggregate<GroupedGeoCheck>(
+			buildGeoReadStages(this.toReadWindow(monitorId, dateRange), GeoCheckModel.collection.collectionName, continents)
+		);
 	};
 
 	findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics> => {
