@@ -49,6 +49,7 @@ const createCheckRollupsRepositoryMock = () =>
 		findPageSpeedDateRange: jest.fn(),
 		findDockerDateRange: jest.fn(),
 		findDockerContainerChecks: jest.fn(),
+		findGeoDateRange: jest.fn(),
 	}) as unknown as ICheckRollupsRepository;
 
 const createMonitorStatsRepositoryMock = () =>
@@ -1034,6 +1035,49 @@ describe("MonitorService", () => {
 			const result = await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "day" });
 
 			expect(result.groupedGeoChecks).toEqual([]);
+		});
+
+		const setupGeoRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const geoData = [{ bucketDate: "2026-03-10T00:00:00Z", continent: "NA", avgResponseTime: 50, totalChecks: 5, uptimePercentage: 100 }];
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "http", geoCheckEnabled: true }));
+			(geoChecksRepository.findGroupedByMonitorIdAndDateRange as jest.Mock).mockResolvedValue(geoData);
+			(checkRollupsRepository.findGeoDateRange as jest.Mock).mockResolvedValue(geoData);
+			const { service } = createService({ monitorsRepository, geoChecksRepository, checkRollupsRepository });
+			return { service, geoChecksRepository, checkRollupsRepository, geoData };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw geo checks for the %s range", async (dateRange) => {
+			const { service, geoChecksRepository, checkRollupsRepository } = setupGeoRouting();
+
+			await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange, continents: ["NA"] });
+
+			expect(geoChecksRepository.findGroupedByMonitorIdAndDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange, ["NA"]);
+			expect(checkRollupsRepository.findGeoDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, geoChecksRepository, checkRollupsRepository, geoData } = setupGeoRouting();
+
+			const result = await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange, continents: ["NA"] });
+
+			expect(checkRollupsRepository.findGeoDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange, ["NA"]);
+			expect(geoChecksRepository.findGroupedByMonitorIdAndDateRange).not.toHaveBeenCalled();
+			expect(result.groupedGeoChecks).toEqual(geoData);
+		});
+
+		it("does not read rollups when geo checks are disabled", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "http", geoCheckEnabled: false }));
+			const { service } = createService({ monitorsRepository, checkRollupsRepository });
+
+			const result = await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "year" });
+
+			expect(result.groupedGeoChecks).toEqual([]);
+			expect(checkRollupsRepository.findGeoDateRange).not.toHaveBeenCalled();
 		});
 	});
 
