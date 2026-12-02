@@ -523,6 +523,13 @@ export class MonitorService implements IMonitorService {
 		return { logs, nextCursor };
 	};
 
+	private findGroupedGeoChecks = async (monitorId: string, dateRange: DateRange, continents?: GeoContinent[]) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findGeoDateRange(monitorId, dateRange, continents);
+		}
+		return this.geoChecksRepository.findGroupedByMonitorIdAndDateRange(monitorId, dateRange, continents);
+	};
+
 	getGeoChecksByMonitorId = async ({
 		teamId,
 		monitorId,
@@ -546,8 +553,7 @@ export class MonitorService implements IMonitorService {
 			return { groupedGeoChecks: [] };
 		}
 
-		const groupedGeoChecks = await this.geoChecksRepository.findGroupedByMonitorIdAndDateRange(monitor.id, dateRange, continents);
-
+		const groupedGeoChecks = await this.findGroupedGeoChecks(monitor.id, dateRange, continents);
 		return { groupedGeoChecks };
 	};
 

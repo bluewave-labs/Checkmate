@@ -1,5 +1,6 @@
 import type { PipelineStage, Types } from "mongoose";
-import { ROLLUP_SUM_FIELDS, countOf, sumOf, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { ROLLUP_SUM_FIELDS, countOf, sumOf, type RollupReadWindow, type UnionWithStage } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import type { GeoContinent } from "@/domain/geo-checks/geo-check.type.js";
 
 const CORE_FIELDS = [...ROLLUP_SUM_FIELDS, "degradedChecks"] as const;
 
@@ -60,3 +61,36 @@ export const buildGeoRollupMergeStage = (collectionName: string): PipelineStage.
 		whenNotMatched: "insert",
 	},
 });
+
+const averageOf = (sum: string, count: string) => ({ $cond: [{ $gt: [count, 0] }, { $divide: [sum, count] }, null] });
+
+export const buildGeoReadStages = (
+	{ monitorId, from, rawFrom, now, dateFormat }: RollupReadWindow,
+	geoChecksCollectionName: string,
+	continents: GeoContinent[] = []
+): PipelineStage[] => [
+	{ $match: { monitorId, bucketStart: { $gte: from, $lt: rawFrom } } },
+	{ $unionWith: { coll: geoChecksCollectionName, pipeline: buildGeoRollupStages(rawFrom, now, [monitorId]) } },
+	{ $unwind: "$geo.continents" },
+	...(continents.length > 0 ? [{ $match: { "geo.continents.continent": { $in: continents } } }] : []),
+	{
+		$group: {
+			_id: { bucketDate: { $dateToString: { format: dateFormat, date: "$bucketStart" } }, continent: "$geo.continents.continent" },
+			totalChecks: { $sum: "$geo.continents.totalChecks" },
+			upChecks: { $sum: "$geo.continents.upChecks" },
+			responseTimeSum: { $sum: "$geo.continents.responseTimeSum" },
+			responseTimeCount: { $sum: "$geo.continents.responseTimeCount" },
+		},
+	},
+	{
+		$project: {
+			_id: 0,
+			bucketDate: "$_id.bucketDate",
+			continent: "$_id.continent",
+			avgResponseTime: { $round: [averageOf("$responseTimeSum", "$responseTimeCount"), 2] },
+			totalChecks: 1,
+			uptimePercentage: { $round: [{ $multiply: [{ $divide: ["$upChecks", "$totalChecks"] }, 100] }, 2] },
+		},
+	},
+	{ $sort: { bucketDate: 1, continent: 1 } },
+];
