@@ -5,8 +5,9 @@ import { AppSettingsModel, type AppSettingsDocument } from "@/domain/app-setting
 import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { randomUUID } from "crypto";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
-class MongoSettingsRepository implements ISettingsRepository {
+class MongoSettingsRepository extends MongoRepository implements ISettingsRepository {
 	private toEntity = (doc: AppSettingsDocument): Settings => {
 		return {
 			id: toStringId(doc._id),

@@ -12,21 +12,16 @@ import {
 	type MonitorsSummary,
 	type MonitorTypeCount,
 } from "@/domain/monitors/monitor.type.js";
-import mongoose, { type FilterQuery, type PipelineStage } from "mongoose";
+import type { FilterQuery, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { IMonitorsRepository, TeamQueryConfig, SummaryConfig, RecentChecksMode } from "@/domain/monitors/monitor.repository.interface.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { toCheckSnapshot } from "@/domain/checks/check.snapshot.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MonitorsRepository";
-
-const isSlugConflict = (error: unknown): boolean =>
-	typeof error === "object" &&
-	error !== null &&
-	(error as { code?: number }).code === 11000 &&
-	"heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
 
 const slugTaken = (slug: string | undefined) =>
 	new AppError(monitorErrors.heartbeatSlugTaken, {
@@ -49,8 +44,11 @@ type DashboardMonitorDocument = Pick<MonitorDocument, "_id" | "name" | "url" | "
 	lastCheckTimestamp?: number;
 };
 
-class MongoMonitorsRepository implements IMonitorsRepository {
+class MongoMonitorsRepository extends MongoRepository implements IMonitorsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
+
+	private isSlugConflict = (error: unknown): boolean =>
+		this.isDuplicateKeyError(error) && "heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
 
 	create = async (monitor: Monitor, teamId: string, userId: string) => {
 		try {
@@ -58,7 +56,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 			const saved = await monitorModel.save();
 			return this.toEntity(saved);
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
 			throw error;
 		}
 	};
@@ -119,7 +117,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
 		const { filter, field = "createdAt", type, tags } = config ?? {};
 
-		const query: FilterQuery<MonitorDocument> = { teamId: new mongoose.Types.ObjectId(teamId) };
+		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 
 		if (type !== undefined) {
 			query.type = Array.isArray(type) ? { $in: type } : type;
@@ -127,7 +125,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 
 		if (tags !== undefined) {
 			// Convert to ObjectIds: aggregation $match does no schema casting, so raw strings never match the ObjectId refs
-			const tagIds = (Array.isArray(tags) ? tags : [tags]).map((tag) => new mongoose.Types.ObjectId(tag));
+			const tagIds = (Array.isArray(tags) ? tags : [tags]).map((tag) => this.toObjectId(tag));
 			query.tags = { $in: tagIds };
 		}
 
@@ -219,7 +217,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 			return [];
 		}
 
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 
 		const pipeline: PipelineStage[] = [
 			{ $match: { _id: { $in: objectIds } } },
@@ -258,7 +256,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		try {
 			updatedMonitor = await MonitorModel.findOneAndUpdate({ _id: monitorId, teamId }, update, { new: true, runValidators: true });
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
 			throw error;
 		}
 		if (!updatedMonitor) {
@@ -268,7 +266,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	updateByIds = async (monitorIds: string[], teamId: string, updates: Partial<Monitor>, excludeStatuses?: MonitorStatus[]) => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const filter: Record<string, unknown> = { _id: { $in: objectIds }, teamId };
 		if (excludeStatuses && excludeStatuses.length > 0) {
 			filter.status = { $nin: excludeStatuses };
@@ -336,10 +334,10 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	bulkTogglePause = async (monitorIds: string[], teamId: string, pause: boolean): Promise<Monitor[]> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const filter = {
 			_id: { $in: objectIds },
-			teamId: new mongoose.Types.ObjectId(teamId),
+			teamId: this.toObjectId(teamId),
 			isActive: pause, // Only pause if active (true), only resume if inactive (false)
 		};
 		const nextStatus = pause ? "paused" : "initializing";
@@ -461,7 +459,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		const direction: 1 | -1 = order === "asc" ? 1 : -1;
 
 		const pipeline: PipelineStage[] = [
-			{ $match: { teamId: new mongoose.Types.ObjectId(teamId) } },
+			{ $match: { teamId: this.toObjectId(teamId) } },
 			{ $project: { name: 1, url: 1, type: 1, status: 1 } },
 			{
 				$facet: {
@@ -519,12 +517,12 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		let objectIds;
 		let notificationObjectIds;
 		try {
-			objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
-			notificationObjectIds = notificationIds.map((id) => new mongoose.Types.ObjectId(id));
+			objectIds = this.toObjectIds(monitorIds);
+			notificationObjectIds = this.toObjectIds(notificationIds);
 		} catch {
 			throw new AppError(monitorErrors.invalidNotificationIds, { service: SERVICE_NAME });
 		}
-		const filter = { _id: { $in: objectIds }, teamId: new mongoose.Types.ObjectId(teamId) };
+		const filter = { _id: { $in: objectIds }, teamId: this.toObjectId(teamId) };
 
 		let update;
 		switch (action) {
@@ -616,7 +614,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	deleteByTeamIdsNotIn = async (teamIds: string[]): Promise<number> => {
-		const objectIds = teamIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(teamIds);
 		const result = await MonitorModel.deleteMany({ teamId: { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};

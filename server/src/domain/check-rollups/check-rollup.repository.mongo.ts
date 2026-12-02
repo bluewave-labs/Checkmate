@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { CheckModel } from "@/domain/checks/check.model.js";
 import { CheckRollupModel } from "@/domain/check-rollups/check-rollup.model.js";
 import {
@@ -67,11 +66,12 @@ import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
 import { toDateString } from "@/utils/mongoMappers.js";
 import { MS_PER_HOUR } from "@/utils/time.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "CheckRollupsRepository";
 const RAW_TAIL_MS = ROLLUP_RAW_TAIL_HOURS * MS_PER_HOUR;
 const ratio = (sum: number, count: number): number => (count > 0 ? sum / count : 0);
-class MongoCheckRollupsRepository implements ICheckRollupsRepository {
+class MongoCheckRollupsRepository extends MongoRepository implements ICheckRollupsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	rollUp = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
@@ -107,7 +107,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
 
 		return {
-			monitorId: new mongoose.Types.ObjectId(monitorId),
+			monitorId: this.toObjectId(monitorId),
 			from: new Date(from),
 			rawFrom: new Date(rawFrom),
 			now,
@@ -153,7 +153,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	findDockerDateRange = async (monitorId: string, dateRange: DateRange): Promise<DockerChecksResult> => {
 		const [aggregate, latestDoc] = await Promise.all([
 			CheckRollupModel.aggregate<DockerStatsBucket>(buildDockerHostReadStages(this.toReadWindow(monitorId, dateRange))),
-			getDockerLatestCheck(monitorId),
+			getDockerLatestCheck(this.toObjectId(monitorId)),
 		]);
 		return {
 			monitorType: "docker",
@@ -177,7 +177,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	): Promise<Omit<DockerContainerStats, "restartsInRange">> => {
 		const [aggregate, latestDoc] = await Promise.all([
 			CheckRollupModel.aggregate<DockerContainerStatsBucket>(buildDockerContainerReadStages(this.toReadWindow(monitorId, dateRange), containerName)),
-			getDockerContainerLatestCheck(monitorId, containerName),
+			getDockerContainerLatestCheck(this.toObjectId(monitorId), containerName),
 		]);
 		const latestContainer = latestDoc?.containers?.find((container) => container.name === containerName);
 		return {
@@ -187,17 +187,17 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
-		const result = await CheckRollupModel.deleteMany({ monitorId: new mongoose.Types.ObjectId(monitorId) });
+		const result = await CheckRollupModel.deleteMany({ monitorId: this.toObjectId(monitorId) });
 		return result.deletedCount ?? 0;
 	};
 
 	deleteByTeamId = async (teamId: string): Promise<number> => {
-		const result = await CheckRollupModel.deleteMany({ teamId: new mongoose.Types.ObjectId(teamId) });
+		const result = await CheckRollupModel.deleteMany({ teamId: this.toObjectId(teamId) });
 		return result.deletedCount ?? 0;
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await CheckRollupModel.deleteMany({ monitorId: { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};

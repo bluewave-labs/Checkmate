@@ -8,8 +8,9 @@ import type {
 import ConnectStateModel, { type ConnectOperationDocument, type ConnectStateDocument } from "@/domain/connect/connect.model.js";
 import { IConnectRepository } from "@/domain/connect/connect.repository.interface.js";
 import type { ConnectEnrollment, ConnectState } from "@/domain/connect/connect.type.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
-class MongoConnectRepository implements IConnectRepository {
+class MongoConnectRepository extends MongoRepository implements IConnectRepository {
 	private toOperation = (operation: ConnectOperationDocument): ConnectOperationRequest | null => {
 		const requestedAt = operation.requestedAt;
 		const startedAt = operation.startedAt ?? null;

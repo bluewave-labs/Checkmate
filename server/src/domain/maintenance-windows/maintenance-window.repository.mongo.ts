@@ -1,14 +1,15 @@
 import type { MaintenanceWindow } from "@/domain/maintenance-windows/maintenance-window.type.js";
 import { type MaintenanceWindowDocument, MaintenanceWindowModel } from "@/domain/maintenance-windows/maintenance-window.model.js";
 import { IMaintenanceWindowsRepository } from "./maintenance-window.repository.interface.js";
-import mongoose, { SortOrder } from "mongoose";
+import { SortOrder } from "mongoose";
 import { AppError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { maintenanceWindowErrors } from "@/domain/maintenance-windows/maintenance-window.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MaintenanceWindowsRepository";
 
-class MongoMaintenanceWindowsRepository implements IMaintenanceWindowsRepository {
+class MongoMaintenanceWindowsRepository extends MongoRepository implements IMaintenanceWindowsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private mapDocuments = (documents: MaintenanceWindowDocument[]): MaintenanceWindow[] => {
@@ -63,7 +64,7 @@ class MongoMaintenanceWindowsRepository implements IMaintenanceWindowsRepository
 			teamId,
 		};
 		if (excludeId) {
-			query._id = { $ne: new mongoose.Types.ObjectId(excludeId) };
+			query._id = { $ne: this.toObjectId(excludeId) };
 		}
 		const maintenanceWindows = await MaintenanceWindowModel.find(query);
 		return this.mapDocuments(maintenanceWindows);
@@ -108,8 +109,8 @@ class MongoMaintenanceWindowsRepository implements IMaintenanceWindowsRepository
 	updateById = async (id: string, teamId: string, data: Partial<MaintenanceWindow>): Promise<MaintenanceWindow> => {
 		const updated = await MaintenanceWindowModel.findOneAndUpdate(
 			{
-				_id: new mongoose.Types.ObjectId(id),
-				teamId: new mongoose.Types.ObjectId(teamId),
+				_id: this.toObjectId(id),
+				teamId: this.toObjectId(teamId),
 			},
 			{ $set: data },
 			{ new: true, runValidators: true }
@@ -123,8 +124,8 @@ class MongoMaintenanceWindowsRepository implements IMaintenanceWindowsRepository
 
 	deleteById = async (id: string, teamId: string): Promise<MaintenanceWindow> => {
 		const deleted = await MaintenanceWindowModel.findOneAndDelete({
-			_id: new mongoose.Types.ObjectId(id),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			_id: this.toObjectId(id),
+			teamId: this.toObjectId(teamId),
 		});
 		if (!deleted) {
 			throw new AppError(maintenanceWindowErrors.notFound, { service: SERVICE_NAME });
