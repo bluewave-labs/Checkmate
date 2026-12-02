@@ -19,7 +19,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import type { Incident, IncidentsResponse, IncidentSummary } from "@/Types/Incident";
 import type { Monitor } from "@/Types/Monitor";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { useTheme } from "@mui/material";
 
 const IncidentsPage = () => {
@@ -220,6 +220,7 @@ const IncidentsPage = () => {
 				dateRange={dateRange}
 				setDateRange={setDateRange}
 				isLoading={isLoadingIncidents}
+				ranges={DateRangesWithLongRanges}
 			/>
 			<IncidentsTable
 				incidents={incidents}
