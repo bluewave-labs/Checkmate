@@ -390,6 +390,21 @@ export class MonitorService implements IMonitorService {
 			monitorStats,
 		};
 	};
+
+	private findDockerChecks = async (monitorId: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findDockerDateRange(monitorId, dateRange);
+		}
+		return this.checksRepository.findByDateRangeAndMonitorId(monitorId, dateRange, { type: "docker" });
+	};
+
+	private findDockerContainerChecks = async (monitorId: string, containerName: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findDockerContainerChecks(monitorId, containerName, dateRange);
+		}
+		return this.checksRepository.findDockerContainerChecks(monitorId, containerName, dateRange);
+	};
+
 	getDockerDetailsById = async ({
 		teamId,
 		monitorId,
@@ -413,9 +428,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+		const checksData = await this.findDockerChecks(monitor.id, dateRange);
 
 		if (checksData.monitorType !== "docker") {
 			throw new AppError(internalError, {
@@ -463,7 +476,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const { aggregate, latest } = await this.checksRepository.findDockerContainerChecks(monitor.id, containerName, dateRange);
+		const { aggregate, latest } = await this.findDockerContainerChecks(monitor.id, containerName, dateRange);
 
 		return {
 			monitor,
