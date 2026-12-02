@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { TriangleAlert } from "lucide-react";
+import { Info } from "lucide-react";
 
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Monitor } from "@/Types/Monitor";
@@ -216,9 +216,9 @@ export const BaseStatusPage = ({
 								gap={LAYOUT.XXS}
 							>
 								<Icon
-									icon={TriangleAlert}
+									icon={Info}
 									size={20}
-									color={theme.palette.warning.main}
+									color={theme.palette.info.main}
 								/>
 								<Typography>
 									{t("components.headerTimeRange.rangeExceedsRetention", {
