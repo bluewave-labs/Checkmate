@@ -125,7 +125,7 @@ Neváhejte se ptát nebo sdílet své nápady — moc rádi vás slyšíme!
   - Selektivní monitorování disků s výběrem přípojných bodů
 - Incidenty na první pohled
 - Stavové stránky se 4 elegantními tématy
-- Notifikace přes e-mail, webhooky, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Notifikace přes e-mail, webhooky, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Plánovaná údržba
 - Monitorování pomocí JSON dotazů
 - [Checkmate Connect](https://checkmate.so/docs/connect) (volitelné): vzdálený přístup bez otevírání příchozích portů, šifrované cloudové zálohy s plánováním a obnovou a hlídač, který vám pošle e-mail, když se server přestane hlásit

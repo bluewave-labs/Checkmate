@@ -122,7 +122,7 @@ Checkmate 已经在 1000+ 个活跃监控项的环境下完成压力测试，未
   - 通过挂载点选择实现的选择性磁盘监控
 - 一目了然的事件视图
 - 提供 4 套精美主题的状态页
-- 通过邮件、Webhook、Discord、Slack、PagerDuty、Matrix、Microsoft Teams、Telegram、Pushover、Twilio (SMS) 发送通知
+- 通过邮件、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) 发送通知
 - 计划维护
 - JSON 查询监控
 - [Checkmate Connect](https://checkmate.so/docs/connect)（可选）：无需开放入站端口即可远程访问，支持定时运行与恢复的加密云备份，以及在服务器停止上报时发邮件提醒的看门狗

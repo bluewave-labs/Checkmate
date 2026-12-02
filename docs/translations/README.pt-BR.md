@@ -122,7 +122,7 @@ Sinta-se à vontade para perguntar ou compartilhar suas ideias — adoramos ouvi
   - Monitoramento seletivo de disco com escolha de pontos de montagem
 - Incidentes em um relance
 - Páginas de status com 4 temas elegantes
-- Notificações por e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Notificações por e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Manutenção agendada
 - Monitoramento por consulta JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (opcional): acesso remoto sem abrir portas de entrada, backups criptografados na nuvem com execuções agendadas e restauração, e um watchdog que avisa por e-mail quando seu servidor para de se reportar
