@@ -178,7 +178,7 @@ export const buildShared = async ({
 	const notificationMessageBuilder = new NotificationMessageBuilder();
 	const emailService = new EmailService(settingsService, fs, path, compile, mjml2html, nodemailer, logger);
 	const incidentService = new IncidentService(logger, incidentsRepository, monitorsRepository, usersRepository, notificationMessageBuilder);
-	const checkService = new CheckService(monitorsRepository, logger, checksRepository, checkRollupsRepository);
+	const checkService = new CheckService(monitorsRepository, logger, checksRepository, checkRollupsRepository, geoChecksRepository);
 
 	const globalPingService = new GlobalPingService(logger);
 	const geoChecksService = new GeoChecksService({
