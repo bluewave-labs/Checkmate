@@ -17,8 +17,8 @@ import { useTranslation } from "react-i18next";
 import { useGet } from "@/Hooks/UseApi";
 import type { DockerContainerResponse } from "@/Types/Monitor";
 import { DockerContainerStatusBoxes } from "@/Pages/Docker/ContainerDetails/Components/StatBoxes";
-import type { DateRange } from "@/Types/Query";
-import { HeaderTimeRange } from "@/Components/common";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 interface DockerContainerDetailsProps {
 	open?: "overview" | "logs";
 }
@@ -68,7 +68,9 @@ const DockerDetailsPage = ({ open = "overview" }: DockerContainerDetailsProps) =
 			<HeaderTimeRange
 				dateRange={dateRange}
 				setDateRange={setDateRange}
+				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 			<Tabs
 				value={activeTab}
 				onChange={(_, newValue: number) => setActiveTab(newValue)}
