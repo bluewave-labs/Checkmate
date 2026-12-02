@@ -13,6 +13,7 @@ import {
 } from "@/api/validation/statusPageValidation.js";
 import { publicStatusPagePayloadSchema, statusPageSchema } from "@/domain/status-pages/status-page.schema.js";
 import { statusPageErrors } from "@/domain/status-pages/status-page.errors.js";
+import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
 
 export const statusPageRoutes: RouteTable<IStatusPageController> = {
 	prefix: "/status-page",
@@ -31,7 +32,7 @@ export const statusPageRoutes: RouteTable<IStatusPageController> = {
 			path: "/",
 			handler: "createStatusPage",
 			summary: "Create a status page, logo upload optional (admin/superadmin)",
-			errors: [statusPageErrors.customDomainIsHost],
+			errors: [statusPageErrors.customDomainIsHost, monitorErrors.notFound],
 			roles: ["admin", "superadmin"],
 			upload: "logo",
 			body: createStatusPageBodyValidation,
@@ -42,7 +43,7 @@ export const statusPageRoutes: RouteTable<IStatusPageController> = {
 			path: "/:id",
 			handler: "updateStatusPage",
 			summary: "Update a status page, logo upload optional (admin/superadmin)",
-			errors: [statusPageErrors.customDomainIsHost, statusPageErrors.notFound],
+			errors: [statusPageErrors.customDomainIsHost, statusPageErrors.notFound, monitorErrors.notFound],
 			roles: ["admin", "superadmin"],
 			upload: "logo",
 			params: statusPageIdParamValidation,

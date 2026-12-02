@@ -15735,6 +15735,16 @@
 							}
 						}
 					},
+					"404": {
+						"description": "Monitor not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"413": {
 						"description": "File too large",
 						"content": {
@@ -15966,7 +15976,7 @@
 						}
 					},
 					"404": {
-						"description": "Status page not found",
+						"description": "Status page not found, or monitor not found",
 						"content": {
 							"application/json": {
 								"schema": {

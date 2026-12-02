@@ -43,8 +43,14 @@ export class InMemoryMonitorsRepository implements IMonitorsRepository {
 		return this.monitors.filter((m) => m.teamId === _teamId).map((m) => ({ ...m }));
 	}
 
-	async findByIds(monitorIds: string[]): Promise<Monitor[]> {
-		return this.monitors.filter((m) => monitorIds.includes(m.id)).map((m) => ({ ...m }));
+	async findByIds(monitorIds: string[], options?: { teamId?: string }): Promise<Monitor[]> {
+		return this.monitors
+			.filter((m) => monitorIds.includes(m.id) && (!options || !("teamId" in options) || m.teamId === options.teamId))
+			.map((m) => ({ ...m }));
+	}
+
+	async countByIdsAndTeamId(monitorIds: string[], teamId: string): Promise<number> {
+		return (await this.findByIds(monitorIds, { teamId })).length;
 	}
 
 	async findByIdLean(monitorId: string): Promise<Monitor | null> {
