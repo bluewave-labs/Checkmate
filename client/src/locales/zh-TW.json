@@ -214,8 +214,8 @@
 				"year": "顯示過去 365 天的統計資料。",
 				"all": "顯示全部時間的統計資料。"
 			},
-			"rangeExceedsRetention": "此範圍的歷史記錄保留 {{days}} 天。增加彙總保留時間以取得更多資料。",
-			"retentionSettingsLink": "開啟保留設定"
+			"rangeExceedsRetention": "歷史記錄保留 {{days}} 天，因此此範圍最多顯示最近 {{days}} 天。",
+			"retentionSettingsLink": "變更保留時間"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "無法連線至伺服器",
@@ -1658,16 +1658,16 @@
 				},
 				"retention": {
 					"title": "資料保留",
-					"description": "設定檢查記錄在自動清理前保留多久，以及週、月、年和全部時間圖表所依據的每日彙總保留多久。",
+					"description": "檢查保留時間是單次檢查的保留時長，用於近期圖表、檢查清單和狀態頁。長期歷史是每日平均值的保留時長，用於週、月、年和全部時間圖表。",
 					"option": {
 						"days": {
 							"label": "檢查保留時間（天）",
 							"unlimited": "無限制"
 						},
 						"summaryDays": {
-							"label": "彙總保留時間（天）",
+							"label": "長期歷史（天）",
 							"validation": {
-								"belowChecks": "彙總保留時間不能短於檢查保留時間"
+								"belowChecks": "長期歷史不能短於檢查保留時間"
 							}
 						}
 					}

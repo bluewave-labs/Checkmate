@@ -215,8 +215,8 @@
 				"year": "Mostrando estadísticas de los últimos 365 días.",
 				"all": "Mostrando estadísticas de todo el periodo."
 			},
-			"rangeExceedsRetention": "El historial de este intervalo se conserva durante {{days}} días. Aumente la retención de resúmenes para obtener más datos.",
-			"retentionSettingsLink": "Abrir la configuración de retención"
+			"rangeExceedsRetention": "El historial se conserva durante {{days}} días, por lo que este intervalo muestra como máximo los últimos {{days}} días.",
+			"retentionSettingsLink": "Cambiar retención"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No se puede conectar al servidor",
@@ -1661,16 +1661,16 @@
 				},
 				"retention": {
 					"title": "Retención de datos",
-					"description": "Defina cuánto tiempo se conservan las comprobaciones antes de limpiarse automáticamente y cuánto tiempo se conservan los resúmenes diarios que alimentan los gráficos de semana, mes, año y todo el historial.",
+					"description": "La retención de comprobaciones es el tiempo que se conservan las comprobaciones individuales, para los gráficos recientes, la lista de comprobaciones y las páginas de estado. El historial a largo plazo es el tiempo que se conservan los promedios diarios, para los gráficos de semana, mes, año y todo el historial.",
 					"option": {
 						"days": {
 							"label": "Retención de comprobaciones (días)",
 							"unlimited": "Ilimitado"
 						},
 						"summaryDays": {
-							"label": "Retención de resúmenes (días)",
+							"label": "Historial a largo plazo (días)",
 							"validation": {
-								"belowChecks": "La retención de resúmenes no puede ser más corta que la retención de comprobaciones"
+								"belowChecks": "El historial a largo plazo no puede ser más corto que la retención de comprobaciones"
 							}
 						}
 					}

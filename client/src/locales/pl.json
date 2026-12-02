@@ -200,8 +200,8 @@
 				"year": "Rok",
 				"all": "Wszystkie"
 			},
-			"rangeExceedsRetention": "Historia dla tego zakresu jest przechowywana przez {{days}} dni. Zwiększ retencję podsumowań, aby uzyskać więcej danych.",
-			"retentionSettingsLink": "Otwórz ustawienia retencji"
+			"rangeExceedsRetention": "Historia jest przechowywana przez {{days}} dni, więc ten zakres pokazuje najwyżej ostatnie {{days}} dni.",
+			"retentionSettingsLink": "Zmień retencję"
 		},
 		"imageUpload": {
 			"clickToUpload": "Kliknij, aby przesłać",
@@ -1835,16 +1835,16 @@
 					"title": "Resetowanie systemu"
 				},
 				"retention": {
-					"description": "Określ, jak długo przechowywane są sprawdzenia przed automatycznym usunięciem oraz jak długo przechowywane są dzienne podsumowania, na których opierają się wykresy tygodnia, miesiąca, roku i całego okresu.",
+					"description": "Retencja sprawdzeń określa, jak długo przechowywane są pojedyncze sprawdzenia na potrzeby najnowszych wykresów, listy sprawdzeń i stron statusu. Historia długoterminowa określa, jak długo przechowywane są średnie dzienne na potrzeby wykresów tygodnia, miesiąca, roku i całego okresu.",
 					"option": {
 						"days": {
 							"label": "Retencja sprawdzeń (dni)",
 							"unlimited": "Bez ograniczeń"
 						},
 						"summaryDays": {
-							"label": "Retencja podsumowań (dni)",
+							"label": "Historia długoterminowa (dni)",
 							"validation": {
-								"belowChecks": "Retencja podsumowań nie może być krótsza niż retencja sprawdzeń"
+								"belowChecks": "Historia długoterminowa nie może być krótsza niż retencja sprawdzeń"
 							}
 						}
 					},

@@ -215,8 +215,8 @@
 				"year": "Statistiques des 365 derniers jours.",
 				"all": "Statistiques sur toute la période."
 			},
-			"rangeExceedsRetention": "L'historique de cette période est conservé pendant {{days}} jours. Augmentez la rétention des résumés pour obtenir plus de données.",
-			"retentionSettingsLink": "Ouvrir les paramètres de rétention"
+			"rangeExceedsRetention": "L'historique est conservé pendant {{days}} jours ; cette période affiche donc au maximum les {{days}} derniers jours.",
+			"retentionSettingsLink": "Modifier la rétention"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Impossible de joindre le serveur",
@@ -1661,16 +1661,16 @@
 				},
 				"retention": {
 					"title": "Rétention des données",
-					"description": "Définissez la durée de conservation des vérifications avant leur nettoyage automatique, ainsi que celle des résumés quotidiens qui alimentent les graphiques semaine, mois, année et historique complet.",
+					"description": "La rétention des vérifications est la durée de conservation des vérifications individuelles, pour les graphiques récents, la liste des vérifications et les pages de statut. L'historique à long terme est la durée de conservation des moyennes quotidiennes, pour les graphiques semaine, mois, année et historique complet.",
 					"option": {
 						"days": {
 							"label": "Rétention des vérifications (jours)",
 							"unlimited": "Illimité"
 						},
 						"summaryDays": {
-							"label": "Rétention des résumés (jours)",
+							"label": "Historique à long terme (jours)",
 							"validation": {
-								"belowChecks": "La rétention des résumés ne peut pas être plus courte que la rétention des vérifications"
+								"belowChecks": "L'historique à long terme ne peut pas être plus court que la rétention des vérifications"
 							}
 						}
 					}

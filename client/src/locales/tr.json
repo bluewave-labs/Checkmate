@@ -215,8 +215,8 @@
 				"year": "Son 365 günün istatistikleri gösteriliyor.",
 				"all": "Tüm zamanların istatistikleri gösteriliyor."
 			},
-			"rangeExceedsRetention": "Bu aralığın geçmişi {{days}} gün saklanır. Daha fazla veri için özet saklama süresini artırın.",
-			"retentionSettingsLink": "Saklama ayarlarını aç"
+			"rangeExceedsRetention": "Geçmiş {{days}} gün saklanır, bu nedenle bu aralık en fazla son {{days}} günü gösterir.",
+			"retentionSettingsLink": "Saklama süresini değiştir"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Sunucuya ulaşılamıyor",
@@ -1660,16 +1660,16 @@
 				},
 				"retention": {
 					"title": "Veri saklama",
-					"description": "Kontrollerin otomatik olarak temizlenmeden önce ne kadar süre saklanacağını ve hafta, ay, yıl ve tüm zamanlar grafiklerinin dayandığı günlük özetlerin ne kadar süre saklanacağını ayarlayın.",
+					"description": "Kontrol saklama süresi, son grafikler, kontrol listesi ve durum sayfaları için tek tek kontrollerin ne kadar süre saklanacağını belirler. Uzun vadeli geçmiş, hafta, ay, yıl ve tüm zamanlar grafikleri için günlük ortalamaların ne kadar süre saklanacağını belirler.",
 					"option": {
 						"days": {
 							"label": "Kontrol saklama süresi (gün)",
 							"unlimited": "Sınırsız"
 						},
 						"summaryDays": {
-							"label": "Özet saklama süresi (gün)",
+							"label": "Uzun vadeli geçmiş (gün)",
 							"validation": {
-								"belowChecks": "Özet saklama süresi, kontrol saklama süresinden kısa olamaz"
+								"belowChecks": "Uzun vadeli geçmiş, kontrol saklama süresinden kısa olamaz"
 							}
 						}
 					}

@@ -15,7 +15,11 @@ const MIN_RETENTION_DAYS = 1;
 const RETENTION_SETTINGS_PATH = "/settings?tab=monitoring";
 
 const getSettingsUrl = (dateRange: DateRange) => {
-	if (DateRangeDays[dateRange] <= MIN_RETENTION_DAYS) {
+	const rangeDays = DateRangeDays[dateRange];
+	if (rangeDays <= MIN_RETENTION_DAYS) {
+		return null;
+	}
+	if (!Number.isFinite(rangeDays)) {
 		return null;
 	}
 	return "/settings";
@@ -36,7 +40,7 @@ export const RangeExceedsRetentionNotice = ({ dateRange }: { dateRange: DateRang
 	if (DateRangeDays[dateRange] <= retentionDays) return null;
 
 	return (
-		<NoticeBanner severity="warning">
+		<NoticeBanner>
 			{t("components.headerTimeRange.rangeExceedsRetention", { days: retentionDays })}
 			{isAdmin && (
 				<>

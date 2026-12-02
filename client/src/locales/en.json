@@ -227,8 +227,8 @@
 				"year": "Showing statistics for past 365 days.",
 				"all": "Showing statistics for all time."
 			},
-			"rangeExceedsRetention": "History for this range is kept for {{days}} days. Increase summary retention for more data.",
-			"retentionSettingsLink": "Open retention settings"
+			"rangeExceedsRetention": "History is kept for {{days}} days, so this range shows at most the last {{days}} days.",
+			"retentionSettingsLink": "Change retention"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Unable to reach server",
@@ -1728,16 +1728,16 @@
 				},
 				"retention": {
 					"title": "Data retention",
-					"description": "Set how long checks are kept before being automatically cleaned up, and how long the daily summaries behind the week, month, year and all-time charts are kept.",
+					"description": "Check retention is how long individual checks are kept, for recent charts, the checks list and status pages. Long-term history is how long daily averages are kept, for the week, month, year and all-time charts.",
 					"option": {
 						"days": {
 							"label": "Check retention (days)",
 							"unlimited": "Unlimited"
 						},
 						"summaryDays": {
-							"label": "Summary retention (days)",
+							"label": "Long-term history (days)",
 							"validation": {
-								"belowChecks": "Summary retention cannot be shorter than check retention"
+								"belowChecks": "Long-term history cannot be shorter than check retention"
 							}
 						}
 					}
