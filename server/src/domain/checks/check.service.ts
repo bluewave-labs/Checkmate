@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
 import { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
+import type { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import type { Check, CheckErrorInfo, ChecksQueryResult, ChecksSummary, ILighthouseAudit } from "@/domain/checks/check.type.js";
 import type { DockerStatusPayload, MonitorPayloadMap, MonitorStatusResponse } from "@/types/network.js";
 import type { HardwareStatusPayload, PageSpeedStatusPayload } from "@/types/network.js";
@@ -75,17 +76,20 @@ export class CheckService implements ICheckService {
 	private monitorsRepository: IMonitorsRepository;
 	private checksRepository: IChecksRepository;
 	private checkRollupsRepository: ICheckRollupsRepository;
+	private geoChecksRepository: IGeoChecksRepository;
 	private logger: ILogger;
 	constructor(
 		monitorsRepository: IMonitorsRepository,
 		logger: ILogger,
 		checksRepository: IChecksRepository,
-		checkRollupsRepository: ICheckRollupsRepository
+		checkRollupsRepository: ICheckRollupsRepository,
+		geoChecksRepository: IGeoChecksRepository
 	) {
 		this.monitorsRepository = monitorsRepository;
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.checksRepository = checksRepository;
 		this.checkRollupsRepository = checkRollupsRepository;
+		this.geoChecksRepository = geoChecksRepository;
 	}
 
 	createChecks = async (checks: Check[]) => {
@@ -240,31 +244,37 @@ export class CheckService implements ICheckService {
 		return deletedCount;
 	};
 
+	private applyRawRetention = async (
+		repository: IChecksRepository | IGeoChecksRepository,
+		label: string,
+		expireAfterSeconds: number | null
+	): Promise<void> => {
+		try {
+			const ttlApplied = await repository.setExpireAfterSeconds(expireAfterSeconds);
+			if (ttlApplied || expireAfterSeconds === null) return;
+			await repository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
+		} catch (error: unknown) {
+			this.logger.error(
+				{ err: error },
+				`${label} retention not applied. If the database user lacks the collMod privilege, grant it or upgrade to MongoDB 7.0 or later`
+			);
+		}
+	};
+
 	applyRetention = async (checkTTLDays: number, rollupTTLDays: number): Promise<void> => {
 		if (!isRetentionDays(checkTTLDays)) {
 			this.logger.error({ checkTTL: checkTTLDays }, "Check retention not applied: checkTTL must be a whole number of days");
 			return;
 		}
-		await this.applyChecksRetention(toExpireAfterSeconds(checkTTLDays));
+		const expireAfterSeconds = toExpireAfterSeconds(checkTTLDays);
+		await this.applyRawRetention(this.checksRepository, "Check", expireAfterSeconds);
+		await this.applyRawRetention(this.geoChecksRepository, "Geo check", expireAfterSeconds);
 
 		if (!isRetentionDays(rollupTTLDays)) {
 			this.logger.error({ rollupTTL: rollupTTLDays }, "Check rollup retention not applied: rollupTTL must be a whole number of days");
 			return;
 		}
 		await this.applyRollupsRetention(toExpireAfterSeconds(Math.max(checkTTLDays, rollupTTLDays)));
-	};
-
-	private applyChecksRetention = async (expireAfterSeconds: number | null): Promise<void> => {
-		try {
-			const ttlApplied = await this.checksRepository.setExpireAfterSeconds(expireAfterSeconds);
-			if (ttlApplied || expireAfterSeconds === null) return;
-			await this.checksRepository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
-		} catch (error: unknown) {
-			this.logger.error(
-				{ err: error },
-				"Check retention not applied. If the database user lacks the collMod privilege, grant it or upgrade to MongoDB 7.0 or later"
-			);
-		}
 	};
 
 	private applyRollupsRetention = async (expireAfterSeconds: number | null): Promise<void> => {

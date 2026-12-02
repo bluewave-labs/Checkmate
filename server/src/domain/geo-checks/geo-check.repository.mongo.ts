@@ -275,6 +275,14 @@ class MongoGeoChecksRepository extends MongoRepository implements IGeoChecksRepo
 		const result = await GeoCheckModel.deleteMany({ "metadata.monitorId": { $nin: objectIds } });
 		return result.deletedCount || 0;
 	};
+
+	deleteOlderThan = async (cutoffDate: Date, batchDays: number = 30): Promise<number> => {
+		return this.deleteCreatedBefore(GeoCheckModel.collection, cutoffDate, batchDays);
+	};
+
+	setExpireAfterSeconds = async (seconds: number | null): Promise<boolean> => {
+		return this.setCollectionExpireAfterSeconds(GeoCheckModel.collection.collectionName, seconds, SERVICE_NAME);
+	};
 }
 
 export { MongoGeoChecksRepository };
