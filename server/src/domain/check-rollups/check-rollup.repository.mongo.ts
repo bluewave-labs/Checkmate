@@ -153,7 +153,7 @@ class MongoCheckRollupsRepository extends MongoRepository implements ICheckRollu
 	findDockerDateRange = async (monitorId: string, dateRange: DateRange): Promise<DockerChecksResult> => {
 		const [aggregate, latestDoc] = await Promise.all([
 			CheckRollupModel.aggregate<DockerStatsBucket>(buildDockerHostReadStages(this.toReadWindow(monitorId, dateRange))),
-			getDockerLatestCheck(monitorId),
+			getDockerLatestCheck(this.toObjectId(monitorId)),
 		]);
 		return {
 			monitorType: "docker",
@@ -177,7 +177,7 @@ class MongoCheckRollupsRepository extends MongoRepository implements ICheckRollu
 	): Promise<Omit<DockerContainerStats, "restartsInRange">> => {
 		const [aggregate, latestDoc] = await Promise.all([
 			CheckRollupModel.aggregate<DockerContainerStatsBucket>(buildDockerContainerReadStages(this.toReadWindow(monitorId, dateRange), containerName)),
-			getDockerContainerLatestCheck(monitorId, containerName),
+			getDockerContainerLatestCheck(this.toObjectId(monitorId), containerName),
 		]);
 		const latestContainer = latestDoc?.containers?.find((container) => container.name === containerName);
 		return {

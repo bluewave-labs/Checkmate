@@ -361,7 +361,6 @@ class MongoChecksRepository extends MongoRepository implements IChecksRepository
 		const monitorObjectId = this.toObjectId(monitorId);
 		const start = getDateForRange(dateRange);
 		const dateString = getDateFormat(dateRange);
-
 		const end = new Date();
 		if (options?.type === "pagespeed") {
 			return this.findPageSpeedDateRangeChecks(monitorObjectId, start, end, dateString);
@@ -379,9 +378,10 @@ class MongoChecksRepository extends MongoRepository implements IChecksRepository
 	): Promise<Omit<DockerContainerStats, "restartsInRange">> => {
 		const dates = { start: getDateForRange(dateRange), end: new Date() };
 		const dateString = getDateFormat(dateRange);
+		const monitorObjectId = this.toObjectId(monitorId);
 		const [aggregate, latestDoc] = await Promise.all([
-			getDockerContainerStats(monitorId, containerName, dates, dateString),
-			getDockerContainerLatestCheck(monitorId, containerName),
+			getDockerContainerStats(monitorObjectId, containerName, dates, dateString),
+			getDockerContainerLatestCheck(monitorObjectId, containerName),
 		]);
 		const latestContainer = latestDoc?.containers?.find((c) => c.name === containerName);
 		return {
@@ -707,13 +707,12 @@ class MongoChecksRepository extends MongoRepository implements IChecksRepository
 	};
 
 	private findDockerDateRangeChecks = async (monitorObjectId: mongoose.Types.ObjectId, startDate: Date, endDate: Date, dateString: string) => {
-		const monitorId = monitorObjectId.toHexString();
 		const dates = { start: startDate, end: endDate };
 		const [totalChecks, upChecks, aggregate, latestDoc] = await Promise.all([
-			getDockerTotalChecks(monitorId, dates),
-			getDockerUpChecks(monitorId, dates),
-			getDockerStats(monitorId, dates, dateString),
-			getDockerLatestCheck(monitorId),
+			getDockerTotalChecks(monitorObjectId, dates),
+			getDockerUpChecks(monitorObjectId, dates),
+			getDockerStats(monitorObjectId, dates, dateString),
+			getDockerLatestCheck(monitorObjectId),
 		]);
 		return {
 			monitorType: "docker" as const,

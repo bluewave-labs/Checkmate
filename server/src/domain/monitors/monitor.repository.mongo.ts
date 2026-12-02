@@ -23,12 +23,6 @@ import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MonitorsRepository";
 
-const isSlugConflict = (error: unknown): boolean =>
-	typeof error === "object" &&
-	error !== null &&
-	(error as { code?: number }).code === 11000 &&
-	"heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
-
 const slugTaken = (slug: string | undefined) =>
 	new AppError(monitorErrors.heartbeatSlugTaken, {
 		message: `Slug "${slug}" is already used by another heartbeat monitor`,
@@ -53,13 +47,16 @@ type DashboardMonitorDocument = Pick<MonitorDocument, "_id" | "name" | "url" | "
 class MongoMonitorsRepository extends MongoRepository implements IMonitorsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
+	private isSlugConflict = (error: unknown): boolean =>
+		this.isDuplicateKeyError(error) && "heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
+
 	create = async (monitor: Monitor, teamId: string, userId: string) => {
 		try {
 			const monitorModel = new MonitorModel({ ...monitor, teamId, userId });
 			const saved = await monitorModel.save();
 			return this.toEntity(saved);
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
 			throw error;
 		}
 	};
@@ -259,7 +256,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		try {
 			updatedMonitor = await MonitorModel.findOneAndUpdate({ _id: monitorId, teamId }, update, { new: true, runValidators: true });
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
 			throw error;
 		}
 		if (!updatedMonitor) {

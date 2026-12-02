@@ -210,7 +210,7 @@ class MongoJobsRepository extends MongoRepository implements IJobsRepository {
 		} catch (error) {
 			// Two callers can race the first insert for the same monitor, so the
 			// loser hits a duplicate _id. Retry once, the row now exists, so this becomes the $min.
-			if (error && typeof error === "object" && (error as { code?: number }).code === 11000) {
+			if (this.isDuplicateKeyError(error)) {
 				const res = await JobModel.updateOne(filter, update, { upsert: true });
 				return res.acknowledged;
 			}

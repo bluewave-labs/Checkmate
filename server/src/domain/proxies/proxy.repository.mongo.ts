@@ -32,7 +32,7 @@ class MongoProxiesRepository extends MongoRepository implements IProxiesReposito
 			const proxy = await ProxyModel.create({ ...proxyData });
 			return this.toEntity(proxy);
 		} catch (error) {
-			if (error && typeof error === "object" && (error as { code?: number }).code === 11000) {
+			if (this.isDuplicateKeyError(error)) {
 				throw new AppError(proxyErrors.nameTaken, {
 					message: `A proxy named "${proxyData.name}" already exists`,
 					service: SERVICE_NAME,
@@ -98,7 +98,7 @@ class MongoProxiesRepository extends MongoRepository implements IProxiesReposito
 			}
 			return this.toEntity(updatedProxy);
 		} catch (error) {
-			if (error && typeof error === "object" && (error as { code?: number }).code === 11000) {
+			if (this.isDuplicateKeyError(error)) {
 				throw new AppError(proxyErrors.nameTaken, {
 					message: `A proxy named "${patch.name}" already exists`,
 					service: SERVICE_NAME,
