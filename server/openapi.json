@@ -2968,6 +2968,7 @@
 							"discord",
 							"webhook",
 							"rocket_chat",
+							"mattermost",
 							"pager_duty",
 							"matrix",
 							"teams",
@@ -3033,6 +3034,9 @@
 						"$ref": "#/components/schemas/RocketChatNotification"
 					},
 					{
+						"$ref": "#/components/schemas/MattermostNotification"
+					},
+					{
 						"$ref": "#/components/schemas/SlackNotification"
 					},
 					{
@@ -3069,6 +3073,7 @@
 						"email": "#/components/schemas/EmailNotification",
 						"webhook": "#/components/schemas/WebhookNotification",
 						"rocket_chat": "#/components/schemas/RocketChatNotification",
+						"mattermost": "#/components/schemas/MattermostNotification",
 						"slack": "#/components/schemas/SlackNotification",
 						"discord": "#/components/schemas/DiscordNotification",
 						"pager_duty": "#/components/schemas/PagerDutyNotification",
@@ -3215,6 +3220,29 @@
 					"notificationName": "Rocket.Chat alerts",
 					"type": "rocket_chat",
 					"address": "https://chat.example.com/hooks/integration-id/token"
+				}
+			},
+			"MattermostNotification": {
+				"type": "object",
+				"properties": {
+					"notificationName": {
+						"type": "string",
+						"minLength": 1
+					},
+					"type": {
+						"type": "string",
+						"enum": ["mattermost"]
+					},
+					"address": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": ["notificationName", "type", "address"],
+				"example": {
+					"notificationName": "Mattermost alerts",
+					"type": "mattermost",
+					"address": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
 				}
 			},
 			"SlackNotification": {
