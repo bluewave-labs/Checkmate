@@ -154,7 +154,7 @@ describe("Evaluate cursor with more than one processing worker", () => {
 		monitorsRepository = new InMemoryMonitorsRepository();
 		monitorsRepository.seed(makeMonitor());
 		checksRepository = new MongoChecksRepository(logger);
-		checkService = new CheckService(monitorsRepository, logger, checksRepository, {} as never);
+		checkService = new CheckService(monitorsRepository, logger, checksRepository, {} as never, {} as never);
 		evaluatedCheckIds = [];
 		const workerA = createWorkerPipeline("worker-a");
 		const workerB = createWorkerPipeline("worker-b");

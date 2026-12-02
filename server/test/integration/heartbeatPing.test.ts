@@ -84,7 +84,7 @@ const setup = async () => {
 		monitorsRepository,
 		maintenanceWindowsRepository: new MongoMaintenanceWindowsRepository(),
 		jobsRepository: new MongoJobsRepository("worker-under-test"),
-		checkService: new CheckService(monitorsRepository, logger, new MongoChecksRepository(logger), unused),
+		checkService: new CheckService(monitorsRepository, logger, new MongoChecksRepository(logger), unused, unused),
 		scheduler,
 		usersRepository: new MongoUsersRepository(),
 		monitorService,

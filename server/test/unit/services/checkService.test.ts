@@ -3,6 +3,7 @@ import { CheckService } from "../../../src/domain/checks/check.service.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { ICheckRollupsRepository } from "../../../src/domain/check-rollups/check-rollup.repository.interface.ts";
+import type { IGeoChecksRepository } from "../../../src/domain/geo-checks/geo-check.repository.interface.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { MonitorStatusResponse, HardwareStatusPayload, PageSpeedStatusPayload } from "../../../src/types/network.ts";
 
@@ -32,13 +33,20 @@ const createCheckRollupsRepo = () =>
 		deleteOlderThan: jest.fn().mockResolvedValue(0),
 	}) as unknown as jest.Mocked<ICheckRollupsRepository>;
 
+const createGeoChecksRepo = () =>
+	({
+		deleteOlderThan: jest.fn().mockResolvedValue(0),
+		setExpireAfterSeconds: jest.fn().mockResolvedValue(true),
+	}) as unknown as jest.Mocked<IGeoChecksRepository>;
+
 const createService = () => {
 	const logger = createMockLogger();
 	const monitorsRepository = createMonitorsRepo();
 	const checksRepository = createChecksRepo();
 	const checkRollupsRepository = createCheckRollupsRepo();
-	const service = new CheckService(monitorsRepository, logger as any, checksRepository, checkRollupsRepository);
-	return { service, logger, monitorsRepository, checksRepository, checkRollupsRepository };
+	const geoChecksRepository = createGeoChecksRepo();
+	const service = new CheckService(monitorsRepository, logger as any, checksRepository, checkRollupsRepository, geoChecksRepository);
+	return { service, logger, monitorsRepository, checksRepository, checkRollupsRepository, geoChecksRepository };
 };
 
 const makeStatusResponse = (overrides?: Partial<MonitorStatusResponse>): MonitorStatusResponse =>
@@ -615,6 +623,66 @@ describe("CheckService", () => {
 			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
 			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
 			expect(logger.error).toHaveBeenCalledTimes(1);
+		});
+
+		it("sets the same TTL on the geo checks collection", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(30, 365);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(geoChecksRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("turns the geo checks TTL off when check retention is unlimited", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(366, 366);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(null);
+		});
+
+		it("deletes expired geo checks directly when the TTL is not permitted", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, geoChecksRepository, logger } = createService();
+			geoChecksRepository.setExpireAfterSeconds.mockResolvedValue(false);
+
+			await service.applyRetention(30, 30);
+
+			expect(geoChecksRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
+			expect(logger.error).not.toHaveBeenCalled();
+			jest.useRealTimers();
+		});
+
+		it("still applies geo check and rollup retention when check retention fails", async () => {
+			const { service, checksRepository, geoChecksRepository, checkRollupsRepository, logger } = createService();
+			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await service.applyRetention(30, 30);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("Check retention not applied"));
+		});
+
+		it("logs and still applies rollup retention when geo check retention fails", async () => {
+			const { service, checksRepository, geoChecksRepository, checkRollupsRepository, logger } = createService();
+			geoChecksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("Geo check retention not applied"));
+		});
+
+		it("does not touch geo checks when checkTTL is invalid", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(0, 365);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).not.toHaveBeenCalled();
+			expect(geoChecksRepository.deleteOlderThan).not.toHaveBeenCalled();
 		});
 
 		it("deletes expired checks directly when the TTL is not permitted", async () => {

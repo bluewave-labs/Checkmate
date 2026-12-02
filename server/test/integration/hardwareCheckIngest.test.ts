@@ -34,7 +34,7 @@ const INTERVAL_MS = 60 * 1000;
 const setup = () => {
 	const logger = createMockLogger() as unknown as ILogger;
 	const repo = new MongoChecksRepository(logger);
-	const service = new CheckService({} as IMonitorsRepository, logger, repo, {} as ICheckRollupsRepository);
+	const service = new CheckService({} as IMonitorsRepository, logger, repo, {} as ICheckRollupsRepository, {} as never);
 	return { repo, service };
 };
 
