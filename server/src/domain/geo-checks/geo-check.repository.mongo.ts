@@ -58,7 +58,6 @@ class MongoGeoChecksRepository extends MongoRepository implements IGeoChecksRepo
 			id: toStringId(doc._id),
 			metadata: mapMetadata(doc.metadata),
 			results: mapResults(doc.results),
-			expiry: toDateString(doc.expiry),
 			__v: doc.__v ?? 0,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
@@ -74,7 +73,6 @@ class MongoGeoChecksRepository extends MongoRepository implements IGeoChecksRepo
 					type: geoCheck.metadata.type,
 				},
 				results: geoCheck.results,
-				expiry: new Date(geoCheck.expiry),
 			}))
 		);
 		return docs.map((doc) => this.toEntity(doc));

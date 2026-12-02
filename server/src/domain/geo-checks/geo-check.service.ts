@@ -8,7 +8,6 @@ import type { ILogger } from "@/utils/logger/logger.js";
 import { AppError } from "@/utils/AppError.js";
 import { DateRange } from "@/types/query.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
-import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "GeoChecksService";
 
@@ -95,8 +94,6 @@ export class GeoChecksService implements IGeoChecksService {
 
 	private createGeoCheckDocument(monitor: Monitor, results: GeoCheckResult[]): GeoCheck {
 		const now = new Date();
-		const ttl = 90 * MS_PER_DAY;
-		const expiryDate = new Date(now.getTime() + ttl);
 
 		return {
 			id: new Types.ObjectId().toString(),
@@ -106,7 +103,6 @@ export class GeoChecksService implements IGeoChecksService {
 				type: monitor.type,
 			},
 			results,
-			expiry: expiryDate.toISOString(),
 			__v: 0,
 			createdAt: now.toISOString(),
 			updatedAt: now.toISOString(),
