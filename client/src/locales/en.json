@@ -226,7 +226,9 @@
 				"month": "Showing statistics for past 30 days.",
 				"year": "Showing statistics for past 365 days.",
 				"all": "Showing statistics for all time."
-			}
+			},
+			"rangeExceedsRetention": "History for this range is kept for {{days}} days. Increase summary retention for more data.",
+			"retentionSettingsLink": "Open retention settings"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Unable to reach server",
@@ -1169,11 +1171,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Disk usage",
-					"netBytesRecv": "{{name}} - Bytes received",
-					"netBytesSent": "{{name}} - Bytes sent",
 					"loopbackOnlyNotice": "Capture is only seeing container network interfaces, and none of them are carrying real traffic. This is normal when Capture runs inside a container that can only observe its own network namespace — interfaces with host-like names (eth0, ens3) are the container's virtual interfaces, not the host's. Run Capture directly on the host to see real network activity.",
-					"temp": "CPU temperature"
+					"temp": "CPU temperature",
+					"sensor": "Sensor {{number}}",
+					"available": "Available"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inode usage",
+				"space": "Space",
+				"inodes": "Inodes",
+				"throughput": "Read and write rate",
+				"queueDepth": "I/O queue depth",
+				"read": "Read",
+				"write": "Write"
+			},
+			"network": {
+				"throughput": "Throughput",
+				"packets": "Packets per second",
+				"errors": "Errors and drops",
+				"sent": "Sent",
+				"received": "Received",
+				"errIn": "Errors in",
+				"errOut": "Errors out",
+				"dropIn": "Drops in",
+				"dropOut": "Drops out",
+				"fifoIn": "FIFO errors in",
+				"fifoOut": "FIFO errors out"
+			},
+			"raid": {
+				"state": "State",
+				"level": "Level",
+				"disks": "Disks",
+				"degradedDisks": "Degraded disks",
+				"syncAction": "Sync action",
+				"syncProgress": "Sync progress",
+				"member": "Member",
+				"time": "Time"
+			},
+			"agentErrors": {
+				"title": "Values the agent could not read"
 			},
 			"gauges": {
 				"cpu": {
@@ -1183,23 +1220,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Free",
-					"title": "Disk {{idx}} usage",
 					"upperLabel": "Used"
 				},
 				"memory": {
-					"lowerLabel": "Free",
 					"title": "Memory usage",
 					"upperLabel": "Used"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Average CPU temperature",
 				"cpuFrequency": "CPU frequency",
 				"cpuLogical": "CPU (Logical)",
 				"cpuPhysical": "CPU (Physical)",
-				"disk": "Disk",
 				"memory": "Memory",
-				"os": "OS"
+				"os": "OS",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agent",
+				"maxFrequency": "Max frequency"
 			},
 			"table": {
 				"headers": {
@@ -1211,7 +1248,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Network",
-					"overview": "Overview"
+					"overview": "Overview",
+					"disks": "Disks",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1505,7 +1544,9 @@
 					"optionBotToken": "Bot token",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Topic ID (optional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover configuration",
@@ -1686,12 +1727,18 @@
 					}
 				},
 				"retention": {
-					"title": "Check retention",
-					"description": "Set how long check data is retained before being automatically cleaned up.",
+					"title": "Data retention",
+					"description": "Set how long checks are kept before being automatically cleaned up, and how long the daily summaries behind the week, month, year and all-time charts are kept.",
 					"option": {
 						"days": {
-							"label": "Retention period (days)",
+							"label": "Check retention (days)",
 							"unlimited": "Unlimited"
+						},
+						"summaryDays": {
+							"label": "Summary retention (days)",
+							"validation": {
+								"belowChecks": "Summary retention cannot be shorter than check retention"
+							}
 						}
 					}
 				},
@@ -2016,7 +2063,6 @@
 		"statusPages": {
 			"deleteSuccess": "Status page deleted successfully",
 			"rangeSelectorAria": "History range",
-			"rangeExceedsRetention": "Check history retention is set to {{days}} days. Increase retention for more data.",
 			"range": {
 				"latest": "Latest",
 				"30d": "30 days",

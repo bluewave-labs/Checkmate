@@ -124,6 +124,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		type: z.literal("telegram"),
 		address: z.string().min(1, "Chat ID is required"),
 		accessToken: z.string().min(1, "Bot token is required"),
+		telegramThreadId: z.union([z.string().regex(/^\d+$/, "Topic ID must be a positive number"), z.literal("")]).optional(),
 	}),
 	// Pushover notification
 	z.object({
@@ -216,7 +217,13 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 	},
 	telegram: {
 		component: "TelegramNotification",
-		example: { notificationName: "Telegram bot", type: "telegram", address: "-1001234567890", accessToken: "123456:ABC-DEF" },
+		example: {
+			notificationName: "Telegram bot",
+			type: "telegram",
+			address: "-1001234567890",
+			accessToken: "123456:ABC-DEF",
+			telegramThreadId: "42",
+		},
 	},
 	pushover: {
 		component: "PushoverNotification",

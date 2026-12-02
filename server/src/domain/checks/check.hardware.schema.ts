@@ -57,8 +57,8 @@ export const hardwareMetricsDiskBucketSchema = z.object({
 	inodesUsage: nullableNumber,
 	readBytesPerSecond: nullableNumber,
 	writeBytesPerSecond: nullableNumber,
-	readTimeFraction: nullableNumber,
-	writeTimeFraction: nullableNumber,
+	readQueueDepth: nullableNumber,
+	writeQueueDepth: nullableNumber,
 });
 
 export const hardwareMetricsDiskSchema = z.object({
@@ -79,6 +79,48 @@ export const hardwareMetricsDiskSchema = z.object({
 	buckets: z.array(hardwareMetricsDiskBucketSchema),
 });
 
+export const hardwareMetricsInterfaceBucketSchema = z.object({
+	bucketDate: z.string(),
+	bytesSentPerSecond: nullableNumber,
+	bytesRecvPerSecond: nullableNumber,
+	packetsSentPerSecond: nullableNumber,
+	packetsRecvPerSecond: nullableNumber,
+	errIn: nullableNumber,
+	errOut: nullableNumber,
+	dropIn: nullableNumber,
+	dropOut: nullableNumber,
+	fifoIn: nullableNumber,
+	fifoOut: nullableNumber,
+});
+
+export const hardwareMetricsInterfaceSchema = z.object({
+	name: z.string(),
+	buckets: z.array(hardwareMetricsInterfaceBucketSchema),
+});
+
+export const hardwareMetricsRaidBucketSchema = z.object({
+	bucketDate: z.string(),
+	states: z.array(z.string()),
+	syncActions: z.array(z.string()),
+	maxDegradedDisks: nullableNumber,
+});
+
+export const hardwareMetricsRaidSchema = z.object({
+	device: z.string(),
+	latest: z
+		.object({
+			level: nullableString,
+			state: nullableString,
+			raidDisks: nullableNumber,
+			degradedDisks: nullableNumber,
+			syncAction: nullableString,
+			syncProgress: nullableNumber,
+			members: z.array(z.object({ device: z.string(), state: z.string() })),
+		})
+		.nullable(),
+	buckets: z.array(hardwareMetricsRaidBucketSchema),
+});
+
 export const hardwareMetricsSchema = z.object({
 	checks: z.object({
 		total: z.number(),
@@ -87,4 +129,6 @@ export const hardwareMetricsSchema = z.object({
 	latest: hardwareMetricsLatestSchema.nullable(),
 	buckets: z.array(hardwareMetricsBucketSchema),
 	disks: z.array(hardwareMetricsDiskSchema),
+	interfaces: z.array(hardwareMetricsInterfaceSchema),
+	raid: z.array(hardwareMetricsRaidSchema),
 });

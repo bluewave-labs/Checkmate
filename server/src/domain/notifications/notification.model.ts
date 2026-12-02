@@ -58,6 +58,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 		topic: { type: String },
 		ntfyAuthType: { type: String, enum: NtfyAuthTypes },
 		ntfyUsername: { type: String },
+		telegramThreadId: { type: String },
 	},
 	{
 		timestamps: true,

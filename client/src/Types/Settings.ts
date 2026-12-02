@@ -8,6 +8,7 @@ export interface SettingsThresholds {
 export interface Settings {
 	id: string;
 	checkTTL: number;
+	rollupTTL: number;
 	language: string;
 	systemEmailHost?: string;
 	systemEmailPort?: number;

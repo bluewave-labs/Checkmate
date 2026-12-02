@@ -216,7 +216,9 @@
 				"month": "Zobrazení statistik za posledních 30 dní.",
 				"year": "Zobrazení statistik za posledních 365 dní.",
 				"all": "Zobrazení statistik za celé období."
-			}
+			},
+			"rangeExceedsRetention": "Historie pro toto období se uchovává {{days}} dní. Pro více dat prodlužte uchovávání souhrnů.",
+			"retentionSettingsLink": "Otevřít nastavení uchovávání"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Nelze se spojit se serverem",
@@ -1105,11 +1107,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Využití disku",
-					"netBytesRecv": "{{name}} - přijaté bajty",
-					"netBytesSent": "{{name}} - odeslané bajty",
 					"loopbackOnlyNotice": "Capture vidí pouze síťová rozhraní kontejneru a žádné z nich nepřenáší skutečný provoz. To je normální, když Capture běží uvnitř kontejneru, který vidí pouze svůj vlastní síťový jmenný prostor — rozhraní s názvy jako na hostiteli (eth0, ens3) jsou virtuální rozhraní kontejneru, ne hostitele. Chcete-li vidět skutečnou síťovou aktivitu, spusťte Capture přímo na hostiteli.",
-					"temp": "Teplota"
+					"temp": "Teplota",
+					"sensor": "Senzor {{number}}",
+					"available": "Dostupné"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Využití inodů",
+				"space": "Místo",
+				"inodes": "Inody",
+				"throughput": "Rychlost čtení a zápisu",
+				"queueDepth": "Hloubka fronty I/O",
+				"read": "Čtení",
+				"write": "Zápis"
+			},
+			"network": {
+				"throughput": "Propustnost",
+				"packets": "Pakety za sekundu",
+				"errors": "Chyby a zahozené pakety",
+				"sent": "Odesláno",
+				"received": "Přijato",
+				"errIn": "Chyby na vstupu",
+				"errOut": "Chyby na výstupu",
+				"dropIn": "Zahozeno na vstupu",
+				"dropOut": "Zahozeno na výstupu",
+				"fifoIn": "Chyby FIFO na vstupu",
+				"fifoOut": "Chyby FIFO na výstupu"
+			},
+			"raid": {
+				"state": "Stav",
+				"level": "Úroveň",
+				"disks": "Disky",
+				"degradedDisks": "Degradované disky",
+				"syncAction": "Akce synchronizace",
+				"syncProgress": "Průběh synchronizace",
+				"member": "Člen",
+				"time": "Čas"
+			},
+			"agentErrors": {
+				"title": "Hodnoty, které agent nedokázal načíst"
 			},
 			"gauges": {
 				"cpu": {
@@ -1119,23 +1156,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Volné",
-					"title": "Využití disku {{idx}}",
 					"upperLabel": "Použité"
 				},
 				"memory": {
-					"lowerLabel": "Volné",
 					"title": "Využití paměti",
 					"upperLabel": "Použité"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Průměrná teplota CPU",
 				"cpuFrequency": "Frekvence CPU",
 				"cpuLogical": "CPU (logický)",
 				"cpuPhysical": "CPU (fyzický)",
-				"disk": "Disk",
 				"memory": "Paměť",
-				"os": "OS"
+				"os": "OS",
+				"host": "Hostitel",
+				"kernel": "Jádro",
+				"agent": "Agent",
+				"maxFrequency": "Maximální frekvence"
 			},
 			"table": {
 				"headers": {
@@ -1147,7 +1184,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Síť",
-					"overview": "Přehled"
+					"overview": "Přehled",
+					"disks": "Disky",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1441,7 +1480,9 @@
 					"optionBotToken": "Token bota",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID chatu",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID tématu (volitelné)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Konfigurace Pushover",
@@ -1622,12 +1663,18 @@
 					}
 				},
 				"retention": {
-					"title": "Uchovávání kontrol",
-					"description": "Nastavte, jak dlouho se mají uchovávat data kontrol před automatickým vymazáním.",
+					"title": "Uchovávání dat",
+					"description": "Nastavte, jak dlouho se uchovávají kontroly před automatickým vyčištěním a jak dlouho se uchovávají denní souhrny, ze kterých vycházejí grafy za týden, měsíc, rok a celé období.",
 					"option": {
 						"days": {
-							"label": "Doba uchovávání (dny)",
+							"label": "Uchovávání kontrol (dny)",
 							"unlimited": "Neomezeně"
+						},
+						"summaryDays": {
+							"label": "Uchovávání souhrnů (dny)",
+							"validation": {
+								"belowChecks": "Uchovávání souhrnů nemůže být kratší než uchovávání kontrol"
+							}
 						}
 					}
 				},
@@ -1952,7 +1999,6 @@
 		"statusPages": {
 			"deleteSuccess": "Stavová stránka byla úspěšně smazána",
 			"rangeSelectorAria": "Rozsah historie",
-			"rangeExceedsRetention": "Doba uchovávání historie kontrol (ve dnech): {{days}}. Pro více dat dobu uchovávání prodlužte.",
 			"range": {
 				"latest": "Nejnovější",
 				"30d": "30 dní",

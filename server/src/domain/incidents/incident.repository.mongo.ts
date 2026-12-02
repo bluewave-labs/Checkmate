@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
 
 const SERVICE_NAME = "IncidentsRepository";
 
@@ -202,7 +203,7 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 			{ $group: { _id: null, avgResolutionTime: { $avg: "$resolutionTime" } } },
 		]);
 		const avgResolutionTimeMs = resolutionTimeResult[0]?.avgResolutionTime || 0;
-		const avgResolutionTimeHours = Math.round((avgResolutionTimeMs / (1000 * 60 * 60) || 0) * 100) / 100;
+		const avgResolutionTimeHours = Math.round((avgResolutionTimeMs / MS_PER_HOUR || 0) * 100) / 100;
 
 		const monitorResult = await IncidentModel.aggregate([
 			{ $match: matchStage },

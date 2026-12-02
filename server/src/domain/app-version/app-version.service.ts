@@ -2,11 +2,12 @@ import type { Got } from "got";
 import type { AppVersionInfo } from "@/domain/app-version/app-version.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import { APP_VERSION } from "@/utils/appVersion.js";
+import { MS_PER_MINUTE, MS_PER_HOUR } from "@/utils/time.js";
 
 const SERVICE_NAME = "AppVersionService";
 const TIMEOUT_MS = 5000;
-const SUCCESS_TTL_MS = 6 * 60 * 60 * 1000;
-const FAILURE_TTL_MS = 10 * 60 * 1000;
+const SUCCESS_TTL_MS = 6 * MS_PER_HOUR;
+const FAILURE_TTL_MS = 10 * MS_PER_MINUTE;
 const RELEASES_URL = "https://api.github.com/repos/bluewave-labs/checkmate/releases/latest";
 const VERSION_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)$/;
 

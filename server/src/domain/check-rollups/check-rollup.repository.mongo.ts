@@ -1,28 +1,81 @@
 import mongoose from "mongoose";
 import { CheckModel } from "@/domain/checks/check.model.js";
 import { CheckRollupModel } from "@/domain/check-rollups/check-rollup.model.js";
+import { buildCoreRollupStages, buildRollupMergeStage, buildUptimeReadStages } from "@/domain/check-rollups/check-rollup.pipeline.js";
 import {
-	buildCoreRollupStages,
-	buildDailyStatusReadStages,
-	buildRollupMergeStage,
-	buildUptimeReadStages,
-} from "@/domain/check-rollups/check-rollup.pipeline.js";
+	buildHardwareDisksReadStages,
+	buildHardwareDisksRollupStages,
+	buildHardwareInterfacesRollupStages,
+	buildHardwareInterfacesReadStages,
+	buildHardwareLevelsReadStages,
+	buildHardwareLevelsRollupStages,
+	buildHardwareRaidRollupStages,
+	buildHardwareRaidReadStages,
+	buildHardwareRollupMergeStage,
+} from "@/domain/check-rollups/check-rollup.hardware.pipeline.js";
+import {
+	buildPageSpeedReadStages,
+	buildPageSpeedRollupMergeStage,
+	buildPageSpeedRollupStages,
+} from "@/domain/check-rollups/check-rollup.pagespeed.pipeline.js";
+import {
+	buildDockerContainersRollupStages,
+	buildDockerHostRollupStages,
+	buildDockerRollupMergeStage,
+} from "@/domain/check-rollups/check-rollup.docker.pipeline.js";
 import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
-import { ROLLUP_RAW_TAIL_HOURS, floorToRollupBucket, type UptimeRollupBucket } from "@/domain/check-rollups/check-rollup.type.js";
-import type { DailyCheckBucket, UptimeChecksResult } from "@/domain/checks/check.type.js";
+import {
+	ROLLUP_RAW_TAIL_HOURS,
+	floorToRollupBucket,
+	type HardwareMonitorInterval,
+	type UptimeRollupBucket,
+} from "@/domain/check-rollups/check-rollup.type.js";
+import {
+	hardwareChecksFilter,
+	toHardwareBuckets,
+	toHardwareCheckCounts,
+	toHardwareDisks,
+	toHardwareInterfaces,
+	toHardwareLatest,
+	toHardwareRaid,
+	type HardwareDiskRow,
+	type HardwareInterfaceRow,
+	type HardwareLevelsFacet,
+	type HardwareRaidRow,
+} from "@/domain/checks/check.hardware.pipeline.js";
+import type { CheckDocument } from "@/domain/checks/check.model.js";
+import type { HardwareMetrics, PageSpeedChecksResult, PageSpeedGroupedCheck, UptimeChecksResult } from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
 
 const SERVICE_NAME = "CheckRollupsRepository";
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const RAW_TAIL_MS = ROLLUP_RAW_TAIL_HOURS * 60 * 60 * 1000;
+const RAW_TAIL_MS = ROLLUP_RAW_TAIL_HOURS * MS_PER_HOUR;
 const ratio = (sum: number, count: number): number => (count > 0 ? sum / count : 0);
 class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
-	rollUp = async (from: Date, to: Date): Promise<void> => {
-		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(CheckRollupModel.collection.collectionName)]);
+	rollUp = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
+		const collectionName = CheckRollupModel.collection.collectionName;
+		// Core rollup
+		await CheckModel.aggregate([...buildCoreRollupStages(from, to), buildRollupMergeStage(collectionName)]);
+		// Rollup blocks
+		await this.rollUpHardware(from, to, hardwareIntervals);
+		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildDockerHostRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildDockerContainersRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
+	};
+
+	rollUpHardware = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {
+		const collectionName = CheckRollupModel.collection.collectionName;
+		await CheckModel.aggregate([...buildHardwareLevelsRollupStages(from, to), buildHardwareRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildHardwareRaidRollupStages(from, to), buildHardwareRollupMergeStage(collectionName)]);
+		if (hardwareIntervals.length === 0) {
+			return;
+		}
+		await CheckModel.aggregate([...buildHardwareDisksRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
+		await CheckModel.aggregate([...buildHardwareInterfacesRollupStages(from, to, hardwareIntervals), buildHardwareRollupMergeStage(collectionName)]);
 	};
 
 	findLatestBucketStart = async (): Promise<Date | null> => {
@@ -33,7 +86,7 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	findUptimeDateRange = async (monitorId: string, monitorType: UptimeDetailsSupportedType, dateRange: DateRange): Promise<UptimeChecksResult> => {
 		const now = new Date();
 		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
-		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
 		const buckets = await CheckRollupModel.aggregate<UptimeRollupBucket>(
 			buildUptimeReadStages({
 				monitorId: new mongoose.Types.ObjectId(monitorId),
@@ -47,20 +100,57 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 		return this.toUptimeChecksResult(monitorType, buckets);
 	};
 
-	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]> => {
+	findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics> => {
 		const now = new Date();
-		const from = floorToRollupBucket(now.getTime() - days * MS_PER_DAY);
-		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime()) - RAW_TAIL_MS);
-		return CheckRollupModel.aggregate<DailyCheckBucket>(
-			buildDailyStatusReadStages({
-				monitorIds: monitorIds.map((id) => new mongoose.Types.ObjectId(id)),
+		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
+		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
+
+		const window = {
+			monitorId: monitorObjectId,
+			from: new Date(from),
+			rawFrom: new Date(rawFrom),
+			now,
+			dateFormat: getDateFormat(dateRange),
+			checksCollectionName: CheckModel.collection.collectionName,
+		};
+
+		const [facets, diskRows, interfaceRows, raidRows, latest] = await Promise.all([
+			CheckRollupModel.aggregate<HardwareLevelsFacet>(buildHardwareLevelsReadStages(window)),
+			CheckRollupModel.aggregate<HardwareDiskRow>(buildHardwareDisksReadStages(window, intervalMs)),
+			CheckRollupModel.aggregate<HardwareInterfaceRow>(buildHardwareInterfacesReadStages(window, intervalMs)),
+			CheckRollupModel.aggregate<HardwareRaidRow>(buildHardwareRaidReadStages(window)),
+			CheckModel.findOne({ ...hardwareChecksFilter(monitorObjectId), status: true })
+				.sort({ createdAt: -1 })
+				.lean<CheckDocument>(),
+		]);
+		const facet = facets[0];
+
+		return {
+			checks: toHardwareCheckCounts(facet),
+			latest: toHardwareLatest(latest),
+			buckets: toHardwareBuckets(facet),
+			disks: toHardwareDisks(diskRows, latest),
+			interfaces: toHardwareInterfaces(interfaceRows, latest),
+			raid: toHardwareRaid(raidRows, latest),
+		};
+	};
+
+	findPageSpeedDateRange = async (monitorId: string, dateRange: DateRange): Promise<PageSpeedChecksResult> => {
+		const now = new Date();
+		const from = floorToRollupBucket(getDateForRange(dateRange).getTime());
+		const rawFrom = Math.max(from, floorToRollupBucket(now.getTime() - RAW_TAIL_MS));
+		const groupedChecks = await CheckRollupModel.aggregate<PageSpeedGroupedCheck>(
+			buildPageSpeedReadStages({
+				monitorId: new mongoose.Types.ObjectId(monitorId),
 				from: new Date(from),
 				rawFrom: new Date(rawFrom),
 				now,
-				timezone,
+				dateFormat: getDateFormat(dateRange),
 				checksCollectionName: CheckModel.collection.collectionName,
 			})
 		);
+		return { monitorType: "pagespeed", groupedChecks };
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
@@ -76,6 +166,11 @@ class MongoCheckRollupsRepository implements ICheckRollupsRepository {
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
 		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
 		const result = await CheckRollupModel.deleteMany({ monitorId: { $nin: objectIds } });
+		return result.deletedCount ?? 0;
+	};
+
+	deleteOlderThan = async (cutoff: Date): Promise<number> => {
+		const result = await CheckRollupModel.deleteMany({ bucketStart: { $lt: cutoff } });
 		return result.deletedCount ?? 0;
 	};
 

@@ -2181,154 +2181,6 @@
 					"updatedAt"
 				]
 			},
-			"HardwareDetails": {
-				"type": "object",
-				"properties": {
-					"monitor": {
-						"$ref": "#/components/schemas/Monitor"
-					},
-					"stats": {
-						"type": "object",
-						"properties": {
-							"aggregateData": {
-								"type": "object",
-								"properties": {
-									"totalChecks": {
-										"type": "number"
-									}
-								},
-								"required": ["totalChecks"]
-							},
-							"upChecks": {
-								"type": "object",
-								"properties": {
-									"totalChecks": {
-										"type": "number"
-									}
-								},
-								"required": ["totalChecks"]
-							},
-							"checks": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"bucketDate": {
-											"type": "string"
-										},
-										"avgCpuUsage": {
-											"type": "number"
-										},
-										"avgMemoryUsage": {
-											"type": "number"
-										},
-										"avgTemperature": {
-											"type": "array",
-											"items": {
-												"type": "number"
-											}
-										},
-										"disks": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"readSpeed": {
-														"type": "number"
-													},
-													"writeSpeed": {
-														"type": "number"
-													},
-													"totalBytes": {
-														"type": "number"
-													},
-													"freeBytes": {
-														"type": "number"
-													},
-													"usagePercent": {
-														"type": "number"
-													}
-												},
-												"required": ["name", "readSpeed", "writeSpeed", "totalBytes", "freeBytes", "usagePercent"]
-											}
-										},
-										"net": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"bytesSentPerSecond": {
-														"type": "number"
-													},
-													"deltaBytesRecv": {
-														"type": "number"
-													},
-													"deltaPacketsSent": {
-														"type": "number"
-													},
-													"deltaPacketsRecv": {
-														"type": "number"
-													},
-													"deltaErrIn": {
-														"type": "number"
-													},
-													"deltaErrOut": {
-														"type": "number"
-													},
-													"deltaDropIn": {
-														"type": "number"
-													},
-													"deltaDropOut": {
-														"type": "number"
-													},
-													"deltaFifoIn": {
-														"type": "number"
-													},
-													"deltaFifoOut": {
-														"type": "number"
-													}
-												},
-												"required": [
-													"name",
-													"bytesSentPerSecond",
-													"deltaBytesRecv",
-													"deltaPacketsSent",
-													"deltaPacketsRecv",
-													"deltaErrIn",
-													"deltaErrOut",
-													"deltaDropIn",
-													"deltaDropOut",
-													"deltaFifoIn",
-													"deltaFifoOut"
-												]
-											}
-										}
-									},
-									"required": ["bucketDate", "avgCpuUsage", "avgMemoryUsage", "avgTemperature", "disks", "net"]
-								}
-							}
-						},
-						"required": ["aggregateData", "upChecks", "checks"]
-					},
-					"monitorStats": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MonitorStats"
-							},
-							{
-								"nullable": true
-							}
-						]
-					}
-				},
-				"required": ["monitor", "stats", "monitorStats"]
-			},
 			"HardwareMetrics": {
 				"type": "object",
 				"properties": {
@@ -2604,11 +2456,11 @@
 												"type": "number",
 												"nullable": true
 											},
-											"readTimeFraction": {
+											"readQueueDepth": {
 												"type": "number",
 												"nullable": true
 											},
-											"writeTimeFraction": {
+											"writeQueueDepth": {
 												"type": "number",
 												"nullable": true
 											}
@@ -2623,13 +2475,175 @@
 											"inodesUsage",
 											"readBytesPerSecond",
 											"writeBytesPerSecond",
-											"readTimeFraction",
-											"writeTimeFraction"
+											"readQueueDepth",
+											"writeQueueDepth"
 										]
 									}
 								}
 							},
 							"required": ["device", "mountpoint", "latest", "buckets"]
+						}
+					},
+					"interfaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"bytesSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"bytesRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"errIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"errOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoOut": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": [
+											"bucketDate",
+											"bytesSentPerSecond",
+											"bytesRecvPerSecond",
+											"packetsSentPerSecond",
+											"packetsRecvPerSecond",
+											"errIn",
+											"errOut",
+											"dropIn",
+											"dropOut",
+											"fifoIn",
+											"fifoOut"
+										]
+									}
+								}
+							},
+							"required": ["name", "buckets"]
+						}
+					},
+					"raid": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"latest": {
+									"type": "object",
+									"nullable": true,
+									"properties": {
+										"level": {
+											"type": "string",
+											"nullable": true
+										},
+										"state": {
+											"type": "string",
+											"nullable": true
+										},
+										"raidDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"degradedDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"syncAction": {
+											"type": "string",
+											"nullable": true
+										},
+										"syncProgress": {
+											"type": "number",
+											"nullable": true
+										},
+										"members": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"device": {
+														"type": "string"
+													},
+													"state": {
+														"type": "string"
+													}
+												},
+												"required": ["device", "state"]
+											}
+										}
+									},
+									"required": ["level", "state", "raidDisks", "degradedDisks", "syncAction", "syncProgress", "members"]
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"states": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"syncActions": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"maxDegradedDisks": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": ["bucketDate", "states", "syncActions", "maxDegradedDisks"]
+									}
+								}
+							},
+							"required": ["device", "latest", "buckets"]
 						}
 					},
 					"monitor": {
@@ -2646,7 +2660,7 @@
 						]
 					}
 				},
-				"required": ["checks", "latest", "buckets", "disks", "monitor", "monitorStats"]
+				"required": ["checks", "latest", "buckets", "disks", "interfaces", "raid", "monitor", "monitorStats"]
 			},
 			"PageSpeedDetails": {
 				"type": "object",
@@ -3011,6 +3025,9 @@
 						"enum": ["none", "token", "basic"]
 					},
 					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
 						"type": "string"
 					},
 					"createdAt": {
@@ -3498,6 +3515,18 @@
 					"accessToken": {
 						"type": "string",
 						"minLength": 1
+					},
+					"telegramThreadId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"pattern": "^\\d+$"
+							},
+							{
+								"type": "string",
+								"enum": [""]
+							}
+						]
 					}
 				},
 				"required": ["notificationName", "type", "address", "accessToken"],
@@ -3505,7 +3534,8 @@
 					"notificationName": "Telegram bot",
 					"type": "telegram",
 					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF"
+					"accessToken": "123456:ABC-DEF",
+					"telegramThreadId": "42"
 				}
 			},
 			"PushoverNotification": {
@@ -3942,6 +3972,9 @@
 							"checkTTL": {
 								"type": "number"
 							},
+							"rollupTTL": {
+								"type": "number"
+							},
 							"language": {
 								"type": "string"
 							},
@@ -4030,6 +4063,7 @@
 						"required": [
 							"id",
 							"checkTTL",
+							"rollupTTL",
 							"language",
 							"systemEmailSecure",
 							"systemEmailPool",
@@ -10092,113 +10126,6 @@
 		"/monitors/hardware/details/{monitorId}": {
 			"get": {
 				"tags": ["monitors"],
-				"summary": "Get hardware metrics detail for a monitor",
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				],
-				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"minLength": 1
-						},
-						"required": true,
-						"name": "monitorId",
-						"in": "path"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
-							"default": "recent"
-						},
-						"required": false,
-						"name": "dateRange",
-						"in": "query"
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "OK",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"success": {
-											"type": "boolean",
-											"enum": [true]
-										},
-										"msg": {
-											"type": "string"
-										},
-										"data": {
-											"$ref": "#/components/schemas/HardwareDetails"
-										}
-									},
-									"required": ["success", "msg", "data"]
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request, or the monitor is not a hardware monitor",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Unauthorized",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Monitor not found",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"429": {
-						"description": "Too many requests",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal server error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/monitors/hardware/metrics/{monitorId}": {
-			"get": {
-				"tags": ["monitors"],
 				"summary": "Get hardware metrics for a monitor",
 				"security": [
 					{
@@ -15117,6 +15044,11 @@
 										"minimum": 1,
 										"maximum": 366
 									},
+									"rollupTTL": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 366
+									},
 									"systemEmailPort": {
 										"type": "number",
 										"nullable": true
@@ -15282,7 +15214,7 @@
 						}
 					},
 					"422": {
-						"description": "Referenced proxy does not exist",
+						"description": "Referenced proxy does not exist, or summary retention cannot be shorter than check retention",
 						"content": {
 							"application/json": {
 								"schema": {

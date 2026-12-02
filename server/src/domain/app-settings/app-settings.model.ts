@@ -1,6 +1,6 @@
 import { Schema, model, type Types } from "mongoose";
 import type { Settings, SettingsThresholds } from "@/domain/app-settings/app-settings.type.js";
-
+import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 interface AppSettingsDocument extends Omit<Settings, "id" | "createdAt" | "updatedAt"> {
 	_id: Types.ObjectId;
 	createdAt: Date;
@@ -20,6 +20,7 @@ const thresholdsSchema = new Schema<SettingsThresholds>(
 const AppSettingsSchema = new Schema<AppSettingsDocument>(
 	{
 		checkTTL: { type: Number, default: 30 },
+		rollupTTL: { type: Number, default: ROLLUP_TTL_DEFAULT_DAYS },
 		language: { type: String, default: "gb" },
 		jwtSecret: { type: String },
 		pagespeedApiKey: { type: String },

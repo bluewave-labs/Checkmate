@@ -226,7 +226,9 @@
 				"month": "Mostrant estadístiques dels darrers 30 dies.",
 				"year": "Mostrant estadístiques dels darrers 365 dies.",
 				"all": "Mostrant estadístiques de tot el període."
-			}
+			},
+			"rangeExceedsRetention": "L'historial d'aquest interval es conserva durant {{days}} dies. Augmenteu la retenció de resums per obtenir més dades.",
+			"retentionSettingsLink": "Obre la configuració de retenció"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No es pot arribar al servidor",
@@ -1102,11 +1104,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Ús de disc",
-					"netBytesRecv": "{{name}} - Bytes rebuts",
-					"netBytesSent": "{{name}} - Bytes enviats",
 					"loopbackOnlyNotice": "Capture només veu interfícies de xarxa del contenidor i cap no transporta trànsit real. És normal quan Capture s'executa dins d'un contenidor que només pot observar el seu propi espai de noms de xarxa — les interfícies amb noms de tipus host (eth0, ens3) són les interfícies virtuals del contenidor, no les de l'amfitrió. Executa Capture directament a l'amfitrió per veure l'activitat de xarxa real.",
-					"temp": "Temperatura"
+					"temp": "Temperatura",
+					"sensor": "Sensor {{number}}",
+					"available": "Disponible"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Ús d'inodes",
+				"space": "Espai",
+				"inodes": "Inodes",
+				"throughput": "Velocitat de lectura i escriptura",
+				"queueDepth": "Profunditat de la cua d'E/S",
+				"read": "Lectura",
+				"write": "Escriptura"
+			},
+			"network": {
+				"throughput": "Rendiment",
+				"packets": "Paquets per segon",
+				"errors": "Errors i descarts",
+				"sent": "Enviat",
+				"received": "Rebut",
+				"errIn": "Errors d'entrada",
+				"errOut": "Errors de sortida",
+				"dropIn": "Descarts d'entrada",
+				"dropOut": "Descarts de sortida",
+				"fifoIn": "Errors FIFO d'entrada",
+				"fifoOut": "Errors FIFO de sortida"
+			},
+			"raid": {
+				"state": "Estat",
+				"level": "Nivell",
+				"disks": "Discs",
+				"degradedDisks": "Discs degradats",
+				"syncAction": "Acció de sincronització",
+				"syncProgress": "Progrés de la sincronització",
+				"member": "Membre",
+				"time": "Hora"
+			},
+			"agentErrors": {
+				"title": "Valors que l'agent no ha pogut llegir"
 			},
 			"gauges": {
 				"cpu": {
@@ -1116,23 +1153,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Lliure",
-					"title": "Ús del disc {{idx}}",
 					"upperLabel": "Usat"
 				},
 				"memory": {
-					"lowerLabel": "Lliure",
 					"title": "Ús de memòria",
 					"upperLabel": "Usada"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura mitjana de CPU",
 				"cpuFrequency": "Freqüència de CPU",
 				"cpuLogical": "CPU (lògica)",
 				"cpuPhysical": "CPU (física)",
-				"disk": "Disc",
 				"memory": "Memòria",
-				"os": "SO"
+				"os": "SO",
+				"host": "Amfitrió",
+				"kernel": "Nucli",
+				"agent": "Agent",
+				"maxFrequency": "Freqüència màxima"
 			},
 			"table": {
 				"headers": {
@@ -1144,7 +1181,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Xarxa",
-					"overview": "Visió general"
+					"overview": "Visió general",
+					"disks": "Discs",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1438,7 +1477,9 @@
 					"optionBotToken": "Token del bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID del xat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID del tema (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuració de Pushover",
@@ -1619,12 +1660,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenció de comprovacions",
-					"description": "Estableix quant de temps es retenen les dades de comprovació abans de ser netejades automàticament.",
+					"title": "Retenció de dades",
+					"description": "Definiu quant de temps es conserven les comprovacions abans de netejar-se automàticament i quant de temps es conserven els resums diaris que alimenten els gràfics de setmana, mes, any i tot l'historial.",
 					"option": {
 						"days": {
-							"label": "Període de retenció (dies)",
+							"label": "Retenció de comprovacions (dies)",
 							"unlimited": "Il·limitat"
+						},
+						"summaryDays": {
+							"label": "Retenció de resums (dies)",
+							"validation": {
+								"belowChecks": "La retenció de resums no pot ser més curta que la retenció de comprovacions"
+							}
 						}
 					}
 				},
@@ -1949,7 +1996,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pàgina d'estat eliminada correctament",
 			"rangeSelectorAria": "Interval de l'historial",
-			"rangeExceedsRetention": "La retenció de l'historial de comprovacions està definida en {{days}} dies. Augmenta la retenció per obtenir més dades.",
 			"range": {
 				"latest": "Recent",
 				"30d": "30 dies",

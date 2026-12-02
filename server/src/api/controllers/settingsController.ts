@@ -90,8 +90,7 @@ class SettingsController implements ISettingsController {
 		}
 
 		const updatedSettings = await this.settingsService.updateDbSettings(validatedBody);
-		await this.checkService.applyRetention(updatedSettings.checkTTL);
-
+		await this.checkService.applyRetention(updatedSettings.checkTTL, updatedSettings.rollupTTL);
 		const data = await this.buildAppSettings(updatedSettings);
 		res.json({ success: true, msg: "App settings updated successfully", data });
 	};

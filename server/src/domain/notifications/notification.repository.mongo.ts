@@ -33,6 +33,7 @@ class MongoNotificationsRepository implements INotificationsRepository {
 			topic: doc.topic ?? undefined,
 			ntfyAuthType: doc.ntfyAuthType ?? undefined,
 			ntfyUsername: doc.ntfyUsername ?? undefined,
+			telegramThreadId: doc.telegramThreadId ?? undefined,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};

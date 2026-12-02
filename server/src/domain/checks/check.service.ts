@@ -8,6 +8,7 @@ import type { HardwareStatusPayload, PageSpeedStatusPayload } from "@/types/netw
 import { ILogger } from "@/utils/logger/logger.js";
 import { CheckFilter, DateRange } from "@/types/query.js";
 import { CHECK_TTL_SENTINEL } from "@/domain/checks/check.type.js";
+import { SECONDS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "checkService";
 const CPU_USAGE_PATH = "cpu.usage_percent";
@@ -35,7 +36,11 @@ const withUnreadAsNull = <T extends object>(section: string, values: T | null | 
 	return Object.fromEntries(Object.entries(values).map(([field, value]) => [field, readValue(`${section}.${field}`, value, unread)])) as T;
 };
 
-const SECONDS_PER_DAY = 24 * 60 * 60;
+const isRetentionDays = (days: number): boolean => Number.isInteger(days) && days >= 1;
+const toExpireAfterSeconds = (days: number): number | null => {
+	if (days === CHECK_TTL_SENTINEL) return null;
+	return days * SECONDS_PER_DAY;
+};
 
 export interface ICheckService {
 	createChecks(checks: Check[]): Promise<Check[]>;
@@ -61,7 +66,7 @@ export interface ICheckService {
 	getChecksSummaryByTeamId(params: { teamId: string; dateRange: DateRange; monitorId?: string }): Promise<ChecksSummary>;
 	deleteChecks(params: { monitorId: string; teamId: string }): Promise<number>;
 	deleteChecksByTeamId(params: { teamId: string }): Promise<number>;
-	applyRetention(checkTTLDays: number): Promise<void>;
+	applyRetention(checkTTLDays: number, rollupTTLDays: number): Promise<void>;
 }
 
 export class CheckService implements ICheckService {
@@ -235,12 +240,21 @@ export class CheckService implements ICheckService {
 		return deletedCount;
 	};
 
-	applyRetention = async (checkTTLDays: number): Promise<void> => {
-		if (!Number.isInteger(checkTTLDays) || checkTTLDays < 1) {
+	applyRetention = async (checkTTLDays: number, rollupTTLDays: number): Promise<void> => {
+		if (!isRetentionDays(checkTTLDays)) {
 			this.logger.error({ checkTTL: checkTTLDays }, "Check retention not applied: checkTTL must be a whole number of days");
 			return;
 		}
-		const expireAfterSeconds = checkTTLDays === CHECK_TTL_SENTINEL ? null : checkTTLDays * SECONDS_PER_DAY;
+		await this.applyChecksRetention(toExpireAfterSeconds(checkTTLDays));
+
+		if (!isRetentionDays(rollupTTLDays)) {
+			this.logger.error({ rollupTTL: rollupTTLDays }, "Check rollup retention not applied: rollupTTL must be a whole number of days");
+			return;
+		}
+		await this.applyRollupsRetention(toExpireAfterSeconds(Math.max(checkTTLDays, rollupTTLDays)));
+	};
+
+	private applyChecksRetention = async (expireAfterSeconds: number | null): Promise<void> => {
 		try {
 			const ttlApplied = await this.checksRepository.setExpireAfterSeconds(expireAfterSeconds);
 			if (ttlApplied || expireAfterSeconds === null) return;
@@ -250,6 +264,15 @@ export class CheckService implements ICheckService {
 				{ err: error },
 				"Check retention not applied. If the database user lacks the collMod privilege, grant it or upgrade to MongoDB 7.0 or later"
 			);
+		}
+	};
+
+	private applyRollupsRetention = async (expireAfterSeconds: number | null): Promise<void> => {
+		if (expireAfterSeconds === null) return;
+		try {
+			await this.checkRollupsRepository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
+		} catch (error: unknown) {
+			this.logger.error({ err: error }, "Check rollup retention not applied");
 		}
 	};
 }

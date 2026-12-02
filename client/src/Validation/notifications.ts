@@ -70,6 +70,10 @@ const telegramSchema = baseSchema.extend({
 	type: z.literal("telegram"),
 	address: z.string().min(1, "Chat ID is required"),
 	accessToken: z.string().min(1, "Bot token is required"),
+	telegramThreadId: z
+		.string()
+		.regex(/^\d*$/, "Topic ID must be a positive number")
+		.optional(),
 });
 
 const pushoverSchema = baseSchema.extend({

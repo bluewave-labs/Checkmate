@@ -6,9 +6,14 @@ import type {
 	HardwareMetricsBucket,
 	HardwareMetricsDisk,
 	HardwareMetricsDiskBucket,
+	HardwareMetricsInterface,
+	HardwareMetricsInterfaceBucket,
+	HardwareMetricsRaid,
+	HardwareMetricsRaidBucket,
 	HardwareMetricsLatest,
 } from "@/domain/checks/check.type.js";
 import { toDateString } from "@/utils/mongoMappers.js";
+import { MS_PER_SECOND } from "@/utils/time.js";
 
 export type HardwareMetricsWindow = {
 	monitorId: Types.ObjectId;
@@ -36,6 +41,25 @@ export type HardwareLevelsFacet = {
 	levels: HardwareLevelsRow[];
 	temperatures: HardwareTemperatureRow[];
 };
+
+export const INTERFACE_COUNTERS = {
+	bytesSent: "bytes_sent",
+	bytesRecv: "bytes_recv",
+	packetsSent: "packets_sent",
+	packetsRecv: "packets_recv",
+	errIn: "err_in",
+	errOut: "err_out",
+	dropIn: "drop_in",
+	dropOut: "drop_out",
+	fifoIn: "fifo_in",
+	fifoOut: "fifo_out",
+} as const;
+
+type InterfaceCounter = keyof typeof INTERFACE_COUNTERS;
+
+export type HardwareInterfaceRow = {
+	_id: { bucket: string; name: string };
+} & Record<`${InterfaceCounter}Change` | `${InterfaceCounter}Seconds`, number>;
 
 export const hardwareChecksFilter = (monitorId: Types.ObjectId) => ({
 	"metadata.monitorId": monitorId,
@@ -163,9 +187,7 @@ export const toHardwareLatest = (doc: CheckDocument | null): HardwareMetricsLate
 	};
 };
 
-const MS_PER_SECOND = 1000;
-
-const DISK_LEVELS = {
+export const DISK_LEVELS = {
 	usedBytes: "used_bytes",
 	freeBytes: "free_bytes",
 	usage: "usage_percent",
@@ -174,7 +196,7 @@ const DISK_LEVELS = {
 	inodesUsage: "inodes_usage_percent",
 } as const;
 
-const DISK_COUNTERS = {
+export const DISK_COUNTERS = {
 	readBytes: "read_bytes",
 	writeBytes: "write_bytes",
 	readTime: "read_time",
@@ -189,7 +211,7 @@ export type HardwareDiskRow = {
 } & Record<DiskLevel, number | null> &
 	Record<`${DiskCounter}Change` | `${DiskCounter}Seconds`, number>;
 
-const counterPairStages = (current: string, previous: string, name: string, maxGapSeconds: number) => {
+export const counterPairStages = (current: string, previous: string, name: string, maxGapSeconds: number | string) => {
 	const isPair = {
 		$and: [{ $isNumber: current }, { $isNumber: previous }, { $gt: ["$seconds", 0] }, { $lte: ["$seconds", maxGapSeconds] }],
 	};
@@ -261,7 +283,7 @@ const perSecond = (change: number, seconds: number): number | null => {
 	return change / seconds;
 };
 
-const timeFraction = (changeMs: number, seconds: number): number | null => {
+const queueDepth = (changeMs: number, seconds: number): number | null => {
 	if (seconds <= 0) {
 		return null;
 	}
@@ -280,8 +302,8 @@ const toDiskBucket = (row: HardwareDiskRow): HardwareMetricsDiskBucket => ({
 	inodesUsage: row.inodesUsage,
 	readBytesPerSecond: perSecond(row.readBytesChange, row.readBytesSeconds),
 	writeBytesPerSecond: perSecond(row.writeBytesChange, row.writeBytesSeconds),
-	readTimeFraction: timeFraction(row.readTimeChange, row.readTimeSeconds),
-	writeTimeFraction: timeFraction(row.writeTimeChange, row.writeTimeSeconds),
+	readQueueDepth: queueDepth(row.readTimeChange, row.readTimeSeconds),
+	writeQueueDepth: queueDepth(row.writeTimeChange, row.writeTimeSeconds),
 });
 
 export const toHardwareDisks = (rows: HardwareDiskRow[], latest: CheckDocument | null): HardwareMetricsDisk[] => {
@@ -312,4 +334,150 @@ export const toHardwareDisks = (rows: HardwareDiskRow[], latest: CheckDocument |
 		disks.set(key, disk);
 	}
 	return [...disks.values()].sort((a, b) => diskKey(a.device, a.mountpoint).localeCompare(diskKey(b.device, b.mountpoint)));
+};
+
+export const buildHardwareInterfacesStages = ({
+	monitorId,
+	from,
+	to,
+	dateFormat,
+	maxGapMs,
+}: HardwareMetricsWindow & { maxGapMs: number }): PipelineStage[] => {
+	const maxGapSeconds = maxGapMs / MS_PER_SECOND;
+	const counters = Object.entries(INTERFACE_COUNTERS);
+	return [
+		{ $match: { ...hardwareChecksFilter(monitorId), createdAt: { $gte: new Date(from.getTime() - maxGapMs), $lte: to } } },
+		{ $unwind: "$net" },
+		{
+			$setWindowFields: {
+				partitionBy: "$net.name",
+				sortBy: { createdAt: 1 },
+				output: {
+					previous: {
+						$shift: {
+							by: -1,
+							output: {
+								at: "$createdAt",
+								...Object.fromEntries(counters.map(([name, field]) => [name, `$net.${field}`])),
+							},
+						},
+					},
+				},
+			},
+		},
+		{ $match: { createdAt: { $gte: from } } },
+		{ $set: { seconds: { $divide: [{ $subtract: ["$createdAt", "$previous.at"] }, MS_PER_SECOND] } } },
+		{
+			$set: Object.assign({}, ...counters.map(([name, field]) => counterPairStages(`$net.${field}`, `$previous.${name}`, name, maxGapSeconds))),
+		},
+		{
+			$group: {
+				_id: {
+					bucket: { $dateToString: { format: dateFormat, date: "$createdAt" } },
+					name: "$net.name",
+				},
+				...Object.fromEntries(
+					counters.flatMap(([name]) => [
+						[`${name}Change`, { $sum: `$${name}Change` }],
+						[`${name}Seconds`, { $sum: `$${name}Seconds` }],
+					])
+				),
+			},
+		},
+		{ $sort: { "_id.name": 1, "_id.bucket": 1 } },
+	];
+};
+
+const countInBucket = (change: number, seconds: number): number | null => {
+	if (seconds <= 0) {
+		return null;
+	}
+	return change;
+};
+
+const toInterfaceBucket = (row: HardwareInterfaceRow): HardwareMetricsInterfaceBucket => ({
+	bucketDate: row._id.bucket,
+	bytesSentPerSecond: perSecond(row.bytesSentChange, row.bytesSentSeconds),
+	bytesRecvPerSecond: perSecond(row.bytesRecvChange, row.bytesRecvSeconds),
+	packetsSentPerSecond: perSecond(row.packetsSentChange, row.packetsSentSeconds),
+	packetsRecvPerSecond: perSecond(row.packetsRecvChange, row.packetsRecvSeconds),
+	errIn: countInBucket(row.errInChange, row.errInSeconds),
+	errOut: countInBucket(row.errOutChange, row.errOutSeconds),
+	dropIn: countInBucket(row.dropInChange, row.dropInSeconds),
+	dropOut: countInBucket(row.dropOutChange, row.dropOutSeconds),
+	fifoIn: countInBucket(row.fifoInChange, row.fifoInSeconds),
+	fifoOut: countInBucket(row.fifoOutChange, row.fifoOutSeconds),
+});
+
+export const toHardwareInterfaces = (rows: HardwareInterfaceRow[], latest: CheckDocument | null): HardwareMetricsInterface[] => {
+	const interfaces = new Map<string, HardwareMetricsInterface>();
+	for (const entry of latest?.net ?? []) {
+		const name = entry.name ?? "";
+		interfaces.set(name, { name, buckets: [] });
+	}
+	for (const row of rows) {
+		const entry = interfaces.get(row._id.name) ?? { name: row._id.name, buckets: [] };
+		entry.buckets.push(toInterfaceBucket(row));
+		interfaces.set(row._id.name, entry);
+	}
+	return [...interfaces.values()].sort((a, b) => a.name.localeCompare(b.name));
+};
+
+export type HardwareRaidRow = {
+	_id: { bucket: string; device: string };
+	states: (string | null)[];
+	syncActions: (string | null)[];
+	maxDegradedDisks: number | null;
+};
+
+export const buildHardwareRaidStages = ({ monitorId, from, to, dateFormat }: HardwareMetricsWindow): PipelineStage[] => [
+	{ $match: { ...hardwareChecksFilter(monitorId), createdAt: { $gte: from, $lte: to } } },
+	{ $unwind: "$raid" },
+	{
+		$group: {
+			_id: {
+				bucket: { $dateToString: { format: dateFormat, date: "$createdAt" } },
+				device: "$raid.device",
+			},
+			states: { $addToSet: "$raid.state" },
+			syncActions: { $addToSet: "$raid.sync_action" },
+			maxDegradedDisks: { $max: "$raid.degraded_disks" },
+		},
+	},
+	{ $sort: { "_id.device": 1, "_id.bucket": 1 } },
+];
+
+const toSortedNames = (values: (string | null)[]): string[] => values.filter((value): value is string => typeof value === "string").sort();
+
+const toRaidBucket = (row: HardwareRaidRow): HardwareMetricsRaidBucket => ({
+	bucketDate: row._id.bucket,
+	states: toSortedNames(row.states),
+	syncActions: toSortedNames(row.syncActions),
+	maxDegradedDisks: row.maxDegradedDisks ?? null,
+});
+
+export const toHardwareRaid = (rows: HardwareRaidRow[], latest: CheckDocument | null): HardwareMetricsRaid[] => {
+	const arrays = new Map<string, HardwareMetricsRaid>();
+	for (const entry of latest?.raid ?? []) {
+		const device = entry.device ?? "";
+		arrays.set(device, {
+			device,
+			latest: {
+				level: entry.level ?? null,
+				state: entry.state ?? null,
+				raidDisks: entry.raid_disks ?? null,
+				degradedDisks: entry.degraded_disks ?? null,
+				syncAction: entry.sync_action ?? null,
+				syncProgress: entry.sync_progress ?? null,
+				members: (entry.members ?? []).map((member) => ({ device: member.device ?? "", state: member.state ?? "" })),
+			},
+			buckets: [],
+		});
+	}
+	for (const row of rows) {
+		const array = arrays.get(row._id.device) ?? { device: row._id.device, latest: null, buckets: [] };
+		array.buckets.push(toRaidBucket(row));
+		arrays.set(row._id.device, array);
+	}
+	return [...arrays.values()].sort((a, b) => a.device.localeCompare(b.device));
 };

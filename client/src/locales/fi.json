@@ -214,7 +214,9 @@
 				"month": "Näytetään tilastot viimeisiltä 30 päivältä.",
 				"year": "Näytetään tilastot viimeisiltä 365 päivältä.",
 				"all": "Näytetään tilastot koko ajalta."
-			}
+			},
+			"rangeExceedsRetention": "Tämän aikavälin historiaa säilytetään {{days}} päivää. Pidennä yhteenvetojen säilytysaikaa saadaksesi enemmän dataa.",
+			"retentionSettingsLink": "Avaa säilytysasetukset"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Palvelimeen ei saada yhteyttä",
@@ -1101,11 +1103,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Levyn käyttö",
-					"netBytesRecv": "{{name}} - tavua vastaanotettu",
-					"netBytesSent": "{{name}} - tavua lähetetty",
 					"loopbackOnlyNotice": "Capture näkee vain säiliön verkkoliitännät, eikä mikään niistä välitä todellista liikennettä. Tämä on normaalia, kun Capture toimii säiliön sisällä, joka näkee vain oman verkkonimiavaruutensa — isäntää muistuttavilla nimillä (eth0, ens3) olevat liitännät ovat säiliön virtuaaliliitäntöjä, eivät isännän. Suorita Capture suoraan isännässä nähdäksesi todellisen verkkoliikenteen.",
-					"temp": "Lämpö"
+					"temp": "Lämpö",
+					"sensor": "Anturi {{number}}",
+					"available": "Käytettävissä"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inodien käyttö",
+				"space": "Tila",
+				"inodes": "Inodit",
+				"throughput": "Luku- ja kirjoitusnopeus",
+				"queueDepth": "I/O-jonon syvyys",
+				"read": "Luku",
+				"write": "Kirjoitus"
+			},
+			"network": {
+				"throughput": "Siirtonopeus",
+				"packets": "Paketteja sekunnissa",
+				"errors": "Virheet ja pudotetut paketit",
+				"sent": "Lähetetty",
+				"received": "Vastaanotettu",
+				"errIn": "Saapuvat virheet",
+				"errOut": "Lähtevät virheet",
+				"dropIn": "Saapuvat pudotetut",
+				"dropOut": "Lähtevät pudotetut",
+				"fifoIn": "Saapuvat FIFO-virheet",
+				"fifoOut": "Lähtevät FIFO-virheet"
+			},
+			"raid": {
+				"state": "Tila",
+				"level": "Taso",
+				"disks": "Levyt",
+				"degradedDisks": "Heikentyneet levyt",
+				"syncAction": "Synkronointitoiminto",
+				"syncProgress": "Synkronoinnin edistyminen",
+				"member": "Jäsen",
+				"time": "Aika"
+			},
+			"agentErrors": {
+				"title": "Arvot, joita agentti ei voinut lukea"
 			},
 			"gauges": {
 				"cpu": {
@@ -1115,23 +1152,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Vapaa",
-					"title": "Levy {{idx}} käyttö",
 					"upperLabel": "Käytetty"
 				},
 				"memory": {
-					"lowerLabel": "Vapaa",
 					"title": "Muistin käyttö",
 					"upperLabel": "Käytetty"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Keskimääräinen CPU-lämpötila",
 				"cpuFrequency": "CPU-taajuus",
 				"cpuLogical": "CPU (looginen)",
 				"cpuPhysical": "CPU (fyysinen)",
-				"disk": "Levy",
 				"memory": "Muisti",
-				"os": "Käyttöjärjestelmä"
+				"os": "Käyttöjärjestelmä",
+				"host": "Isäntä",
+				"kernel": "Ydin",
+				"agent": "Agentti",
+				"maxFrequency": "Enimmäistaajuus"
 			},
 			"table": {
 				"headers": {
@@ -1143,7 +1180,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Verkko",
-					"overview": "Yleiskatsaus"
+					"overview": "Yleiskatsaus",
+					"disks": "Levyt",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1437,7 +1476,9 @@
 					"optionBotToken": "Bottitunniste",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat-tunnus",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Aiheen tunnus (valinnainen)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover-määritys",
@@ -1618,12 +1659,18 @@
 					}
 				},
 				"retention": {
-					"title": "Tarkistusten säilytys",
-					"description": "Aseta kuinka kauan tarkistustietoja säilytetään ennen automaattista poistoa.",
+					"title": "Tietojen säilytys",
+					"description": "Määritä, kuinka kauan tarkistuksia säilytetään ennen automaattista siivousta ja kuinka kauan säilytetään päivittäisiä yhteenvetoja, joihin viikon, kuukauden, vuoden ja koko historian kaaviot perustuvat.",
 					"option": {
 						"days": {
-							"label": "Säilytysaika (päiviä)",
+							"label": "Tarkistusten säilytys (päivää)",
 							"unlimited": "Rajoittamaton"
+						},
+						"summaryDays": {
+							"label": "Yhteenvetojen säilytys (päivää)",
+							"validation": {
+								"belowChecks": "Yhteenvetojen säilytysaika ei voi olla lyhyempi kuin tarkistusten säilytysaika"
+							}
 						}
 					}
 				},
@@ -1948,7 +1995,6 @@
 		"statusPages": {
 			"deleteSuccess": "Tilasivu poistettu onnistuneesti",
 			"rangeSelectorAria": "Historian aikaväli",
-			"rangeExceedsRetention": "Tarkistushistorian säilytysaika on {{days}} vrk. Pidennä säilytysaikaa nähdäksesi enemmän tietoja.",
 			"range": {
 				"latest": "Viimeisin",
 				"30d": "30 päivää",

@@ -226,7 +226,9 @@
 				"month": "Mostra le statistiche degli ultimi 30 giorni.",
 				"year": "Mostra le statistiche degli ultimi 365 giorni.",
 				"all": "Mostra le statistiche dell’intero periodo."
-			}
+			},
+			"rangeExceedsRetention": "La cronologia di questo intervallo viene conservata per {{days}} giorni. Aumenta la conservazione dei riepiloghi per avere più dati.",
+			"retentionSettingsLink": "Apri le impostazioni di conservazione"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Impossibile raggiungere il server",
@@ -1102,11 +1104,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Utilizzo disco",
-					"netBytesRecv": "{{name}} - Byte ricevuti",
-					"netBytesSent": "{{name}} - Byte inviati",
 					"loopbackOnlyNotice": "Capture sta segnalando solo interfacce loopback o bridge di container (lo, lo0, docker0). Questo è normale quando Capture viene eseguito all'interno di un container che può vedere solo il proprio namespace di rete — esegui Capture direttamente sull'host per vedere l'attività di rete reale.",
-					"temp": "Temp"
+					"temp": "Temp",
+					"sensor": "Sensore {{number}}",
+					"available": "Disponibile"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Utilizzo inode",
+				"space": "Spazio",
+				"inodes": "Inode",
+				"throughput": "Velocità di lettura e scrittura",
+				"queueDepth": "Profondità della coda di I/O",
+				"read": "Lettura",
+				"write": "Scrittura"
+			},
+			"network": {
+				"throughput": "Velocità di trasferimento",
+				"packets": "Pacchetti al secondo",
+				"errors": "Errori e pacchetti scartati",
+				"sent": "Inviato",
+				"received": "Ricevuto",
+				"errIn": "Errori in ingresso",
+				"errOut": "Errori in uscita",
+				"dropIn": "Scartati in ingresso",
+				"dropOut": "Scartati in uscita",
+				"fifoIn": "Errori FIFO in ingresso",
+				"fifoOut": "Errori FIFO in uscita"
+			},
+			"raid": {
+				"state": "Stato",
+				"level": "Livello",
+				"disks": "Dischi",
+				"degradedDisks": "Dischi degradati",
+				"syncAction": "Azione di sincronizzazione",
+				"syncProgress": "Avanzamento della sincronizzazione",
+				"member": "Membro",
+				"time": "Ora"
+			},
+			"agentErrors": {
+				"title": "Valori che l'agente non è riuscito a leggere"
 			},
 			"gauges": {
 				"cpu": {
@@ -1116,23 +1153,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Libero",
-					"title": "Utilizzo disco {{idx}}",
 					"upperLabel": "Utilizzato"
 				},
 				"memory": {
-					"lowerLabel": "Libero",
 					"title": "Utilizzo memoria",
 					"upperLabel": "Utilizzato"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura media CPU",
 				"cpuFrequency": "Frequenza CPU",
 				"cpuLogical": "CPU (logica)",
 				"cpuPhysical": "CPU (fisica)",
-				"disk": "Disco",
 				"memory": "Memoria",
-				"os": "OS"
+				"os": "OS",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agente",
+				"maxFrequency": "Frequenza massima"
 			},
 			"table": {
 				"headers": {
@@ -1144,7 +1181,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Rete",
-					"overview": "Panoramica"
+					"overview": "Panoramica",
+					"disks": "Dischi",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1438,7 +1477,9 @@
 					"optionBotToken": "Token bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID dell'argomento (facoltativo)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configurazione Pushover",
@@ -1619,12 +1660,18 @@
 					}
 				},
 				"retention": {
-					"title": "Conservazione delle verifiche",
-					"description": "Imposta per quanto tempo i dati delle verifiche vengono conservati prima di essere eliminati automaticamente.",
+					"title": "Conservazione dei dati",
+					"description": "Imposta per quanto tempo i controlli vengono conservati prima della pulizia automatica e per quanto tempo vengono conservati i riepiloghi giornalieri usati dai grafici di settimana, mese, anno e intero periodo.",
 					"option": {
 						"days": {
-							"label": "Periodo di conservazione (giorni)",
+							"label": "Conservazione dei controlli (giorni)",
 							"unlimited": "Illimitato"
+						},
+						"summaryDays": {
+							"label": "Conservazione dei riepiloghi (giorni)",
+							"validation": {
+								"belowChecks": "La conservazione dei riepiloghi non può essere più breve della conservazione dei controlli"
+							}
 						}
 					}
 				},
@@ -1949,7 +1996,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pagina di stato eliminata correttamente",
 			"rangeSelectorAria": "Intervallo cronologia",
-			"rangeExceedsRetention": "La conservazione della cronologia delle verifiche è impostata a {{days}} giorni. Aumenta la conservazione per avere più dati.",
 			"range": {
 				"latest": "Recente",
 				"30d": "30 giorni",

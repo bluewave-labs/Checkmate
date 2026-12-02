@@ -35,7 +35,7 @@ const TEAM_ID = new mongoose.Types.ObjectId();
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
-const BUCKET_MS = 15 * MINUTE_MS;
+const BUCKET_MS = DAY_MS;
 const PHASES = { dns: 10, tcp: 20, tls: 30, request: 8, firstByte: 40, download: 6 };
 
 const seedCheck = (ageMs: number, overrides: Record<string, unknown> = {}, monitorId = MONITOR_ID) =>
@@ -54,7 +54,8 @@ const setup = () => {
 	const readRollups = (dateRange: DateRange) => rollups.findUptimeDateRange(MONITOR_ID.toString(), "http", dateRange);
 	const readRaw = async (dateRange: DateRange) =>
 		(await checks.findByDateRangeAndMonitorId(MONITOR_ID.toString(), dateRange, { type: "http" })) as UptimeChecksResult;
-	return { rollUpEverything, readRollups, readRaw };
+	const rollUpIncludingToday = () => rollups.rollUp(new Date(Date.now() - 400 * DAY_MS), new Date(Date.now() + DAY_MS));
+	return { rollUpEverything, rollUpIncludingToday, readRollups, readRaw };
 };
 
 const rounded = (value: unknown): unknown => {
@@ -78,7 +79,7 @@ const seedHistory = async () => {
 };
 
 describe("MongoCheckRollupsRepository.findUptimeDateRange", () => {
-	it.each(["day", "week", "month", "year", "all"] as const)("returns the same result as the raw query for the %s range", async (dateRange) => {
+	it.each(["week", "month", "year", "all"] as const)("returns the same result as the raw query for the %s range", async (dateRange) => {
 		const { rollUpEverything, readRollups, readRaw } = setup();
 		await seedHistory();
 		await rollUpEverything();
@@ -90,23 +91,36 @@ describe("MongoCheckRollupsRepository.findUptimeDateRange", () => {
 		expect(rounded(fromRollups)).toEqual(rounded(fromRaw));
 	});
 
-	it("reads the last two hours from raw checks when they have not been rolled up", async () => {
+	it("reads days that have ended from rollup rows, not from raw checks", async () => {
+		const { rollUpEverything, readRollups, readRaw } = setup();
+		await seedHistory();
+		await rollUpEverything();
+		const fromRaw = await readRaw("month");
+		await CheckModel.deleteMany({ createdAt: { $lt: new Date(Date.now() - 2 * DAY_MS) } });
+
+		const fromRollups = await readRollups("month");
+
+		expect(fromRollups.groupedChecks.length).toBeGreaterThan(2);
+		expect(rounded(fromRollups)).toEqual(rounded(fromRaw));
+	});
+
+	it("reads today from raw checks", async () => {
 		const { readRollups } = setup();
 		await seedCheck(30 * MINUTE_MS);
 		await seedCheck(1000, { status: false });
 
-		const result = await readRollups("day");
+		const result = await readRollups("week");
 
 		expect(result.groupedChecks.reduce((sum, bucket) => sum + bucket.totalChecks, 0)).toBe(2);
 		expect(result.uptimePercentage).toBe(0.5);
 	});
 
-	it("does not count a bucket twice when it is rolled up and inside the raw tail", async () => {
-		const { rollUpEverything, readRollups } = setup();
+	it("does not count today twice when it has a rollup row", async () => {
+		const { rollUpIncludingToday, readRollups } = setup();
 		await seedCheck(30 * MINUTE_MS);
-		await rollUpEverything();
+		await rollUpIncludingToday();
 
-		const result = await readRollups("day");
+		const result = await readRollups("week");
 
 		expect(result.groupedChecks.reduce((sum, bucket) => sum + bucket.totalChecks, 0)).toBe(1);
 	});

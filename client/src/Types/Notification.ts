@@ -30,6 +30,7 @@ export interface Notification {
 	accountSid?: string;
 	twilioPhoneNumber?: string;
 	topic?: string;
+	telegramThreadId?: string;
 	createdAt: string;
 	updatedAt: string;
 }

@@ -29,6 +29,7 @@ const createCheckRollupsRepo = () =>
 	({
 		deleteByMonitorId: jest.fn().mockResolvedValue(2),
 		deleteByTeamId: jest.fn().mockResolvedValue(4),
+		deleteOlderThan: jest.fn().mockResolvedValue(0),
 	}) as unknown as jest.Mocked<ICheckRollupsRepository>;
 
 const createService = () => {
@@ -585,7 +586,7 @@ describe("CheckService", () => {
 		it("sets the collection TTL in seconds from checkTTL days", async () => {
 			const { service, checksRepository } = createService();
 
-			await service.applyRetention(30);
+			await service.applyRetention(30, 30);
 
 			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
 			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
@@ -594,7 +595,7 @@ describe("CheckService", () => {
 		it("turns the TTL off for the unlimited sentinel (366)", async () => {
 			const { service, checksRepository } = createService();
 
-			await service.applyRetention(366);
+			await service.applyRetention(366, 366);
 
 			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(null);
 		});
@@ -606,12 +607,13 @@ describe("CheckService", () => {
 			{ label: "a negative number", value: -1 },
 			{ label: "a fraction", value: 1.5 },
 		])("does not touch the collection when checkTTL is $label", async ({ value }) => {
-			const { service, checksRepository, logger } = createService();
+			const { service, checksRepository, checkRollupsRepository, logger } = createService();
 
-			await service.applyRetention(value as number);
+			await service.applyRetention(value as number, 365);
 
 			expect(checksRepository.setExpireAfterSeconds).not.toHaveBeenCalled();
 			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
 			expect(logger.error).toHaveBeenCalledTimes(1);
 		});
 
@@ -620,7 +622,7 @@ describe("CheckService", () => {
 			const { service, checksRepository, logger } = createService();
 			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
 
-			await service.applyRetention(30);
+			await service.applyRetention(30, 30);
 
 			expect(checksRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
 			expect(logger.error).not.toHaveBeenCalled();
@@ -631,7 +633,7 @@ describe("CheckService", () => {
 			const { service, checksRepository } = createService();
 			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
 
-			await service.applyRetention(366);
+			await service.applyRetention(366, 366);
 
 			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
 		});
@@ -640,9 +642,98 @@ describe("CheckService", () => {
 			const { service, checksRepository, logger } = createService();
 			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
 
-			await expect(service.applyRetention(30)).resolves.toBeUndefined();
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
 
 			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledTimes(1);
+		});
+
+		it("deletes rollup rows older than the retention period", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("deletes rollup rows at the summary retention when it is longer than check retention", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checksRepository, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 365);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2025-06-01T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("keeps rollup rows for the check retention when the summary retention is shorter", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(90, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-03-03T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("keeps every rollup row when the summary retention is unlimited and checks still expire", async () => {
+			const { service, checksRepository, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 366);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("keeps every rollup row when check retention is unlimited, whatever the summary retention", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(366, 365);
+
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			{ label: "zero", value: 0 },
+			{ label: "a fraction", value: 30.5 },
+			{ label: "not a number", value: Number.NaN },
+			{ label: "missing", value: undefined },
+		])("applies check retention and leaves rollup rows alone when rollupTTL is $label", async ({ value }) => {
+			const { service, checksRepository, checkRollupsRepository, logger } = createService();
+
+			await service.applyRetention(30, value as number);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith({ rollupTTL: value }, expect.stringContaining("rollupTTL"));
+		});
+
+		it("keeps every rollup row when retention is unlimited", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(366, 366);
+
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("still deletes old rollup rows when the checks TTL could not be set", async () => {
+			const { service, checksRepository, checkRollupsRepository } = createService();
+			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await service.applyRetention(30, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledTimes(1);
+		});
+
+		it("logs and does not throw when deleting old rollup rows fails", async () => {
+			const { service, checkRollupsRepository, logger } = createService();
+			checkRollupsRepository.deleteOlderThan.mockRejectedValue(new Error("connection closed"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
 			expect(logger.error).toHaveBeenCalledTimes(1);
 		});
 
@@ -651,7 +742,7 @@ describe("CheckService", () => {
 			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
 			checksRepository.deleteOlderThan.mockRejectedValue(new Error("not the metaField"));
 
-			await expect(service.applyRetention(30)).resolves.toBeUndefined();
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
 
 			expect(logger.error).toHaveBeenCalledTimes(1);
 		});

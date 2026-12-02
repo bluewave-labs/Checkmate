@@ -213,7 +213,9 @@
 				"month": "Hiển thị thống kê trong 30 ngày qua.",
 				"year": "Hiển thị thống kê trong 365 ngày qua.",
 				"all": "Hiển thị thống kê của toàn bộ thời gian."
-			}
+			},
+			"rangeExceedsRetention": "Lịch sử cho khoảng thời gian này được lưu trong {{days}} ngày. Hãy tăng thời gian lưu bản tóm tắt để có thêm dữ liệu.",
+			"retentionSettingsLink": "Mở cài đặt lưu giữ"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Không thể kết nối đến máy chủ",
@@ -1099,11 +1101,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Sử dụng ổ đĩa",
-					"netBytesRecv": "{{name}} - Byte nhận",
-					"netBytesSent": "{{name}} - Byte gửi",
 					"loopbackOnlyNotice": "Capture chỉ thấy các giao diện mạng của container và không giao diện nào có lưu lượng thực. Điều này là bình thường khi Capture chạy bên trong container chỉ có thể quan sát không gian tên mạng của chính nó — các giao diện có tên giống máy chủ (eth0, ens3) là giao diện ảo của container, không phải của máy chủ. Hãy chạy Capture trực tiếp trên máy chủ để xem hoạt động mạng thực.",
-					"temp": "Nhiệt độ"
+					"temp": "Nhiệt độ",
+					"sensor": "Cảm biến {{number}}",
+					"available": "Khả dụng"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Mức sử dụng inode",
+				"space": "Dung lượng",
+				"inodes": "Inode",
+				"throughput": "Tốc độ đọc và ghi",
+				"queueDepth": "Độ sâu hàng đợi I/O",
+				"read": "Đọc",
+				"write": "Ghi"
+			},
+			"network": {
+				"throughput": "Thông lượng",
+				"packets": "Gói tin mỗi giây",
+				"errors": "Lỗi và gói tin bị loại bỏ",
+				"sent": "Đã gửi",
+				"received": "Đã nhận",
+				"errIn": "Lỗi chiều vào",
+				"errOut": "Lỗi chiều ra",
+				"dropIn": "Loại bỏ chiều vào",
+				"dropOut": "Loại bỏ chiều ra",
+				"fifoIn": "Lỗi FIFO chiều vào",
+				"fifoOut": "Lỗi FIFO chiều ra"
+			},
+			"raid": {
+				"state": "Trạng thái",
+				"level": "Cấp",
+				"disks": "Ổ đĩa",
+				"degradedDisks": "Ổ đĩa suy giảm",
+				"syncAction": "Hành động đồng bộ",
+				"syncProgress": "Tiến trình đồng bộ",
+				"member": "Thành viên",
+				"time": "Thời gian"
+			},
+			"agentErrors": {
+				"title": "Các giá trị tác nhân không đọc được"
 			},
 			"gauges": {
 				"cpu": {
@@ -1113,23 +1150,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Còn trống",
-					"title": "Sử dụng ổ đĩa {{idx}}",
 					"upperLabel": "Đã dùng"
 				},
 				"memory": {
-					"lowerLabel": "Còn trống",
 					"title": "Sử dụng bộ nhớ",
 					"upperLabel": "Đã dùng"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Nhiệt độ CPU trung bình",
 				"cpuFrequency": "Tần số CPU",
 				"cpuLogical": "CPU (logic)",
 				"cpuPhysical": "CPU (vật lý)",
-				"disk": "Ổ đĩa",
 				"memory": "Bộ nhớ",
-				"os": "Hệ điều hành"
+				"os": "Hệ điều hành",
+				"host": "Máy chủ",
+				"kernel": "Nhân",
+				"agent": "Tác nhân",
+				"maxFrequency": "Tần số tối đa"
 			},
 			"table": {
 				"headers": {
@@ -1141,7 +1178,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Mạng",
-					"overview": "Tổng quan"
+					"overview": "Tổng quan",
+					"disks": "Ổ đĩa",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1435,7 +1474,9 @@
 					"optionBotToken": "Token bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID cuộc trò chuyện",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID chủ đề (tùy chọn)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Cấu hình Pushover",
@@ -1616,12 +1657,18 @@
 					}
 				},
 				"retention": {
-					"title": "Lưu giữ dữ liệu kiểm tra",
-					"description": "Đặt thời gian lưu giữ dữ liệu kiểm tra trước khi tự động dọn dẹp.",
+					"title": "Lưu giữ dữ liệu",
+					"description": "Đặt thời gian lưu các lần kiểm tra trước khi tự động dọn dẹp và thời gian lưu các bản tóm tắt hằng ngày dùng cho biểu đồ tuần, tháng, năm và toàn bộ thời gian.",
 					"option": {
 						"days": {
-							"label": "Thời gian lưu giữ (ngày)",
+							"label": "Thời gian lưu kiểm tra (ngày)",
 							"unlimited": "Không giới hạn"
+						},
+						"summaryDays": {
+							"label": "Thời gian lưu bản tóm tắt (ngày)",
+							"validation": {
+								"belowChecks": "Thời gian lưu bản tóm tắt không được ngắn hơn thời gian lưu kiểm tra"
+							}
 						}
 					}
 				},
@@ -1946,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "Đã xóa trang trạng thái thành công",
 			"rangeSelectorAria": "Khoảng thời gian lịch sử",
-			"rangeExceedsRetention": "Thời gian lưu giữ lịch sử kiểm tra được đặt là {{days}} ngày. Tăng thời gian lưu giữ để có thêm dữ liệu.",
 			"range": {
 				"latest": "Mới nhất",
 				"30d": "30 ngày",

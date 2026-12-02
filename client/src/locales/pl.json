@@ -199,7 +199,9 @@
 				"week": "Tydzień",
 				"year": "Rok",
 				"all": "Wszystkie"
-			}
+			},
+			"rangeExceedsRetention": "Historia dla tego zakresu jest przechowywana przez {{days}} dni. Zwiększ retencję podsumowań, aby uzyskać więcej danych.",
+			"retentionSettingsLink": "Otwórz ustawienia retencji"
 		},
 		"imageUpload": {
 			"clickToUpload": "Kliknij, aby przesłać",
@@ -1102,10 +1104,45 @@
 				"labels": {
 					"disk": "Zużycie dysku",
 					"loopbackOnlyNotice": "Przechwytywanie raportuje tylko interfejsy loopback lub container-bridge (lo, lo0, docker0). To normalne, gdy Capture działa wewnątrz kontenera, który widzi tylko własną przestrzeń nazw sieci — uruchom Capture bezpośrednio na hoście, aby zobaczyć rzeczywistą aktywność sieciową.",
-					"netBytesRecv": "{{name}} - Otrzymane bajty",
-					"netBytesSent": "{{name}} - Wysłane bajty",
-					"temp": "Temperatura"
+					"temp": "Temperatura",
+					"sensor": "Czujnik {{number}}",
+					"available": "Dostępne"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Użycie i-węzłów",
+				"space": "Miejsce",
+				"inodes": "I-węzły",
+				"throughput": "Szybkość odczytu i zapisu",
+				"queueDepth": "Głębokość kolejki I/O",
+				"read": "Odczyt",
+				"write": "Zapis"
+			},
+			"network": {
+				"throughput": "Przepustowość",
+				"packets": "Pakiety na sekundę",
+				"errors": "Błędy i odrzucone pakiety",
+				"sent": "Wysłane",
+				"received": "Odebrane",
+				"errIn": "Błędy przychodzące",
+				"errOut": "Błędy wychodzące",
+				"dropIn": "Odrzucone przychodzące",
+				"dropOut": "Odrzucone wychodzące",
+				"fifoIn": "Błędy FIFO przychodzące",
+				"fifoOut": "Błędy FIFO wychodzące"
+			},
+			"raid": {
+				"state": "Stan",
+				"level": "Poziom",
+				"disks": "Dyski",
+				"degradedDisks": "Dyski zdegradowane",
+				"syncAction": "Akcja synchronizacji",
+				"syncProgress": "Postęp synchronizacji",
+				"member": "Element",
+				"time": "Czas"
+			},
+			"agentErrors": {
+				"title": "Wartości, których agent nie mógł odczytać"
 			},
 			"fallback": {
 				"actionButton": "Utwórz monitor",
@@ -1120,11 +1157,9 @@
 				},
 				"disk": {
 					"lowerLabel": "Wolne",
-					"title": "Użycie dysku {{idx}}",
 					"upperLabel": "Używane"
 				},
 				"memory": {
-					"lowerLabel": "Wolne",
 					"title": "Zużycie pamięci",
 					"upperLabel": "Użyte"
 				}
@@ -1134,13 +1169,15 @@
 				"title": "Monitory infrastruktury"
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Średnia temperatura CPU",
 				"cpuFrequency": "Częstotliwość CPU",
 				"cpuLogical": "CPU (Logiczne)",
 				"cpuPhysical": "CPU (fizyczny)",
-				"disk": "Dysk",
 				"memory": "Pamięć",
-				"os": "OS"
+				"os": "OS",
+				"host": "Host",
+				"kernel": "Jądro",
+				"agent": "Agent",
+				"maxFrequency": "Maksymalna częstotliwość"
 			},
 			"table": {
 				"headers": {
@@ -1152,7 +1189,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Sieć",
-					"overview": "Przegląd"
+					"overview": "Przegląd",
+					"disks": "Dyski",
+					"raid": "RAID"
 				}
 			}
 		},
@@ -1411,8 +1450,10 @@
 					"description": "Skonfiguruj swojego bota Telegram, aby wysyłał powiadomienia.",
 					"optionBotToken": "Token bota",
 					"optionChatId": "Identyfikator czatu",
+					"optionThreadId": "ID tematu (opcjonalnie)",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"placeholderChatId": "-1001234567890",
+					"placeholderThreadId": "42",
 					"title": "Konfiguracja Telegram"
 				},
 				"twilio": {
@@ -1794,14 +1835,20 @@
 					"title": "Resetowanie systemu"
 				},
 				"retention": {
-					"description": "Ustaw, jak długo dane kontroli będą przechowywane przed ich automatycznym usunięciem.",
+					"description": "Określ, jak długo przechowywane są sprawdzenia przed automatycznym usunięciem oraz jak długo przechowywane są dzienne podsumowania, na których opierają się wykresy tygodnia, miesiąca, roku i całego okresu.",
 					"option": {
 						"days": {
-							"label": "Okres przechowywania (dni)",
+							"label": "Retencja sprawdzeń (dni)",
 							"unlimited": "Bez ograniczeń"
+						},
+						"summaryDays": {
+							"label": "Retencja podsumowań (dni)",
+							"validation": {
+								"belowChecks": "Retencja podsumowań nie może być krótsza niż retencja sprawdzeń"
+							}
 						}
 					},
-					"title": "Sprawdź retencję"
+					"title": "Retencja danych"
 				},
 				"stats": {
 					"description": "Wyczyść całą historię monitorowania i statystyki dla Twojego zespołu. Ta operacja jest nieodwracalna.",
@@ -1921,7 +1968,6 @@
 		"statusPages": {
 			"deleteSuccess": "Strona statusu została pomyślnie usunięta",
 			"rangeSelectorAria": "Zakres historii",
-			"rangeExceedsRetention": "Okres przechowywania historii kontroli (dni): {{days}}. Wydłuż go, aby zobaczyć więcej danych.",
 			"range": {
 				"latest": "Najnowsze",
 				"30d": "30 dni",

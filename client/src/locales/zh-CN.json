@@ -213,7 +213,9 @@
 				"month": "显示过去 30 天的统计数据。",
 				"year": "显示过去 365 天的统计数据。",
 				"all": "显示全部时间的统计数据。"
-			}
+			},
+			"rangeExceedsRetention": "此范围的历史记录保留 {{days}} 天。增加汇总保留时间以获取更多数据。",
+			"retentionSettingsLink": "打开保留设置"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "无法连接到服务器",
@@ -1099,11 +1101,46 @@
 			"charts": {
 				"labels": {
 					"disk": "磁盘使用率",
-					"netBytesRecv": "{{name}} - 接收字节",
-					"netBytesSent": "{{name}} - 发送字节",
 					"loopbackOnlyNotice": "Capture 只能看到容器的网络接口，且这些接口都没有承载真实流量。当 Capture 运行在只能观察自身网络命名空间的容器中时，这是正常现象——名称类似主机的接口（eth0、ens3）是容器的虚拟接口，而不是主机的接口。请直接在主机上运行 Capture 以查看真实的网络活动。",
-					"temp": "温度"
+					"temp": "温度",
+					"sensor": "传感器 {{number}}",
+					"available": "可用"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "空间",
+				"inodes": "inode",
+				"throughput": "读写速率",
+				"queueDepth": "I/O 队列深度",
+				"read": "读取",
+				"write": "写入"
+			},
+			"network": {
+				"throughput": "吞吐量",
+				"packets": "每秒数据包数",
+				"errors": "错误和丢包",
+				"sent": "发送",
+				"received": "接收",
+				"errIn": "入站错误",
+				"errOut": "出站错误",
+				"dropIn": "入站丢包",
+				"dropOut": "出站丢包",
+				"fifoIn": "入站 FIFO 错误",
+				"fifoOut": "出站 FIFO 错误"
+			},
+			"raid": {
+				"state": "状态",
+				"level": "级别",
+				"disks": "磁盘",
+				"degradedDisks": "降级磁盘",
+				"syncAction": "同步操作",
+				"syncProgress": "同步进度",
+				"member": "成员",
+				"time": "时间"
+			},
+			"agentErrors": {
+				"title": "代理无法读取的值"
 			},
 			"gauges": {
 				"cpu": {
@@ -1113,23 +1150,23 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁盘 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "内存使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "CPU 平均温度",
 				"cpuFrequency": "CPU 频率",
 				"cpuLogical": "CPU（逻辑核心）",
 				"cpuPhysical": "CPU（物理核心）",
-				"disk": "磁盘",
 				"memory": "内存",
-				"os": "系统"
+				"os": "系统",
+				"host": "主机",
+				"kernel": "内核",
+				"agent": "代理",
+				"maxFrequency": "最大频率"
 			},
 			"table": {
 				"headers": {
@@ -1141,7 +1178,9 @@
 			"tabs": {
 				"labels": {
 					"network": "网络",
-					"overview": "概览"
+					"overview": "概览",
+					"disks": "磁盘",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1435,7 +1474,9 @@
 					"optionBotToken": "机器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "话题 ID（可选）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 配置",
@@ -1616,12 +1657,18 @@
 					}
 				},
 				"retention": {
-					"title": "检查数据保留",
-					"description": "设置检查数据在自动清理前保留多长时间。",
+					"title": "数据保留",
+					"description": "设置检查记录在自动清理前保留多久，以及周、月、年和全部时间图表所依据的每日汇总保留多久。",
 					"option": {
 						"days": {
-							"label": "保留期限（天）",
+							"label": "检查保留时间（天）",
 							"unlimited": "无限制"
+						},
+						"summaryDays": {
+							"label": "汇总保留时间（天）",
+							"validation": {
+								"belowChecks": "汇总保留时间不能短于检查保留时间"
+							}
 						}
 					}
 				},
@@ -1946,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "状态页已成功删除",
 			"rangeSelectorAria": "历史范围",
-			"rangeExceedsRetention": "检查历史保留期限设置为 {{days}} 天。延长保留期限可获取更多数据。",
 			"range": {
 				"latest": "最新",
 				"30d": "30 天",

@@ -213,7 +213,9 @@
 				"month": "顯示過去 30 天的統計資料。",
 				"year": "顯示過去 365 天的統計資料。",
 				"all": "顯示全部時間的統計資料。"
-			}
+			},
+			"rangeExceedsRetention": "此範圍的歷史記錄保留 {{days}} 天。增加彙總保留時間以取得更多資料。",
+			"retentionSettingsLink": "開啟保留設定"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "無法連線至伺服器",
@@ -1099,11 +1101,46 @@
 			"charts": {
 				"labels": {
 					"disk": "磁碟使用率",
-					"netBytesRecv": "{{name}} - 接收位元組",
-					"netBytesSent": "{{name}} - 發送位元組",
 					"loopbackOnlyNotice": "Capture 只看得到容器的網路介面，而且這些介面都沒有承載實際流量。當 Capture 在只能觀察自身網路命名空間的容器中執行時，這是正常現象——名稱類似主機的介面（eth0、ens3）是容器的虛擬介面，而非主機的介面。請直接在主機上執行 Capture 以查看實際的網路活動。",
-					"temp": "溫度"
+					"temp": "溫度",
+					"sensor": "感測器 {{number}}",
+					"available": "可用"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "空間",
+				"inodes": "inode",
+				"throughput": "讀寫速率",
+				"queueDepth": "I/O 佇列深度",
+				"read": "讀取",
+				"write": "寫入"
+			},
+			"network": {
+				"throughput": "輸送量",
+				"packets": "每秒封包數",
+				"errors": "錯誤和丟棄封包",
+				"sent": "傳送",
+				"received": "接收",
+				"errIn": "輸入錯誤",
+				"errOut": "輸出錯誤",
+				"dropIn": "輸入丟棄",
+				"dropOut": "輸出丟棄",
+				"fifoIn": "輸入 FIFO 錯誤",
+				"fifoOut": "輸出 FIFO 錯誤"
+			},
+			"raid": {
+				"state": "狀態",
+				"level": "層級",
+				"disks": "磁碟",
+				"degradedDisks": "降級磁碟",
+				"syncAction": "同步動作",
+				"syncProgress": "同步進度",
+				"member": "成員",
+				"time": "時間"
+			},
+			"agentErrors": {
+				"title": "代理程式無法讀取的值"
 			},
 			"gauges": {
 				"cpu": {
@@ -1113,23 +1150,23 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁碟 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "記憶體使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "平均 CPU 溫度",
 				"cpuFrequency": "CPU 頻率",
 				"cpuLogical": "CPU (邏輯核心)",
 				"cpuPhysical": "CPU (實體核心)",
-				"disk": "磁碟",
 				"memory": "記憶體",
-				"os": "作業系統"
+				"os": "作業系統",
+				"host": "主機",
+				"kernel": "核心",
+				"agent": "代理程式",
+				"maxFrequency": "最大頻率"
 			},
 			"table": {
 				"headers": {
@@ -1141,7 +1178,9 @@
 			"tabs": {
 				"labels": {
 					"network": "網路",
-					"overview": "概覽"
+					"overview": "概覽",
+					"disks": "磁碟",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1435,7 +1474,9 @@
 					"optionBotToken": "機器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天室 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "話題 ID（選填）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 設定",
@@ -1616,12 +1657,18 @@
 					}
 				},
 				"retention": {
-					"title": "檢查資料保留",
-					"description": "設定檢查資料在自動清除之前的保留時間。",
+					"title": "資料保留",
+					"description": "設定檢查記錄在自動清理前保留多久，以及週、月、年和全部時間圖表所依據的每日彙總保留多久。",
 					"option": {
 						"days": {
-							"label": "保留期間（天）",
+							"label": "檢查保留時間（天）",
 							"unlimited": "無限制"
+						},
+						"summaryDays": {
+							"label": "彙總保留時間（天）",
+							"validation": {
+								"belowChecks": "彙總保留時間不能短於檢查保留時間"
+							}
 						}
 					}
 				},
@@ -1946,7 +1993,6 @@
 		"statusPages": {
 			"deleteSuccess": "狀態頁面已成功刪除",
 			"rangeSelectorAria": "歷史範圍",
-			"rangeExceedsRetention": "檢查歷史保留期間設定為 {{days}} 天。延長保留期間可取得更多資料。",
 			"range": {
 				"latest": "最新",
 				"30d": "30 天",

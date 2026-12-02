@@ -214,7 +214,9 @@
 				"month": "Statistiken der letzten 30 Tage.",
 				"year": "Statistiken der letzten 365 Tage.",
 				"all": "Statistiken über den gesamten Zeitraum."
-			}
+			},
+			"rangeExceedsRetention": "Der Verlauf für diesen Zeitraum wird {{days}} Tage aufbewahrt. Erhöhen Sie die Aufbewahrung der Zusammenfassungen für mehr Daten.",
+			"retentionSettingsLink": "Aufbewahrungseinstellungen öffnen"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Server nicht erreichbar",
@@ -1101,11 +1103,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Festplattenauslastung",
-					"netBytesRecv": "{{name}} - Empfangene Bytes",
-					"netBytesSent": "{{name}} - Gesendete Bytes",
 					"loopbackOnlyNotice": "Capture sieht nur Container-Netzwerkschnittstellen, und keine davon überträgt echten Datenverkehr. Das ist normal, wenn Capture in einem Container läuft, der nur seinen eigenen Netzwerk-Namespace sehen kann — Schnittstellen mit hostähnlichen Namen (eth0, ens3) sind die virtuellen Schnittstellen des Containers, nicht die des Hosts. Führen Sie Capture direkt auf dem Host aus, um die echte Netzwerkaktivität zu sehen.",
-					"temp": "CPU-Temperatur"
+					"temp": "CPU-Temperatur",
+					"sensor": "Sensor {{number}}",
+					"available": "Verfügbar"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inode-Auslastung",
+				"space": "Speicherplatz",
+				"inodes": "Inodes",
+				"throughput": "Lese- und Schreibrate",
+				"queueDepth": "E/A-Warteschlangentiefe",
+				"read": "Lesen",
+				"write": "Schreiben"
+			},
+			"network": {
+				"throughput": "Durchsatz",
+				"packets": "Pakete pro Sekunde",
+				"errors": "Fehler und verworfene Pakete",
+				"sent": "Gesendet",
+				"received": "Empfangen",
+				"errIn": "Fehler eingehend",
+				"errOut": "Fehler ausgehend",
+				"dropIn": "Verworfen eingehend",
+				"dropOut": "Verworfen ausgehend",
+				"fifoIn": "FIFO-Fehler eingehend",
+				"fifoOut": "FIFO-Fehler ausgehend"
+			},
+			"raid": {
+				"state": "Status",
+				"level": "Level",
+				"disks": "Datenträger",
+				"degradedDisks": "Degradierte Datenträger",
+				"syncAction": "Synchronisierungsaktion",
+				"syncProgress": "Synchronisierungsfortschritt",
+				"member": "Mitglied",
+				"time": "Zeit"
+			},
+			"agentErrors": {
+				"title": "Werte, die der Agent nicht lesen konnte"
 			},
 			"gauges": {
 				"cpu": {
@@ -1115,23 +1152,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Frei",
-					"title": "Festplatte {{idx}} Auslastung",
 					"upperLabel": "Belegt"
 				},
 				"memory": {
-					"lowerLabel": "Frei",
 					"title": "Speicherauslastung",
 					"upperLabel": "Belegt"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Durchschn. CPU-Temperatur",
 				"cpuFrequency": "CPU-Frequenz",
 				"cpuLogical": "CPU (logisch)",
 				"cpuPhysical": "CPU (physisch)",
-				"disk": "Festplatte",
 				"memory": "Arbeitsspeicher",
-				"os": "Betriebssystem"
+				"os": "Betriebssystem",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agent",
+				"maxFrequency": "Max. Frequenz"
 			},
 			"table": {
 				"headers": {
@@ -1143,7 +1180,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Netzwerk",
-					"overview": "Übersicht"
+					"overview": "Übersicht",
+					"disks": "Datenträger",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1437,7 +1476,9 @@
 					"optionBotToken": "Bot-Token",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat-ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Themen-ID (optional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover-Konfiguration",
@@ -1618,12 +1659,18 @@
 					}
 				},
 				"retention": {
-					"title": "Check-Aufbewahrung",
-					"description": "Legen Sie fest, wie lange Check-Daten aufbewahrt werden, bevor sie automatisch bereinigt werden.",
+					"title": "Datenaufbewahrung",
+					"description": "Legen Sie fest, wie lange Checks aufbewahrt werden, bevor sie automatisch bereinigt werden, und wie lange die täglichen Zusammenfassungen hinter den Diagrammen für Woche, Monat, Jahr und Gesamtzeitraum aufbewahrt werden.",
 					"option": {
 						"days": {
-							"label": "Aufbewahrungsdauer (Tage)",
+							"label": "Check-Aufbewahrung (Tage)",
 							"unlimited": "Unbegrenzt"
+						},
+						"summaryDays": {
+							"label": "Aufbewahrung der Zusammenfassungen (Tage)",
+							"validation": {
+								"belowChecks": "Die Aufbewahrung der Zusammenfassungen darf nicht kürzer sein als die Check-Aufbewahrung"
+							}
 						}
 					}
 				},
@@ -1948,7 +1995,6 @@
 		"statusPages": {
 			"deleteSuccess": "Statusseite erfolgreich gelöscht",
 			"rangeSelectorAria": "Verlaufszeitraum",
-			"rangeExceedsRetention": "Die Aufbewahrung des Check-Verlaufs ist auf {{days}} Tage eingestellt. Erhöhen Sie die Aufbewahrungsdauer für mehr Daten.",
 			"range": {
 				"latest": "Aktuell",
 				"30d": "30 Tage",

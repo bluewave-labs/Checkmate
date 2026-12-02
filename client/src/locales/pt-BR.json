@@ -226,7 +226,9 @@
 				"month": "Exibindo estatísticas dos últimos 30 dias.",
 				"year": "Exibindo estatísticas dos últimos 365 dias.",
 				"all": "Exibindo estatísticas de todo o período."
-			}
+			},
+			"rangeExceedsRetention": "O histórico deste intervalo é mantido por {{days}} dias. Aumente a retenção de resumos para ter mais dados.",
+			"retentionSettingsLink": "Abrir configurações de retenção"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Não foi possível conectar ao servidor",
@@ -1170,11 +1172,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Uso de disco",
-					"netBytesRecv": "{{name}} - Bytes recebidos",
-					"netBytesSent": "{{name}} - Bytes enviados",
 					"loopbackOnlyNotice": "O Capture está vendo apenas as interfaces de rede do container, e nenhuma delas está transportando tráfego real. Isso é normal quando o Capture é executado dentro de um container que só consegue observar seu próprio namespace de rede — interfaces com nomes semelhantes aos do host (eth0, ens3) são interfaces virtuais do container, não do host. Execute o Capture diretamente no host para ver a atividade real da rede.",
-					"temp": "Temperatura da CPU"
+					"temp": "Temperatura da CPU",
+					"sensor": "Sensor {{number}}",
+					"available": "Disponível"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Uso de inodes",
+				"space": "Espaço",
+				"inodes": "Inodes",
+				"throughput": "Taxa de leitura e gravação",
+				"queueDepth": "Profundidade da fila de E/S",
+				"read": "Leitura",
+				"write": "Gravação"
+			},
+			"network": {
+				"throughput": "Taxa de transferência",
+				"packets": "Pacotes por segundo",
+				"errors": "Erros e descartes",
+				"sent": "Enviado",
+				"received": "Recebido",
+				"errIn": "Erros de entrada",
+				"errOut": "Erros de saída",
+				"dropIn": "Descartes de entrada",
+				"dropOut": "Descartes de saída",
+				"fifoIn": "Erros FIFO de entrada",
+				"fifoOut": "Erros FIFO de saída"
+			},
+			"raid": {
+				"state": "Estado",
+				"level": "Nível",
+				"disks": "Discos",
+				"degradedDisks": "Discos degradados",
+				"syncAction": "Ação de sincronização",
+				"syncProgress": "Progresso da sincronização",
+				"member": "Membro",
+				"time": "Hora"
+			},
+			"agentErrors": {
+				"title": "Valores que o agente não conseguiu ler"
 			},
 			"gauges": {
 				"cpu": {
@@ -1184,23 +1221,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Livre",
-					"title": "Uso do disco {{idx}}",
 					"upperLabel": "Usado"
 				},
 				"memory": {
-					"lowerLabel": "Livre",
 					"title": "Uso de memória",
 					"upperLabel": "Usado"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura média da CPU",
 				"cpuFrequency": "Frequência da CPU",
 				"cpuLogical": "CPU (Lógica)",
 				"cpuPhysical": "CPU (Física)",
-				"disk": "Disco",
 				"memory": "Memória",
-				"os": "SO"
+				"os": "SO",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agente",
+				"maxFrequency": "Frequência máxima"
 			},
 			"table": {
 				"headers": {
@@ -1212,7 +1249,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Rede",
-					"overview": "Visão geral"
+					"overview": "Visão geral",
+					"disks": "Discos",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1506,7 +1545,9 @@
 					"optionBotToken": "Token do bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID do chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID do tópico (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuração do Pushover",
@@ -1687,12 +1728,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenção de verificações",
-					"description": "Defina por quanto tempo os dados de verificação são retidos antes de serem limpos automaticamente.",
+					"title": "Retenção de dados",
+					"description": "Defina por quanto tempo as verificações são mantidas antes de serem limpas automaticamente e por quanto tempo são mantidos os resumos diários usados nos gráficos de semana, mês, ano e todo o período.",
 					"option": {
 						"days": {
-							"label": "Período de retenção (dias)",
+							"label": "Retenção de verificações (dias)",
 							"unlimited": "Ilimitado"
+						},
+						"summaryDays": {
+							"label": "Retenção de resumos (dias)",
+							"validation": {
+								"belowChecks": "A retenção de resumos não pode ser menor que a retenção de verificações"
+							}
 						}
 					}
 				},
@@ -2017,7 +2064,6 @@
 		"statusPages": {
 			"deleteSuccess": "Página de status excluída com sucesso",
 			"rangeSelectorAria": "Período do histórico",
-			"rangeExceedsRetention": "A retenção do histórico de verificações está definida como {{days}} dias. Aumente o período de retenção para exibir mais dados.",
 			"range": {
 				"latest": "Mais recente",
 				"30d": "30 dias",

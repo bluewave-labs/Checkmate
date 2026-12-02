@@ -1,9 +1,8 @@
 import type { PipelineStage, Types } from "mongoose";
 import { ONLY_DEGRADED_EGRESS_MATCH } from "@/domain/checks/check.query.js";
-import { ROLLUP_BUCKET_MINUTES } from "@/domain/check-rollups/check-rollup.type.js";
 import { UptimeDetailsSupportedTypes } from "@/domain/monitors/monitor.type.js";
 
-type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
+export type UnionWithStage = Exclude<PipelineStage, PipelineStage.Out | PipelineStage.Merge>;
 
 const UPTIME_PHASES = ["dns", "tcp", "tls", "request", "firstByte", "download"] as const;
 
@@ -12,6 +11,8 @@ const isUp = { $and: [isCounted, { $eq: ["$status", true] }] };
 const isDown = { $and: [isCounted, { $eq: ["$status", false] }] };
 const hasResponseTime = { $isNumber: "$responseTime" };
 
+export const sumOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, field, 0] } });
+export const countOf = (field: string) => ({ $sum: { $cond: [{ $isNumber: field }, 1, 0] } });
 const countWhen = (condition: object) => ({ $sum: { $cond: [condition, 1, 0] } });
 const sumWhen = (condition: object, value: object | string) => ({ $sum: { $cond: [condition, value, 0] } });
 
@@ -21,7 +22,7 @@ export const buildCoreRollupStages = (from: Date, to: Date, monitorIds?: Types.O
 		$group: {
 			_id: {
 				monitorId: "$metadata.monitorId",
-				bucketStart: { $dateTrunc: { date: "$createdAt", unit: "minute", binSize: ROLLUP_BUCKET_MINUTES } },
+				bucketStart: { $dateTrunc: { date: "$createdAt", unit: "day" } },
 			},
 			teamId: { $first: "$metadata.teamId" },
 			type: { $first: "$metadata.type" },
@@ -113,47 +114,4 @@ export const buildUptimeReadStages = ({
 		},
 	},
 	{ $sort: { _id: 1 } },
-];
-
-export const buildDailyStatusReadStages = ({
-	monitorIds,
-	from,
-	rawFrom,
-	now,
-	timezone,
-	checksCollectionName,
-}: {
-	monitorIds: Types.ObjectId[];
-	from: Date;
-	rawFrom: Date;
-	now: Date;
-	timezone: string;
-	checksCollectionName: string;
-}): PipelineStage[] => [
-	{ $match: { monitorId: { $in: monitorIds }, bucketStart: { $gte: from, $lt: rawFrom } } },
-	{ $unionWith: { coll: checksCollectionName, pipeline: buildCoreRollupStages(rawFrom, now, monitorIds) } },
-	{
-		$group: {
-			_id: { monitorId: "$monitorId", day: { $dateTrunc: { date: "$bucketStart", unit: "day", timezone } } },
-			totalChecks: { $sum: "$totalChecks" },
-			upChecks: { $sum: "$upChecks" },
-			responseTimeSum: { $sum: "$responseTimeSum" },
-			responseTimeCount: { $sum: "$responseTimeCount" },
-		},
-	},
-	{ $match: { totalChecks: { $gt: 0 } } },
-	{ $sort: { "_id.day": 1 } },
-	{
-		$project: {
-			_id: 0,
-			monitorId: { $toString: "$_id.monitorId" },
-			date: { $dateToString: { date: "$_id.day", format: "%Y-%m-%d", timezone } },
-			totalChecks: 1,
-			upChecks: 1,
-			downChecks: { $subtract: ["$totalChecks", "$upChecks"] },
-			avgResponseTime: {
-				$cond: [{ $gt: ["$responseTimeCount", 0] }, { $round: [{ $divide: ["$responseTimeSum", "$responseTimeCount"] }, 0] }, null],
-			},
-		},
-	},
 ];
