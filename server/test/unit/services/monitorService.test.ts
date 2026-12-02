@@ -47,6 +47,8 @@ const createCheckRollupsRepositoryMock = () =>
 		findUptimeDateRange: jest.fn(),
 		findHardwareMetrics: jest.fn(),
 		findPageSpeedDateRange: jest.fn(),
+		findDockerDateRange: jest.fn(),
+		findDockerContainerChecks: jest.fn(),
 	}) as unknown as ICheckRollupsRepository;
 
 const createMonitorStatsRepositoryMock = () =>
@@ -509,6 +511,44 @@ describe("MonitorService", () => {
 				"Unable to load docker stats for this monitor"
 			);
 		});
+		const setupDockerRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const dockerChecks = {
+				monitorType: "docker",
+				aggregateData: { totalChecks: 3 },
+				upChecks: { totalChecks: 2 },
+				aggregate: [],
+				latest: null,
+			};
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue(dockerChecks);
+			(checkRollupsRepository.findDockerDateRange as jest.Mock).mockResolvedValue(dockerChecks);
+			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository, monitorStatsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupDockerRouting();
+
+			await service.getDockerDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalledWith(MONITOR_ID, dateRange, { type: "docker" });
+			expect(checkRollupsRepository.findDockerDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupDockerRouting();
+
+			const result = await service.getDockerDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findDockerDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
+			expect(result.stats.aggregateData.totalChecks).toBe(3);
+		});
 	});
 
 	describe("getDockerContainerByName", () => {
@@ -615,6 +655,37 @@ describe("MonitorService", () => {
 			await expect(
 				service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "checkmate-mongo", dateRange: "recent" })
 			).rejects.toThrow("monitors are not supported for docker container details");
+		});
+
+		const setupContainerRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const containerChecks = { aggregate: [makeBucket({ _id: "01", minRestartCount: 1, maxRestartCount: 4 })], latest: null };
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			(checksRepository.findDockerContainerChecks as jest.Mock).mockResolvedValue(containerChecks);
+			(checkRollupsRepository.findDockerContainerChecks as jest.Mock).mockResolvedValue(containerChecks);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupContainerRouting();
+
+			await service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "web", dateRange });
+
+			expect(checksRepository.findDockerContainerChecks).toHaveBeenCalledWith(MONITOR_ID, "web", dateRange);
+			expect(checkRollupsRepository.findDockerContainerChecks).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range and still counts restarts", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupContainerRouting();
+
+			const result = await service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "web", dateRange });
+
+			expect(checkRollupsRepository.findDockerContainerChecks).toHaveBeenCalledWith(MONITOR_ID, "web", dateRange);
+			expect(checksRepository.findDockerContainerChecks).not.toHaveBeenCalled();
+			expect(result.stats.restartsInRange).toBe(3);
 		});
 	});
 
