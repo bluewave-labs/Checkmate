@@ -1,4 +1,10 @@
-import type { HardwareMetrics, PageSpeedChecksResult, UptimeChecksResult } from "@/domain/checks/check.type.js";
+import type {
+	DockerChecksResult,
+	DockerContainerStats,
+	HardwareMetrics,
+	PageSpeedChecksResult,
+	UptimeChecksResult,
+} from "@/domain/checks/check.type.js";
 import type { UptimeDetailsSupportedType } from "@/domain/monitors/monitor.type.js";
 import type { DateRange } from "@/types/query.js";
 import type { HardwareMonitorInterval } from "@/domain/check-rollups/check-rollup.type.js";
@@ -13,6 +19,8 @@ export interface ICheckRollupsRepository {
 	findUptimeDateRange(monitorId: string, monitorType: UptimeDetailsSupportedType, dateRange: DateRange): Promise<UptimeChecksResult>;
 	findHardwareMetrics(monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics>;
 	findPageSpeedDateRange(monitorId: string, dateRange: DateRange): Promise<PageSpeedChecksResult>;
+	findDockerDateRange(monitorId: string, dateRange: DateRange): Promise<DockerChecksResult>;
+	findDockerContainerChecks(monitorId: string, containerName: string, dateRange: DateRange): Promise<Omit<DockerContainerStats, "restartsInRange">>;
 	// delete
 	deleteByMonitorId(monitorId: string): Promise<number>;
 	deleteByTeamId(teamId: string): Promise<number>;
