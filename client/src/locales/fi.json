@@ -215,8 +215,8 @@
 				"year": "Näytetään tilastot viimeisiltä 365 päivältä.",
 				"all": "Näytetään tilastot koko ajalta."
 			},
-			"rangeExceedsRetention": "Tämän aikavälin historiaa säilytetään {{days}} päivää. Pidennä yhteenvetojen säilytysaikaa saadaksesi enemmän dataa.",
-			"retentionSettingsLink": "Avaa säilytysasetukset"
+			"rangeExceedsRetention": "Historiaa säilytetään {{days}} päivää, joten tämä aikaväli näyttää enintään viimeiset {{days}} päivää.",
+			"retentionSettingsLink": "Muuta säilytysaikaa"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Palvelimeen ei saada yhteyttä",
@@ -1660,16 +1660,16 @@
 				},
 				"retention": {
 					"title": "Tietojen säilytys",
-					"description": "Määritä, kuinka kauan tarkistuksia säilytetään ennen automaattista siivousta ja kuinka kauan säilytetään päivittäisiä yhteenvetoja, joihin viikon, kuukauden, vuoden ja koko historian kaaviot perustuvat.",
+					"description": "Tarkistusten säilytys määrittää, kuinka kauan yksittäisiä tarkistuksia säilytetään viimeaikaisia kaavioita, tarkistusluetteloa ja tilasivuja varten. Pitkän aikavälin historia määrittää, kuinka kauan päivittäisiä keskiarvoja säilytetään viikon, kuukauden, vuoden ja koko historian kaavioita varten.",
 					"option": {
 						"days": {
 							"label": "Tarkistusten säilytys (päivää)",
 							"unlimited": "Rajoittamaton"
 						},
 						"summaryDays": {
-							"label": "Yhteenvetojen säilytys (päivää)",
+							"label": "Pitkän aikavälin historia (päivää)",
 							"validation": {
-								"belowChecks": "Yhteenvetojen säilytysaika ei voi olla lyhyempi kuin tarkistusten säilytysaika"
+								"belowChecks": "Pitkän aikavälin historia ei voi olla lyhyempi kuin tarkistusten säilytys"
 							}
 						}
 					}
