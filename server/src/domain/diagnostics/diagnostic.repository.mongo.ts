@@ -3,13 +3,16 @@ import type { IDb } from "@/db/db.interface.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import type { IDiagnosticsRepository } from "@/domain/diagnostics/diagnostic.repository.interface.js";
 import type { CollectionDiagnostics, MongoConnectionInfo, MongoOpCounters } from "@/domain/diagnostics/diagnostic.type.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MongoDiagnosticsRepository";
 
-class MongoDiagnosticsRepository implements IDiagnosticsRepository {
+class MongoDiagnosticsRepository extends MongoRepository implements IDiagnosticsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
-	constructor(private db: IDb<Mongoose>) {}
+	constructor(private db: IDb<Mongoose>) {
+		super();
+	}
 
 	private getConnection = async () => {
 		const { connection } = await this.db.getConnection();

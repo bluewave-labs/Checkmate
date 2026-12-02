@@ -4,10 +4,11 @@ import { TagDocument, TagModel } from "@/domain/tags/tag.model.js";
 import { AppError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { tagErrors } from "@/domain/tags/tag.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "TagsRepository";
 
-class MongoTagsRepository implements ITagsRepository {
+class MongoTagsRepository extends MongoRepository implements ITagsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: TagDocument): Tag => {

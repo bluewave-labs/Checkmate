@@ -5,10 +5,11 @@ import { AppError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { Error as MongooseError, UpdateQuery } from "mongoose";
 import { proxyErrors } from "@/domain/proxies/proxy.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "ProxiesRepository";
 
-class MongoProxiesRepository implements IProxiesRepository {
+class MongoProxiesRepository extends MongoRepository implements IProxiesRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: ProxyDocument): Proxy => {

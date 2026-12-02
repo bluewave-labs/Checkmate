@@ -2,11 +2,11 @@ import DockerLogModel, { DockerLogDocument } from "@/domain/docker/docker-log.mo
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
 import { DockerLog } from "@/domain/docker/docker-log.type.js";
 import { toDateString, toStringId } from "@/utils/mongoMappers.js";
-import mongoose from "mongoose";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "DockerLogsRepository";
 
-class MongoDockerLogsRepository implements IDockerLogsRepository {
+class MongoDockerLogsRepository extends MongoRepository implements IDockerLogsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: DockerLogDocument): DockerLog => {
@@ -33,8 +33,8 @@ class MongoDockerLogsRepository implements IDockerLogsRepository {
 			logs.map((log) => {
 				return {
 					metadata: {
-						monitorId: new mongoose.Types.ObjectId(log.metadata.monitorId),
-						teamId: new mongoose.Types.ObjectId(log.metadata.teamId),
+						monitorId: this.toObjectId(log.metadata.monitorId),
+						teamId: this.toObjectId(log.metadata.teamId),
 						containerId: log.metadata.containerId,
 						containerName: log.metadata.containerName,
 					},
@@ -51,7 +51,7 @@ class MongoDockerLogsRepository implements IDockerLogsRepository {
 
 	findLastLineTimestamp = async (monitorId: string, containerId: string): Promise<string | null> => {
 		const doc = await DockerLogModel.findOne({
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			"metadata.containerId": containerId,
 		})
 			.sort({ checkedAt: -1 })
@@ -74,7 +74,7 @@ class MongoDockerLogsRepository implements IDockerLogsRepository {
 		limit: number;
 	}): Promise<DockerLog[]> => {
 		const docs = await DockerLogModel.find({
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			"metadata.containerName": containerName,
 			...(before ? { checkedAt: { $lt: before } } : {}),
 			...(after ? { checkedAt: { $gt: after } } : {}),
@@ -87,13 +87,12 @@ class MongoDockerLogsRepository implements IDockerLogsRepository {
 	};
 
 	deleteByMonitorId = async (monitorId: string) =>
-		(await DockerLogModel.deleteMany({ "metadata.monitorId": new mongoose.Types.ObjectId(monitorId) })).deletedCount ?? 0;
+		(await DockerLogModel.deleteMany({ "metadata.monitorId": this.toObjectId(monitorId) })).deletedCount ?? 0;
 
-	deleteByTeamId = async (teamId: string) =>
-		(await DockerLogModel.deleteMany({ "metadata.teamId": new mongoose.Types.ObjectId(teamId) })).deletedCount ?? 0;
+	deleteByTeamId = async (teamId: string) => (await DockerLogModel.deleteMany({ "metadata.teamId": this.toObjectId(teamId) })).deletedCount ?? 0;
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]) =>
-		(await DockerLogModel.deleteMany({ "metadata.monitorId": { $nin: monitorIds.map((id) => new mongoose.Types.ObjectId(id)) } })).deletedCount ?? 0;
+		(await DockerLogModel.deleteMany({ "metadata.monitorId": { $nin: this.toObjectIds(monitorIds) } })).deletedCount ?? 0;
 }
 
 export default MongoDockerLogsRepository;

@@ -55,14 +55,15 @@ import {
 } from "@/domain/checks/check.docker.aggregation.js";
 import { PendingCheck } from "@/domain/jobs/job.type.js";
 import { MS_PER_DAY } from "@/utils/time.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "ChecksRepository";
-const MONGO_UNAUTHORIZED = 13;
-class MongoChecksRepository implements IChecksRepository {
+class MongoChecksRepository extends MongoRepository implements IChecksRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private logger: ILogger;
 	constructor(logger: ILogger) {
+		super();
 		this.logger = logger.child({ service: SERVICE_NAME });
 	}
 
@@ -252,10 +253,10 @@ class MongoChecksRepository implements IChecksRepository {
 			});
 		}
 		return {
-			_id: id ? new mongoose.Types.ObjectId(id) : new mongoose.Types.ObjectId(),
+			_id: id ? this.toObjectId(id) : new mongoose.Types.ObjectId(),
 			metadata: {
-				monitorId: new mongoose.Types.ObjectId(metadata.monitorId),
-				teamId: new mongoose.Types.ObjectId(metadata.teamId),
+				monitorId: this.toObjectId(metadata.monitorId),
+				teamId: this.toObjectId(metadata.teamId),
 				type: metadata.type,
 			},
 			...rest,
@@ -310,7 +311,7 @@ class MongoChecksRepository implements IChecksRepository {
 	) => {
 		// Match
 		const matchStage: Record<string, unknown> = {
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			...(typeof status !== "undefined" && { status }),
 			createdAt: { $gte: getDateForRange(dateRange) },
 			...this.filterToMatch(filter),
@@ -335,7 +336,7 @@ class MongoChecksRepository implements IChecksRepository {
 
 	findByTeamId = async (sortOrder: string, dateRange: DateRange, page: number, rowsPerPage: number, teamId: string, filter?: CheckFilter) => {
 		const matchStage: Record<string, unknown> = {
-			"metadata.teamId": new mongoose.Types.ObjectId(teamId),
+			"metadata.teamId": this.toObjectId(teamId),
 			createdAt: { $gte: getDateForRange(dateRange) },
 			...this.filterToMatch(filter),
 		};
@@ -357,7 +358,7 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	findByDateRangeAndMonitorId = async (monitorId: string, dateRange: DateRange, options?: { type?: Exclude<MonitorType, "hardware"> }) => {
-		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
+		const monitorObjectId = this.toObjectId(monitorId);
 		const start = getDateForRange(dateRange);
 		const dateString = getDateFormat(dateRange);
 
@@ -396,7 +397,7 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics> => {
-		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
+		const monitorObjectId = this.toObjectId(monitorId);
 		const window = {
 			monitorId: monitorObjectId,
 			from: getDateForRange(dateRange),
@@ -428,8 +429,8 @@ class MongoChecksRepository implements IChecksRepository {
 	findSummaryByTeamId = async (teamId: string, dateRange: DateRange, monitorId?: string) => {
 		// Matching on the team as well keeps another team's monitor id from returning its counts.
 		const rangeMatch = {
-			"metadata.teamId": new mongoose.Types.ObjectId(teamId),
-			...(monitorId && { "metadata.monitorId": new mongoose.Types.ObjectId(monitorId) }),
+			"metadata.teamId": this.toObjectId(teamId),
+			...(monitorId && { "metadata.monitorId": this.toObjectId(monitorId) }),
 			createdAt: { $gte: getDateForRange(dateRange) },
 		};
 		// One pass over the team's range. Degraded checks sit outside the totals; counting them separately lets the
@@ -457,7 +458,7 @@ class MongoChecksRepository implements IChecksRepository {
 	findUnevaluatedByMonitorId = async (monitorId: string, pending: PendingCheck[]) => {
 		if (pending.length === 0) return [];
 
-		const ids = pending.map((entry) => new mongoose.Types.ObjectId(entry.checkId));
+		const ids = pending.map((entry) => this.toObjectId(entry.checkId));
 
 		// Bound the query to the pending time range so the monitorId + createdAt index is used
 		let from = Number.POSITIVE_INFINITY;
@@ -468,7 +469,7 @@ class MongoChecksRepository implements IChecksRepository {
 		}
 
 		const docs = await CheckModel.find({
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			createdAt: { $gte: new Date(from), $lte: new Date(to) },
 			_id: { $in: ids },
 		})
@@ -478,7 +479,7 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const windowStart = new Date(Date.now() - days * MS_PER_DAY);
 		return CheckModel.aggregate<DailyCheckBucket>([
 			{
@@ -515,7 +516,7 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
-		const result = await CheckModel.deleteMany({ "metadata.monitorId": new mongoose.Types.ObjectId(monitorId) });
+		const result = await CheckModel.deleteMany({ "metadata.monitorId": this.toObjectId(monitorId) });
 		return result.deletedCount;
 	};
 
@@ -525,50 +526,17 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await CheckModel.deleteMany({ "metadata.monitorId": { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};
 
 	deleteOlderThan = async (cutoffDate: Date, batchDays: number = 30): Promise<number> => {
-		// Find the oldest check that is older than the cutoff
-		const oldest = await CheckModel.findOne({ createdAt: { $lt: cutoffDate } })
-			.sort({ createdAt: 1 })
-			.select({ createdAt: 1 });
-		if (!oldest?.createdAt) return 0;
-
-		let totalDeleted = 0;
-		let batchStart = new Date(oldest.createdAt);
-		const batchMs = batchDays * MS_PER_DAY;
-
-		// Delete in 30 day chunks until we reach the cutoff
-		while (batchStart < cutoffDate) {
-			// Advance startTime by batchMs to get to the end of last batch
-			const nextStart = batchStart.getTime() + batchMs;
-			const batchEnd = new Date(Math.min(nextStart, cutoffDate.getTime()));
-			const result = await CheckModel.deleteMany({
-				createdAt: { $gte: batchStart, $lt: batchEnd },
-			});
-			totalDeleted += result.deletedCount ?? 0;
-			batchStart = batchEnd;
-		}
-
-		return totalDeleted;
+		return this.deleteCreatedBefore(CheckModel.collection, cutoffDate, batchDays);
 	};
 
 	setExpireAfterSeconds = async (seconds: number | null): Promise<boolean> => {
-		const db = mongoose.connection.db;
-		if (!db) {
-			throw new AppError(internalError, { message: "Database connection is not initialized", service: SERVICE_NAME });
-		}
-
-		try {
-			await db.command({ collMod: CheckModel.collection.collectionName, expireAfterSeconds: seconds ?? "off" });
-			return true;
-		} catch (error: unknown) {
-			if (error instanceof mongoose.mongo.MongoServerError && error.code === MONGO_UNAUTHORIZED) return false;
-			throw error;
-		}
+		return this.setCollectionExpireAfterSeconds(CheckModel.collection.collectionName, seconds, SERVICE_NAME);
 	};
 
 	private findUptimeDateRangeChecks = async (
