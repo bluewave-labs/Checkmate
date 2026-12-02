@@ -6,6 +6,8 @@ import {
 	buildUptimeReadStages,
 	type RollupReadWindow,
 } from "@/domain/check-rollups/check-rollup.pipeline.js";
+import { buildGeoRollupMergeStage, buildGeoRollupStages } from "@/domain/check-rollups/check-rollup.geo.pipeline.js";
+import { GeoCheckModel } from "@/domain/geo-checks/geo-check.model.js";
 import {
 	buildHardwareDisksReadStages,
 	buildHardwareDisksRollupStages,
@@ -83,6 +85,7 @@ class MongoCheckRollupsRepository extends MongoRepository implements ICheckRollu
 		await CheckModel.aggregate([...buildPageSpeedRollupStages(from, to), buildPageSpeedRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildDockerHostRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
 		await CheckModel.aggregate([...buildDockerContainersRollupStages(from, to), buildDockerRollupMergeStage(collectionName)]);
+		await GeoCheckModel.aggregate([...buildGeoRollupStages(from, to), buildGeoRollupMergeStage(collectionName)]);
 	};
 
 	rollUpHardware = async (from: Date, to: Date, hardwareIntervals: HardwareMonitorInterval[] = []): Promise<void> => {

@@ -85,7 +85,7 @@ export const buildRollupMergeStage = (collectionName: string): PipelineStage.Mer
 	},
 });
 
-const ROLLUP_SUM_FIELDS = [
+export const ROLLUP_SUM_FIELDS = [
 	"totalChecks",
 	"upChecks",
 	"downChecks",

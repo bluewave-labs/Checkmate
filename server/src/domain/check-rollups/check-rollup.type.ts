@@ -11,6 +11,8 @@ import type {
 	checkRollupSchema,
 	checkRollupSumCountSchema,
 	checkRollupUptimeSchema,
+	checkRollupGeoContinentSchema,
+	checkRollupGeoSchema,
 } from "@/domain/check-rollups/check-rollup.schema.js";
 import { MS_PER_DAY, MS_PER_HOUR } from "@/utils/time.js";
 export const ROLLUP_BUCKET_MS = MS_PER_DAY;
@@ -24,6 +26,8 @@ export const ROLLUP_RAW_TAIL_HOURS = 2;
 export const ROLLUP_TTL_DEFAULT_DAYS = 365;
 
 export type CheckRollupUptime = z.infer<typeof checkRollupUptimeSchema>;
+export type CheckRollupGeoContinent = z.infer<typeof checkRollupGeoContinentSchema>;
+export type CheckRollupGeo = z.infer<typeof checkRollupGeoSchema>;
 export type CheckRollupSumCount = z.infer<typeof checkRollupSumCountSchema>;
 export type CheckRollupChangeSeconds = z.infer<typeof checkRollupChangeSecondsSchema>;
 export type CheckRollupHardwareDisk = z.infer<typeof checkRollupHardwareDiskSchema>;

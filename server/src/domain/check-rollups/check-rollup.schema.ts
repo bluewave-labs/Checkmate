@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MonitorTypes } from "@/domain/monitors/monitor.type.js";
+import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 
 export const checkRollupUptimeSchema = z.object({
 	dnsSum: z.number(),
@@ -8,6 +9,18 @@ export const checkRollupUptimeSchema = z.object({
 	requestSum: z.number(),
 	firstByteSum: z.number(),
 	downloadSum: z.number(),
+});
+
+export const checkRollupGeoContinentSchema = z.object({
+	continent: z.enum(GeoContinents),
+	totalChecks: z.number(),
+	upChecks: z.number(),
+	responseTimeSum: z.number(),
+	responseTimeCount: z.number(),
+});
+
+export const checkRollupGeoSchema = z.object({
+	continents: z.array(checkRollupGeoContinentSchema),
 });
 
 export const checkRollupSumCountSchema = z.object({
@@ -108,6 +121,7 @@ export const checkRollupSchema = z.object({
 	downResponseTimeSum: z.number(),
 	downResponseTimeCount: z.number(),
 	uptime: checkRollupUptimeSchema.optional(),
+	geo: checkRollupGeoSchema.optional(),
 	hardware: checkRollupHardwareSchema.optional(),
 	pagespeed: checkRollupPageSpeedSchema.optional(),
 	docker: checkRollupDockerSchema.optional(),

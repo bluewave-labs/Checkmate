@@ -1,7 +1,10 @@
 import { Schema, model, type Types } from "mongoose";
 import { MonitorTypes } from "@/domain/monitors/monitor.type.js";
+import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import type {
 	CheckRollup,
+	CheckRollupGeo,
+	CheckRollupGeoContinent,
 	CheckRollupChangeSeconds,
 	CheckRollupHardware,
 	CheckRollupHardwareDisk,
@@ -32,6 +35,24 @@ const uptimeSchema = new Schema<CheckRollupUptime>(
 		requestSum: { type: Number, default: 0 },
 		firstByteSum: { type: Number, default: 0 },
 		downloadSum: { type: Number, default: 0 },
+	},
+	{ _id: false }
+);
+
+const geoContinentSchema = new Schema<CheckRollupGeoContinent>(
+	{
+		continent: { type: String, enum: GeoContinents, required: true },
+		totalChecks: { type: Number, default: 0 },
+		upChecks: { type: Number, default: 0 },
+		responseTimeSum: { type: Number, default: 0 },
+		responseTimeCount: { type: Number, default: 0 },
+	},
+	{ _id: false }
+);
+
+const geoSchema = new Schema<CheckRollupGeo>(
+	{
+		continents: { type: [geoContinentSchema], default: [] },
 	},
 	{ _id: false }
 );
@@ -160,6 +181,7 @@ const CheckRollupSchema = new Schema<CheckRollupDocument>({
 	downResponseTimeSum: { type: Number, default: 0 },
 	downResponseTimeCount: { type: Number, default: 0 },
 	uptime: { type: uptimeSchema, default: undefined },
+	geo: { type: geoSchema, default: undefined },
 	hardware: { type: hardwareSchema, default: undefined },
 	pagespeed: { type: pageSpeedSchema, default: undefined },
 	docker: { type: dockerSchema, default: undefined },
