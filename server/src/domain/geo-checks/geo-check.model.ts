@@ -8,10 +8,9 @@ type GeoCheckMetadataDocument = Omit<GeoCheckMetadata, "monitorId" | "teamId"> &
 	type: MonitorType;
 };
 
-type GeoCheckDocumentBase = Omit<GeoCheck, "id" | "metadata" | "expiry" | "createdAt" | "updatedAt" | "results"> & {
+type GeoCheckDocumentBase = Omit<GeoCheck, "id" | "metadata" | "createdAt" | "updatedAt" | "results"> & {
 	metadata: GeoCheckMetadataDocument;
 	results: GeoCheckResult[];
-	expiry: Date;
 	createdAt: Date;
 	updatedAt: Date;
 	__v: number;
@@ -87,10 +86,6 @@ const GeoCheckSchema = new Schema<GeoCheckDocument>(
 			type: [geoCheckResultSchema],
 			required: true,
 			default: [],
-		},
-		expiry: {
-			type: Date,
-			default: Date.now,
 		},
 	},
 	{
