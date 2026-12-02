@@ -129,7 +129,7 @@
   - مراقبة انتقائية للأقراص مع اختيار نقاط التحميل
 - متابعة الحوادث بنظرة واحدة
 - صفحات حالة بأربعة قوالب أنيقة
-- إشعارات عبر البريد الإلكتروني، Webhooks، Discord، Slack، PagerDuty، Matrix، Microsoft Teams، Telegram، Pushover، Twilio (SMS)
+- إشعارات عبر البريد الإلكتروني، Webhooks، Discord، Slack، PagerDuty، Matrix، Rocket.Chat، Mattermost، Microsoft Teams، Telegram، Pushover، ntfy، SignalGrid، Twilio (SMS)
 - صيانة مجدولة
 - مراقبة باستخدام استعلام JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (اختياري): وصول عن بُعد دون فتح منافذ واردة، ونسخ احتياطية سحابية مشفّرة مع جدولة واستعادة، ومراقب يرسل إليك بريدًا إلكترونيًا عندما يتوقف خادمك عن الإبلاغ

@@ -127,7 +127,7 @@ Kysy rohkeasti tai jaa ideoitasi — kuulemme sinusta mielellämme!
   - Valikoitu levyjen valvonta liitospisteen valinnalla
 - Häiriöt yhdellä silmäyksellä
 - Tilasivut neljällä tyylikkäällä teemalla
-- Ilmoitukset sähköpostitse, webhookeilla, Discordilla, Slackilla, PagerDutylla, Matrixilla, Microsoft Teamsilla, Telegramilla, Pushoverilla ja Twiliolla (SMS)
+- Ilmoitukset sähköpostitse, webhookeilla, Discordilla, Slackilla, PagerDutylla, Matrixilla, Rocket.Chatilla, Mattermostilla, Microsoft Teamsilla, Telegramilla, Pushoverilla, ntfyllä, SignalGridillä ja Twiliolla (SMS)
 - Ajastettu huolto
 - JSON-kyselyihin perustuva valvonta
 - [Checkmate Connect](https://checkmate.so/docs/connect) (valinnainen): etäkäyttö ilman saapuvien porttien avaamista, salatut pilvivarmuuskopiot ajastuksella ja palautuksella sekä vahtikoira, joka lähettää sähköpostia, kun palvelimesi lakkaa raportoimasta

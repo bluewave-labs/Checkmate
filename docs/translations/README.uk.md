@@ -127,7 +127,7 @@ Checkmate пройшов навантажувальне тестування з 
   - Вибірковий моніторинг дисків із вибором точок монтування
 - Інциденти з одного погляду
 - Сторінки статусу з 4 красивими темами
-- Сповіщення електронною поштою, через вебхуки, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Сповіщення електронною поштою, через вебхуки, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Заплановане обслуговування
 - Моніторинг за допомогою JSON-запитів
 - [Checkmate Connect](https://checkmate.so/docs/connect) (необов'язково): віддалений доступ без відкриття вхідних портів, зашифровані хмарні резервні копії з розкладом і відновленням, а також вартовий, який сповіщає поштою, коли сервер перестає виходити на зв'язок
