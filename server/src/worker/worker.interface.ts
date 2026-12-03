@@ -20,6 +20,7 @@ export type MonitorEvaluation = {
 	monitor: Monitor;
 	check: Check;
 	decision: MonitorActionDecision;
+	incidentCreated?: boolean;
 };
 
 export type WorkerJobFailure = z.infer<typeof workerJobFailureSchema>;

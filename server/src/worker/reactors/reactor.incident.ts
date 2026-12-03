@@ -8,6 +8,7 @@ export class IncidentReactor implements IMonitorReactor {
 	constructor(private incidentService: IIncidentService) {}
 
 	react = async (evaluation: MonitorEvaluation) => {
-		await this.incidentService.handleIncident(evaluation.monitor, evaluation.decision, evaluation.check);
+		const result = await this.incidentService.handleIncidentWithOutcome(evaluation.monitor, evaluation.decision, evaluation.check);
+		evaluation.incidentCreated = result.created;
 	};
 }
