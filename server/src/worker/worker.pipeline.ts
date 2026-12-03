@@ -112,9 +112,10 @@ export class WorkerPipeline implements IWorkerPipeline {
 
 		// Step 1b: Acquire status
 		const proxyUrl = await this.deps.proxyResolver.resolve(monitor);
+		const secret = await this.resolveSecret(monitor);
 		const dockerTlsKey = await this.resolveDockerTlsKey(monitor);
 
-		const status = await this.deps.providerRegistry.probe(monitor, { proxyUrl, dockerTlsKey });
+		const status = await this.deps.providerRegistry.probe(monitor, { proxyUrl, secret, dockerTlsKey });
 		if (!status) {
 			throw new AppError(internalError, { message: "No network response", service: SERVICE_NAME });
 		}
@@ -159,6 +160,12 @@ export class WorkerPipeline implements IWorkerPipeline {
 		}
 		return { status, check };
 	};
+
+	private async resolveSecret(monitor: Monitor): Promise<string | undefined> {
+		if (!monitor.secretSet || !monitor.id) return undefined;
+		const secret = await this.deps.monitorsRepository.findSecretById(monitor.id);
+		return secret ?? undefined;
+	}
 
 	private async resolveDockerTlsKey(monitor: Monitor): Promise<string | undefined> {
 		if (monitor.type !== "docker" || !monitor.dockerTlsKeySet || !monitor.id) return undefined;

@@ -29,6 +29,7 @@ import {
 	domainResponseSchema,
 	importMonitorsResponseSchema,
 	monitorListResponseSchema,
+	exportedMonitorListResponseSchema,
 	updateNotificationsResponseSchema,
 } from "@/api/validation/monitorValidation.js";
 import { updateNotificationsValidation } from "@/api/validation/notificationValidation.js";
@@ -228,7 +229,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			summary: "Export all team monitors as JSON (admin/superadmin)",
 			errors: [monitorErrors.nothingToExport],
 			roles: ["admin", "superadmin"],
-			response: monitorListResponseSchema,
+			response: exportedMonitorListResponseSchema,
 		},
 		{
 			method: "post",

@@ -37,6 +37,7 @@ const migrations: MigrationEntry[] = [
 	{ name: "0013_backfillStatusPageTimezone", execute: backfillStatusPageTimezone },
 	{ name: "0014_clearCheckRollups", execute: clearCheckRollups },
 	{ name: "0015_rebuildCheckRollups", execute: rebuildCheckRollups },
+	{ name: "0016_backfillMonitorSecretSet", execute: backfillMonitorSecretSet },
 ];
 
 const runMigrations = async (logger: ILogger) => {

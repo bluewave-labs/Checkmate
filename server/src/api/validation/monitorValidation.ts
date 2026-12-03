@@ -477,6 +477,8 @@ export const getDockerContainerLogsQueryValidation = z
 
 export const monitorListResponseSchema = z.array(monitorResponseSchema);
 
+export const exportedMonitorListResponseSchema = z.array(monitorResponseSchema.and(z.object({ secret: z.string().optional() })));
+
 export const bulkPauseResponseSchema = z.object({
 	monitors: z.array(monitorResponseSchema),
 	failedCount: z.number(),
