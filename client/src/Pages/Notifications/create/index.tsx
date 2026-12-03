@@ -61,6 +61,14 @@ const NotificationsCreatePage = () => {
 				placeholder: t("pages.notifications.form.pagerDuty.placeholder"),
 			};
 		}
+		if (watchedType === "google_chat") {
+			return {
+				title: t("pages.notifications.form.googleChat.title"),
+				description: t("pages.notifications.form.googleChat.description"),
+				fieldLabel: t("pages.notifications.form.googleChat.optionWebhookUrl"),
+				placeholder: t("pages.notifications.form.googleChat.placeholder"),
+			};
+		}
 		if (watchedType === "email") {
 			return {
 				title: t("pages.notifications.form.address.title"),

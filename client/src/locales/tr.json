@@ -1425,6 +1425,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "Adres"
 				},
+				"googleChat": {
+					"description": "Bir Google Chat alanının gelen webhook URL'sini yapıştırın.",
+					"optionWebhookUrl": "Webhook URL'si",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat yapılandırması"
+				},
 				"homeServer": {
 					"optionHomeServer": "Ana sunucu",
 					"placeholder": "example.com"
@@ -1467,7 +1473,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

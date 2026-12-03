@@ -118,6 +118,15 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		type: z.literal("teams"),
 		address: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
+	// Google Chat notification
+	z.object({
+		notificationName: z.string().min(1, "Notification name is required"),
+		type: z.literal("google_chat"),
+		address: z.url({
+			protocol: /^https$/,
+			message: "Please enter a valid Google Chat webhook URL",
+		}),
+	}),
 	// Telegram notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
@@ -214,6 +223,14 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 	teams: {
 		component: "TeamsNotification",
 		example: { notificationName: "Teams ops channel", type: "teams", address: "https://outlook.office.com/webhook/..." },
+	},
+	google_chat: {
+		component: "GoogleChatNotification",
+		example: {
+			notificationName: "Google Chat ops space",
+			type: "google_chat",
+			address: "https://chat.googleapis.com/v1/spaces/AAAA/messages?key=xxx&token=yyy",
+		},
 	},
 	telegram: {
 		component: "TelegramNotification",

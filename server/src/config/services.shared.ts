@@ -33,6 +33,7 @@ import { DiscordProvider } from "@/domain/notifications/providers/discord.js";
 import { PagerDutyProvider } from "@/domain/notifications/providers/pagerduty.js";
 import { MatrixProvider } from "@/domain/notifications/providers/matrix.js";
 import { TeamsProvider } from "@/domain/notifications/providers/teams.js";
+import { GoogleChatProvider } from "@/domain/notifications/providers/googleChat.js";
 import { TelegramProvider } from "@/domain/notifications/providers/telegram.js";
 import { PushoverProvider } from "@/domain/notifications/providers/pushover.js";
 import { SignalgridProvider } from "@/domain/notifications/providers/signalgrid.js";
@@ -198,6 +199,7 @@ export const buildShared = async ({
 	const pagerDutyProvider = new PagerDutyProvider(logger);
 	const matrixProvider = new MatrixProvider(logger);
 	const teamsProvider = new TeamsProvider(logger);
+	const googleChatProvider = new GoogleChatProvider(logger);
 	const telegramProvider = new TelegramProvider(logger);
 	const pushoverProvider = new PushoverProvider(logger);
 	const signalgridProvider = new SignalgridProvider(logger);
@@ -214,6 +216,7 @@ export const buildShared = async ({
 		pager_duty: pagerDutyProvider,
 		matrix: matrixProvider,
 		teams: teamsProvider,
+		google_chat: googleChatProvider,
 		telegram: telegramProvider,
 		pushover: pushoverProvider,
 		signalgrid: signalgridProvider,

@@ -1429,6 +1429,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "Adresa"
 				},
+				"googleChat": {
+					"description": "Vložte URL příchozího webhooku prostoru Google Chat.",
+					"optionWebhookUrl": "URL webhooku",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Konfigurace Google Chat"
+				},
 				"homeServer": {
 					"optionHomeServer": "Domovský server",
 					"placeholder": "example.com"
@@ -1471,7 +1477,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

@@ -41,6 +41,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 				"signalgrid",
 				"twilio",
 				"ntfy",
+				"google_chat",
 			] as NotificationChannel[],
 			required: true,
 		},

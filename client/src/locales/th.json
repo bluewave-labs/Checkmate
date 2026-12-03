@@ -1423,6 +1423,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "ที่อยู่"
 				},
+				"googleChat": {
+					"description": "วาง URL ของ Webhook ขาเข้าของพื้นที่ Google Chat",
+					"optionWebhookUrl": "URL ของ Webhook",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "การกำหนดค่า Google Chat"
+				},
 				"homeServer": {
 					"optionHomeServer": "โฮมเซิร์ฟเวอร์",
 					"placeholder": "example.com"
@@ -1465,7 +1471,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

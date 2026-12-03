@@ -1423,6 +1423,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "地址"
 				},
+				"googleChat": {
+					"description": "粘贴 Google Chat 空间的传入 Webhook URL。",
+					"optionWebhookUrl": "Webhook URL",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat 配置"
+				},
 				"homeServer": {
 					"optionHomeServer": "主服务器",
 					"placeholder": "example.com"
@@ -1465,7 +1471,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {
