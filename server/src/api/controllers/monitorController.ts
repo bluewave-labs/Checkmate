@@ -55,6 +55,7 @@ export interface IMonitorController {
 	getMonitorsByTeamId: RequestHandler;
 	getMonitorsWithChecksByTeamId: RequestHandler;
 	getDashboardByTeamId: RequestHandler;
+	getStatusSummariesByTeamId: RequestHandler;
 	exportMonitorsToJSON: RequestHandler;
 	getAllGames: RequestHandler;
 	updateNotifications: RequestHandler;
@@ -244,6 +245,12 @@ class MonitorController implements IMonitorController {
 		const teamId = requireTeamId(req.user?.teamId);
 		const data = await this.monitorService.getDashboardByTeamId({ teamId, limit, order });
 		res.json({ success: true, msg: "Dashboard retrieved successfully", data });
+	};
+
+	getStatusSummariesByTeamId: Handler = async (req, res) => {
+		const teamId = requireTeamId(req.user?.teamId);
+		const data = await this.monitorService.getStatusSummariesByTeamId({ teamId });
+		res.json({ success: true, msg: "Monitor status retrieved successfully", data });
 	};
 
 	exportMonitorsToJSON: Handler = async (req, res) => {

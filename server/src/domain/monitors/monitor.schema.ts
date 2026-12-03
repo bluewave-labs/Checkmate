@@ -147,6 +147,14 @@ export const dashboardMonitorSchema = monitorSchema
 		lastCheckTimestamp: z.number().optional(), // epoch ms
 	});
 
+export const monitorStatusSummarySchema = monitorSchema.pick({ id: true, name: true, type: true, status: true, uptimePercentage: true }).extend({
+	avgResponseTime: z.number().optional(),
+	lastResponseTime: z.number().optional(),
+	lastCheckTimestamp: z.number().optional(),
+});
+
+export const statusSummariesByTeamIdResultSchema = z.array(monitorStatusSummarySchema).meta({ id: "MonitorsStatus" });
+
 export const monitorTypeCountSchema = z.object({
 	type: z.enum(MonitorTypes),
 	count: z.number(),
