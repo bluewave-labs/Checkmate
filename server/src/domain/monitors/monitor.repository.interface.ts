@@ -77,6 +77,7 @@ export interface IMonitorsRepository {
 	// Docker TLS
 	findDockerTlsKeyById(monitorId: string): Promise<string | null>;
 	findAllDockerTlsKeys(): Promise<{ id: string; dockerTlsKey: string }[]>;
+	findDockerTlsKeysByTeamId(teamId: string): Promise<{ id: string; dockerTlsKey: string }[]>;
 	updateDockerTlsKey(monitorId: string, dockerTlsKey: string): Promise<void>; // Needed for worker to rotate keys, no teamId/userId
 
 	// other

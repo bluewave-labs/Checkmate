@@ -12016,6 +12016,9 @@
 														"properties": {
 															"secret": {
 																"type": "string"
+															},
+															"dockerTlsKey": {
+																"type": "string"
 															}
 														}
 													}
@@ -12050,6 +12053,16 @@
 					},
 					"403": {
 						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -12370,6 +12383,39 @@
 													"type": "boolean",
 													"default": false
 												},
+												"dockerTlsCa": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsCert": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsKey": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
 												"dnsServer": {
 													"type": "string",
 													"minLength": 1
@@ -12468,6 +12514,16 @@
 					},
 					"409": {
 						"description": "A heartbeat monitor with this slug already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
 						"content": {
 							"application/json": {
 								"schema": {

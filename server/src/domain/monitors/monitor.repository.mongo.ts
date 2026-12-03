@@ -401,6 +401,11 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return docs.flatMap((doc) => (doc.dockerTlsKey ? [{ id: doc._id.toString(), dockerTlsKey: doc.dockerTlsKey }] : []));
 	};
 
+	findDockerTlsKeysByTeamId = async (teamId: string): Promise<{ id: string; dockerTlsKey: string }[]> => {
+		const docs = await MonitorModel.find({ teamId, dockerTlsKeySet: true }, { dockerTlsKey: 1 }).lean();
+		return docs.flatMap((doc) => (doc.dockerTlsKey ? [{ id: doc._id.toString(), dockerTlsKey: doc.dockerTlsKey }] : []));
+	};
+
 	updateDockerTlsKey = async (monitorId: string, dockerTlsKey: string): Promise<void> => {
 		await MonitorModel.updateOne({ _id: monitorId }, { $set: { dockerTlsKey } });
 	};

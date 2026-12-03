@@ -228,6 +228,7 @@ export class MonitorService implements IMonitorService {
 		monitors.forEach((monitor) => {
 			this.applyHeartbeatDefaults(monitor);
 			this.flagSecret(monitor);
+			this.encryptDockerTls(monitor, "create");
 		});
 
 		const createdMonitors = await this.monitorsRepository.createMonitors(monitors);
@@ -804,7 +805,15 @@ export class MonitorService implements IMonitorService {
 
 		const secrets = await this.monitorsRepository.findSecretsByTeamId(teamId);
 		const secretById = new Map(secrets.map(({ id, secret }) => [id, secret]));
-		return monitors.map((monitor) => ({ ...monitor, secret: secretById.get(monitor.id) }));
+		const tlsKeys = await this.monitorsRepository.findDockerTlsKeysByTeamId(teamId);
+		if (tlsKeys.length > 0 && !this.encryptionService.isConfigured()) {
+			throw new AppError(monitorErrors.encryptionKeyMissing, {
+				message: "Exporting Docker TLS keys requires ENCRYPTION_KEY to be set on the server",
+				service: SERVICE_NAME,
+			});
+		}
+		const tlsKeyById = new Map(tlsKeys.map(({ id, dockerTlsKey }) => [id, this.encryptionService.decrypt(dockerTlsKey)]));
+		return monitors.map((monitor) => ({ ...monitor, secret: secretById.get(monitor.id), dockerTlsKey: tlsKeyById.get(monitor.id) }));
 	};
 
 	importMonitorsFromJSON = async ({

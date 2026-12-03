@@ -302,6 +302,17 @@ describe("MongoMonitorsRepository", () => {
 			await expect(repo.findAllDockerTlsKeys()).resolves.toEqual([{ id: keyed._id.toString(), dockerTlsKey: "v1.abc123.k1" }]);
 		});
 
+		it("findDockerTlsKeysByTeamId returns the team's keys and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const keyed = await seedDockerMonitor({ teamId, dockerTlsKey: "v1.abc123.k1", dockerTlsKeySet: true });
+			await seedDockerMonitor({ teamId, url: "unix:///var/run/docker.sock" });
+			await seedDockerMonitor({ teamId, dockerTlsKeySet: true }); // flag without key: inconsistent, dropped
+			await seedDockerMonitor({ dockerTlsKey: "v1.other.k", dockerTlsKeySet: true });
+
+			await expect(repo.findDockerTlsKeysByTeamId(teamId.toString())).resolves.toEqual([{ id: keyed._id.toString(), dockerTlsKey: "v1.abc123.k1" }]);
+		});
+
 		it("updateDockerTlsKey replaces the key and nothing else", async () => {
 			const repo = new MongoMonitorsRepository();
 			const doc = await seedDockerMonitor({ dockerTlsKey: "v1.old.k", dockerTlsKeySet: true, dockerTlsCert: "cert" });
