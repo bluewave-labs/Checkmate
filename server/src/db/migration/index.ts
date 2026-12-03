@@ -14,6 +14,7 @@ import { migrateDockerMonitorUrls } from "./0012_migrateDockerMonitorUrls.js";
 import { backfillStatusPageTimezone } from "./0013_backfillStatusPageTimezone.js";
 import { clearCheckRollups } from "./0014_clearCheckRollups.js";
 import { rebuildCheckRollups } from "./0015_rebuildCheckRollups.js";
+import { backfillMonitorSecretSet } from "./0016_backfillMonitorSecretSet.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 
 type MigrationEntry = {

@@ -197,11 +197,11 @@ describe("HttpProvider", () => {
 			expect(result.payload).toBe("<html>test</html>");
 		});
 
-		it("passes Authorization header when secret is set", async () => {
+		it("passes Authorization header when the context carries a secret", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
-			await provider.handle(makeMonitor({ secret: "my-token" }));
+			await provider.handle(makeMonitor(), { secret: "my-token" });
 
 			expect(mockGot).toHaveBeenCalledWith(
 				"https://example.com",
@@ -233,11 +233,20 @@ describe("HttpProvider", () => {
 			expect((mockGot.mock.calls.at(-1) as any[])[1].ignoreInvalidCookies).toBe(true);
 		});
 
+		it("does not read a secret from the monitor", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor({ secret: "on-the-monitor" }));
+
+			expect(mockGot).toHaveBeenCalledWith("https://example.com", expect.objectContaining({ headers: undefined }));
+		});
+
 		it("passes undefined headers when no secret", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
-			await provider.handle(makeMonitor({ secret: undefined }));
+			await provider.handle(makeMonitor(), { secret: undefined });
 
 			expect(mockGot).toHaveBeenCalledWith(
 				"https://example.com",

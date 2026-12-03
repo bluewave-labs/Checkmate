@@ -199,19 +199,13 @@ describe("DockerProvider", () => {
 		it("requests all containers and normalizes Capture metrics", async () => {
 			const httpHandle = jest.fn().mockResolvedValue(makeCaptureResponse());
 			const { provider, DockerLib } = setup({ httpHandle });
-			const monitor = makeMonitor({
-				url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=false",
-				secret: "capture-secret",
-			});
+			const monitor = makeMonitor({ url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=false" });
 
-			const result = await provider.handle(monitor);
+			const result = await provider.handle(monitor, { secret: "capture-secret" });
 
 			expect(httpHandle).toHaveBeenCalledWith(
-				expect.objectContaining({
-					url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=true",
-					secret: "capture-secret",
-				}),
-				undefined
+				expect.objectContaining({ url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=true" }),
+				{ secret: "capture-secret" }
 			);
 			expect(DockerLib).not.toHaveBeenCalled();
 			expect(result).toMatchObject({
