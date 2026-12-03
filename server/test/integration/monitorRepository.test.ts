@@ -441,6 +441,118 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("findStatusSummariesByTeamId", () => {
+		const seedStatusMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown>) =>
+			MonitorModel.create({ userId: new mongoose.Types.ObjectId(), teamId, type: "http", url: "https://example.com", ...overrides });
+
+		it("returns each monitor with its status and stats", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const monitor = await seedStatusMonitor(teamId, { name: "API", status: "down" });
+			await MonitorStatsModel.create({
+				monitorId: monitor._id,
+				uptimePercentage: 0.75,
+				avgResponseTime: 120,
+				lastResponseTime: 95,
+				lastCheckTimestamp: 1790265600000,
+			});
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result).toEqual([
+				{
+					id: monitor._id.toString(),
+					name: "API",
+					type: "http",
+					status: "down",
+					uptimePercentage: 0.75,
+					avgResponseTime: 120,
+					lastResponseTime: 95,
+					lastCheckTimestamp: 1790265600000,
+				},
+			]);
+		});
+
+		it("returns nothing but the status fields, even for a monitor with credentials", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, {
+				name: "Host",
+				type: "hardware",
+				url: "http://capture:59232/api/v1/metrics",
+				secret: "capture-secret",
+				secretSet: true,
+			});
+
+			const [status] = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(Object.keys(status).sort()).toEqual([
+				"avgResponseTime",
+				"id",
+				"lastCheckTimestamp",
+				"lastResponseTime",
+				"name",
+				"status",
+				"type",
+				"uptimePercentage",
+			]);
+		});
+
+		it("leaves the stats undefined for a monitor that has none", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, { name: "New" });
+
+			const [status] = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(status).toMatchObject({ name: "New", status: "initializing" });
+			expect(status.uptimePercentage).toBeUndefined();
+			expect(status.avgResponseTime).toBeUndefined();
+			expect(status.lastResponseTime).toBeUndefined();
+			expect(status.lastCheckTimestamp).toBeUndefined();
+		});
+
+		it("returns every monitor of the team by name, and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, { name: "charlie", status: "paused" });
+			await seedStatusMonitor(teamId, { name: "alpha", status: "up" });
+			await seedStatusMonitor(teamId, { name: "bravo", type: "ping", status: "maintenance" });
+			await seedStatusMonitor(new mongoose.Types.ObjectId(), { name: "other-team" });
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result.map((monitor) => [monitor.name, monitor.type, monitor.status])).toEqual([
+				["alpha", "http", "up"],
+				["bravo", "ping", "maintenance"],
+				["charlie", "http", "paused"],
+			]);
+		});
+
+		it("is not capped at a page of 100", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const monitors = Array.from({ length: 150 }, (_, index) => ({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name: `monitor-${String(index).padStart(3, "0")}`,
+				type: "http",
+				url: "https://example.com",
+			}));
+			await MonitorModel.insertMany(monitors);
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result).toHaveLength(150);
+		});
+
+		it("returns an empty list for a team with no monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+
+			await expect(repo.findStatusSummariesByTeamId(new mongoose.Types.ObjectId().toString())).resolves.toEqual([]);
+		});
+	});
+
 	describe("findDashboardByTeamId", () => {
 		const seedDashboardMonitor = async (teamId: mongoose.Types.ObjectId, name: string, type: string, status: string, uptimePercentage?: number) => {
 			const monitor = await MonitorModel.create({ userId: new mongoose.Types.ObjectId(), teamId, name, type, status, url: "https://example.com" });

@@ -2010,6 +2010,41 @@
 				},
 				"required": ["summary", "byType", "down", "uptime"]
 			},
+			"MonitorsStatus": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string",
+							"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+						},
+						"status": {
+							"type": "string",
+							"enum": ["up", "down", "paused", "initializing", "maintenance", "breached"]
+						},
+						"uptimePercentage": {
+							"type": "number"
+						},
+						"avgResponseTime": {
+							"type": "number"
+						},
+						"lastResponseTime": {
+							"type": "number"
+						},
+						"lastCheckTimestamp": {
+							"type": "number"
+						}
+					},
+					"required": ["id", "name", "type", "status"]
+				}
+			},
 			"UptimeDetails": {
 				"type": "object",
 				"properties": {
@@ -9980,6 +10015,72 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/monitors/team/status": {
+			"get": {
+				"tags": ["monitors"],
+				"summary": "List the status, uptime and response time of every monitor in the caller's team",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/MonitorsStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
 								}
 							}
 						}
