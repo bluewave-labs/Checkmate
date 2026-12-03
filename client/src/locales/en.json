@@ -762,7 +762,8 @@
 						},
 						"secret": {
 							"label": "Authorization secret",
-							"placeholder": "Enter your secret key"
+							"placeholder": "Enter your secret key",
+							"stored": "A secret is stored. Leave blank to keep it."
 						},
 						"url": {
 							"label": "URL",

@@ -176,7 +176,7 @@ export interface Monitor {
 	notifications: string[];
 	tags: string[];
 	customUpCodes?: number[];
-	secret?: string;
+	secretSet?: boolean;
 	cpuAlertThreshold: number;
 	cpuAlertCounter: number;
 	memoryAlertThreshold: number;

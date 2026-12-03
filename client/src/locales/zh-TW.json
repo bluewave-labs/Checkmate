@@ -756,7 +756,8 @@
 						},
 						"secret": {
 							"label": "授權密鑰",
-							"placeholder": "輸入您的密鑰"
+							"placeholder": "輸入您的密鑰",
+							"stored": "已儲存授權密鑰。留空即保留原密鑰。"
 						},
 						"url": {
 							"label": "URL",

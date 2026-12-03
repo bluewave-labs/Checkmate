@@ -802,7 +802,8 @@
 						},
 						"secret": {
 							"label": "Klucz autoryzacyjny",
-							"placeholder": "Wprowadź swój klucz"
+							"placeholder": "Wprowadź swój klucz",
+							"stored": "Klucz autoryzacyjny jest zapisany. Pozostaw puste, aby go zachować."
 						},
 						"strategy": {
 							"desktop": "Desktop",

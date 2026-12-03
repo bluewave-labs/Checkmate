@@ -758,7 +758,8 @@
 						},
 						"secret": {
 							"label": "Valtuutusavain",
-							"placeholder": "Syötä salausavaimesi"
+							"placeholder": "Syötä salausavaimesi",
+							"stored": "Valtuutusavain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
 						},
 						"url": {
 							"label": "URL",

@@ -758,7 +758,8 @@
 						},
 						"secret": {
 							"label": "Yetkilendirme anahtarı",
-							"placeholder": "Gizli anahtarınızı girin"
+							"placeholder": "Gizli anahtarınızı girin",
+							"stored": "Kayıtlı bir yetkilendirme anahtarı var. Korumak için boş bırakın."
 						},
 						"url": {
 							"label": "URL",
