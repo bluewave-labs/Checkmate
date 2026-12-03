@@ -18,6 +18,7 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 	prefix: "/maintenance-window",
 	tag: "maintenance-window",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "post",

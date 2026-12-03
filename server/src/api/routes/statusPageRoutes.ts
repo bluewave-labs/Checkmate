@@ -18,6 +18,7 @@ export const statusPageRoutes: RouteTable<IStatusPageController> = {
 	prefix: "/status-page",
 	tag: "status-page",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",
