@@ -32,6 +32,7 @@ const createMonitorsRepositoryMock = () =>
 		deleteByTeamId: jest.fn(),
 		findExistingHeartbeatSlugs: jest.fn(async () => []),
 		findSecretsByTeamId: jest.fn(async () => []),
+		findDockerTlsKeysByTeamId: jest.fn(async () => []),
 	}) as unknown as IMonitorsRepository;
 
 const createChecksRepositoryMock = () =>
@@ -2330,6 +2331,48 @@ describe("MonitorService", () => {
 			]);
 		});
 
+		it("adds each stored Docker TLS key to its monitor, decrypted", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([
+				makeMonitor({ id: "m1", type: "docker", dockerTlsKeySet: true }),
+				makeMonitor({ id: "m2" }),
+			]);
+			(monitorsRepository.findDockerTlsKeysByTeamId as jest.Mock).mockResolvedValue([{ id: "m1", dockerTlsKey: "enc:key-pem" }]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findDockerTlsKeysByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(encryptionService.decrypt).toHaveBeenCalledWith("enc:key-pem");
+			expect(result.map((monitor) => [monitor.id, monitor.dockerTlsKey])).toEqual([
+				["m1", "key-pem"],
+				["m2", undefined],
+			]);
+		});
+
+		it("rejects with a 422 when a key is stored and encryption is not configured", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([makeMonitor({ id: "m1", type: "docker", dockerTlsKeySet: true })]);
+			(monitorsRepository.findDockerTlsKeysByTeamId as jest.Mock).mockResolvedValue([{ id: "m1", dockerTlsKey: "enc:key-pem" }]);
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await expect(service.exportMonitorsToJSON({ teamId: TEAM_ID })).rejects.toMatchObject({ definition: monitorErrors.encryptionKeyMissing });
+			expect(encryptionService.decrypt).not.toHaveBeenCalled();
+		});
+
+		it("exports without encryption configured when no key is stored", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([makeMonitor({ id: "m1" })]);
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(result).toHaveLength(1);
+		});
+
 		it("throws when monitors array is empty", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([]);
@@ -2545,6 +2588,59 @@ describe("MonitorService — Docker TLS credentials", () => {
 
 			await expectAppError(() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: tlsBody }), 422, /ENCRYPTION_KEY/);
 			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("createMonitors", () => {
+		const makeTlsMonitor = () =>
+			makeMonitor({ type: "docker", url: "tcp://host:2376", dockerTlsCa: "ca-pem", dockerTlsCert: "cert-pem", dockerTlsKey: KEY_PEM });
+
+		it("encrypts the key of a TLS Docker monitor and flags it", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.createMonitors as jest.Mock).mockResolvedValue([makeMonitor()]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await service.createMonitors([makeTlsMonitor(), makeMonitor({ id: "m2" })] as any);
+
+			const [created] = (monitorsRepository.createMonitors as jest.Mock).mock.calls[0] as [Record<string, unknown>[]];
+			expect(encryptionService.encrypt).toHaveBeenCalledTimes(1);
+			expect(encryptionService.encrypt).toHaveBeenCalledWith(KEY_PEM);
+			expect(created[0]).toMatchObject({ dockerTlsCa: "ca-pem", dockerTlsCert: "cert-pem", dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true });
+			expect(created[1]).not.toHaveProperty("dockerTlsKeySet");
+		});
+
+		it("rejects with a 422 naming ENCRYPTION_KEY and creates nothing when encryption is not configured", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await expectAppError(() => service.createMonitors([makeTlsMonitor()] as any), 422, /ENCRYPTION_KEY/);
+			expect(monitorsRepository.createMonitors).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("importMonitorsFromJSON", () => {
+		it("stores an imported TLS Docker monitor with its key encrypted", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.createMonitors as jest.Mock).mockResolvedValue([makeMonitor()]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const imported = {
+				name: "Docker TLS",
+				type: "docker",
+				url: "tcp://host:2376",
+				dockerTlsCa: "ca-pem",
+				dockerTlsCert: "cert-pem",
+				dockerTlsKey: KEY_PEM,
+			};
+
+			await service.importMonitorsFromJSON({ teamId: TEAM_ID, userId: USER_ID, monitors: [imported] as any });
+
+			const [created] = (monitorsRepository.createMonitors as jest.Mock).mock.calls[0] as [Record<string, unknown>[]];
+			expect(encryptionService.encrypt).toHaveBeenCalledWith(KEY_PEM);
+			expect(created[0]).toMatchObject({ teamId: TEAM_ID, dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true });
 		});
 	});
 
