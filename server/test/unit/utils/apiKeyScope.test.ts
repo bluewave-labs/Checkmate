@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { scopeAllows, toScope } from "../../../src/domain/api-keys/api-key.type.ts";
+import { apiKeyScopeSchema } from "../../../src/domain/api-keys/api-key.schema.ts";
+import { formatApiKey, scopeAllows, toScope } from "../../../src/domain/api-keys/api-key.type.ts";
 
 describe("toScope", () => {
 	it("joins the resource and the action", () => {
@@ -42,5 +43,32 @@ describe("scopeAllows", () => {
 
 	it("does not treat a resource name that ends like another as a match", () => {
 		expect(scopeAllows(["geo-checks:read"], "checks:read")).toBe(false);
+	});
+});
+
+describe("formatApiKey", () => {
+	it("joins the prefix, the key id and the secret", () => {
+		expect(formatApiKey("abcdefghijkl", "secret")).toBe("ckm_abcdefghijkl_secret");
+	});
+});
+
+describe("apiKeyScopeSchema", () => {
+	it.each(["*:read", "*:write", "monitors:read", "maintenance-window:write", "geo-checks:read"])("accepts %s", (scope) => {
+		expect(apiKeyScopeSchema.safeParse(scope).success).toBe(true);
+	});
+
+	it.each([
+		["an unknown action", "monitors:delete"],
+		["no action", "monitors"],
+		["no resource", ":read"],
+		["an uppercase resource", "Monitors:read"],
+		["a wildcard action", "monitors:*"],
+		["a partial wildcard", "mon*:read"],
+		["two scopes in one string", "monitors:read,incidents:read"],
+		["surrounding spaces", " monitors:read "],
+		["an extra segment", "monitors:read:write"],
+		["an empty string", ""],
+	])("rejects %s", (_label, scope) => {
+		expect(apiKeyScopeSchema.safeParse(scope).success).toBe(false);
 	});
 });
