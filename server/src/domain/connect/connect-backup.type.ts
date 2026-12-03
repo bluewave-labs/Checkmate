@@ -50,6 +50,7 @@ export const ConnectBackupCollections = [
 	"statuspages",
 	"proxies",
 	"tags",
+	"apikeys",
 	"migrations",
 ] as const;
 
