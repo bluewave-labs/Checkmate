@@ -18,6 +18,7 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 	prefix: "/incidents",
 	tag: "incidents",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",

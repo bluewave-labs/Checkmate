@@ -51,6 +51,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 	prefix: "/monitors",
 	tag: "monitors",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",
