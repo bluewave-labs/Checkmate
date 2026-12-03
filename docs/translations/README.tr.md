@@ -122,7 +122,7 @@ Soru sormaktan ya da fikirlerinizi paylaşmaktan çekinmeyin — sizi dinlemekte
   - Bağlama noktası seçimiyle seçici disk izleme
 - Olayları tek bakışta görme
 - 4 farklı şık temaya sahip durum sayfaları
-- E-posta, webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS) bildirimleri
+- E-posta, webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS) bildirimleri
 - Planlı bakım
 - JSON sorgu izleme
 - [Checkmate Connect](https://checkmate.so/docs/connect) (isteğe bağlı): gelen port açmadan uzaktan erişim, zamanlanmış çalıştırma ve geri yükleme destekli şifreli bulut yedekleri ve sunucunuz rapor vermeyi bıraktığında size e-posta gönderen bir bekçi

@@ -65,7 +65,7 @@ export function getOpenApiSpec(): JsonObject {
 			{
 				name: "notifications",
 				description:
-					"Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts.",
+					"Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts.",
 			},
 			{ name: "maintenance-window", description: "Scheduled maintenance windows during which monitors do not generate incidents or alerts." },
 			{ name: "status-page", description: "Public status pages, their configuration, and the monitors they expose." },

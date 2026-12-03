@@ -122,7 +122,7 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
   - 透過掛載點選擇進行的選擇性磁碟監控
 - 一目了然的事件檢視
 - 提供 4 套精美主題的狀態頁
-- 透過電子郵件、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) 傳送通知
+- 透過電子郵件、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Google Chat、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) 傳送通知
 - 排程維護
 - JSON 查詢監控
 - [Checkmate Connect](https://checkmate.so/docs/connect)（選用）：無需開放入站連接埠即可遠端存取，支援排程執行與還原的加密雲端備份，以及在伺服器停止回報時寄送電子郵件通知的看門狗

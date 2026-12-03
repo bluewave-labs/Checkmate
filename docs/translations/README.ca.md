@@ -125,7 +125,7 @@ No dubtis a preguntar o compartir les teves idees — ens encantarà tenir notí
   - Monitorització selectiva de disc amb selecció de punts de muntatge
 - Incidents amb un cop d'ull
 - Pàgines d'estat amb 4 temes elegants
-- Notificacions per correu electrònic, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
+- Notificacions per correu electrònic, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Manteniment programat
 - Monitorització mitjançant consultes JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (opcional): accés remot sense obrir ports d'entrada, còpies de seguretat xifrades al núvol amb execucions programades i restauració, i un vigilant que t'avisa per correu quan el servidor deixa d'informar

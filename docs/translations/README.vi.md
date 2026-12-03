@@ -125,7 +125,7 @@ Nếu bạn có câu hỏi, góp ý hoặc bình luận, có một vài tuỳ ch
   - Giám sát ổ đĩa có chọn lọc với lựa chọn điểm gắn kết
 - Quản lý sự cố một cái nhìn
 - Trang trạng thái với 4 theme đẹp mắt
-- Thông báo qua e-mail, webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
+- Thông báo qua e-mail, webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Bảo trì theo lịch
 - Giám sát qua truy vấn JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (tùy chọn): truy cập từ xa mà không cần mở cổng vào, sao lưu đám mây được mã hóa với lịch chạy và khôi phục, cùng một watchdog gửi email cho bạn khi máy chủ ngừng báo cáo

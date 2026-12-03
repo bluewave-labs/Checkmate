@@ -125,7 +125,7 @@ Checkmate ผ่านการทดสอบโหลดสำหรับม�
   - มอนิเตอร์ดิสก์แบบเลือกได้ด้วยการเลือก mount point
 - ดูเหตุการณ์ได้ในที่เดียว
 - หน้าสถานะที่มี 4 ธีมสวยงาม
-- การแจ้งเตือนผ่านอีเมล Webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
+- การแจ้งเตือนผ่านอีเมล Webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - การบำรุงรักษาตามกำหนด
 - มอนิเตอร์ด้วย JSON query
 - [Checkmate Connect](https://checkmate.so/docs/connect) (ไม่บังคับ): เข้าถึงจากระยะไกลโดยไม่ต้องเปิดพอร์ตขาเข้า สำรองข้อมูลบนคลาวด์แบบเข้ารหัสพร้อมการตั้งเวลาและการกู้คืน และตัวเฝ้าระวังที่ส่งอีเมลแจ้งเมื่อเซิร์ฟเวอร์หยุดรายงานสถานะ

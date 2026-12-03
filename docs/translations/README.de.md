@@ -122,7 +122,7 @@ Frag einfach drauflos oder teile deine Ideen — wir freuen uns auf dein Feedbac
   - Selektives Festplatten-Monitoring mit Mountpoint-Auswahl
 - Vorfälle auf einen Blick
 - Statusseiten mit 4 schönen Themes
-- Benachrichtigungen per E-Mail, Webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
+- Benachrichtigungen per E-Mail, Webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Geplante Wartungen
 - JSON-Abfrage-Monitoring
 - [Checkmate Connect](https://checkmate.so/docs/connect) (optional): Fernzugriff ohne eingehende Ports zu öffnen, verschlüsselte Cloud-Backups mit Zeitplan und Wiederherstellung sowie ein Watchdog, der dich per E-Mail benachrichtigt, wenn sich dein Server nicht mehr meldet
