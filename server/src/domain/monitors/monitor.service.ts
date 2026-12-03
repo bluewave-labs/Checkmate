@@ -3,6 +3,7 @@ import type {
 	MonitorType,
 	MonitorsWithChecksByTeamIdResult,
 	DashboardByTeamIdResult,
+	MonitorStatusSummary,
 	UptimeDetailsResult,
 	UptimeDetailsSupportedType,
 	HardwareMetricsResult,
@@ -114,6 +115,7 @@ export interface IMonitorService {
 		order?: "asc" | "desc";
 	}): Promise<MonitorsWithChecksByTeamIdResult>;
 	getDashboardByTeamId(args: { teamId: string; limit?: number; order?: SortOrder }): Promise<DashboardByTeamIdResult>;
+	getStatusSummariesByTeamId(args: { teamId: string }): Promise<MonitorStatusSummary[]>;
 	getAllGames(): GamesMap;
 
 	// update
@@ -641,6 +643,10 @@ export class MonitorService implements IMonitorService {
 		order?: SortOrder;
 	}): Promise<DashboardByTeamIdResult> => {
 		return await this.monitorsRepository.findDashboardByTeamId(teamId, { limit, order });
+	};
+
+	getStatusSummariesByTeamId = async ({ teamId }: { teamId: string }): Promise<MonitorStatusSummary[]> => {
+		return await this.monitorsRepository.findStatusSummariesByTeamId(teamId);
 	};
 
 	getAllGames = (): GamesMap => {

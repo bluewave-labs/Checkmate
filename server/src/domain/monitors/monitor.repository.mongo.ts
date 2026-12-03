@@ -10,6 +10,7 @@ import {
 	type MonitorScheduleFields,
 	type MonitorStatus,
 	type MonitorsSummary,
+	type MonitorStatusSummary,
 	type MonitorTypeCount,
 } from "@/domain/monitors/monitor.type.js";
 import type { FilterQuery, PipelineStage } from "mongoose";
@@ -42,6 +43,10 @@ const emptySummary: MonitorsSummary = {
 type DashboardMonitorDocument = Pick<MonitorDocument, "_id" | "name" | "url" | "type" | "status"> & {
 	uptimePercentage?: number;
 	lastCheckTimestamp?: number;
+};
+
+type MonitorStatusSummaryDocument = Pick<MonitorDocument, "_id" | "name" | "type" | "status"> & {
+	stats?: { uptimePercentage?: number; avgResponseTime?: number; lastResponseTime?: number; lastCheckTimestamp?: number };
 };
 
 class MongoMonitorsRepository extends MongoRepository implements IMonitorsRepository {
@@ -513,6 +518,27 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		status: doc.status ?? "initializing",
 		uptimePercentage: doc.uptimePercentage ?? undefined,
 		lastCheckTimestamp: doc.lastCheckTimestamp ?? undefined,
+	});
+
+	findStatusSummariesByTeamId = async (teamId: string): Promise<MonitorStatusSummary[]> => {
+		const documents = await MonitorModel.aggregate<MonitorStatusSummaryDocument>([
+			{ $match: { teamId: this.toObjectId(teamId) } },
+			{ $sort: { name: 1, _id: 1 } },
+			{ $lookup: { from: "monitorstats", localField: "_id", foreignField: "monitorId", as: "stats" } },
+			{ $project: { name: 1, type: 1, status: 1, stats: { $arrayElemAt: ["$stats", 0] } } },
+		]);
+		return documents.map(this.toMonitorStatusSummary);
+	};
+
+	private toMonitorStatusSummary = (doc: MonitorStatusSummaryDocument): MonitorStatusSummary => ({
+		id: toStringId(doc._id),
+		name: doc.name,
+		type: doc.type,
+		status: doc.status ?? "initializing",
+		uptimePercentage: doc.stats?.uptimePercentage ?? undefined,
+		avgResponseTime: doc.stats?.avgResponseTime ?? undefined,
+		lastResponseTime: doc.stats?.lastResponseTime ?? undefined,
+		lastCheckTimestamp: doc.stats?.lastCheckTimestamp ?? undefined,
 	});
 
 	removeNotificationFromMonitors = async (notificationId: string): Promise<void> => {

@@ -24,6 +24,7 @@ const createMonitorsRepositoryMock = () =>
 		findMonitorCountByTeamIdAndType: jest.fn(),
 		findMonitorsSummaryByTeamId: jest.fn(),
 		findDashboardByTeamId: jest.fn(),
+		findStatusSummariesByTeamId: jest.fn(),
 		updateById: jest.fn(),
 		updateNotifications: jest.fn(),
 		togglePauseById: jest.fn(),
@@ -1174,6 +1175,20 @@ describe("MonitorService", () => {
 
 			expect(monitorsRepository.findDashboardByTeamId).toHaveBeenCalledWith(TEAM_ID, { limit: 3, order: "desc" });
 			expect(result).toBe(dashboard);
+		});
+	});
+
+	describe("getStatusSummariesByTeamId", () => {
+		it("returns the repository's status list for the team", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const statuses = [{ id: "m1", name: "API", type: "http", status: "up", uptimePercentage: 0.99 }];
+			(monitorsRepository.findStatusSummariesByTeamId as jest.Mock).mockResolvedValue(statuses);
+
+			const { service } = createService({ monitorsRepository });
+			const result = await service.getStatusSummariesByTeamId({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findStatusSummariesByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(result).toBe(statuses);
 		});
 	});
 

@@ -7,6 +7,7 @@ import { isDockerSocketUrl } from "@/utils/dockerHost.js";
 import type { z } from "zod";
 import type {
 	dashboardByTeamIdResultSchema,
+	monitorStatusSummarySchema,
 	dashboardMonitorSchema,
 	dockerContainerDetailsResultSchema,
 	dockerDetailsResultSchema,
@@ -158,6 +159,7 @@ export type MonitorTypeCount = z.infer<typeof monitorTypeCountSchema>[];
 export type MonitorsWithChecksByTeamIdResult = z.infer<typeof monitorsWithChecksByTeamIdResultSchema>;
 export type DashboardMonitor = z.infer<typeof dashboardMonitorSchema>;
 export type DashboardByTeamIdResult = z.infer<typeof dashboardByTeamIdResultSchema>;
+export type MonitorStatusSummary = z.infer<typeof monitorStatusSummarySchema>;
 export type UptimeDetailsResult = z.infer<typeof uptimeDetailsResultSchema>;
 export type HardwareMetricsResult = z.infer<typeof hardwareMetricsResultSchema>;
 export type DockerDetailsResult = z.infer<typeof dockerDetailsResultSchema>;

@@ -38,6 +38,7 @@ import { groupedGeoCheckResultSchema } from "@/domain/geo-checks/geo-check.schem
 import {
 	dashboardByTeamIdResultSchema,
 	dockerContainerDetailsResultSchema,
+	statusSummariesByTeamIdResultSchema,
 	dockerDetailsResultSchema,
 	gamesMapSchema,
 	hardwareMetricsResultSchema,
@@ -77,6 +78,13 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			summary: "Get aggregate dashboard data for the caller's team",
 			query: getDashboardByTeamIdQueryValidation,
 			response: dashboardByTeamIdResultSchema,
+		},
+		{
+			method: "get",
+			path: "/team/status",
+			handler: "getStatusSummariesByTeamId",
+			summary: "List the status, uptime and response time of every monitor in the caller's team",
+			response: statusSummariesByTeamIdResultSchema,
 		},
 		{
 			method: "get",
