@@ -759,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Segreto di autorizzazione",
-							"placeholder": "Inserisci la tua chiave segreta"
+							"placeholder": "Inserisci la tua chiave segreta",
+							"stored": "Un segreto è memorizzato. Lascia vuoto per conservarlo."
 						},
 						"url": {
 							"label": "URL",

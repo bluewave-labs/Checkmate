@@ -146,6 +146,7 @@ const dockerSchema = baseSchema.extend({
 			"Docker host must be a socket path, a TLS daemon URL, or a Capture /metrics/docker endpoint"
 		),
 	secret: z.string(),
+	secretSet: z.boolean(),
 	ignoreTlsErrors: z.boolean(),
 	dockerTlsCa: z.string(),
 	dockerTlsCert: z.string(),
@@ -192,7 +193,8 @@ const pagespeedSchema = baseSchema.extend({
 const hardwareSchema = baseSchema.extend({
 	type: z.literal("hardware"),
 	url: urlSchema,
-	secret: z.string({ message: "Secret is required" }).min(1, "Secret is required"),
+	secret: z.string(),
+	secretSet: z.boolean(),
 	cpuAlertThreshold: z
 		.number()
 		.min(0, "CPU threshold must be at least 0")
@@ -279,7 +281,20 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 		});
 	}
 
-	if (data.type === "docker" && isCaptureDockerUrl(data.url) && !data.secret.trim()) {
+	if (data.type === "hardware" && !data.secretSet && !data.secret.trim()) {
+		ctx.addIssue({
+			code: "custom",
+			path: ["secret"],
+			message: "Secret is required",
+		});
+	}
+
+	if (
+		data.type === "docker" &&
+		isCaptureDockerUrl(data.url) &&
+		!data.secretSet &&
+		!data.secret.trim()
+	) {
 		ctx.addIssue({
 			code: "custom",
 			path: ["secret"],

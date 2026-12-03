@@ -763,7 +763,8 @@
 						},
 						"secret": {
 							"label": "Chave de autorização",
-							"placeholder": "Digite sua chave secreta"
+							"placeholder": "Digite sua chave secreta",
+							"stored": "Há uma chave de autorização armazenada. Deixe em branco para mantê-la."
 						},
 						"url": {
 							"label": "URL",

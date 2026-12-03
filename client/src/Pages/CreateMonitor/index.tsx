@@ -80,6 +80,11 @@ const httpMethodOptions = HttpMethods.map((method) => ({
 
 const PEM_FIELD_ROWS = 6;
 
+const withoutBlankSecret = (data: MonitorFormData): Partial<MonitorFormData> => {
+	if (!("secret" in data) || data.secret.trim()) return data;
+	return { ...data, secret: undefined };
+};
+
 // Hides the pasted key while the field is not focused. Ignored by browsers
 // without -webkit-text-security, which then show the key as plain text.
 const maskedInputSx = {
@@ -431,7 +436,7 @@ const CreateMonitorPage = () => {
 	const pemInputSx = { fontFamily: theme.typography.fontFamilyMonospace };
 
 	const { post, loading: isCreating } = usePost<MonitorFormData, Monitor>();
-	const { patch, loading: isUpdating } = usePatch<MonitorFormData, Monitor>();
+	const { patch, loading: isUpdating } = usePatch<Partial<MonitorFormData>, Monitor>();
 	const isSubmitting = isCreating || isUpdating;
 	// Delete functionality
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -462,7 +467,7 @@ const CreateMonitorPage = () => {
 	const onSubmit = async (data: MonitorFormData) => {
 		let result;
 		if (isEditMode && monitorId) {
-			result = await patch(`/monitors/${monitorId}`, data);
+			result = await patch(`/monitors/${monitorId}`, withoutBlankSecret(data));
 		} else {
 			result = await post("/monitors", data);
 		}
@@ -807,6 +812,11 @@ const CreateMonitorPage = () => {
 										placeholder={t(
 											"pages.createMonitor.form.general.option.secret.placeholder"
 										)}
+										helperText={
+											existingMonitor?.secretSet
+												? t("pages.createMonitor.form.general.option.secret.stored")
+												: undefined
+										}
 									/>
 								)}
 								{isCaptureDocker && (

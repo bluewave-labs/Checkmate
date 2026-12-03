@@ -759,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Secret d'autorització",
-							"placeholder": "Introdueix la teva clau secreta"
+							"placeholder": "Introdueix la teva clau secreta",
+							"stored": "Hi ha un secret desat. Deixeu-ho en blanc per conservar-lo."
 						},
 						"url": {
 							"label": "URL",

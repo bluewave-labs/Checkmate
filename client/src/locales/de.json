@@ -758,7 +758,8 @@
 						},
 						"secret": {
 							"label": "Autorisierungsschlüssel",
-							"placeholder": "Geben Sie Ihren geheimen Schlüssel ein"
+							"placeholder": "Geben Sie Ihren geheimen Schlüssel ein",
+							"stored": "Ein Autorisierungsschlüssel ist gespeichert. Leer lassen, um ihn zu behalten."
 						},
 						"url": {
 							"label": "URL",

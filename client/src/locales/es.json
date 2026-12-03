@@ -759,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Secreto de autorización",
-							"placeholder": "Ingrese su clave secreta"
+							"placeholder": "Ingrese su clave secreta",
+							"stored": "Hay un secreto guardado. Déjelo en blanco para conservarlo."
 						},
 						"url": {
 							"label": "URL",

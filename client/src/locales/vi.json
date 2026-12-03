@@ -756,7 +756,8 @@
 						},
 						"secret": {
 							"label": "Khóa xác thực",
-							"placeholder": "Nhập khóa bí mật của bạn"
+							"placeholder": "Nhập khóa bí mật của bạn",
+							"stored": "Đã lưu một khóa xác thực. Để trống để giữ nguyên khóa đó."
 						},
 						"url": {
 							"label": "URL",
