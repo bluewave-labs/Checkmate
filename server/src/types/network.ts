@@ -192,5 +192,6 @@ export type MonitorStatusResponseOverrides<T> = Partial<Omit<MonitorStatusRespon
 
 export type CheckContext = {
 	proxyUrl?: string;
+	secret?: string;
 	dockerTlsKey?: string;
 };

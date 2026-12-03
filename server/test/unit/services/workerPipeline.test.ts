@@ -82,6 +82,7 @@ const createPipeline = (overrides?: Record<string, any>) => {
 			findByIdLean: jest.fn<any>().mockResolvedValue(makeMonitor()),
 			updateById: jest.fn<any>().mockResolvedValue({}),
 			findDockerTlsKeyById: jest.fn<any>().mockResolvedValue(null),
+			findSecretById: jest.fn<any>().mockResolvedValue(null),
 		},
 		maintenanceWindowsRepository: { findByMonitorId: jest.fn<any>().mockResolvedValue([]) },
 		checksRepository: { findUnevaluatedByMonitorId: jest.fn<any>().mockResolvedValue([]) },
@@ -304,6 +305,38 @@ describe("WorkerPipeline", () => {
 
 			expect(deps.monitorsRepository.findDockerTlsKeyById).not.toHaveBeenCalled();
 			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, dockerTlsKey: undefined });
+		});
+
+		it("fetches the stored secret for a monitor with one set and passes it in the context", async () => {
+			const { pipeline, deps } = createPipeline({
+				monitorsRepository: { updateById: jest.fn<any>(), findSecretById: jest.fn<any>().mockResolvedValue("capture-secret") },
+			});
+			const monitor = makeMonitor({ type: "hardware", url: "http://capture:59232/api/v1/metrics", secretSet: true });
+
+			await pipeline.produce(monitor);
+
+			expect(deps.monitorsRepository.findSecretById).toHaveBeenCalledWith("m1");
+			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, secret: "capture-secret", dockerTlsKey: undefined });
+		});
+
+		it("does not fetch a secret for a monitor without one set", async () => {
+			const { pipeline, deps } = createPipeline();
+			const monitor = makeMonitor({ type: "hardware", url: "http://capture:59232/api/v1/metrics", secretSet: false });
+
+			await pipeline.produce(monitor);
+
+			expect(deps.monitorsRepository.findSecretById).not.toHaveBeenCalled();
+			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, secret: undefined, dockerTlsKey: undefined });
+		});
+
+		it("passes no secret when the flag is set but the repository has none", async () => {
+			const { pipeline, deps } = createPipeline();
+			const monitor = makeMonitor({ type: "hardware", url: "http://capture:59232/api/v1/metrics", secretSet: true });
+
+			await pipeline.produce(monitor);
+
+			expect(deps.monitorsRepository.findSecretById).toHaveBeenCalledWith("m1");
+			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, secret: undefined, dockerTlsKey: undefined });
 		});
 
 		it("does not fetch a key for non-docker monitors even if the flag is set", async () => {

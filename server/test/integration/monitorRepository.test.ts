@@ -156,6 +156,100 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("secret access", () => {
+		const seedHardwareMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown> = {}) =>
+			MonitorModel.create({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name: "hardware",
+				type: "hardware",
+				url: "http://capture:59232/api/v1/metrics",
+				...overrides,
+			});
+
+		it("never returns the secret on a normal load, and reports that one is set", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const byId = await repo.findById(doc._id.toString(), teamId.toString());
+			const lean = await repo.findByIdLean(doc._id.toString());
+			const [listed] = await repo.findByTeamId(teamId.toString(), {});
+			const [withStats] = await repo.findByTeamIdWithStats(teamId.toString(), {});
+
+			for (const monitor of [byId, lean, listed, withStats]) {
+				expect(monitor).not.toHaveProperty("secret");
+				expect(monitor?.secretSet).toBe(true);
+			}
+		});
+
+		it("reports no secret set for a monitor without one", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId);
+
+			const monitor = await repo.findByIdLean(doc._id.toString());
+
+			expect(monitor?.secretSet).toBe(false);
+		});
+
+		it("does not return the secret from a create or an update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { secret: "rotated", secretSet: true });
+
+			expect(updated).not.toHaveProperty("secret");
+			expect(updated.secretSet).toBe(true);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("rotated");
+		});
+
+		it("leaves the secret out of an ordinary model read", async () => {
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
+
+			const loaded = await MonitorModel.findById(doc._id).lean();
+
+			expect(loaded).not.toHaveProperty("secret");
+			expect(loaded?.secretSet).toBe(true);
+		});
+
+		it("findSecretById returns the stored secret despite select: false", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("capture-secret");
+		});
+
+		it("findSecretById returns null for a monitor without a secret and for an unknown id", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId());
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+			await expect(repo.findSecretById(new mongoose.Types.ObjectId().toString())).resolves.toBeNull();
+		});
+
+		it("findSecretsByTeamId returns the team's secrets and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const first = await seedHardwareMonitor(teamId, { secret: "first", secretSet: true });
+			const second = await seedHardwareMonitor(teamId, { secret: "second", secretSet: true });
+			await seedHardwareMonitor(teamId);
+			await seedHardwareMonitor(teamId, { secretSet: true }); // flag without secret: inconsistent, dropped
+			await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "other-team", secretSet: true });
+
+			const secrets = await repo.findSecretsByTeamId(teamId.toString());
+
+			expect(secrets).toHaveLength(2);
+			expect(secrets).toEqual(
+				expect.arrayContaining([
+					{ id: first._id.toString(), secret: "first" },
+					{ id: second._id.toString(), secret: "second" },
+				])
+			);
+		});
+	});
+
 	describe("docker tls key access", () => {
 		const seedDockerMonitor = (overrides: Record<string, unknown> = {}) =>
 			MonitorModel.create({

@@ -70,6 +70,10 @@ export interface IMonitorsRepository {
 	findMonitorCountByProxyId(proxyId: string): Promise<number>;
 	findMonitorTypeCount(): Promise<MonitorTypeCount>;
 
+	// Secret (Capture)
+	findSecretById(monitorId: string): Promise<string | null>;
+	findSecretsByTeamId(teamId: string): Promise<{ id: string; secret: string }[]>;
+
 	// Docker TLS
 	findDockerTlsKeyById(monitorId: string): Promise<string | null>;
 	findAllDockerTlsKeys(): Promise<{ id: string; dockerTlsKey: string }[]>;

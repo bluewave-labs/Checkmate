@@ -1364,8 +1364,8 @@
 							"type": "number"
 						}
 					},
-					"secret": {
-						"type": "string"
+					"secretSet": {
+						"type": "boolean"
 					},
 					"heartbeatSlug": {
 						"type": "string"
@@ -12007,7 +12007,19 @@
 										"data": {
 											"type": "array",
 											"items": {
-												"$ref": "#/components/schemas/Monitor"
+												"allOf": [
+													{
+														"$ref": "#/components/schemas/Monitor"
+													},
+													{
+														"type": "object",
+														"properties": {
+															"secret": {
+																"type": "string"
+															}
+														}
+													}
+												]
 											}
 										}
 									},

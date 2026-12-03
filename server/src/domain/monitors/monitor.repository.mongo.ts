@@ -381,6 +381,16 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return { monitors: this.mapDocuments(monitors), deletedCount };
 	};
 
+	findSecretById = async (monitorId: string): Promise<string | null> => {
+		const doc = await MonitorModel.findOne({ _id: monitorId }, { secret: 1 }).lean();
+		return doc?.secret ?? null;
+	};
+
+	findSecretsByTeamId = async (teamId: string): Promise<{ id: string; secret: string }[]> => {
+		const docs = await MonitorModel.find({ teamId, secretSet: true }, { secret: 1 }).lean();
+		return docs.flatMap((doc) => (doc.secret ? [{ id: doc._id.toString(), secret: doc.secret }] : []));
+	};
+
 	findDockerTlsKeyById = async (monitorId: string): Promise<string | null> => {
 		const doc = await MonitorModel.findOne({ _id: monitorId }, { dockerTlsKey: 1 }).lean();
 		return doc?.dockerTlsKey ?? null;
@@ -580,7 +590,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			notifications: notificationIds,
 			tags: tagIds,
 			customUpCodes: doc.customUpCodes ?? [],
-			secret: doc.secret ?? undefined,
+			secretSet: doc.secretSet ?? false,
 			heartbeatSlug: doc.heartbeatSlug ?? undefined,
 			cpuAlertThreshold: doc.cpuAlertThreshold,
 			cpuAlertCounter: doc.cpuAlertCounter,

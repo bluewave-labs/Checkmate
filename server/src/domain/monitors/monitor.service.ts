@@ -213,6 +213,8 @@ export class MonitorService implements IMonitorService {
 			body.dockerLogsEnabled = false;
 		}
 
+		this.flagSecret(body);
+
 		const monitor = await this.monitorsRepository.create(body, teamId, userId);
 		if (!monitor) {
 			throw new AppError(internalError, { message: "Failed to create monitor", service: SERVICE_NAME });
@@ -223,7 +225,11 @@ export class MonitorService implements IMonitorService {
 	};
 
 	createMonitors = async (monitors: Array<Monitor>): Promise<Monitor[] | null> => {
-		monitors.forEach((monitor) => this.applyHeartbeatDefaults(monitor));
+		monitors.forEach((monitor) => {
+			this.applyHeartbeatDefaults(monitor);
+			this.flagSecret(monitor);
+		});
+
 		const createdMonitors = await this.monitorsRepository.createMonitors(monitors);
 		if (!createdMonitors || createdMonitors.length === 0) {
 			throw new AppError(internalError, { message: "Failed to create monitors", service: SERVICE_NAME });
@@ -662,6 +668,7 @@ export class MonitorService implements IMonitorService {
 			}
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
+		this.flagSecret(body);
 		delete body.type; // Monitor types are fixed at creation
 		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId });
 		await this.scheduler.updateJob(editedMonitor);
@@ -795,7 +802,9 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		return monitors;
+		const secrets = await this.monitorsRepository.findSecretsByTeamId(teamId);
+		const secretById = new Map(secrets.map(({ id, secret }) => [id, secret]));
+		return monitors.map((monitor) => ({ ...monitor, secret: secretById.get(monitor.id) }));
 	};
 
 	importMonitorsFromJSON = async ({
@@ -864,8 +873,8 @@ export class MonitorService implements IMonitorService {
 		if (body.url === undefined && !isCaptureDockerUrl(stored.url)) return;
 
 		body.dockerLogsEnabled = false;
-		const secret = body.secret === undefined ? stored.secret : body.secret.trim();
-		if (!secret) {
+		const hasSecret = body.secret === undefined ? stored.secretSet : body.secret.trim() !== "";
+		if (!hasSecret) {
 			throw new AppError(monitorErrors.captureSecretRequired, { service: SERVICE_NAME });
 		}
 	};
@@ -896,5 +905,10 @@ export class MonitorService implements IMonitorService {
 
 		body.dockerTlsKey = this.encryptionService.encrypt(body.dockerTlsKey);
 		body.dockerTlsKeySet = true;
+	};
+
+	private flagSecret = (body: Partial<Monitor>) => {
+		if (body.secret === undefined) return;
+		body.secretSet = body.secret.trim() !== "";
 	};
 }
