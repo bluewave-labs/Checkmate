@@ -4,6 +4,7 @@ import { IMaintenanceWindowService, MaintenanceWindowService } from "@/domain/ma
 import { IMonitorService, MonitorService } from "@/domain/monitors/monitor.service.js";
 import { IStatusPageService, StatusPageService } from "@/domain/status-pages/status-page.service.js";
 import { ITagsService, TagsService } from "@/domain/tags/tag.service.js";
+import { IApiKeysService, ApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { IUserService, UserService } from "@/domain/users/user.service.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
 import { ProxiesService, IProxiesService } from "@/domain/proxies/proxy.service.js";
@@ -38,6 +39,7 @@ export interface ApiServices extends SharedServices {
 	teamService: ITeamService;
 	appVersionService: IAppVersionService;
 	connectService: IConnectService;
+	apiKeysService: IApiKeysService;
 }
 
 export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): ApiServices => {
@@ -67,6 +69,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		connectRepository,
 		diagnosticsRepository,
 		encryptionService,
+		apiKeysRepository,
 	} = shared;
 
 	const userService = new UserService({
@@ -147,6 +150,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		jobScheduler,
 		logger
 	);
+	const apiKeysService = new ApiKeysService(apiKeysRepository, encryptionService);
 	return {
 		...shared,
 		worker: jobScheduler,
@@ -163,5 +167,6 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		teamService,
 		appVersionService,
 		connectService,
+		apiKeysService,
 	};
 };

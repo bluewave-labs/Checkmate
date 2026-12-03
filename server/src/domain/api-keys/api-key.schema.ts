@@ -1,0 +1,21 @@
+import { z } from "zod";
+import { ALL_RESOURCES, ApiKeyScopeActions } from "@/domain/api-keys/api-key.type.js";
+
+const SCOPE_PATTERN = new RegExp(`^(\\${ALL_RESOURCES}|[a-z][a-z-]*):(${ApiKeyScopeActions.join("|")})$`);
+
+export const apiKeyScopeSchema = z.string().regex(SCOPE_PATTERN, "A scope is a resource and an action, eg monitors:read");
+
+export const apiKeySchema = z
+	.object({
+		id: z.string(),
+		teamId: z.string(),
+		createdBy: z.string(),
+		name: z.string(),
+		keyId: z.string(),
+		scopes: z.array(apiKeyScopeSchema),
+		expiresAt: z.string().optional(),
+		lastUsedAt: z.string().optional(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.meta({ id: "ApiKey" });
