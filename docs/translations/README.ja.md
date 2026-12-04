@@ -34,8 +34,6 @@
 
 <p align="center"><strong>オープンソースの稼働状況とインフラ監視アプリケーション</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
 <img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
@@ -44,6 +42,8 @@
 このリポジトリには、Checkmate のフロントエンドとバックエンドの両方が含まれています。Checkmate は、サーバーのハードウェア、稼働状況、応答時間、インシデントを美しい可視化でリアルタイムに追跡する、オープンソースかつセルフホスト型の監視ツールです。Checkmate はサーバーや Web サイトにアクセスできるか、最適に動作しているかを定期的にチェックし、監視対象サービスの可用性・ダウンタイム・応答時間に関するリアルタイムのアラートとレポートを提供します。
 
 Checkmate には、リモートサーバーからデータを取得するためのエージェントとして [Capture](https://github.com/bluewave-labs/capture) もあります。Capture は Checkmate の動作に必須ではありませんが、サーバーの CPU、RAM、ディスク、温度の状態について追加の情報を提供します。Capture は Linux、Windows、Mac、Raspberry Pi、その他 Go を実行できるあらゆるデバイスで動作します。
+
+**欲しい機能がありませんか？** [機能リクエストボード](https://checkmate.so/requests)でアイデアに投票したり、新しいアイデアを提案したりできます。GitHub アカウントは不要です。
 
 Checkmate は 1000 以上のアクティブなモニターでストレステストされており、目立った問題や性能のボトルネックは発生していません。
 
@@ -82,7 +82,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 
 インストール手順は [Checkmate ドキュメントポータル](https://checkmate.so/docs) を参照してください。
 
-代わりに、[Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)（南アフリカ）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)（MongoDB は別途必要）、[Caliber Node](https://calibernode.com/cloud-apps/checkmate)、[Pikapods](https://www.pikapods.com/) を使って Checkmate インスタンスをすばやく立ち上げることもできます。サーバーインフラを監視したい場合は、[Capture エージェント](https://checkmate.so/docs/infrastructure/installing-capture) が必要です。Capture リポジトリにもインストール手順が記載されています。
+代わりに、[Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)（南アフリカ）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)（MongoDB は別途必要）、[Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate)、[Pikapods](https://www.pikapods.com/) を使って Checkmate インスタンスをすばやく立ち上げることもできます。サーバーインフラを監視したい場合は、[Capture エージェント](https://checkmate.so/docs/infrastructure/installing-capture) が必要です。Capture リポジトリにもインストール手順が記載されています。
 
 ### カスタム CA の利用
 
@@ -107,6 +107,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 質問・提案・コメントがあれば、いくつかの選択肢があります:
 
 - [Discord チャンネル](https://discord.gg/NAb6H3UTjK)（推奨）
+- [機能リクエストボード](https://checkmate.so/requests)（機能への投票と提案）
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions)（時々確認しています）
 
 質問やアイデアの共有はお気軽にどうぞ — お声をお聞かせいただけると嬉しいです！
@@ -121,7 +122,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
   - マウントポイントを選択した選択的なディスク監視
 - インシデントを一目で確認
 - 4 種類の美しいテーマを備えたステータスページ
-- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Microsoft Teams、Telegram、Pushover、Twilio (SMS) による通知
+- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) による通知
 - メンテナンスのスケジューリング
 - JSON クエリ監視
 - [Checkmate Connect](https://checkmate.so/docs/connect)（任意）：受信ポートを開かずにリモートアクセス、スケジュール実行と復元に対応した暗号化クラウドバックアップ、サーバーからの報告が途絶えるとメールで通知するウォッチドッグ

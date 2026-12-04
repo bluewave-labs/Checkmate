@@ -33,6 +33,16 @@ describe("TelegramProvider", () => {
 			);
 		});
 
+		it("sends to the forum topic when telegramThreadId is set", async () => {
+			await createProvider().provider.sendTestAlert(makeNotification({ telegramThreadId: "42" }));
+			expect(mockGotPost.mock.calls[0][1].json.message_thread_id).toBe(42);
+		});
+
+		it("omits message_thread_id when telegramThreadId is empty", async () => {
+			await createProvider().provider.sendTestAlert(makeNotification({ telegramThreadId: "" }));
+			expect(mockGotPost.mock.calls[0][1].json).not.toHaveProperty("message_thread_id");
+		});
+
 		it("returns false when address is missing", async () => {
 			expect(await createProvider().provider.sendTestAlert(makeNotification({ address: "" }))).toBe(false);
 		});
@@ -63,6 +73,15 @@ describe("TelegramProvider", () => {
 			const json = mockGotPost.mock.calls[0][1].json;
 			expect(json.parse_mode).toBe("HTML");
 			expect(json.text).toContain("<b>Monitor Down");
+			expect(json).not.toHaveProperty("message_thread_id");
+		});
+
+		it("sends to the forum topic when telegramThreadId is set", async () => {
+			const { provider } = createProvider();
+			await provider.sendMessage(makeNotification({ telegramThreadId: "33439" }) as any, makeMessage());
+			expect(mockGotPost.mock.calls[0][1].json).toEqual(
+				expect.objectContaining({ chat_id: "https://hooks.example.com/webhook", message_thread_id: 33439 })
+			);
 		});
 
 		it("returns false when address is missing", async () => {

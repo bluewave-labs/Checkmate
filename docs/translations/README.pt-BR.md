@@ -34,8 +34,6 @@
 
 <p align="center"><strong>Uma aplicação de código aberto para monitoramento de disponibilidade e infraestrutura</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
 <img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
@@ -44,6 +42,8 @@
 Este repositório contém o frontend e o backend do Checkmate, uma ferramenta de monitoramento de código aberto e auto-hospedável para acompanhar hardware de servidores, disponibilidade, tempos de resposta e incidentes em tempo real com visualizações bonitas. O Checkmate verifica regularmente se um servidor ou site está acessível e funcionando de forma ótima, oferecendo alertas e relatórios em tempo real sobre disponibilidade, indisponibilidade e tempos de resposta dos serviços monitorados.
 
 O Checkmate também possui um agente chamado [Capture](https://github.com/bluewave-labs/capture) para coletar dados de servidores remotos. O Capture não é necessário para rodar o Checkmate, mas fornece informações adicionais sobre o status de CPU, RAM, disco e temperatura dos servidores. O Capture pode rodar em Linux, Windows, Mac, Raspberry Pi ou qualquer dispositivo capaz de executar Go.
+
+**Sentindo falta de algum recurso?** Vote em ideias ou sugira uma nova no [quadro de solicitações de recursos](https://checkmate.so/requests). Não é preciso ter conta no GitHub.
 
 O Checkmate passou por testes de estresse com mais de 1000 monitores ativos sem nenhum problema ou gargalo de desempenho notável.
 
@@ -82,7 +82,7 @@ As instruções de uso podem ser encontradas [aqui](https://checkmate.so/docs).
 
 Veja as instruções de instalação no [portal de documentação do Checkmate](https://checkmate.so/docs).
 
-Alternativamente, você pode usar [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (África do Sul), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (requer seu próprio MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate) ou [Pikapods](https://www.pikapods.com/) para subir rapidamente uma instância do Checkmate. Se quiser monitorar sua infraestrutura de servidores, você precisará do [agente Capture](https://checkmate.so/docs/infrastructure/installing-capture). O repositório do Capture também contém as instruções de instalação.
+Alternativamente, você pode usar [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (África do Sul), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (requer seu próprio MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) ou [Pikapods](https://www.pikapods.com/) para subir rapidamente uma instância do Checkmate. Se quiser monitorar sua infraestrutura de servidores, você precisará do [agente Capture](https://checkmate.so/docs/infrastructure/installing-capture). O repositório do Capture também contém as instruções de instalação.
 
 ### Usando uma CA personalizada
 
@@ -107,6 +107,7 @@ Você pode ver a pegada de memória do MongoDB e Redis no mesmo servidor (398 MB
 Se você tem perguntas, sugestões ou comentários, há várias opções:
 
 - [Canal do Discord](https://discord.gg/NAb6H3UTjK) (preferido)
+- [Quadro de solicitações de recursos](https://checkmate.so/requests) para votar e sugerir recursos
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (passamos por aqui de vez em quando)
 
 Sinta-se à vontade para perguntar ou compartilhar suas ideias — adoramos ouvir você!
@@ -121,7 +122,7 @@ Sinta-se à vontade para perguntar ou compartilhar suas ideias — adoramos ouvi
   - Monitoramento seletivo de disco com escolha de pontos de montagem
 - Incidentes em um relance
 - Páginas de status com 4 temas elegantes
-- Notificações por e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Notificações por e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Manutenção agendada
 - Monitoramento por consulta JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (opcional): acesso remoto sem abrir portas de entrada, backups criptografados na nuvem com execuções agendadas e restauração, e um watchdog que avisa por e-mail quando seu servidor para de se reportar

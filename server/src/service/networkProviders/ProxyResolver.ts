@@ -3,6 +3,7 @@ import { Monitor } from "@/domain/monitors/monitor.type.js";
 import { IProxiesRepository } from "@/domain/proxies/proxy.repository.interface.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { Proxy } from "@/domain/proxies/proxy.type.js";
+import { MS_PER_MINUTE } from "@/utils/time.js";
 
 export interface IProxyResolver {
 	resolve(monitor: Monitor): Promise<string | undefined>;
@@ -27,7 +28,7 @@ export class ProxyResolver implements IProxyResolver {
 		private proxiesRepository: IProxiesRepository,
 		private settingsService: ISettingsService,
 		logger: ILogger,
-		private ttlMs = 60_000
+		private ttlMs = MS_PER_MINUTE
 	) {
 		this.logger = logger.child({ service: SERVICE_NAME });
 	}

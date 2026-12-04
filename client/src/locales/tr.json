@@ -203,14 +203,20 @@
 				"day": "Gün",
 				"month": "Ay",
 				"recent": "Son",
-				"week": "Hafta"
+				"week": "Hafta",
+				"year": "Yıl",
+				"all": "Tümü"
 			},
 			"description": {
 				"recent": "Son 2 saatin istatistikleri gösteriliyor.",
 				"day": "Son 24 saatin istatistikleri gösteriliyor.",
 				"week": "Son 7 günün istatistikleri gösteriliyor.",
-				"month": "Son 30 günün istatistikleri gösteriliyor."
-			}
+				"month": "Son 30 günün istatistikleri gösteriliyor.",
+				"year": "Son 365 günün istatistikleri gösteriliyor.",
+				"all": "Tüm zamanların istatistikleri gösteriliyor."
+			},
+			"rangeExceedsRetention": "Geçmiş {{days}} gün saklanır, bu nedenle bu aralık en fazla son {{days}} günü gösterir.",
+			"retentionSettingsLink": "Saklama süresini değiştir"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Sunucuya ulaşılamıyor",
@@ -752,7 +758,8 @@
 						},
 						"secret": {
 							"label": "Yetkilendirme anahtarı",
-							"placeholder": "Gizli anahtarınızı girin"
+							"placeholder": "Gizli anahtarınızı girin",
+							"stored": "Kayıtlı bir yetkilendirme anahtarı var. Korumak için boş bırakın."
 						},
 						"url": {
 							"label": "URL",
@@ -1097,11 +1104,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Disk kullanımı",
-					"netBytesRecv": "{{name}} - Alınan bayt",
-					"netBytesSent": "{{name}} - Gönderilen bayt",
 					"loopbackOnlyNotice": "Capture yalnızca konteyner ağ arayüzlerini görüyor ve hiçbiri gerçek trafik taşımıyor. Bu, Capture yalnızca kendi ağ ad alanını görebilen bir konteyner içinde çalıştığında normaldir — ana makineye benzer adlara sahip arayüzler (eth0, ens3) ana makinenin değil, konteynerin sanal arayüzleridir. Gerçek ağ etkinliğini görmek için Capture'ı doğrudan ana makinede çalıştırın.",
-					"temp": "Sıcaklık"
+					"temp": "Sıcaklık",
+					"sensor": "Sensör {{number}}",
+					"available": "Kullanılabilir"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inode kullanımı",
+				"space": "Alan",
+				"inodes": "Inode'lar",
+				"throughput": "Okuma ve yazma hızı",
+				"queueDepth": "G/Ç kuyruk derinliği",
+				"read": "Okuma",
+				"write": "Yazma"
+			},
+			"network": {
+				"throughput": "Aktarım hızı",
+				"packets": "Saniyedeki paket sayısı",
+				"errors": "Hatalar ve düşürülen paketler",
+				"sent": "Gönderilen",
+				"received": "Alınan",
+				"errIn": "Gelen hatalar",
+				"errOut": "Giden hatalar",
+				"dropIn": "Gelen düşürülenler",
+				"dropOut": "Giden düşürülenler",
+				"fifoIn": "Gelen FIFO hataları",
+				"fifoOut": "Giden FIFO hataları"
+			},
+			"raid": {
+				"state": "Durum",
+				"level": "Seviye",
+				"disks": "Diskler",
+				"degradedDisks": "Bozulmuş diskler",
+				"syncAction": "Eşitleme eylemi",
+				"syncProgress": "Eşitleme ilerlemesi",
+				"member": "Üye",
+				"time": "Zaman"
+			},
+			"agentErrors": {
+				"title": "Ajanın okuyamadığı değerler"
 			},
 			"gauges": {
 				"cpu": {
@@ -1111,23 +1153,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Boş",
-					"title": "Disk {{idx}} kullanımı",
 					"upperLabel": "Kullanılan"
 				},
 				"memory": {
-					"lowerLabel": "Boş",
 					"title": "Bellek kullanımı",
 					"upperLabel": "Kullanılan"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Ortalama CPU Isısı",
 				"cpuFrequency": "CPU Frekansı",
 				"cpuLogical": "CPU (Mantıksal)",
 				"cpuPhysical": "CPU (fiziksel)",
-				"disk": "Disk",
 				"memory": "Bellek",
-				"os": "İşletim sistemi"
+				"os": "İşletim sistemi",
+				"host": "Ana makine",
+				"kernel": "Çekirdek",
+				"agent": "Ajan",
+				"maxFrequency": "Maks frekans"
 			},
 			"table": {
 				"headers": {
@@ -1139,7 +1181,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Ağ",
-					"overview": "Genel bakış"
+					"overview": "Genel bakış",
+					"disks": "Diskler",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1150,6 +1194,54 @@
 			"header": {
 				"title": "Altyapı izleyicileri",
 				"description": "Sunucu performansını izleyin, darboğazları belirleyin ve gerçek zamanlı altyapı izleme ile güvenilirliği sağlayın."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Henüz API anahtarı yok",
+				"description": "Home Assistant gibi başka bir aracın bu Checkmate'i okuyabilmesi veya yönetebilmesi için bir API anahtarı oluşturun.",
+				"actionButton": "API anahtarı oluştur"
+			},
+			"table": {
+				"headers": {
+					"access": "Erişim",
+					"created": "Oluşturuldu",
+					"lastUsed": "Son kullanım",
+					"expires": "Sona erme"
+				},
+				"never": "Hiçbir zaman"
+			},
+			"access": {
+				"read": {
+					"label": "Salt okunur",
+					"description": "Monitörleri, kontrolleri, olayları, bakım pencerelerini, durum sayfalarını ve etiketleri görüntüleyebilir."
+				},
+				"readWrite": {
+					"label": "Okuma ve yazma",
+					"description": "Bunları ayrıca oluşturabilir, değiştirebilir ve silebilir."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Ad",
+					"description": "Bu anahtarı tanımanızı sağlayacak bir ad, örneğin onu kullanan araç.",
+					"optionName": "Ad",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Erişim",
+					"description": "Bu anahtarın neler yapabileceği."
+				}
+			},
+			"created": {
+				"title": "Yeni API anahtarınız",
+				"description": "Checkmate API'sine yapılan isteklerde bu anahtarı bearer belirteci olarak kullanın.",
+				"keyLabel": "API anahtarı",
+				"copyNow": "Bu anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
+				"done": "Bitti"
+			},
+			"delete": {
+				"description": "Bu anahtarı kullanan her şey hemen çalışmayı durdurur. Bu işlem geri alınamaz."
 			}
 		},
 		"tags": {
@@ -1242,10 +1334,10 @@
 					"heapAllocation": "Heap tahsisi",
 					"heapUsage": "Heap kullanımı",
 					"heapUtilization": "Heap verimliliği",
-					"instantCpuUsage": "Anlık CPU kullanımı",
+					"instantCpuUsage": "CPU kullanımı",
 					"availableMemoryPercentage": "% kullanılabilir bellek",
 					"allocatedPercentage": "% tahsis edilmiş",
-					"usedSPercentage": "% CPU tarafından kullanılan (1s)",
+					"usedSPercentage": "Tek CPU çekirdeğinin %'si",
 					"total": "Toplam",
 					"used": "Kullanılan"
 				},
@@ -1416,6 +1508,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1432,7 +1525,9 @@
 					"optionBotToken": "Bot token",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Sohbet ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Konu kimliği (isteğe bağlı)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover yapılandırması",
@@ -1525,6 +1620,7 @@
 				"integrations": "Entegrasyonlar",
 				"tags": "Etiketler",
 				"proxies": "Proxy sunucuları",
+				"apiKeys": "API anahtarları",
 				"data": "Veri",
 				"connect": "Checkmate Connect"
 			},
@@ -1613,12 +1709,18 @@
 					}
 				},
 				"retention": {
-					"title": "Kontrol saklama",
-					"description": "Kontrol verilerinin otomatik temizlenmeden önce ne kadar süre saklanacağını ayarlayın.",
+					"title": "Veri saklama",
+					"description": "Kontrol saklama süresi, son grafikler, kontrol listesi ve durum sayfaları için tek tek kontrollerin ne kadar süre saklanacağını belirler. Uzun vadeli geçmiş, hafta, ay, yıl ve tüm zamanlar grafikleri için günlük ortalamaların ne kadar süre saklanacağını belirler.",
 					"option": {
 						"days": {
-							"label": "Saklama süresi (gün)",
+							"label": "Kontrol saklama süresi (gün)",
 							"unlimited": "Sınırsız"
+						},
+						"summaryDays": {
+							"label": "Uzun vadeli geçmiş (gün)",
+							"validation": {
+								"belowChecks": "Uzun vadeli geçmiş, kontrol saklama süresinden kısa olamaz"
+							}
 						}
 					}
 				},
@@ -1943,7 +2045,6 @@
 		"statusPages": {
 			"deleteSuccess": "Durum sayfası başarıyla silindi",
 			"rangeSelectorAria": "Geçmiş aralığı",
-			"rangeExceedsRetention": "Kontrol geçmişi saklama süresi {{days}} gün olarak ayarlı. Daha fazla veri için saklama süresini artırın.",
 			"range": {
 				"latest": "En son",
 				"30d": "30 gün",

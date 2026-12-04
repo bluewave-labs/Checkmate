@@ -215,14 +215,20 @@
 				"day": "Dia",
 				"month": "Mes",
 				"recent": "Recent",
-				"week": "Setmana"
+				"week": "Setmana",
+				"year": "Any",
+				"all": "Tot"
 			},
 			"description": {
 				"recent": "Mostrant estadístiques de les darreres 2 hores.",
 				"day": "Mostrant estadístiques de les darreres 24 hores.",
 				"week": "Mostrant estadístiques dels darrers 7 dies.",
-				"month": "Mostrant estadístiques dels darrers 30 dies."
-			}
+				"month": "Mostrant estadístiques dels darrers 30 dies.",
+				"year": "Mostrant estadístiques dels darrers 365 dies.",
+				"all": "Mostrant estadístiques de tot el període."
+			},
+			"rangeExceedsRetention": "L'historial es conserva durant {{days}} dies, de manera que aquest interval mostra com a màxim els darrers {{days}} dies.",
+			"retentionSettingsLink": "Canvia la retenció"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No es pot arribar al servidor",
@@ -753,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Secret d'autorització",
-							"placeholder": "Introdueix la teva clau secreta"
+							"placeholder": "Introdueix la teva clau secreta",
+							"stored": "Hi ha un secret desat. Deixeu-ho en blanc per conservar-lo."
 						},
 						"url": {
 							"label": "URL",
@@ -1098,11 +1105,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Ús de disc",
-					"netBytesRecv": "{{name}} - Bytes rebuts",
-					"netBytesSent": "{{name}} - Bytes enviats",
 					"loopbackOnlyNotice": "Capture només veu interfícies de xarxa del contenidor i cap no transporta trànsit real. És normal quan Capture s'executa dins d'un contenidor que només pot observar el seu propi espai de noms de xarxa — les interfícies amb noms de tipus host (eth0, ens3) són les interfícies virtuals del contenidor, no les de l'amfitrió. Executa Capture directament a l'amfitrió per veure l'activitat de xarxa real.",
-					"temp": "Temperatura"
+					"temp": "Temperatura",
+					"sensor": "Sensor {{number}}",
+					"available": "Disponible"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Ús d'inodes",
+				"space": "Espai",
+				"inodes": "Inodes",
+				"throughput": "Velocitat de lectura i escriptura",
+				"queueDepth": "Profunditat de la cua d'E/S",
+				"read": "Lectura",
+				"write": "Escriptura"
+			},
+			"network": {
+				"throughput": "Rendiment",
+				"packets": "Paquets per segon",
+				"errors": "Errors i descarts",
+				"sent": "Enviat",
+				"received": "Rebut",
+				"errIn": "Errors d'entrada",
+				"errOut": "Errors de sortida",
+				"dropIn": "Descarts d'entrada",
+				"dropOut": "Descarts de sortida",
+				"fifoIn": "Errors FIFO d'entrada",
+				"fifoOut": "Errors FIFO de sortida"
+			},
+			"raid": {
+				"state": "Estat",
+				"level": "Nivell",
+				"disks": "Discs",
+				"degradedDisks": "Discs degradats",
+				"syncAction": "Acció de sincronització",
+				"syncProgress": "Progrés de la sincronització",
+				"member": "Membre",
+				"time": "Hora"
+			},
+			"agentErrors": {
+				"title": "Valors que l'agent no ha pogut llegir"
 			},
 			"gauges": {
 				"cpu": {
@@ -1112,23 +1154,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Lliure",
-					"title": "Ús del disc {{idx}}",
 					"upperLabel": "Usat"
 				},
 				"memory": {
-					"lowerLabel": "Lliure",
 					"title": "Ús de memòria",
 					"upperLabel": "Usada"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura mitjana de CPU",
 				"cpuFrequency": "Freqüència de CPU",
 				"cpuLogical": "CPU (lògica)",
 				"cpuPhysical": "CPU (física)",
-				"disk": "Disc",
 				"memory": "Memòria",
-				"os": "SO"
+				"os": "SO",
+				"host": "Amfitrió",
+				"kernel": "Nucli",
+				"agent": "Agent",
+				"maxFrequency": "Freqüència màxima"
 			},
 			"table": {
 				"headers": {
@@ -1140,7 +1182,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Xarxa",
-					"overview": "Visió general"
+					"overview": "Visió general",
+					"disks": "Discs",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1151,6 +1195,54 @@
 			"header": {
 				"title": "Monitors d'infraestructura",
 				"description": "Fes un seguiment del rendiment del servidor, identifica colls d'ampolla i garanteix la fiabilitat amb monitoratge d'infraestructura en temps real."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Encara no hi ha claus d'API",
+				"description": "Creeu una clau d'API perquè una altra eina, com ara Home Assistant, pugui llegir o gestionar aquest Checkmate.",
+				"actionButton": "Crea una clau d'API"
+			},
+			"table": {
+				"headers": {
+					"access": "Accés",
+					"created": "Creada",
+					"lastUsed": "Últim ús",
+					"expires": "Caduca"
+				},
+				"never": "Mai"
+			},
+			"access": {
+				"read": {
+					"label": "Només lectura",
+					"description": "Pot veure monitors, comprovacions, incidents, finestres de manteniment, pàgines d'estat i etiquetes."
+				},
+				"readWrite": {
+					"label": "Lectura i escriptura",
+					"description": "També pot crear-los, modificar-los i suprimir-los."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nom",
+					"description": "Un nom per reconèixer aquesta clau, com ara l'eina que la fa servir.",
+					"optionName": "Nom",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Accés",
+					"description": "Què pot fer aquesta clau."
+				}
+			},
+			"created": {
+				"title": "La vostra nova clau d'API",
+				"description": "Feu servir aquesta clau com a token bearer en les peticions a l'API de Checkmate.",
+				"keyLabel": "Clau d'API",
+				"copyNow": "Copieu aquesta clau ara. Es mostra una sola vegada i no es pot tornar a llegir.",
+				"done": "Fet"
+			},
+			"delete": {
+				"description": "Tot el que faci servir aquesta clau deixarà de funcionar immediatament. Això no es pot desfer."
 			}
 		},
 		"tags": {
@@ -1265,10 +1357,10 @@
 					"heapAllocation": "Assignació de heap",
 					"heapUsage": "Ús del heap",
 					"heapUtilization": "Utilització del heap",
-					"instantCpuUsage": "Ús instantani de CPU",
+					"instantCpuUsage": "Ús de CPU",
 					"availableMemoryPercentage": "% de memòria disponible",
 					"allocatedPercentage": "% assignat",
-					"usedSPercentage": "% d'1s usat per la CPU",
+					"usedSPercentage": "% d'un nucli de CPU",
 					"total": "Total",
 					"used": "Usat"
 				}
@@ -1417,6 +1509,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1433,7 +1526,9 @@
 					"optionBotToken": "Token del bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID del xat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID del tema (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuració de Pushover",
@@ -1526,6 +1621,7 @@
 				"integrations": "Integracions",
 				"tags": "Etiquetes",
 				"proxies": "Proxies",
+				"apiKeys": "Claus d'API",
 				"data": "Dades",
 				"connect": "Checkmate Connect"
 			},
@@ -1614,12 +1710,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenció de comprovacions",
-					"description": "Estableix quant de temps es retenen les dades de comprovació abans de ser netejades automàticament.",
+					"title": "Retenció de dades",
+					"description": "La retenció de comprovacions és el temps que es conserven les comprovacions individuals, per als gràfics recents, la llista de comprovacions i les pàgines d'estat. L'historial a llarg termini és el temps que es conserven les mitjanes diàries, per als gràfics de setmana, mes, any i tot l'historial.",
 					"option": {
 						"days": {
-							"label": "Període de retenció (dies)",
+							"label": "Retenció de comprovacions (dies)",
 							"unlimited": "Il·limitat"
+						},
+						"summaryDays": {
+							"label": "Historial a llarg termini (dies)",
+							"validation": {
+								"belowChecks": "L'historial a llarg termini no pot ser més curt que la retenció de comprovacions"
+							}
 						}
 					}
 				},
@@ -1944,7 +2046,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pàgina d'estat eliminada correctament",
 			"rangeSelectorAria": "Interval de l'historial",
-			"rangeExceedsRetention": "La retenció de l'historial de comprovacions està definida en {{days}} dies. Augmenta la retenció per obtenir més dades.",
 			"range": {
 				"latest": "Recent",
 				"30d": "30 dies",

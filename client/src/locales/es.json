@@ -203,14 +203,20 @@
 				"day": "Día",
 				"month": "Mes",
 				"recent": "Reciente",
-				"week": "Semana"
+				"week": "Semana",
+				"year": "Año",
+				"all": "Todo"
 			},
 			"description": {
 				"recent": "Mostrando estadísticas de las últimas 2 horas.",
 				"day": "Mostrando estadísticas de las últimas 24 horas.",
 				"week": "Mostrando estadísticas de los últimos 7 días.",
-				"month": "Mostrando estadísticas de los últimos 30 días."
-			}
+				"month": "Mostrando estadísticas de los últimos 30 días.",
+				"year": "Mostrando estadísticas de los últimos 365 días.",
+				"all": "Mostrando estadísticas de todo el periodo."
+			},
+			"rangeExceedsRetention": "El historial se conserva durante {{days}} días, por lo que este intervalo muestra como máximo los últimos {{days}} días.",
+			"retentionSettingsLink": "Cambiar retención"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "No se puede conectar al servidor",
@@ -753,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Secreto de autorización",
-							"placeholder": "Ingrese su clave secreta"
+							"placeholder": "Ingrese su clave secreta",
+							"stored": "Hay un secreto guardado. Déjelo en blanco para conservarlo."
 						},
 						"url": {
 							"label": "URL",
@@ -1098,11 +1105,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Uso de disco",
-					"netBytesRecv": "{{name}} - Bytes recibidos",
-					"netBytesSent": "{{name}} - Bytes enviados",
 					"loopbackOnlyNotice": "Capture solo ve interfaces de red del contenedor y ninguna transporta tráfico real. Es normal cuando Capture se ejecuta dentro de un contenedor que solo puede observar su propio espacio de nombres de red — las interfaces con nombres de tipo host (eth0, ens3) son las interfaces virtuales del contenedor, no las del host. Ejecuta Capture directamente en el host para ver la actividad de red real.",
-					"temp": "Temp"
+					"temp": "Temp",
+					"sensor": "Sensor {{number}}",
+					"available": "Disponible"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Uso de inodos",
+				"space": "Espacio",
+				"inodes": "Inodos",
+				"throughput": "Velocidad de lectura y escritura",
+				"queueDepth": "Profundidad de la cola de E/S",
+				"read": "Lectura",
+				"write": "Escritura"
+			},
+			"network": {
+				"throughput": "Rendimiento",
+				"packets": "Paquetes por segundo",
+				"errors": "Errores y descartes",
+				"sent": "Enviado",
+				"received": "Recibido",
+				"errIn": "Errores de entrada",
+				"errOut": "Errores de salida",
+				"dropIn": "Descartes de entrada",
+				"dropOut": "Descartes de salida",
+				"fifoIn": "Errores FIFO de entrada",
+				"fifoOut": "Errores FIFO de salida"
+			},
+			"raid": {
+				"state": "Estado",
+				"level": "Nivel",
+				"disks": "Discos",
+				"degradedDisks": "Discos degradados",
+				"syncAction": "Acción de sincronización",
+				"syncProgress": "Progreso de la sincronización",
+				"member": "Miembro",
+				"time": "Hora"
+			},
+			"agentErrors": {
+				"title": "Valores que el agente no pudo leer"
 			},
 			"gauges": {
 				"cpu": {
@@ -1112,23 +1154,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Libre",
-					"title": "Uso de disco {{idx}}",
 					"upperLabel": "Usado"
 				},
 				"memory": {
-					"lowerLabel": "Libre",
 					"title": "Uso de memoria",
 					"upperLabel": "Usado"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura media de la CPU",
 				"cpuFrequency": "Frecuencia de la CPU",
 				"cpuLogical": "CPU (lógicas)",
 				"cpuPhysical": "CPU (físicas)",
-				"disk": "Disco",
 				"memory": "Memoria",
-				"os": "SO"
+				"os": "SO",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agente",
+				"maxFrequency": "Frecuencia máxima"
 			},
 			"table": {
 				"headers": {
@@ -1140,7 +1182,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Red",
-					"overview": "Resumen"
+					"overview": "Resumen",
+					"disks": "Discos",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1151,6 +1195,54 @@
 			"header": {
 				"title": "Monitores de infraestructura",
 				"description": "Rastrea el rendimiento de los servidores, identifica cuellos de botella y garantiza la fiabilidad con monitoreo en tiempo real."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Aún no hay claves de API",
+				"description": "Cree una clave de API para que otra herramienta, como Home Assistant, pueda leer o gestionar este Checkmate.",
+				"actionButton": "Crear una clave de API"
+			},
+			"table": {
+				"headers": {
+					"access": "Acceso",
+					"created": "Creada",
+					"lastUsed": "Último uso",
+					"expires": "Caduca"
+				},
+				"never": "Nunca"
+			},
+			"access": {
+				"read": {
+					"label": "Solo lectura",
+					"description": "Puede ver monitores, comprobaciones, incidentes, ventanas de mantenimiento, páginas de estado y etiquetas."
+				},
+				"readWrite": {
+					"label": "Lectura y escritura",
+					"description": "También puede crearlos, modificarlos y eliminarlos."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nombre",
+					"description": "Un nombre para reconocer esta clave, como la herramienta que la usa.",
+					"optionName": "Nombre",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Acceso",
+					"description": "Qué puede hacer esta clave."
+				}
+			},
+			"created": {
+				"title": "Su nueva clave de API",
+				"description": "Use esta clave como token bearer en las solicitudes a la API de Checkmate.",
+				"keyLabel": "Clave de API",
+				"copyNow": "Copie esta clave ahora. Se muestra una sola vez y no se puede volver a leer.",
+				"done": "Listo"
+			},
+			"delete": {
+				"description": "Todo lo que use esta clave dejará de funcionar de inmediato. Esto no se puede deshacer."
 			}
 		},
 		"tags": {
@@ -1243,10 +1335,10 @@
 					"heapAllocation": "Asignación de heap",
 					"heapUsage": "Uso de heap",
 					"heapUtilization": "Utilización de heap",
-					"instantCpuUsage": "Uso instantáneo de CPU",
+					"instantCpuUsage": "Uso de CPU",
 					"availableMemoryPercentage": "% de memoria disponible",
 					"allocatedPercentage": "% asignado",
-					"usedSPercentage": "% de 1s usado por CPU",
+					"usedSPercentage": "% de un núcleo de CPU",
 					"total": "Total",
 					"used": "Usado"
 				},
@@ -1417,6 +1509,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1433,7 +1526,9 @@
 					"optionBotToken": "Token del bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID de chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID del tema (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuración de Pushover",
@@ -1526,6 +1621,7 @@
 				"integrations": "Integraciones",
 				"tags": "Etiquetas",
 				"proxies": "Proxies",
+				"apiKeys": "Claves de API",
 				"data": "Datos",
 				"connect": "Checkmate Connect"
 			},
@@ -1614,12 +1710,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retención de verificaciones",
-					"description": "Establezca cuánto tiempo se retienen los datos de verificación antes de ser limpiados automáticamente.",
+					"title": "Retención de datos",
+					"description": "La retención de comprobaciones es el tiempo que se conservan las comprobaciones individuales, para los gráficos recientes, la lista de comprobaciones y las páginas de estado. El historial a largo plazo es el tiempo que se conservan los promedios diarios, para los gráficos de semana, mes, año y todo el historial.",
 					"option": {
 						"days": {
-							"label": "Período de retención (días)",
+							"label": "Retención de comprobaciones (días)",
 							"unlimited": "Ilimitado"
+						},
+						"summaryDays": {
+							"label": "Historial a largo plazo (días)",
+							"validation": {
+								"belowChecks": "El historial a largo plazo no puede ser más corto que la retención de comprobaciones"
+							}
 						}
 					}
 				},
@@ -1944,7 +2046,6 @@
 		"statusPages": {
 			"deleteSuccess": "Página de estado eliminada exitosamente",
 			"rangeSelectorAria": "Rango del historial",
-			"rangeExceedsRetention": "La retención del historial de verificaciones está configurada en {{days}} días. Aumenta la retención para obtener más datos.",
 			"range": {
 				"latest": "Reciente",
 				"30d": "30 días",

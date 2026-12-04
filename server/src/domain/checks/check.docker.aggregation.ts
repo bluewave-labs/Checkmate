@@ -5,17 +5,17 @@ import mongoose from "mongoose";
 
 type DateRange = { start: Date; end: Date };
 
-export const getDockerTotalChecks = async (monitorId: string, dates: DateRange): Promise<number> =>
+export const getDockerTotalChecks = async (monitorId: mongoose.Types.ObjectId, dates: DateRange): Promise<number> =>
 	CheckModel.countDocuments({
-		"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+		"metadata.monitorId": monitorId,
 		"metadata.type": "docker",
 		createdAt: { $gte: dates.start, $lte: dates.end },
 		...EXCLUDE_DEGRADED_EGRESS_MATCH,
 	});
 
-export const getDockerUpChecks = async (monitorId: string, dates: DateRange): Promise<{ totalChecks: number }> => {
+export const getDockerUpChecks = async (monitorId: mongoose.Types.ObjectId, dates: DateRange): Promise<{ totalChecks: number }> => {
 	const count = await CheckModel.countDocuments({
-		"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+		"metadata.monitorId": monitorId,
 		"metadata.type": "docker",
 		createdAt: { $gte: dates.start, $lte: dates.end },
 		...EXCLUDE_DEGRADED_EGRESS_MATCH,
@@ -24,11 +24,11 @@ export const getDockerUpChecks = async (monitorId: string, dates: DateRange): Pr
 	return { totalChecks: count };
 };
 
-export const getDockerStats = async (monitorId: string, dates: DateRange, dateString: string): Promise<DockerStatsBucket[]> =>
+export const getDockerStats = async (monitorId: mongoose.Types.ObjectId, dates: DateRange, dateString: string): Promise<DockerStatsBucket[]> =>
 	CheckModel.aggregate<DockerStatsBucket>([
 		{
 			$match: {
-				"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+				"metadata.monitorId": monitorId,
 				"metadata.type": "docker",
 				createdAt: { $gte: dates.start, $lte: dates.end },
 				...EXCLUDE_DEGRADED_EGRESS_MATCH,
@@ -48,9 +48,9 @@ export const getDockerStats = async (monitorId: string, dates: DateRange, dateSt
 		{ $sort: { _id: 1 } },
 	]);
 
-export const getDockerLatestCheck = async (monitorId: string) =>
+export const getDockerLatestCheck = async (monitorId: mongoose.Types.ObjectId) =>
 	CheckModel.findOne({
-		"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+		"metadata.monitorId": monitorId,
 		"metadata.type": "docker",
 		...EXCLUDE_DEGRADED_EGRESS_MATCH,
 	})
@@ -59,7 +59,7 @@ export const getDockerLatestCheck = async (monitorId: string) =>
 		.lean();
 
 export const getDockerContainerStats = async (
-	monitorId: string,
+	monitorId: mongoose.Types.ObjectId,
 	containerName: string,
 	dates: DateRange,
 	dateString: string
@@ -67,7 +67,7 @@ export const getDockerContainerStats = async (
 	CheckModel.aggregate<DockerContainerStatsBucket>([
 		{
 			$match: {
-				"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+				"metadata.monitorId": monitorId,
 				"metadata.type": "docker",
 				createdAt: { $gte: dates.start, $lte: dates.end },
 				...EXCLUDE_DEGRADED_EGRESS_MATCH,
@@ -89,9 +89,9 @@ export const getDockerContainerStats = async (
 		{ $sort: { _id: 1 } },
 	]);
 
-export const getDockerContainerLatestCheck = async (monitorId: string, containerName: string) =>
+export const getDockerContainerLatestCheck = async (monitorId: mongoose.Types.ObjectId, containerName: string) =>
 	CheckModel.findOne({
-		"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+		"metadata.monitorId": monitorId,
 		"metadata.type": "docker",
 		"containers.name": containerName,
 		...EXCLUDE_DEGRADED_EGRESS_MATCH,

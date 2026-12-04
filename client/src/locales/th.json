@@ -202,14 +202,20 @@
 				"day": "วัน",
 				"month": "เดือน",
 				"recent": "ล่าสุด",
-				"week": "สัปดาห์"
+				"week": "สัปดาห์",
+				"year": "ปี",
+				"all": "ทั้งหมด"
 			},
 			"description": {
 				"recent": "แสดงสถิติย้อนหลัง 2 ชั่วโมง",
 				"day": "แสดงสถิติย้อนหลัง 24 ชั่วโมง",
 				"week": "แสดงสถิติย้อนหลัง 7 วัน",
-				"month": "แสดงสถิติย้อนหลัง 30 วัน"
-			}
+				"month": "แสดงสถิติย้อนหลัง 30 วัน",
+				"year": "แสดงสถิติย้อนหลัง 365 วัน",
+				"all": "แสดงสถิติทั้งหมด"
+			},
+			"rangeExceedsRetention": "ประวัติถูกเก็บไว้ {{days}} วัน ช่วงเวลานี้จึงแสดงได้สูงสุด {{days}} วันล่าสุด",
+			"retentionSettingsLink": "เปลี่ยนระยะเวลาเก็บข้อมูล"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้",
@@ -750,7 +756,8 @@
 						},
 						"secret": {
 							"label": "รหัสลับสำหรับยืนยันตัวตน",
-							"placeholder": "กรอกรหัสลับของคุณ"
+							"placeholder": "กรอกรหัสลับของคุณ",
+							"stored": "มีรหัสลับที่บันทึกไว้แล้ว เว้นว่างไว้เพื่อใช้รหัสลับเดิม"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,11 +1102,46 @@
 			"charts": {
 				"labels": {
 					"disk": "การใช้งานดิสก์",
-					"netBytesRecv": "{{name}} - ไบต์ที่รับ",
-					"netBytesSent": "{{name}} - ไบต์ที่ส่ง",
 					"loopbackOnlyNotice": "Capture มองเห็นเฉพาะอินเทอร์เฟซเครือข่ายของคอนเทนเนอร์ และไม่มีอินเทอร์เฟซใดที่มีทราฟฟิกจริง ซึ่งเป็นเรื่องปกติเมื่อ Capture ทำงานภายในคอนเทนเนอร์ที่สังเกตได้เฉพาะเนมสเปซเครือข่ายของตัวเอง — อินเทอร์เฟซที่มีชื่อคล้ายของโฮสต์ (eth0, ens3) เป็นอินเทอร์เฟซเสมือนของคอนเทนเนอร์ ไม่ใช่ของโฮสต์ ให้รัน Capture บนโฮสต์โดยตรงเพื่อดูกิจกรรมเครือข่ายจริง",
-					"temp": "อุณหภูมิ"
+					"temp": "อุณหภูมิ",
+					"sensor": "เซ็นเซอร์ {{number}}",
+					"available": "พร้อมใช้งาน"
 				}
+			},
+			"disks": {
+				"inodeUsage": "การใช้งาน inode",
+				"space": "พื้นที่",
+				"inodes": "Inode",
+				"throughput": "อัตราการอ่านและเขียน",
+				"queueDepth": "ความลึกของคิว I/O",
+				"read": "อ่าน",
+				"write": "เขียน"
+			},
+			"network": {
+				"throughput": "ปริมาณงาน",
+				"packets": "แพ็กเก็ตต่อวินาที",
+				"errors": "ข้อผิดพลาดและแพ็กเก็ตที่ถูกทิ้ง",
+				"sent": "ส่ง",
+				"received": "รับ",
+				"errIn": "ข้อผิดพลาดขาเข้า",
+				"errOut": "ข้อผิดพลาดขาออก",
+				"dropIn": "ถูกทิ้งขาเข้า",
+				"dropOut": "ถูกทิ้งขาออก",
+				"fifoIn": "ข้อผิดพลาด FIFO ขาเข้า",
+				"fifoOut": "ข้อผิดพลาด FIFO ขาออก"
+			},
+			"raid": {
+				"state": "สถานะ",
+				"level": "ระดับ",
+				"disks": "ดิสก์",
+				"degradedDisks": "ดิสก์ที่เสื่อมสภาพ",
+				"syncAction": "การดำเนินการซิงค์",
+				"syncProgress": "ความคืบหน้าการซิงค์",
+				"member": "สมาชิก",
+				"time": "เวลา"
+			},
+			"agentErrors": {
+				"title": "ค่าที่เอเจนต์ไม่สามารถอ่านได้"
 			},
 			"gauges": {
 				"cpu": {
@@ -1109,23 +1151,23 @@
 				},
 				"disk": {
 					"lowerLabel": "ว่าง",
-					"title": "การใช้งานดิสก์ {{idx}}",
 					"upperLabel": "ใช้แล้ว"
 				},
 				"memory": {
-					"lowerLabel": "ว่าง",
 					"title": "การใช้งานหน่วยความจำ",
 					"upperLabel": "ใช้แล้ว"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "อุณหภูมิเฉลี่ยของซีพียู",
 				"cpuFrequency": "ความถี่ของ CPU",
 				"cpuLogical": "ซีพียู (คอร์เสมือน)",
 				"cpuPhysical": "ซีพียู (คอร์หลัก)",
-				"disk": "ดิสก์",
 				"memory": "หน่วยความจำ",
-				"os": "ระบบปฏิบัติการ"
+				"os": "ระบบปฏิบัติการ",
+				"host": "โฮสต์",
+				"kernel": "เคอร์เนล",
+				"agent": "เอเจนต์",
+				"maxFrequency": "ความถี่สูงสุด"
 			},
 			"table": {
 				"headers": {
@@ -1137,7 +1179,9 @@
 			"tabs": {
 				"labels": {
 					"network": "เน็ตเวอร์",
-					"overview": "ภาพรวม"
+					"overview": "ภาพรวม",
+					"disks": "ดิสก์",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1148,6 +1192,54 @@
 			"header": {
 				"title": "ตัวตรวจสอบโครงสร้างพื้นฐาน",
 				"description": "ติดตามประสิทธิภาพเซิร์ฟเวอร์ ระบุคอขวด และมั่นใจในความน่าเชื่อถือด้วยการตรวจสอบโครงสร้างพื้นฐานแบบเรียลไทม์"
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "ยังไม่มีคีย์ API",
+				"description": "สร้างคีย์ API เพื่อให้เครื่องมืออื่น เช่น Home Assistant อ่านข้อมูลหรือจัดการ Checkmate นี้ได้",
+				"actionButton": "สร้างคีย์ API"
+			},
+			"table": {
+				"headers": {
+					"access": "สิทธิ์การเข้าถึง",
+					"created": "สร้างเมื่อ",
+					"lastUsed": "ใช้ล่าสุด",
+					"expires": "หมดอายุ"
+				},
+				"never": "ไม่มี"
+			},
+			"access": {
+				"read": {
+					"label": "อ่านอย่างเดียว",
+					"description": "ดูมอนิเตอร์ การตรวจสอบ เหตุการณ์ ช่วงเวลาบำรุงรักษา หน้าสถานะ และแท็กได้"
+				},
+				"readWrite": {
+					"label": "อ่านและเขียน",
+					"description": "สร้าง แก้ไข และลบรายการเหล่านั้นได้ด้วย"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "ชื่อ",
+					"description": "ชื่อสำหรับจดจำคีย์นี้ เช่น เครื่องมือที่ใช้คีย์",
+					"optionName": "ชื่อ",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "สิทธิ์การเข้าถึง",
+					"description": "สิ่งที่คีย์นี้ได้รับอนุญาตให้ทำ"
+				}
+			},
+			"created": {
+				"title": "คีย์ API ใหม่ของคุณ",
+				"description": "ใช้คีย์นี้เป็น bearer token ในคำขอไปยัง API ของ Checkmate",
+				"keyLabel": "คีย์ API",
+				"copyNow": "คัดลอกคีย์นี้ตอนนี้ คีย์จะแสดงเพียงครั้งเดียวและไม่สามารถดูได้อีก",
+				"done": "เสร็จสิ้น"
+			},
+			"delete": {
+				"description": "ทุกอย่างที่ใช้คีย์นี้จะหยุดทำงานทันที และไม่สามารถย้อนกลับได้"
 			}
 		},
 		"tags": {
@@ -1240,10 +1332,10 @@
 					"heapAllocation": "การจัดสรร Heap",
 					"heapUsage": "การใช้งาน Heap",
 					"heapUtilization": "การใช้ประโยชน์ Heap",
-					"instantCpuUsage": "การใช้งาน CPU ขณะนี้",
+					"instantCpuUsage": "การใช้งาน CPU",
 					"availableMemoryPercentage": "% ของหน่วยความจำที่มี",
 					"allocatedPercentage": "% ที่จัดสรร",
-					"usedSPercentage": "% ของ 1 วินาทีที่ CPU ใช้",
+					"usedSPercentage": "% ของ CPU หนึ่งคอร์",
 					"total": "ทั้งหมด",
 					"used": "ใช้แล้ว"
 				},
@@ -1414,6 +1506,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1430,7 +1523,9 @@
 					"optionBotToken": "โทเค็นบอท",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "รหัสหัวข้อ (ไม่บังคับ)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "การตั้งค่า Pushover",
@@ -1523,6 +1618,7 @@
 				"integrations": "การเชื่อมต่อ",
 				"tags": "แท็ก",
 				"proxies": "พร็อกซี",
+				"apiKeys": "คีย์ API",
 				"data": "ข้อมูล",
 				"connect": "Checkmate Connect"
 			},
@@ -1611,12 +1707,18 @@
 					}
 				},
 				"retention": {
-					"title": "การเก็บรักษาข้อมูลตรวจสอบ",
-					"description": "กำหนดระยะเวลาเก็บรักษาข้อมูลตรวจสอบก่อนถูกลบอัตโนมัติ",
+					"title": "การเก็บรักษาข้อมูล",
+					"description": "ระยะเวลาเก็บผลการตรวจสอบคือระยะเวลาที่เก็บผลการตรวจสอบแต่ละครั้ง สำหรับกราฟล่าสุด รายการตรวจสอบ และหน้าสถานะ ประวัติระยะยาวคือระยะเวลาที่เก็บค่าเฉลี่ยรายวัน สำหรับกราฟรายสัปดาห์ รายเดือน รายปี และทั้งหมด",
 					"option": {
 						"days": {
-							"label": "ระยะเวลาเก็บรักษา (วัน)",
+							"label": "ระยะเวลาเก็บผลการตรวจสอบ (วัน)",
 							"unlimited": "ไม่จำกัด"
+						},
+						"summaryDays": {
+							"label": "ประวัติระยะยาว (วัน)",
+							"validation": {
+								"belowChecks": "ประวัติระยะยาวต้องไม่สั้นกว่าระยะเวลาเก็บผลการตรวจสอบ"
+							}
 						}
 					}
 				},
@@ -1941,7 +2043,6 @@
 		"statusPages": {
 			"deleteSuccess": "ลบหน้าสถานะสำเร็จ",
 			"rangeSelectorAria": "ช่วงประวัติ",
-			"rangeExceedsRetention": "ระยะเวลาเก็บประวัติการตรวจสอบตั้งไว้ที่ {{days}} วัน เพิ่มระยะเวลาเก็บรักษาเพื่อดูข้อมูลมากขึ้น",
 			"range": {
 				"latest": "ล่าสุด",
 				"30d": "30 วัน",

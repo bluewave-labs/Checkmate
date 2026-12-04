@@ -37,8 +37,6 @@
 
 <p align="center"><strong>Avoimen lähdekoodin sovellus saatavuuden ja infrastruktuurin valvontaan</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
 <img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
@@ -47,6 +45,8 @@
 Tämä repositorio sisältää Checkmaten frontendin ja backendin — avoimen lähdekoodin, itse isännöitävän valvontatyökalun, jolla seurataan reaaliaikaisesti palvelinten laitteistoa, saatavuutta, vasteaikoja ja häiriöitä näyttävien visualisointien avulla. Checkmate tarkistaa säännöllisesti, ovatko palvelin tai sivusto tavoitettavissa ja toimivatko ne odotetusti, sekä antaa reaaliaikaisia hälytyksiä ja raportteja valvottujen palvelujen saatavuudesta, käyttökatkoista ja vasteajoista.
 
 Checkmatella on myös agentti nimeltä [Capture](https://github.com/bluewave-labs/capture), joka kerää tietoja etäpalvelimilta. Capture ei ole välttämätön Checkmaten ajamiseen, mutta se tarjoaa lisätietoja palvelimiesi CPU:n, RAM-muistin, levyn ja lämpötilan tilasta. Capture toimii Linuxissa, Windowsissa, Macissa, Raspberry Pissä ja kaikissa Go-yhteensopivissa laitteissa.
+
+**Puuttuuko jokin ominaisuus?** Äänestä ideoita tai ehdota uutta [ominaisuustoiveiden taululla](https://checkmate.so/requests). GitHub-tiliä ei tarvita.
 
 Checkmate on rasitustestattu yli 1000 aktiivisella valvomolla ilman merkittäviä ongelmia tai suorituskykypullonkauloja.
 
@@ -85,7 +85,7 @@ Käyttöohjeet löytyvät [täältä](https://checkmate.so/docs).
 
 Asennusohjeet löytyvät [Checkmaten dokumentaatioportaalista](https://checkmate.so/docs).
 
-Vaihtoehtoisesti voit käyttää [Coolifya](https://coolify.io/), [Elestiota](https://elest.io/open-source/checkmate), [K8s:ää](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Hostia](https://sive.host) (Etelä-Afrikka), [Cloudzya](https://cloudzy.com/marketplace/checkmate), [Ryvordia](https://ryvord.com/run/checkmate), [ZopDayta](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (vaatii oman MongoDB:n), [Caliber Nodea](https://calibernode.com/cloud-apps/checkmate) tai [Pikapodsia](https://www.pikapods.com/) Checkmate-instanssin nopeaan käynnistämiseen. Jos haluat valvoa palvelininfrastruktuuriasi, tarvitset [Capture-agentin](https://checkmate.so/docs/infrastructure/installing-capture). Capturen repositorio sisältää myös sen asennusohjeet.
+Vaihtoehtoisesti voit käyttää [Coolifya](https://coolify.io/), [Elestiota](https://elest.io/open-source/checkmate), [K8s:ää](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Hostia](https://sive.host) (Etelä-Afrikka), [Cloudzya](https://cloudzy.com/marketplace/checkmate), [Ryvordia](https://ryvord.com/run/checkmate), [ZopDayta](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (vaatii oman MongoDB:n), [Caliber Nodea](https://calibernode.com/cloud-apps/checkmate), [Dokployta](https://dokploy.com/templates/checkmate), [Railwayta](https://railway.com/deploy/checkmate-production), [Zeaburia](https://zeabur.com/templates/RX55P3), [Levelrailia](https://levelrail.glinr.com/templates/checkmate/), [NodeRingsiä](https://noderings.com/product/compute-instance/checkmate), [Appdoniaa](https://appdonia.com/self-host/checkmate), [Weeny Cloudia](https://weeny.cloud/recipes/checkmate) tai [Pikapodsia](https://www.pikapods.com/) Checkmate-instanssin nopeaan käynnistämiseen. Jos haluat valvoa palvelininfrastruktuuriasi, tarvitset [Capture-agentin](https://checkmate.so/docs/infrastructure/installing-capture). Capturen repositorio sisältää myös sen asennusohjeet.
 
 ### Mukautetun CA:n käyttö
 
@@ -110,6 +110,7 @@ Ja tässä MongoDB:n ja Redisin muistijälki samalla palvelimella (398 Mt ja 15 
 Jos sinulla on kysymyksiä, ehdotuksia tai kommentteja, vaihtoehtoja on useita:
 
 - [Discord-kanava](https://discord.gg/NAb6H3UTjK) (suositeltu)
+- [Ominaisuustoiveiden taulu](https://checkmate.so/requests) ominaisuuksien äänestämiseen ja ehdottamiseen
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (katsomme aika ajoin)
 
 Kysy rohkeasti tai jaa ideoitasi — kuulemme sinusta mielellämme!
@@ -124,7 +125,7 @@ Kysy rohkeasti tai jaa ideoitasi — kuulemme sinusta mielellämme!
   - Valikoitu levyjen valvonta liitospisteen valinnalla
 - Häiriöt yhdellä silmäyksellä
 - Tilasivut neljällä tyylikkäällä teemalla
-- Ilmoitukset sähköpostitse, webhookeilla, Discordilla, Slackilla, PagerDutylla, Matrixilla, Microsoft Teamsilla, Telegramilla, Pushoverilla ja Twiliolla (SMS)
+- Ilmoitukset sähköpostitse, webhookeilla, Discordilla, Slackilla, PagerDutylla, Matrixilla, Rocket.Chatilla, Mattermostilla, Microsoft Teamsilla, Telegramilla, Pushoverilla, ntfyllä, SignalGridillä ja Twiliolla (SMS)
 - Ajastettu huolto
 - JSON-kyselyihin perustuva valvonta
 - [Checkmate Connect](https://checkmate.so/docs/connect) (valinnainen): etäkäyttö ilman saapuvien porttien avaamista, salatut pilvivarmuuskopiot ajastuksella ja palautuksella sekä vahtikoira, joka lähettää sähköpostia, kun palvelimesi lakkaa raportoimasta

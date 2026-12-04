@@ -29,6 +29,7 @@ const makeSettings = (overrides?: Partial<Settings>): Settings =>
 	({
 		id: "settings-1",
 		checkTTL: 30,
+		rollupTTL: 365,
 		language: "en",
 		systemEmailSecure: false,
 		systemEmailPool: false,
@@ -269,6 +270,50 @@ describe("SettingsService", () => {
 			const service = new SettingsService(env);
 
 			await expect(service.updateDbSettings({ checkTTL: 60 })).rejects.toThrow("Settings repository not initialized");
+		});
+
+		it("rejects a summary retention shorter than the check retention sent with it", async () => {
+			const { service, settingsRepository } = createService();
+
+			await expect(service.updateDbSettings({ checkTTL: 90, rollupTTL: 30 })).rejects.toMatchObject({ status: 422 });
+			expect(settingsRepository.update).not.toHaveBeenCalled();
+		});
+
+		it("rejects a summary retention shorter than the stored check retention", async () => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.findSingleton as jest.Mock).mockResolvedValue(makeSettings({ checkTTL: 90 }));
+
+			await expect(service.updateDbSettings({ rollupTTL: 30 })).rejects.toMatchObject({ status: 422 });
+			expect(settingsRepository.update).not.toHaveBeenCalled();
+		});
+
+		it("rejects a summary retention in days when check retention is unlimited", async () => {
+			const { service } = createService();
+
+			await expect(service.updateDbSettings({ checkTTL: 366, rollupTTL: 365 })).rejects.toMatchObject({ status: 422 });
+		});
+
+		it.each([
+			{ label: "equal to check retention", update: { checkTTL: 90, rollupTTL: 90 } },
+			{ label: "longer than check retention", update: { checkTTL: 30, rollupTTL: 365 } },
+			{ label: "unlimited", update: { checkTTL: 366, rollupTTL: 366 } },
+		])("accepts a summary retention $label", async ({ update }) => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.update as jest.Mock).mockResolvedValue(makeSettings(update));
+
+			await service.updateDbSettings(update);
+
+			expect(settingsRepository.update).toHaveBeenCalledWith(update);
+		});
+
+		it("accepts a check retention raised above the stored summary retention", async () => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.update as jest.Mock).mockResolvedValue(makeSettings({ checkTTL: 366 }));
+
+			await service.updateDbSettings({ checkTTL: 366 });
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 366 });
+			expect(settingsRepository.findSingleton).not.toHaveBeenCalled();
 		});
 	});
 });

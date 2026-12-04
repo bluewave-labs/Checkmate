@@ -2,14 +2,14 @@ import { DLQItemModel } from "@/domain/dlq/dlq.model.js";
 import type { DLQItemDocument } from "@/domain/dlq/dlq.model.js";
 import type { DLQItem } from "@/domain/dlq/dlq.type.js";
 import type { IDLQRepository, DLQQueryFilters, DLQStatusCount } from "@/domain/dlq/dlq.repository.interface.js";
-import mongoose from "mongoose";
 import { AppError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { dlqErrors } from "@/domain/dlq/dlq.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "DLQRepository";
 
-class MongoDLQRepository implements IDLQRepository {
+class MongoDLQRepository extends MongoRepository implements IDLQRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: DLQItemDocument): DLQItem => {
@@ -45,13 +45,13 @@ class MongoDLQRepository implements IDLQRepository {
 	}
 
 	findById = async (id: string): Promise<DLQItem | null> => {
-		const item = await DLQItemModel.findById(new mongoose.Types.ObjectId(id));
+		const item = await DLQItemModel.findById(this.toObjectId(id));
 		return item ? this.toEntity(item) : null;
 	};
 
 	findByTeamId = async (teamId: string, filters: DLQQueryFilters): Promise<DLQItem[]> => {
 		const query: Record<string, unknown> = {
-			teamId: new mongoose.Types.ObjectId(teamId),
+			teamId: this.toObjectId(teamId),
 		};
 		if (filters.type) {
 			query.type = filters.type;
@@ -79,13 +79,13 @@ class MongoDLQRepository implements IDLQRepository {
 
 	countByTeamId = async (teamId: string): Promise<number> => {
 		return DLQItemModel.countDocuments({
-			teamId: new mongoose.Types.ObjectId(teamId),
+			teamId: this.toObjectId(teamId),
 		});
 	};
 
 	countByTeamIdGrouped = async (teamId: string): Promise<DLQStatusCount[]> => {
 		const results = await DLQItemModel.aggregate([
-			{ $match: { teamId: new mongoose.Types.ObjectId(teamId) } },
+			{ $match: { teamId: this.toObjectId(teamId) } },
 			{
 				$group: {
 					_id: { status: "$status", type: "$type" },
@@ -101,11 +101,7 @@ class MongoDLQRepository implements IDLQRepository {
 	};
 
 	updateById = async (id: string, patch: Partial<DLQItem>): Promise<DLQItem> => {
-		const updated = await DLQItemModel.findOneAndUpdate(
-			{ _id: new mongoose.Types.ObjectId(id) },
-			{ $set: { ...patch } },
-			{ new: true, runValidators: true }
-		);
+		const updated = await DLQItemModel.findOneAndUpdate({ _id: this.toObjectId(id) }, { $set: { ...patch } }, { new: true, runValidators: true });
 		if (!updated) {
 			throw new AppError(dlqErrors.notFound, { message: `DLQ item with id ${id} not found`, service: SERVICE_NAME });
 		}
@@ -114,8 +110,8 @@ class MongoDLQRepository implements IDLQRepository {
 
 	deleteById = async (id: string, teamId: string): Promise<number> => {
 		const result = await DLQItemModel.deleteOne({
-			_id: new mongoose.Types.ObjectId(id),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			_id: this.toObjectId(id),
+			teamId: this.toObjectId(teamId),
 		});
 		return result.deletedCount || 0;
 	};

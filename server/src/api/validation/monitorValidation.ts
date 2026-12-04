@@ -411,6 +411,9 @@ const importedMonitorSchema = z
 		dockerLogsEnabled: z.boolean().default(false),
 		dockerAlertOnStopped: z.boolean().default(false),
 		dockerAlertOnUnhealthy: z.boolean().default(false),
+		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
+		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
+		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
 		dnsServer: dnsServerValidation.optional(),
 		dnsRecordType: z.enum(DnsRecordTypes).optional(),
 		heartbeatSlug: z
@@ -428,6 +431,7 @@ const importedMonitorSchema = z
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
 	.superRefine(refineCaptureSecret)
+	.superRefine(refineDockerTls("create"))
 	.superRefine(refineUrlRequired("create"))
 	.superRefine(refineHeartbeat);
 
@@ -476,6 +480,10 @@ export const getDockerContainerLogsQueryValidation = z
 //****************************************
 
 export const monitorListResponseSchema = z.array(monitorResponseSchema);
+
+export const exportedMonitorListResponseSchema = z.array(
+	monitorResponseSchema.and(z.object({ secret: z.string().optional(), dockerTlsKey: z.string().optional() }))
+);
 
 export const bulkPauseResponseSchema = z.object({
 	monitors: z.array(monitorResponseSchema),

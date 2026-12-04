@@ -8,8 +8,10 @@ import {
 	type QueueMode,
 } from "@/domain/app-settings/app-settings.type.js";
 import { AppError, internalError } from "@/utils/AppError.js";
+import { appSettingsErrors } from "@/domain/app-settings/app-settings.errors.js";
 import { ValidatedEnv } from "@/config/envValidation.js";
 import type { StringValue } from "ms";
+import { MS_PER_MINUTE } from "@/utils/time.js";
 const SERVICE_NAME = "SettingsService";
 
 export type EnvConfig = {
@@ -42,7 +44,7 @@ export interface ISettingsService {
 	updateDbSettings(newSettings: SettingsUpdate): Promise<Settings>;
 }
 
-const DB_SETTINGS_CACHE_TTL_MS = 60_000;
+const DB_SETTINGS_CACHE_TTL_MS = MS_PER_MINUTE;
 
 type CachedSettings = {
 	value: Promise<Settings>;
@@ -109,7 +111,15 @@ export class SettingsService implements ISettingsService {
 		return this.settingsRepository;
 	}
 
+	private assertRollupTTLNotBelowCheckTTL = async (newSettings: SettingsUpdate): Promise<void> => {
+		if (typeof newSettings.rollupTTL !== "number") return;
+		const checkTTL = newSettings.checkTTL ?? (await this.getDBSettings()).checkTTL;
+		if (newSettings.rollupTTL >= checkTTL) return;
+		throw new AppError(appSettingsErrors.rollupTTLBelowCheckTTL, { service: SERVICE_NAME });
+	};
+
 	updateDbSettings = async (newSettings: SettingsUpdate) => {
+		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
 		const updated = await this.getRepository().update(newSettings);
 		this.dbSettingsCache = null;
 		return updated;

@@ -16,6 +16,7 @@ export const tagRoutes: RouteTable<ITagsController> = {
 	prefix: "/tags",
 	tag: "tags",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "post",

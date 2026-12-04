@@ -1,0 +1,125 @@
+import { describe, expect, it } from "@jest/globals";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { RouteTable } from "../../../src/api/routes/defineRoutes.ts";
+import { requiredScope } from "../../../src/api/routes/requiredScope.ts";
+
+type Table = RouteTable<Record<string, unknown>>;
+
+const routesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../src/api/routes");
+
+const loadTables = async (): Promise<Table[]> => {
+	const files = readdirSync(routesDir)
+		.filter((file) => file !== "defineRoutes.ts" && file.endsWith("Routes.ts"))
+		.sort();
+	return Promise.all(
+		files.map(async (file) => {
+			const module = (await import(`../../../src/api/routes/${file}`)) as Record<string, Table>;
+			const table = Object.values(module)[0];
+			if (!table) throw new Error(`${file} exports no route table`);
+			return table;
+		})
+	);
+};
+
+const setup = (): Table => ({ prefix: "/things", tag: "things", auth: "jwt", routes: [] });
+
+describe("requiredScope", () => {
+	it("requires read for a GET any member can call", () => {
+		const table = setup();
+
+		expect(requiredScope(table, { method: "get", path: "/", handler: "list", summary: "List" })).toBe("things:read");
+	});
+
+	it.each(["post", "put", "patch", "delete"] as const)("requires write for a %s", (method) => {
+		const table = setup();
+
+		expect(requiredScope(table, { method, path: "/", handler: "change", summary: "Change" })).toBe("things:write");
+	});
+
+	it("requires write for a GET gated to a role", () => {
+		const table = setup();
+
+		expect(requiredScope(table, { method: "get", path: "/export", handler: "export", summary: "Export", roles: ["admin", "superadmin"] })).toBe(
+			"things:write"
+		);
+	});
+
+	it("uses the route's own scope when it declares one", () => {
+		const table = setup();
+
+		expect(requiredScope(table, { method: "post", path: "/search", handler: "search", summary: "Search", scope: "things:read" })).toBe("things:read");
+		expect(requiredScope(table, { method: "get", path: "/rotate", handler: "rotate", summary: "Rotate", scope: "things:write" })).toBe(
+			"things:write"
+		);
+	});
+
+	it("requires no scope when the route declares none", () => {
+		const table = setup();
+
+		expect(requiredScope(table, { method: "get", path: "/current", handler: "current", summary: "Current", scope: null })).toBeNull();
+	});
+
+	it("names the resource after the table's tag", () => {
+		const table: Table = { ...setup(), tag: "maintenance-window" };
+
+		expect(requiredScope(table, { method: "get", path: "/", handler: "list", summary: "List" })).toBe("maintenance-window:read");
+	});
+});
+
+describe("route tables", () => {
+	it("open exactly these resources to API keys", async () => {
+		const tables = await loadTables();
+
+		const reachable = tables.filter((table) => table.apiKey).map((table) => table.tag);
+
+		expect(reachable.sort()).toEqual(["checks", "geo-checks", "incidents", "maintenance-window", "monitors", "status-page", "tags"]);
+	});
+
+	it("open exactly one route to API keys outside those tables", async () => {
+		const tables = await loadTables();
+
+		const overrides = tables.flatMap((table) =>
+			table.routes.filter((route) => route.apiKey !== undefined).map((route) => `${route.method} ${table.prefix}${route.path}`)
+		);
+
+		expect(overrides).toEqual(["get /api-keys/current"]);
+	});
+
+	it("only open tables that sit behind the session middleware", async () => {
+		const tables = await loadTables();
+
+		const reachable = tables.filter((table) => table.apiKey);
+
+		expect(reachable.filter((table) => table.auth !== "jwt")).toEqual([]);
+	});
+
+	it("require write for exactly these reads in the reachable tables", async () => {
+		const tables = await loadTables();
+
+		const gatedReads = tables
+			.filter((table) => table.apiKey)
+			.flatMap((table) =>
+				table.routes
+					.filter((route) => route.method === "get" && requiredScope(table, route)?.endsWith(":write"))
+					.map((route) => `${table.prefix}${route.path}`)
+			);
+
+		expect(gatedReads.sort()).toEqual(["/monitors/docker/details/:monitorId/containers/:containerName/logs", "/monitors/export/json", "/tags/:id"]);
+	});
+
+	it("gate every write in the reachable tables to a role", async () => {
+		const tables = await loadTables();
+
+		const openWrites = tables
+			.filter((table) => table.apiKey)
+			.flatMap((table) =>
+				table.routes
+					.filter((route) => (route.auth ?? table.auth) === "jwt" && route.method !== "get" && !route.roles)
+					.map((route) => `${route.method} ${table.prefix}${route.path}`)
+			);
+
+		expect(openWrites).toEqual([]);
+	});
+});

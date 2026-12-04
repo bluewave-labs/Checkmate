@@ -23,6 +23,7 @@ import { egressRoutes } from "@/api/routes/egressRoutes.js";
 import { heartbeatRoutes } from "@/api/routes/heartbeatRoutes.js";
 import { teamRoutes } from "@/api/routes/teamRoutes.js";
 import { connectRoutes } from "@/api/routes/connectRoutes.js";
+import { apiKeyRoutes } from "@/api/routes/apiKeyRoutes.js";
 let cached: JsonObject | null = null;
 
 registerRoutes(registry, tagRoutes);
@@ -44,6 +45,7 @@ registerRoutes(registry, egressRoutes);
 registerRoutes(registry, heartbeatRoutes);
 registerRoutes(registry, teamRoutes);
 registerRoutes(registry, connectRoutes);
+registerRoutes(registry, apiKeyRoutes);
 export function getOpenApiSpec(): JsonObject {
 	if (cached) return cached;
 
@@ -65,7 +67,7 @@ export function getOpenApiSpec(): JsonObject {
 			{
 				name: "notifications",
 				description:
-					"Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Teams, Telegram, Pushover, Twilio) and test alerts.",
+					"Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts.",
 			},
 			{ name: "maintenance-window", description: "Scheduled maintenance windows during which monitors do not generate incidents or alerts." },
 			{ name: "status-page", description: "Public status pages, their configuration, and the monitors they expose." },

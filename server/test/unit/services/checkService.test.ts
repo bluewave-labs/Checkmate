@@ -2,6 +2,8 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { CheckService } from "../../../src/domain/checks/check.service.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
+import type { ICheckRollupsRepository } from "../../../src/domain/check-rollups/check-rollup.repository.interface.ts";
+import type { IGeoChecksRepository } from "../../../src/domain/geo-checks/geo-check.repository.interface.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { MonitorStatusResponse, HardwareStatusPayload, PageSpeedStatusPayload } from "../../../src/types/network.ts";
 
@@ -21,14 +23,30 @@ const createChecksRepo = () =>
 		deleteByMonitorId: jest.fn().mockResolvedValue(5),
 		deleteByTeamId: jest.fn().mockResolvedValue(10),
 		deleteOlderThan: jest.fn().mockResolvedValue(3),
+		setExpireAfterSeconds: jest.fn().mockResolvedValue(true),
 	}) as unknown as jest.Mocked<IChecksRepository>;
+
+const createCheckRollupsRepo = () =>
+	({
+		deleteByMonitorId: jest.fn().mockResolvedValue(2),
+		deleteByTeamId: jest.fn().mockResolvedValue(4),
+		deleteOlderThan: jest.fn().mockResolvedValue(0),
+	}) as unknown as jest.Mocked<ICheckRollupsRepository>;
+
+const createGeoChecksRepo = () =>
+	({
+		deleteOlderThan: jest.fn().mockResolvedValue(0),
+		setExpireAfterSeconds: jest.fn().mockResolvedValue(true),
+	}) as unknown as jest.Mocked<IGeoChecksRepository>;
 
 const createService = () => {
 	const logger = createMockLogger();
 	const monitorsRepository = createMonitorsRepo();
 	const checksRepository = createChecksRepo();
-	const service = new CheckService(monitorsRepository, logger as any, checksRepository);
-	return { service, logger, monitorsRepository, checksRepository };
+	const checkRollupsRepository = createCheckRollupsRepo();
+	const geoChecksRepository = createGeoChecksRepo();
+	const service = new CheckService(monitorsRepository, logger as any, checksRepository, checkRollupsRepository, geoChecksRepository);
+	return { service, logger, monitorsRepository, checksRepository, checkRollupsRepository, geoChecksRepository };
 };
 
 const makeStatusResponse = (overrides?: Partial<MonitorStatusResponse>): MonitorStatusResponse =>
@@ -215,6 +233,132 @@ describe("CheckService", () => {
 				expect(check!.host).toEqual({ os: "linux" });
 				expect(check!.net).toHaveLength(1);
 				expect(check!.capture).toEqual({ screenshot: "base64data" });
+			});
+
+			it("copies raid arrays from the payload", () => {
+				const raid = [
+					{
+						device: "/dev/md0",
+						level: "raid1",
+						state: "clean",
+						raid_disks: 2,
+						degraded_disks: 0,
+						sync_action: "idle",
+						sync_progress: null,
+						members: [
+							{ device: "/dev/sda1", state: "in_sync" },
+							{ device: "/dev/sdb1", state: "in_sync" },
+						],
+					},
+				];
+				const payload = { data: { raid } } as HardwareStatusPayload;
+				const { service } = createService();
+
+				const check = service.toCheck(makeStatusResponse({ type: "hardware", payload } as any));
+
+				expect(check!.raid).toEqual(raid);
+			});
+
+			it("leaves raid unset when the payload has none", () => {
+				const payload = { data: { cpu: { usage_percent: 0.5 } } } as HardwareStatusPayload;
+				const { service } = createService();
+
+				const check = service.toCheck(makeStatusResponse({ type: "hardware", payload } as any));
+
+				expect(check!.raid).toBeUndefined();
+			});
+
+			describe("values the agent could not read", () => {
+				const toHardwareCheck = (payload: unknown) => {
+					const { service } = createService();
+					return service.toCheck(makeStatusResponse({ type: "hardware", payload } as any))!;
+				};
+
+				it("stores null for a cpu value named in errors, and for free_percent with usage_percent", () => {
+					const check = toHardwareCheck({
+						data: {
+							cpu: { physical_core: 4, logical_core: 8, frequency: 4800, current_frequency: 0, temperature: [40], free_percent: 1, usage_percent: 0 },
+						},
+						errors: [
+							{ metric: ["cpu.usage_percent"], err: "sampling failed" },
+							{ metric: ["cpu.current_frequency"], err: "not supported" },
+						],
+					});
+
+					expect(check.cpu).toEqual({
+						physical_core: 4,
+						logical_core: 8,
+						frequency: 4800,
+						current_frequency: null,
+						temperature: [40],
+						free_percent: null,
+						usage_percent: null,
+					});
+				});
+
+				it("stores null for every memory value when one error names them all", () => {
+					const check = toHardwareCheck({
+						data: { memory: { total_bytes: 0, available_bytes: 0, used_bytes: 0, usage_percent: 0 } },
+						errors: [{ metric: ["memory.total_bytes", "memory.available_bytes", "memory.used_bytes", "memory.usage_percent"], err: "no meminfo" }],
+					});
+
+					expect(check.memory).toEqual({ total_bytes: null, available_bytes: null, used_bytes: null, usage_percent: null });
+				});
+
+				it("stores null for host values the agent reported as unknown", () => {
+					const check = toHardwareCheck({
+						data: { host: { os: "linux", platform: "ubuntu", kernel_version: "7.0.0", pretty_name: "unknown" } },
+						errors: [{ metric: ["host.pretty_name"], err: "no os-release" }],
+					});
+
+					expect(check.host).toEqual({ os: "linux", platform: "ubuntu", kernel_version: "7.0.0", pretty_name: null });
+				});
+
+				it("keeps a real zero when no error names the field", () => {
+					const check = toHardwareCheck({
+						data: { cpu: { usage_percent: 0, free_percent: 1 }, memory: { usage_percent: 0 } },
+						errors: null,
+					});
+
+					expect(check.cpu).toEqual({ usage_percent: 0, free_percent: 1 });
+					expect(check.memory).toEqual({ usage_percent: 0 });
+				});
+
+				it("keeps the errors list as received", () => {
+					const errors = [{ metric: ["cpu.usage_percent"], err: "sampling failed" }];
+					const check = toHardwareCheck({ data: { cpu: { usage_percent: 0 } }, errors });
+
+					expect(check.errors).toEqual(errors);
+				});
+
+				it("reads field paths from the nested errors format", () => {
+					const check = toHardwareCheck({
+						data: { cpu: { usage_percent: 0 } },
+						errors: { errors: [{ metric: ["cpu.usage_percent"], err: "sampling failed" }] },
+					});
+
+					expect(check.cpu).toEqual({ usage_percent: null });
+				});
+
+				it("ignores an error that names no field", () => {
+					const check = toHardwareCheck({
+						data: { cpu: { usage_percent: 0.5 } },
+						errors: [{ err: "something else" }],
+					});
+
+					expect(check.cpu).toEqual({ usage_percent: 0.5 });
+				});
+
+				it("leaves a list unset when the agent sends null for it", () => {
+					const check = toHardwareCheck({
+						data: { cpu: { usage_percent: 0.5 }, disk: null, net: null, raid: null },
+						errors: [{ metric: ["net"], err: "no counters" }],
+					});
+
+					expect(check.disk).toBeUndefined();
+					expect(check.net).toBeUndefined();
+					expect(check.raid).toBeUndefined();
+				});
 			});
 
 			it("extracts errors from array format", () => {
@@ -415,6 +559,15 @@ describe("CheckService", () => {
 			expect(checksRepository.deleteByMonitorId).toHaveBeenCalledWith("mon-1");
 			expect(result).toBe(5);
 		});
+
+		it("deletes the monitor's rollups and still returns the check count", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			const result = await service.deleteChecks({ monitorId: "mon-1", teamId: "team-1" });
+
+			expect(checkRollupsRepository.deleteByMonitorId).toHaveBeenCalledWith("mon-1");
+			expect(result).toBe(5);
+		});
 	});
 
 	describe("deleteChecksByTeamId", () => {
@@ -426,17 +579,240 @@ describe("CheckService", () => {
 			expect(checksRepository.deleteByTeamId).toHaveBeenCalledWith("team-1");
 			expect(result).toBe(10);
 		});
+
+		it("deletes the team's rollups and still returns the check count", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			const result = await service.deleteChecksByTeamId({ teamId: "team-1" });
+
+			expect(checkRollupsRepository.deleteByTeamId).toHaveBeenCalledWith("team-1");
+			expect(result).toBe(10);
+		});
 	});
 
-	describe("deleteOlderThan", () => {
-		it("delegates to repository", async () => {
-			const date = new Date();
+	describe("applyRetention", () => {
+		it("sets the collection TTL in seconds from checkTTL days", async () => {
 			const { service, checksRepository } = createService();
 
-			const result = await service.deleteOlderThan(date);
+			await service.applyRetention(30, 30);
 
-			expect(checksRepository.deleteOlderThan).toHaveBeenCalledWith(date);
-			expect(result).toBe(3);
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("turns the TTL off for the unlimited sentinel (366)", async () => {
+			const { service, checksRepository } = createService();
+
+			await service.applyRetention(366, 366);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(null);
+		});
+
+		it.each([
+			{ label: "NaN", value: Number.NaN },
+			{ label: "undefined", value: undefined },
+			{ label: "zero", value: 0 },
+			{ label: "a negative number", value: -1 },
+			{ label: "a fraction", value: 1.5 },
+		])("does not touch the collection when checkTTL is $label", async ({ value }) => {
+			const { service, checksRepository, checkRollupsRepository, logger } = createService();
+
+			await service.applyRetention(value as number, 365);
+
+			expect(checksRepository.setExpireAfterSeconds).not.toHaveBeenCalled();
+			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledTimes(1);
+		});
+
+		it("sets the same TTL on the geo checks collection", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(30, 365);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(geoChecksRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("turns the geo checks TTL off when check retention is unlimited", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(366, 366);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(null);
+		});
+
+		it("deletes expired geo checks directly when the TTL is not permitted", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, geoChecksRepository, logger } = createService();
+			geoChecksRepository.setExpireAfterSeconds.mockResolvedValue(false);
+
+			await service.applyRetention(30, 30);
+
+			expect(geoChecksRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
+			expect(logger.error).not.toHaveBeenCalled();
+			jest.useRealTimers();
+		});
+
+		it("still applies geo check and rollup retention when check retention fails", async () => {
+			const { service, checksRepository, geoChecksRepository, checkRollupsRepository, logger } = createService();
+			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await service.applyRetention(30, 30);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("Check retention not applied"));
+		});
+
+		it("logs and still applies rollup retention when geo check retention fails", async () => {
+			const { service, checksRepository, geoChecksRepository, checkRollupsRepository, logger } = createService();
+			geoChecksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("Geo check retention not applied"));
+		});
+
+		it("does not touch geo checks when checkTTL is invalid", async () => {
+			const { service, geoChecksRepository } = createService();
+
+			await service.applyRetention(0, 365);
+
+			expect(geoChecksRepository.setExpireAfterSeconds).not.toHaveBeenCalled();
+			expect(geoChecksRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("deletes expired checks directly when the TTL is not permitted", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checksRepository, logger } = createService();
+			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
+
+			await service.applyRetention(30, 30);
+
+			expect(checksRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
+			expect(logger.error).not.toHaveBeenCalled();
+			jest.useRealTimers();
+		});
+
+		it("does not delete anything when retention is unlimited and the TTL is not permitted", async () => {
+			const { service, checksRepository } = createService();
+			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
+
+			await service.applyRetention(366, 366);
+
+			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("logs and does not delete when setting the TTL fails for another reason", async () => {
+			const { service, checksRepository, logger } = createService();
+			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
+			expect(checksRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledTimes(1);
+		});
+
+		it("deletes rollup rows older than the retention period", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-05-02T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("deletes rollup rows at the summary retention when it is longer than check retention", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checksRepository, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 365);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2025-06-01T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("keeps rollup rows for the check retention when the summary retention is shorter", async () => {
+			jest.useFakeTimers({ now: new Date("2026-06-01T00:00:00.000Z") });
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(90, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledWith(new Date("2026-03-03T00:00:00.000Z"));
+			jest.useRealTimers();
+		});
+
+		it("keeps every rollup row when the summary retention is unlimited and checks still expire", async () => {
+			const { service, checksRepository, checkRollupsRepository } = createService();
+
+			await service.applyRetention(30, 366);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("keeps every rollup row when check retention is unlimited, whatever the summary retention", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(366, 365);
+
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			{ label: "zero", value: 0 },
+			{ label: "a fraction", value: 30.5 },
+			{ label: "not a number", value: Number.NaN },
+			{ label: "missing", value: undefined },
+		])("applies check retention and leaves rollup rows alone when rollupTTL is $label", async ({ value }) => {
+			const { service, checksRepository, checkRollupsRepository, logger } = createService();
+
+			await service.applyRetention(30, value as number);
+
+			expect(checksRepository.setExpireAfterSeconds).toHaveBeenCalledWith(30 * 24 * 60 * 60);
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+			expect(logger.error).toHaveBeenCalledWith({ rollupTTL: value }, expect.stringContaining("rollupTTL"));
+		});
+
+		it("keeps every rollup row when retention is unlimited", async () => {
+			const { service, checkRollupsRepository } = createService();
+
+			await service.applyRetention(366, 366);
+
+			expect(checkRollupsRepository.deleteOlderThan).not.toHaveBeenCalled();
+		});
+
+		it("still deletes old rollup rows when the checks TTL could not be set", async () => {
+			const { service, checksRepository, checkRollupsRepository } = createService();
+			checksRepository.setExpireAfterSeconds.mockRejectedValue(new Error("connection closed"));
+
+			await service.applyRetention(30, 30);
+
+			expect(checkRollupsRepository.deleteOlderThan).toHaveBeenCalledTimes(1);
+		});
+
+		it("logs and does not throw when deleting old rollup rows fails", async () => {
+			const { service, checkRollupsRepository, logger } = createService();
+			checkRollupsRepository.deleteOlderThan.mockRejectedValue(new Error("connection closed"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
+			expect(logger.error).toHaveBeenCalledTimes(1);
+		});
+
+		it("logs and does not throw when the fallback delete fails", async () => {
+			const { service, checksRepository, logger } = createService();
+			checksRepository.setExpireAfterSeconds.mockResolvedValue(false);
+			checksRepository.deleteOlderThan.mockRejectedValue(new Error("not the metaField"));
+
+			await expect(service.applyRetention(30, 30)).resolves.toBeUndefined();
+
+			expect(logger.error).toHaveBeenCalledTimes(1);
 		});
 	});
 });

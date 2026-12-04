@@ -1,6 +1,7 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { MonitorService } from "../../../src/domain/monitors/monitor.service.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
+import type { ICheckRollupsRepository } from "../../../src/domain/check-rollups/check-rollup.repository.interface.ts";
 import type { IGeoChecksRepository } from "../../../src/domain/geo-checks/geo-check.repository.interface.ts";
 import type { IDockerLogsRepository } from "../../../src/domain/docker/docker-log.repository.interface.ts";
 import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
@@ -23,6 +24,7 @@ const createMonitorsRepositoryMock = () =>
 		findMonitorCountByTeamIdAndType: jest.fn(),
 		findMonitorsSummaryByTeamId: jest.fn(),
 		findDashboardByTeamId: jest.fn(),
+		findStatusSummariesByTeamId: jest.fn(),
 		updateById: jest.fn(),
 		updateNotifications: jest.fn(),
 		togglePauseById: jest.fn(),
@@ -30,14 +32,28 @@ const createMonitorsRepositoryMock = () =>
 		deleteById: jest.fn(),
 		deleteByTeamId: jest.fn(),
 		findExistingHeartbeatSlugs: jest.fn(async () => []),
+		findSecretsByTeamId: jest.fn(async () => []),
+		findDockerTlsKeysByTeamId: jest.fn(async () => []),
 	}) as unknown as IMonitorsRepository;
 
 const createChecksRepositoryMock = () =>
 	({
 		findByDateRangeAndMonitorId: jest.fn(),
 		findDockerContainerChecks: jest.fn(),
+		findHardwareMetrics: jest.fn(),
 		deleteByMonitorId: jest.fn(),
 	}) as unknown as IChecksRepository;
+
+const createCheckRollupsRepositoryMock = () =>
+	({
+		deleteByMonitorId: jest.fn().mockResolvedValue(0),
+		findUptimeDateRange: jest.fn(),
+		findHardwareMetrics: jest.fn(),
+		findPageSpeedDateRange: jest.fn(),
+		findDockerDateRange: jest.fn(),
+		findDockerContainerChecks: jest.fn(),
+		findGeoDateRange: jest.fn(),
+	}) as unknown as ICheckRollupsRepository;
 
 const createMonitorStatsRepositoryMock = () =>
 	({
@@ -110,6 +126,7 @@ const createService = (
 	overrides: {
 		monitorsRepository?: IMonitorsRepository;
 		checksRepository?: IChecksRepository;
+		checkRollupsRepository?: ICheckRollupsRepository;
 		monitorStatsRepository?: IMonitorStatsRepository;
 		statusPagesRepository?: IStatusPagesRepository;
 		geoChecksRepository?: IGeoChecksRepository;
@@ -129,6 +146,7 @@ const createService = (
 		games: (overrides.games ?? { cs2: { name: "Counter-Strike 2" } }) as any,
 		monitorsRepository: overrides.monitorsRepository ?? createMonitorsRepositoryMock(),
 		checksRepository: overrides.checksRepository ?? createChecksRepositoryMock(),
+		checkRollupsRepository: overrides.checkRollupsRepository ?? createCheckRollupsRepositoryMock(),
 		geoChecksRepository: overrides.geoChecksRepository ?? createGeoChecksRepositoryMock(),
 		dockerLogsRepository: overrides.dockerLogsRepository ?? createDockerLogsRepositoryMock(),
 		monitorStatsRepository: overrides.monitorStatsRepository ?? createMonitorStatsRepositoryMock(),
@@ -152,6 +170,40 @@ describe("MonitorService", () => {
 			expect(monitorsRepository.create).toHaveBeenCalledWith(monitor, TEAM_ID, USER_ID);
 			expect(jobQueue.addJob).toHaveBeenCalledWith(MONITOR_ID, monitor);
 			expect(result).toBe(monitor);
+		});
+
+		it("flags a monitor created with a secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ type: "hardware", secret: "capture-secret" }) as any);
+
+			const [body] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+			expect(body.secret).toBe("capture-secret");
+			expect(body.secretSet).toBe(true);
+		});
+
+		it("does not flag a monitor created with a blank secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ secret: "  " }) as any);
+
+			const [body] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+			expect(body.secretSet).toBe(false);
+		});
+
+		it("leaves the flag alone for a monitor created without a secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor() as any);
+
+			const [body] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+			expect(body).not.toHaveProperty("secretSet");
 		});
 
 		it("strips a stray proxyId when proxyMode is not custom", async () => {
@@ -206,6 +258,18 @@ describe("MonitorService", () => {
 
 			expect(result).toHaveLength(2);
 			expect(jobQueue.addJob).toHaveBeenCalledTimes(2);
+		});
+
+		it("flags each monitor that carries a secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.createMonitors as jest.Mock).mockResolvedValue([makeMonitor()]);
+			const { service } = createService({ monitorsRepository });
+
+			await service.createMonitors([makeMonitor({ id: "m1", secret: "capture-secret" }), makeMonitor({ id: "m2" })] as any);
+
+			const [created] = (monitorsRepository.createMonitors as jest.Mock).mock.calls[0] as [Record<string, unknown>[]];
+			expect(created[0].secretSet).toBe(true);
+			expect(created[1]).not.toHaveProperty("secretSet");
 		});
 
 		it("throws when repository returns empty array", async () => {
@@ -270,11 +334,11 @@ describe("MonitorService", () => {
 		it("supports all uptime monitor types: ping, port, game, grpc, websocket, dns, heartbeat", async () => {
 			for (const monitorType of ["ping", "port", "game", "grpc", "websocket", "dns", "heartbeat"] as const) {
 				const monitorsRepository = createMonitorsRepositoryMock();
-				const checksRepository = createChecksRepositoryMock();
+				const checkRollupsRepository = createCheckRollupsRepositoryMock();
 				const monitorStatsRepository = createMonitorStatsRepositoryMock();
 				const monitor = makeMonitor({ type: monitorType });
 				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-				(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({
+				(checkRollupsRepository.findUptimeDateRange as jest.Mock).mockResolvedValue({
 					monitorType,
 					groupedChecks: [],
 					groupedUpChecks: [],
@@ -284,8 +348,8 @@ describe("MonitorService", () => {
 				});
 				(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
 
-				const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
-				const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "day" });
+				const { service } = createService({ monitorsRepository, checkRollupsRepository, monitorStatsRepository });
+				const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "week" });
 				expect(result.monitorData.monitor.type).toBe(monitorType);
 			}
 		});
@@ -343,6 +407,7 @@ describe("MonitorService", () => {
 			await expect(service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" })).rejects.toThrow(
 				"monitors are not supported for uptime details"
 			);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
 		});
 
 		it("throws 400 for unsupported monitor type (pagespeed)", async () => {
@@ -388,87 +453,46 @@ describe("MonitorService", () => {
 			);
 		});
 
-		it("uses different date ranges correctly", async () => {
-			for (const dateRange of ["recent", "day", "week", "month", "all"] as const) {
-				const monitorsRepository = createMonitorsRepositoryMock();
-				const checksRepository = createChecksRepositoryMock();
-				const monitorStatsRepository = createMonitorStatsRepositoryMock();
-				const monitor = makeMonitor();
-				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-				(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({
-					monitorType: "http",
-					groupedChecks: [],
-					groupedUpChecks: [],
-					groupedDownChecks: [],
-					uptimePercentage: 1,
-					avgResponseTime: 50,
-				});
-				(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
+		const uptimeChecksResult = {
+			monitorType: "http",
+			groupedChecks: [],
+			groupedUpChecks: [],
+			groupedDownChecks: [],
+			uptimePercentage: 1,
+			avgResponseTime: 50,
+		};
 
-				const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
-				await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
-				expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalled();
-			}
-		});
-	});
-
-	describe("getHardwareDetailsById", () => {
-		it("returns hardware details for a hardware monitor", async () => {
+		const setupRouting = () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
 			const monitorStatsRepository = createMonitorStatsRepositoryMock();
-			const monitor = makeMonitor({ type: "hardware" });
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({
-				monitorType: "hardware",
-				aggregateData: { totalChecks: 10 },
-				upChecks: { totalChecks: 9 },
-				checks: [],
-			});
-			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue({ monitorId: MONITOR_ID });
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor());
+			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue(uptimeChecksResult);
+			(checkRollupsRepository.findUptimeDateRange as jest.Mock).mockResolvedValue(uptimeChecksResult);
+			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository, monitorStatsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
 
-			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
-			const result = await service.getHardwareDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" });
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupRouting();
 
-			expect(result.monitor).toMatchObject({ id: MONITOR_ID });
-			expect(result.stats).toHaveProperty("aggregateData");
-			expect(result.stats).toHaveProperty("upChecks");
-			expect(result.stats).toHaveProperty("checks");
-			expect(result.monitorStats).toMatchObject({ monitorId: MONITOR_ID });
+			await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalledWith(MONITOR_ID, dateRange, { type: "http" });
+			expect(checkRollupsRepository.findUptimeDateRange).not.toHaveBeenCalled();
 		});
 
-		it("throws 404 when monitor not found", async () => {
-			const monitorsRepository = createMonitorsRepositoryMock();
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(null);
-			const { service } = createService({ monitorsRepository });
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupRouting();
 
-			await expect(service.getHardwareDetailsById({ teamId: TEAM_ID, monitorId: "missing", dateRange: "recent" })).rejects.toThrow(
-				"Monitor with ID missing not found."
-			);
-		});
+			const result = await service.getUptimeDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
 
-		it("throws 400 when monitor type is not hardware", async () => {
-			const monitorsRepository = createMonitorsRepositoryMock();
-			const monitor = makeMonitor({ type: "http" });
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-			const { service } = createService({ monitorsRepository });
-
-			await expect(service.getHardwareDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" })).rejects.toThrow(
-				"monitors are not supported for hardware details"
-			);
-		});
-
-		it("throws 500 when checksData monitorType is not hardware", async () => {
-			const monitorsRepository = createMonitorsRepositoryMock();
-			const checksRepository = createChecksRepositoryMock();
-			const monitor = makeMonitor({ type: "hardware" });
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({ monitorType: "http" });
-			const { service } = createService({ monitorsRepository, checksRepository });
-
-			await expect(service.getHardwareDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" })).rejects.toThrow(
-				"Unable to load hardware stats for this monitor"
-			);
+			expect(checkRollupsRepository.findUptimeDateRange).toHaveBeenCalledWith(MONITOR_ID, "http", dateRange);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
+			expect(result.monitorData.groupedUptimePercentage).toBe(1);
+			expect(result.monitorData.groupedAvgResponseTime).toBe(50);
 		});
 	});
 
@@ -536,6 +560,44 @@ describe("MonitorService", () => {
 			await expect(service.getDockerDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" })).rejects.toThrow(
 				"Unable to load docker stats for this monitor"
 			);
+		});
+		const setupDockerRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const dockerChecks = {
+				monitorType: "docker",
+				aggregateData: { totalChecks: 3 },
+				upChecks: { totalChecks: 2 },
+				aggregate: [],
+				latest: null,
+			};
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue(dockerChecks);
+			(checkRollupsRepository.findDockerDateRange as jest.Mock).mockResolvedValue(dockerChecks);
+			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository, monitorStatsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupDockerRouting();
+
+			await service.getDockerDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalledWith(MONITOR_ID, dateRange, { type: "docker" });
+			expect(checkRollupsRepository.findDockerDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupDockerRouting();
+
+			const result = await service.getDockerDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findDockerDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
+			expect(result.stats.aggregateData.totalChecks).toBe(3);
 		});
 	});
 
@@ -644,6 +706,37 @@ describe("MonitorService", () => {
 				service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "checkmate-mongo", dateRange: "recent" })
 			).rejects.toThrow("monitors are not supported for docker container details");
 		});
+
+		const setupContainerRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const containerChecks = { aggregate: [makeBucket({ _id: "01", minRestartCount: 1, maxRestartCount: 4 })], latest: null };
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			(checksRepository.findDockerContainerChecks as jest.Mock).mockResolvedValue(containerChecks);
+			(checkRollupsRepository.findDockerContainerChecks as jest.Mock).mockResolvedValue(containerChecks);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupContainerRouting();
+
+			await service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "web", dateRange });
+
+			expect(checksRepository.findDockerContainerChecks).toHaveBeenCalledWith(MONITOR_ID, "web", dateRange);
+			expect(checkRollupsRepository.findDockerContainerChecks).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range and still counts restarts", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupContainerRouting();
+
+			const result = await service.getDockerContainerByName({ teamId: TEAM_ID, monitorId: MONITOR_ID, containerName: "web", dateRange });
+
+			expect(checkRollupsRepository.findDockerContainerChecks).toHaveBeenCalledWith(MONITOR_ID, "web", dateRange);
+			expect(checksRepository.findDockerContainerChecks).not.toHaveBeenCalled();
+			expect(result.stats.restartsInRange).toBe(3);
+		});
 	});
 
 	describe("getDockerContainerLogs", () => {
@@ -723,6 +816,113 @@ describe("MonitorService", () => {
 		});
 	});
 
+	describe("getHardwareMetricsById", () => {
+		const hardwareMetrics = {
+			checks: { total: 10, up: 9 },
+			latest: null,
+			buckets: [
+				{
+					bucketDate: "2026-01-01T00:00:00Z",
+					cpu: { usage: 0.5, currentFrequency: 4000, temperature: [40] },
+					memory: { usedBytes: 400, availableBytes: 600, usage: 0.4 },
+				},
+			],
+			disks: [],
+			interfaces: [],
+			raid: [],
+		};
+
+		it("returns the metrics with the monitor and its stats", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const monitor = makeMonitor({ type: "hardware" });
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+			(checksRepository.findHardwareMetrics as jest.Mock).mockResolvedValue(hardwareMetrics);
+			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue({ monitorId: MONITOR_ID });
+			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
+
+			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" });
+
+			expect(checksRepository.findHardwareMetrics).toHaveBeenCalledWith(MONITOR_ID, "recent", monitor.interval);
+			expect(result).toEqual({ ...hardwareMetrics, monitor, monitorStats: { monitorId: MONITOR_ID } });
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads the %s range from rollups", async (dateRange) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitor = makeMonitor({ type: "hardware" });
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+			(checkRollupsRepository.findHardwareMetrics as jest.Mock).mockResolvedValue(hardwareMetrics);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+
+			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findHardwareMetrics).toHaveBeenCalledWith(MONITOR_ID, dateRange, monitor.interval);
+			expect(checksRepository.findHardwareMetrics).not.toHaveBeenCalled();
+			expect(result.buckets).toEqual(hardwareMetrics.buckets);
+		});
+
+		it.each(["recent", "hour", "day"] as const)("reads the %s range from raw checks", async (dateRange) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "hardware" }));
+			(checksRepository.findHardwareMetrics as jest.Mock).mockResolvedValue(hardwareMetrics);
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository });
+
+			await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findHardwareMetrics).toHaveBeenCalled();
+			expect(checkRollupsRepository.findHardwareMetrics).not.toHaveBeenCalled();
+		});
+
+		it("returns null stats for a monitor with no evaluated checks yet", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "hardware" }));
+			(checksRepository.findHardwareMetrics as jest.Mock).mockResolvedValue({
+				checks: { total: 0, up: 0 },
+				latest: null,
+				buckets: [],
+				disks: [],
+				interfaces: [],
+				raid: [],
+			});
+			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
+			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
+
+			const result = await service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" });
+
+			expect(result.monitorStats).toBeNull();
+			expect(result.buckets).toEqual([]);
+		});
+
+		it("throws 404 when monitor not found", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(null);
+			const { service } = createService({ monitorsRepository });
+
+			await expect(service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: "missing", dateRange: "recent" })).rejects.toThrow(
+				"Monitor with ID missing not found."
+			);
+		});
+
+		it("throws 400 when monitor type is not hardware", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "http" }));
+			const { service } = createService({ monitorsRepository, checksRepository });
+
+			await expect(service.getHardwareMetricsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "recent" })).rejects.toThrow(
+				"monitors are not supported for hardware metrics"
+			);
+			expect(checksRepository.findHardwareMetrics).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("getPageSpeedDetailsById", () => {
 		it("returns pagespeed details for a pagespeed monitor", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
@@ -778,21 +978,37 @@ describe("MonitorService", () => {
 			);
 		});
 
-		it("handles pagespeed with different date range", async () => {
+		const setupPageSpeedRouting = () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
 			const monitorStatsRepository = createMonitorStatsRepositoryMock();
-			const monitor = makeMonitor({ type: "pagespeed" });
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
-			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue({
-				monitorType: "pagespeed",
-				groupedChecks: [],
-			});
+			const pageSpeedChecks = { monitorType: "pagespeed", groupedChecks: [{ bucketDate: "2024-01-01", performance: 95 }] };
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "pagespeed" }));
+			(checksRepository.findByDateRangeAndMonitorId as jest.Mock).mockResolvedValue(pageSpeedChecks);
+			(checkRollupsRepository.findPageSpeedDateRange as jest.Mock).mockResolvedValue(pageSpeedChecks);
 			(monitorStatsRepository.findByMonitorId as jest.Mock).mockResolvedValue(null);
-			const { service } = createService({ monitorsRepository, checksRepository, monitorStatsRepository });
+			const { service } = createService({ monitorsRepository, checksRepository, checkRollupsRepository, monitorStatsRepository });
+			return { service, checksRepository, checkRollupsRepository };
+		};
 
-			await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "week" });
-			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalled();
+		it.each(["recent", "hour", "day"] as const)("reads raw checks for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupPageSpeedRouting();
+
+			await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checksRepository.findByDateRangeAndMonitorId).toHaveBeenCalledWith(MONITOR_ID, dateRange, { type: "pagespeed" });
+			expect(checkRollupsRepository.findPageSpeedDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, checksRepository, checkRollupsRepository } = setupPageSpeedRouting();
+
+			const result = await service.getPageSpeedDetailsById({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange });
+
+			expect(checkRollupsRepository.findPageSpeedDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange);
+			expect(checksRepository.findByDateRangeAndMonitorId).not.toHaveBeenCalled();
+			expect(result.monitorData.groupedChecks).toHaveLength(1);
 		});
 	});
 
@@ -869,6 +1085,49 @@ describe("MonitorService", () => {
 
 			expect(result.groupedGeoChecks).toEqual([]);
 		});
+
+		const setupGeoRouting = () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const geoData = [{ bucketDate: "2026-03-10T00:00:00Z", continent: "NA", avgResponseTime: 50, totalChecks: 5, uptimePercentage: 100 }];
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "http", geoCheckEnabled: true }));
+			(geoChecksRepository.findGroupedByMonitorIdAndDateRange as jest.Mock).mockResolvedValue(geoData);
+			(checkRollupsRepository.findGeoDateRange as jest.Mock).mockResolvedValue(geoData);
+			const { service } = createService({ monitorsRepository, geoChecksRepository, checkRollupsRepository });
+			return { service, geoChecksRepository, checkRollupsRepository, geoData };
+		};
+
+		it.each(["recent", "hour", "day"] as const)("reads raw geo checks for the %s range", async (dateRange) => {
+			const { service, geoChecksRepository, checkRollupsRepository } = setupGeoRouting();
+
+			await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange, continents: ["NA"] });
+
+			expect(geoChecksRepository.findGroupedByMonitorIdAndDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange, ["NA"]);
+			expect(checkRollupsRepository.findGeoDateRange).not.toHaveBeenCalled();
+		});
+
+		it.each(["week", "month", "year", "all"] as const)("reads rollups for the %s range", async (dateRange) => {
+			const { service, geoChecksRepository, checkRollupsRepository, geoData } = setupGeoRouting();
+
+			const result = await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange, continents: ["NA"] });
+
+			expect(checkRollupsRepository.findGeoDateRange).toHaveBeenCalledWith(MONITOR_ID, dateRange, ["NA"]);
+			expect(geoChecksRepository.findGroupedByMonitorIdAndDateRange).not.toHaveBeenCalled();
+			expect(result.groupedGeoChecks).toEqual(geoData);
+		});
+
+		it("does not read rollups when geo checks are disabled", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "http", geoCheckEnabled: false }));
+			const { service } = createService({ monitorsRepository, checkRollupsRepository });
+
+			const result = await service.getGeoChecksByMonitorId({ teamId: TEAM_ID, monitorId: MONITOR_ID, dateRange: "year" });
+
+			expect(result.groupedGeoChecks).toEqual([]);
+			expect(checkRollupsRepository.findGeoDateRange).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("getMonitorById", () => {
@@ -916,6 +1175,20 @@ describe("MonitorService", () => {
 
 			expect(monitorsRepository.findDashboardByTeamId).toHaveBeenCalledWith(TEAM_ID, { limit: 3, order: "desc" });
 			expect(result).toBe(dashboard);
+		});
+	});
+
+	describe("getStatusSummariesByTeamId", () => {
+		it("returns the repository's status list for the team", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const statuses = [{ id: "m1", name: "API", type: "http", status: "up", uptimePercentage: 0.99 }];
+			(monitorsRepository.findStatusSummariesByTeamId as jest.Mock).mockResolvedValue(statuses);
+
+			const { service } = createService({ monitorsRepository });
+			const result = await service.getStatusSummariesByTeamId({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findStatusSummariesByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(result).toBe(statuses);
 		});
 	});
 
@@ -1123,6 +1396,41 @@ describe("MonitorService", () => {
 			expect(result).toMatchObject({ name: "Updated" });
 			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "Updated" }, { unsetProxyId: false });
 			expect(jobQueue.updateJob).toHaveBeenCalledWith(updatedMonitor);
+		});
+
+		it("flags the monitor when the edit sends a secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { secret: "new-secret" } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.secret).toBe("new-secret");
+			expect(patch.secretSet).toBe(true);
+		});
+
+		it("clears the flag when the edit sends a blank secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { secret: "" } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.secretSet).toBe(false);
+		});
+
+		it("leaves the stored secret and its flag alone when the edit omits the secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "Renamed" } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch).not.toHaveProperty("secret");
+			expect(patch).not.toHaveProperty("secretSet");
 		});
 
 		it("keeps proxyId and does not unset it when proxyMode is custom", async () => {
@@ -1427,6 +1735,70 @@ describe("MonitorService", () => {
 	});
 
 	describe("deleteMonitor", () => {
+		it("deletes the monitor's check rollups", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const statusPagesRepository = createStatusPagesRepositoryMock();
+			const incidentsRepository = createIncidentsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(makeMonitor());
+			(monitorStatsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue({});
+			(checksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(0);
+			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			const { service } = createService({
+				monitorsRepository,
+				checksRepository,
+				checkRollupsRepository,
+				monitorStatsRepository,
+				statusPagesRepository,
+				incidentsRepository,
+				geoChecksRepository,
+			});
+
+			await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
+
+			expect(checkRollupsRepository.deleteByMonitorId).toHaveBeenCalledWith(MONITOR_ID);
+		});
+
+		it("logs warning when check rollups deletion fails", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const checkRollupsRepository = createCheckRollupsRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const statusPagesRepository = createStatusPagesRepositoryMock();
+			const incidentsRepository = createIncidentsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(makeMonitor());
+			(monitorStatsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue({});
+			(checksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(checkRollupsRepository.deleteByMonitorId as jest.Mock).mockRejectedValue(new Error("rollups error"));
+			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(0);
+			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			const logger = createMockLogger();
+			const { service } = createService({
+				monitorsRepository,
+				checksRepository,
+				checkRollupsRepository,
+				monitorStatsRepository,
+				statusPagesRepository,
+				incidentsRepository,
+				geoChecksRepository,
+				logger,
+			});
+
+			await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
+
+			expect(logger.warn).toHaveBeenCalledWith(
+				expect.objectContaining({ err: new Error("rollups error"), monitorId: "monitor-1" }),
+				"Error deleting check rollups for monitor"
+			);
+		});
+
 		it("deletes monitor and all associated data", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			const checksRepository = createChecksRepositoryMock();
@@ -1912,6 +2284,7 @@ describe("MonitorService", () => {
 				games: {} as any,
 				monitorsRepository,
 				checksRepository,
+				checkRollupsRepository: createCheckRollupsRepositoryMock(),
 				geoChecksRepository,
 				dockerLogsRepository: createDockerLogsRepositoryMock(),
 				monitorStatsRepository,
@@ -1948,6 +2321,71 @@ describe("MonitorService", () => {
 
 			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
 			expect(result).toEqual(monitors);
+		});
+
+		it("adds each stored secret to its monitor", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([
+				makeMonitor({ id: "m1", secretSet: true }),
+				makeMonitor({ id: "m2", secretSet: true }),
+				makeMonitor({ id: "m3" }),
+			]);
+			(monitorsRepository.findSecretsByTeamId as jest.Mock).mockResolvedValue([
+				{ id: "m2", secret: "second" },
+				{ id: "m1", secret: "first" },
+			]);
+			const { service } = createService({ monitorsRepository });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findSecretsByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(result.map((monitor) => [monitor.id, monitor.secret])).toEqual([
+				["m1", "first"],
+				["m2", "second"],
+				["m3", undefined],
+			]);
+		});
+
+		it("adds each stored Docker TLS key to its monitor, decrypted", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([
+				makeMonitor({ id: "m1", type: "docker", dockerTlsKeySet: true }),
+				makeMonitor({ id: "m2" }),
+			]);
+			(monitorsRepository.findDockerTlsKeysByTeamId as jest.Mock).mockResolvedValue([{ id: "m1", dockerTlsKey: "enc:key-pem" }]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findDockerTlsKeysByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(encryptionService.decrypt).toHaveBeenCalledWith("enc:key-pem");
+			expect(result.map((monitor) => [monitor.id, monitor.dockerTlsKey])).toEqual([
+				["m1", "key-pem"],
+				["m2", undefined],
+			]);
+		});
+
+		it("rejects with a 422 when a key is stored and encryption is not configured", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([makeMonitor({ id: "m1", type: "docker", dockerTlsKeySet: true })]);
+			(monitorsRepository.findDockerTlsKeysByTeamId as jest.Mock).mockResolvedValue([{ id: "m1", dockerTlsKey: "enc:key-pem" }]);
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await expect(service.exportMonitorsToJSON({ teamId: TEAM_ID })).rejects.toMatchObject({ definition: monitorErrors.encryptionKeyMissing });
+			expect(encryptionService.decrypt).not.toHaveBeenCalled();
+		});
+
+		it("exports without encryption configured when no key is stored", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([makeMonitor({ id: "m1" })]);
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(result).toHaveLength(1);
 		});
 
 		it("throws when monitors array is empty", async () => {
@@ -2168,6 +2606,59 @@ describe("MonitorService — Docker TLS credentials", () => {
 		});
 	});
 
+	describe("createMonitors", () => {
+		const makeTlsMonitor = () =>
+			makeMonitor({ type: "docker", url: "tcp://host:2376", dockerTlsCa: "ca-pem", dockerTlsCert: "cert-pem", dockerTlsKey: KEY_PEM });
+
+		it("encrypts the key of a TLS Docker monitor and flags it", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.createMonitors as jest.Mock).mockResolvedValue([makeMonitor()]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await service.createMonitors([makeTlsMonitor(), makeMonitor({ id: "m2" })] as any);
+
+			const [created] = (monitorsRepository.createMonitors as jest.Mock).mock.calls[0] as [Record<string, unknown>[]];
+			expect(encryptionService.encrypt).toHaveBeenCalledTimes(1);
+			expect(encryptionService.encrypt).toHaveBeenCalledWith(KEY_PEM);
+			expect(created[0]).toMatchObject({ dockerTlsCa: "ca-pem", dockerTlsCert: "cert-pem", dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true });
+			expect(created[1]).not.toHaveProperty("dockerTlsKeySet");
+		});
+
+		it("rejects with a 422 naming ENCRYPTION_KEY and creates nothing when encryption is not configured", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const encryptionService = createEncryptionServiceMock({ isConfigured: jest.fn(() => false) as any });
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await expectAppError(() => service.createMonitors([makeTlsMonitor()] as any), 422, /ENCRYPTION_KEY/);
+			expect(monitorsRepository.createMonitors).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("importMonitorsFromJSON", () => {
+		it("stores an imported TLS Docker monitor with its key encrypted", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.createMonitors as jest.Mock).mockResolvedValue([makeMonitor()]);
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			const imported = {
+				name: "Docker TLS",
+				type: "docker",
+				url: "tcp://host:2376",
+				dockerTlsCa: "ca-pem",
+				dockerTlsCert: "cert-pem",
+				dockerTlsKey: KEY_PEM,
+			};
+
+			await service.importMonitorsFromJSON({ teamId: TEAM_ID, userId: USER_ID, monitors: [imported] as any });
+
+			const [created] = (monitorsRepository.createMonitors as jest.Mock).mock.calls[0] as [Record<string, unknown>[]];
+			expect(encryptionService.encrypt).toHaveBeenCalledWith(KEY_PEM);
+			expect(created[0]).toMatchObject({ teamId: TEAM_ID, dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true });
+		});
+	});
+
 	describe("editMonitor for Capture hosts", () => {
 		const captureUrl = "http://capture:59232/api/v1/metrics/docker";
 
@@ -2186,7 +2677,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 
 		it("keeps the stored secret and disables logs when only the url changes to Capture", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", secret: "stored-secret", dockerLogsEnabled: true }));
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", secretSet: true, dockerLogsEnabled: true }));
 			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
 			const { service } = createService({ monitorsRepository });
 
@@ -2199,7 +2690,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 
 		it("rejects a blank secret against a stored Capture url when the body omits the url", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
-			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secret: "stored-secret" }));
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secretSet: true }));
 			const { service } = createService({ monitorsRepository });
 
 			await expectAppError(
@@ -2224,6 +2715,20 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(monitorsRepository.findById).not.toHaveBeenCalled();
 			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
 			expect(patch.secret).toBe("");
+			expect(patch.secretSet).toBe(false);
+		});
+
+		it("accepts a new secret for a stored Capture url with none stored", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secretSet: false }));
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", secret: "new-secret" } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.secret).toBe("new-secret");
+			expect(patch.secretSet).toBe(true);
 		});
 	});
 });

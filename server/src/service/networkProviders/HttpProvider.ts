@@ -208,14 +208,14 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 	}
 
 	async handle<T>(monitor: Monitor, ctx?: CheckContext): Promise<MonitorStatusResponse<T>> {
-		const { url, secret, ignoreTlsErrors } = monitor;
+		const { url, ignoreTlsErrors } = monitor;
 
 		if (!url) {
 			throw new Error("URL is required for HTTP monitor");
 		}
 
 		const options: Record<string, unknown> = {
-			headers: monitor.secret ? { Authorization: `Bearer ${secret}` } : undefined,
+			headers: ctx?.secret ? { Authorization: `Bearer ${ctx.secret}` } : undefined,
 		};
 
 		options.agent = ctx?.proxyUrl

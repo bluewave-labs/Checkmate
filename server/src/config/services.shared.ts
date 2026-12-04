@@ -26,6 +26,7 @@ import { IEncryptionService, EncryptionService } from "@/service/encryption/encr
 import type { NotificationProviderRegistry } from "@/domain/notifications/notification.service.js";
 import { WebhookProvider } from "@/domain/notifications/providers/webhook.js";
 import { RocketChatProvider } from "@/domain/notifications/providers/rocketChat.js";
+import { MattermostProvider } from "@/domain/notifications/providers/mattermost.js";
 import { SlackProvider } from "@/domain/notifications/providers/slack.js";
 import { EmailProvider } from "@/domain/notifications/providers/email.js";
 import { DiscordProvider } from "@/domain/notifications/providers/discord.js";
@@ -41,6 +42,7 @@ import { NtfyProvider } from "@/domain/notifications/providers/ntfy.js";
 // Repository interfaces
 import { ISettingsRepository } from "@/domain/app-settings/app-settings-repository.interface.js";
 import { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
+import { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
 import { IInvitesRepository } from "@/domain/invites/invite.repository.interface.js";
@@ -57,6 +59,8 @@ import { ITeamsRepository } from "@/domain/teams/team.repository.interface.js";
 import { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { IProxiesRepository } from "@/domain/proxies/proxy.repository.interface.js";
 import { IConnectRepository } from "@/domain/connect/connect.repository.interface.js";
+import { IDiagnosticsRepository } from "@/domain/diagnostics/diagnostic.repository.interface.js";
+import type { IApiKeysRepository } from "@/domain/api-keys/api-key.repository.interface.js";
 
 // Mongo repository implementations
 import MongoSettingsRepository from "@/domain/app-settings/app-settings.repository.mongo.js";
@@ -78,7 +82,10 @@ import MongoTeamsRepository from "@/domain/teams/team.repository.model.js";
 import MongoUsersRepository from "@/domain/users/user.repository.mongo.js";
 import MongoProxiesRepository from "@/domain/proxies/proxy.repository.mongo.js";
 import MongoConnectRepository from "@/domain/connect/connect.repository.mongo.js";
+import MongoDiagnosticsRepository from "@/domain/diagnostics/diagnostic.repository.mongo.js";
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
+import MongoCheckRollupsRepository from "@/domain/check-rollups/check-rollup.repository.mongo.js";
+import MongoApiKeysRepository from "@/domain/api-keys/api-key.repository.mongo.js";
 
 // Shared infrastructure + business services that both the API and the worker process construct.
 export interface SharedServices {
@@ -102,6 +109,7 @@ export interface SharedServices {
 	// Repositories
 	monitorsRepository: IMonitorsRepository;
 	checksRepository: IChecksRepository;
+	checkRollupsRepository: ICheckRollupsRepository;
 	geoChecksRepository: IGeoChecksRepository;
 	dockerLogsRepository: IDockerLogsRepository;
 	monitorStatsRepository: IMonitorStatsRepository;
@@ -117,6 +125,8 @@ export interface SharedServices {
 	maintenanceWindowsRepository: IMaintenanceWindowsRepository;
 	proxiesRepository: IProxiesRepository;
 	connectRepository: IConnectRepository;
+	diagnosticsRepository: IDiagnosticsRepository;
+	apiKeysRepository: IApiKeysRepository;
 }
 
 export const buildShared = async ({
@@ -144,6 +154,7 @@ export const buildShared = async ({
 	// Repositories
 	const monitorsRepository = new MongoMonitorsRepository();
 	const checksRepository = new MongoChecksRepository(logger);
+	const checkRollupsRepository = new MongoCheckRollupsRepository();
 	const incidentsRepository = new MongoIncidentsRepository();
 	const usersRepository = new MongoUsersRepository();
 	const geoChecksRepository = new MongoGeoChecksRepository();
@@ -161,6 +172,8 @@ export const buildShared = async ({
 	const maintenanceWindowsRepository = new MongoMaintenanceWindowsRepository();
 	const proxiesRepository = new MongoProxiesRepository();
 	const connectRepository = new MongoConnectRepository();
+	const diagnosticsRepository = new MongoDiagnosticsRepository(db);
+	const apiKeysRepository = new MongoApiKeysRepository();
 
 	// Inject settings repository into settings service (now that DB is connected)
 	(settingsService as SettingsService).setRepository(settingsRepository);
@@ -169,7 +182,7 @@ export const buildShared = async ({
 	const notificationMessageBuilder = new NotificationMessageBuilder();
 	const emailService = new EmailService(settingsService, fs, path, compile, mjml2html, nodemailer, logger);
 	const incidentService = new IncidentService(logger, incidentsRepository, monitorsRepository, usersRepository, notificationMessageBuilder);
-	const checkService = new CheckService(monitorsRepository, logger, checksRepository);
+	const checkService = new CheckService(monitorsRepository, logger, checksRepository, checkRollupsRepository, geoChecksRepository);
 
 	const globalPingService = new GlobalPingService(logger);
 	const geoChecksService = new GeoChecksService({
@@ -182,6 +195,7 @@ export const buildShared = async ({
 	const dockerLogsService = new DockerLogsService({ logger, dockerLogsRepository });
 	const webhookProvider = new WebhookProvider(logger);
 	const rocketChatProvider = new RocketChatProvider(logger);
+	const mattermostProvider = new MattermostProvider(logger);
 	const slackProvider = new SlackProvider(logger);
 	const emailProvider = new EmailProvider(emailService, logger);
 	const discordProvider = new DiscordProvider(logger);
@@ -197,6 +211,7 @@ export const buildShared = async ({
 	const notificationProviders: NotificationProviderRegistry = {
 		webhook: webhookProvider,
 		rocket_chat: rocketChatProvider,
+		mattermost: mattermostProvider,
 		email: emailProvider,
 		slack: slackProvider,
 		discord: discordProvider,
@@ -236,6 +251,7 @@ export const buildShared = async ({
 		monitorsRepository,
 		queueWorkersRepository,
 		checksRepository,
+		checkRollupsRepository,
 		geoChecksRepository,
 		dockerLogsRepository,
 		monitorStatsRepository,
@@ -251,6 +267,8 @@ export const buildShared = async ({
 		maintenanceWindowsRepository,
 		proxiesRepository,
 		connectRepository,
+		diagnosticsRepository,
+		apiKeysRepository,
 	};
 	return sharedServices;
 };

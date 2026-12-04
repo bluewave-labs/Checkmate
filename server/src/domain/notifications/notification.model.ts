@@ -32,6 +32,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 				"discord",
 				"webhook",
 				"rocket_chat",
+				"mattermost",
 				"pager_duty",
 				"matrix",
 				"teams",
@@ -57,6 +58,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 		topic: { type: String },
 		ntfyAuthType: { type: String, enum: NtfyAuthTypes },
 		ntfyUsername: { type: String },
+		telegramThreadId: { type: String },
 	},
 	{
 		timestamps: true,

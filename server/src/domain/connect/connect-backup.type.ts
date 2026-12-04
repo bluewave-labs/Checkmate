@@ -40,6 +40,7 @@ export const ConnectBackupCollections = [
 	"invites",
 	"monitors",
 	"checks",
+	"checkrollups",
 	"monitorstats",
 	"geochecks",
 	"dockerlogs",
@@ -49,11 +50,13 @@ export const ConnectBackupCollections = [
 	"statuspages",
 	"proxies",
 	"tags",
+	"apikeys",
 	"migrations",
 ] as const;
 
 export const ConnectConfigExcludedCollections = [
 	"checks",
+	"checkrollups",
 	"monitorstats",
 	"geochecks",
 	"dockerlogs",

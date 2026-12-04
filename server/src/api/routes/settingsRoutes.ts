@@ -30,7 +30,7 @@ export const settingsRoutes: RouteTable<ISettingsController> = {
 			path: "/",
 			handler: "updateAppSettings",
 			summary: "Update application settings (admin/superadmin)",
-			errors: [appSettingsErrors.proxyNotFound],
+			errors: [appSettingsErrors.proxyNotFound, appSettingsErrors.rollupTTLBelowCheckTTL],
 			roles: ["admin", "superadmin"],
 			body: updateAppSettingsBodyValidation,
 			response: appSettingsResponseSchema,

@@ -215,14 +215,20 @@
 				"day": "Giorno",
 				"month": "Mese",
 				"recent": "Recente",
-				"week": "Settimana"
+				"week": "Settimana",
+				"year": "Anno",
+				"all": "Tutto"
 			},
 			"description": {
 				"recent": "Mostra le statistiche delle ultime 2 ore.",
 				"day": "Mostra le statistiche delle ultime 24 ore.",
 				"week": "Mostra le statistiche degli ultimi 7 giorni.",
-				"month": "Mostra le statistiche degli ultimi 30 giorni."
-			}
+				"month": "Mostra le statistiche degli ultimi 30 giorni.",
+				"year": "Mostra le statistiche degli ultimi 365 giorni.",
+				"all": "Mostra le statistiche dell’intero periodo."
+			},
+			"rangeExceedsRetention": "La cronologia viene conservata per {{days}} giorni, quindi questo intervallo mostra al massimo gli ultimi {{days}} giorni.",
+			"retentionSettingsLink": "Modifica conservazione"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Impossibile raggiungere il server",
@@ -753,7 +759,8 @@
 						},
 						"secret": {
 							"label": "Segreto di autorizzazione",
-							"placeholder": "Inserisci la tua chiave segreta"
+							"placeholder": "Inserisci la tua chiave segreta",
+							"stored": "Un segreto è memorizzato. Lascia vuoto per conservarlo."
 						},
 						"url": {
 							"label": "URL",
@@ -1098,11 +1105,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Utilizzo disco",
-					"netBytesRecv": "{{name}} - Byte ricevuti",
-					"netBytesSent": "{{name}} - Byte inviati",
 					"loopbackOnlyNotice": "Capture sta segnalando solo interfacce loopback o bridge di container (lo, lo0, docker0). Questo è normale quando Capture viene eseguito all'interno di un container che può vedere solo il proprio namespace di rete — esegui Capture direttamente sull'host per vedere l'attività di rete reale.",
-					"temp": "Temp"
+					"temp": "Temp",
+					"sensor": "Sensore {{number}}",
+					"available": "Disponibile"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Utilizzo inode",
+				"space": "Spazio",
+				"inodes": "Inode",
+				"throughput": "Velocità di lettura e scrittura",
+				"queueDepth": "Profondità della coda di I/O",
+				"read": "Lettura",
+				"write": "Scrittura"
+			},
+			"network": {
+				"throughput": "Velocità di trasferimento",
+				"packets": "Pacchetti al secondo",
+				"errors": "Errori e pacchetti scartati",
+				"sent": "Inviato",
+				"received": "Ricevuto",
+				"errIn": "Errori in ingresso",
+				"errOut": "Errori in uscita",
+				"dropIn": "Scartati in ingresso",
+				"dropOut": "Scartati in uscita",
+				"fifoIn": "Errori FIFO in ingresso",
+				"fifoOut": "Errori FIFO in uscita"
+			},
+			"raid": {
+				"state": "Stato",
+				"level": "Livello",
+				"disks": "Dischi",
+				"degradedDisks": "Dischi degradati",
+				"syncAction": "Azione di sincronizzazione",
+				"syncProgress": "Avanzamento della sincronizzazione",
+				"member": "Membro",
+				"time": "Ora"
+			},
+			"agentErrors": {
+				"title": "Valori che l'agente non è riuscito a leggere"
 			},
 			"gauges": {
 				"cpu": {
@@ -1112,23 +1154,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Libero",
-					"title": "Utilizzo disco {{idx}}",
 					"upperLabel": "Utilizzato"
 				},
 				"memory": {
-					"lowerLabel": "Libero",
 					"title": "Utilizzo memoria",
 					"upperLabel": "Utilizzato"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura media CPU",
 				"cpuFrequency": "Frequenza CPU",
 				"cpuLogical": "CPU (logica)",
 				"cpuPhysical": "CPU (fisica)",
-				"disk": "Disco",
 				"memory": "Memoria",
-				"os": "OS"
+				"os": "OS",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agente",
+				"maxFrequency": "Frequenza massima"
 			},
 			"table": {
 				"headers": {
@@ -1140,7 +1182,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Rete",
-					"overview": "Panoramica"
+					"overview": "Panoramica",
+					"disks": "Dischi",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1151,6 +1195,54 @@
 			"header": {
 				"title": "Monitor infrastruttura",
 				"description": "Traccia le prestazioni del server, identifica i colli di bottiglia e garantisci l'affidabilità con il monitoraggio infrastrutturale in tempo reale."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Ancora nessuna chiave API",
+				"description": "Crea una chiave API per consentire a un altro strumento, come Home Assistant, di leggere o gestire questo Checkmate.",
+				"actionButton": "Crea una chiave API"
+			},
+			"table": {
+				"headers": {
+					"access": "Accesso",
+					"created": "Creata",
+					"lastUsed": "Ultimo utilizzo",
+					"expires": "Scade"
+				},
+				"never": "Mai"
+			},
+			"access": {
+				"read": {
+					"label": "Sola lettura",
+					"description": "Può visualizzare monitor, controlli, incidenti, finestre di manutenzione, pagine di stato e tag."
+				},
+				"readWrite": {
+					"label": "Lettura e scrittura",
+					"description": "Può anche crearli, modificarli ed eliminarli."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nome",
+					"description": "Un nome per riconoscere questa chiave, ad esempio lo strumento che la usa.",
+					"optionName": "Nome",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Accesso",
+					"description": "Cosa può fare questa chiave."
+				}
+			},
+			"created": {
+				"title": "La tua nuova chiave API",
+				"description": "Usa questa chiave come token bearer nelle richieste all'API di Checkmate.",
+				"keyLabel": "Chiave API",
+				"copyNow": "Copia questa chiave adesso. Viene mostrata una sola volta e non può essere riletta.",
+				"done": "Fatto"
+			},
+			"delete": {
+				"description": "Tutto ciò che usa questa chiave smetterà subito di funzionare. L'operazione non può essere annullata."
 			}
 		},
 		"tags": {
@@ -1265,10 +1357,10 @@
 					"heapAllocation": "Allocazione heap",
 					"heapUsage": "Utilizzo heap",
 					"heapUtilization": "Utilizzo heap",
-					"instantCpuUsage": "Utilizzo CPU istantaneo",
+					"instantCpuUsage": "Utilizzo CPU",
 					"availableMemoryPercentage": "% memoria disponibile",
 					"allocatedPercentage": "% allocato",
-					"usedSPercentage": "% di 1s usato dalla CPU",
+					"usedSPercentage": "% di un core della CPU",
 					"total": "Totale",
 					"used": "Utilizzato"
 				}
@@ -1417,6 +1509,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1433,7 +1526,9 @@
 					"optionBotToken": "Token bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID dell'argomento (facoltativo)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configurazione Pushover",
@@ -1526,6 +1621,7 @@
 				"integrations": "Integrazioni",
 				"tags": "Tag",
 				"proxies": "Proxy",
+				"apiKeys": "Chiavi API",
 				"data": "Dati",
 				"connect": "Checkmate Connect"
 			},
@@ -1614,12 +1710,18 @@
 					}
 				},
 				"retention": {
-					"title": "Conservazione delle verifiche",
-					"description": "Imposta per quanto tempo i dati delle verifiche vengono conservati prima di essere eliminati automaticamente.",
+					"title": "Conservazione dei dati",
+					"description": "La conservazione dei controlli indica per quanto tempo vengono conservati i singoli controlli, per i grafici recenti, l'elenco dei controlli e le pagine di stato. La cronologia a lungo termine indica per quanto tempo vengono conservate le medie giornaliere, per i grafici di settimana, mese, anno e intero periodo.",
 					"option": {
 						"days": {
-							"label": "Periodo di conservazione (giorni)",
+							"label": "Conservazione dei controlli (giorni)",
 							"unlimited": "Illimitato"
+						},
+						"summaryDays": {
+							"label": "Cronologia a lungo termine (giorni)",
+							"validation": {
+								"belowChecks": "La cronologia a lungo termine non può essere più breve della conservazione dei controlli"
+							}
 						}
 					}
 				},
@@ -1944,7 +2046,6 @@
 		"statusPages": {
 			"deleteSuccess": "Pagina di stato eliminata correttamente",
 			"rangeSelectorAria": "Intervallo cronologia",
-			"rangeExceedsRetention": "La conservazione della cronologia delle verifiche è impostata a {{days}} giorni. Aumenta la conservazione per avere più dati.",
 			"range": {
 				"latest": "Recente",
 				"30d": "30 giorni",

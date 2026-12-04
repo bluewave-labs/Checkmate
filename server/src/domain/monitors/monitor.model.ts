@@ -239,6 +239,11 @@ const MonitorSchema = new Schema<MonitorDocument>(
 		},
 		secret: {
 			type: String,
+			select: false,
+		},
+		secretSet: {
+			type: Boolean,
+			default: false,
 		},
 		heartbeatSlug: {
 			type: String,

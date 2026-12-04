@@ -45,6 +45,77 @@ describe("notification validation", () => {
 		}
 	);
 
+	it("accepts a Mattermost incoming webhook", () => {
+		const result = createNotificationBodyValidation.safeParse({
+			notificationName: "Mattermost alerts",
+			type: "mattermost",
+			address: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
+		});
+
+		expect(result.success).toBe(true);
+	});
+
+	it("accepts a self-hosted Mattermost webhook over HTTP", () => {
+		const result = createNotificationBodyValidation.safeParse({
+			notificationName: "Local Mattermost alerts",
+			type: "mattermost",
+			address: "http://localhost:8065/hooks/xxx-generatedkey-xxx",
+		});
+
+		expect(result.success).toBe(true);
+	});
+
+	it("rejects an invalid Mattermost incoming webhook URL", () => {
+		const result = createNotificationBodyValidation.safeParse({
+			notificationName: "Mattermost alerts",
+			type: "mattermost",
+			address: "not-a-url",
+		});
+
+		expect(result.success).toBe(false);
+	});
+
+	it.each(["ftp://mattermost.example.com/hooks/xxx", "mailto:admin@example.com", "data:text/plain,hello", "javascript:alert(1)"])(
+		"rejects a Mattermost webhook using an unsupported protocol: %s",
+		(address) => {
+			const result = createNotificationBodyValidation.safeParse({
+				notificationName: "Mattermost alerts",
+				type: "mattermost",
+				address,
+			});
+
+			expect(result.success).toBe(false);
+		}
+	);
+
+	describe("Telegram forum topic", () => {
+		const parseTelegram = (overrides: Record<string, unknown>) =>
+			createNotificationBodyValidation.safeParse({
+				notificationName: "Telegram alerts",
+				type: "telegram",
+				address: "-1001234567890",
+				accessToken: "123456:ABC-DEF",
+				...overrides,
+			});
+
+		it("accepts a channel without a topic", () => {
+			expect(parseTelegram({}).success).toBe(true);
+		});
+
+		it("accepts an empty topic", () => {
+			expect(parseTelegram({ telegramThreadId: "" }).success).toBe(true);
+		});
+
+		it("keeps a numeric topic", () => {
+			const result = parseTelegram({ telegramThreadId: "42" });
+			expect(result.success && result.data).toEqual(expect.objectContaining({ telegramThreadId: "42" }));
+		});
+
+		it.each(["abc", "-5", "4.2", " 42"])("rejects a topic that is not a positive number: %s", (telegramThreadId) => {
+			expect(parseTelegram({ telegramThreadId }).success).toBe(false);
+		});
+	});
+
 	describe("ntfy authentication", () => {
 		const parseNtfy = (overrides: Record<string, unknown>) =>
 			createNotificationBodyValidation.safeParse({
