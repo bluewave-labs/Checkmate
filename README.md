@@ -141,6 +141,7 @@ You can also run Checkmate on any of these platforms:
   </tr>
   <tr>
     <td align="center" width="120"><a href="https://noderings.com/product/compute-instance/checkmate"><img src="https://checkmate.so/img/brands/hosts/noderings.png" height="28" alt="NodeRings"></a><br><sub><b>NodeRings</b></sub></td>
+    <td align="center" width="120"><a href="https://weeny.cloud/deploy/checkmate"><img src="https://weeny.cloud/deploy-on-weeny-cloud.svg" height="28" alt="Deploy on Weeny Cloud"></a><br><sub><b>Weeny Cloud</b></sub></td>
   </tr>
 </table>
 
