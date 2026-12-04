@@ -1478,6 +1478,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "Адреса"
 				},
+				"googleChat": {
+					"description": "Вставте URL вхідного вебхука простору Google Chat.",
+					"optionWebhookUrl": "URL вебхука",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Налаштування Google Chat"
+				},
 				"homeServer": {
 					"optionHomeServer": "Домашній сервер",
 					"placeholder": "example.com"
@@ -1520,7 +1526,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

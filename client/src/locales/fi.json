@@ -1474,6 +1474,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "Osoite"
 				},
+				"googleChat": {
+					"description": "Liitä Google Chat -tilan saapuvan webhookin URL-osoite.",
+					"optionWebhookUrl": "Webhookin URL-osoite",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat -määritys"
+				},
 				"homeServer": {
 					"optionHomeServer": "Kotipalvelin",
 					"placeholder": "example.com"
@@ -1516,7 +1522,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

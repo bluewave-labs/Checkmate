@@ -116,6 +116,25 @@ describe("notification validation", () => {
 		});
 	});
 
+	it("accepts a Google Chat incoming webhook", () => {
+		const result = createNotificationBodyValidation.safeParse({
+			notificationName: "Google Chat alerts",
+			type: "google_chat",
+			address: "https://chat.googleapis.com/v1/spaces/AAAA/messages?key=k&token=t",
+		});
+
+		expect(result.success).toBe(true);
+	});
+
+	it.each(["not-a-url", "http://chat.googleapis.com/v1/spaces/AAAA/messages", "javascript:alert(1)"])(
+		"rejects a Google Chat webhook that is not an HTTPS URL: %s",
+		(address) => {
+			const result = createNotificationBodyValidation.safeParse({ notificationName: "Google Chat alerts", type: "google_chat", address });
+
+			expect(result.success).toBe(false);
+		}
+	);
+
 	describe("ntfy authentication", () => {
 		const parseNtfy = (overrides: Record<string, unknown>) =>
 			createNotificationBodyValidation.safeParse({

@@ -50,6 +50,7 @@ const createService = (overrides?: Record<string, unknown>) => {
 	const pushoverProvider = createProvider();
 	const twilioProvider = createProvider();
 	const ntfyProvider = createProvider();
+	const googleChatProvider = createProvider();
 	const settingsService = createSettingsService();
 	const notificationMessageBuilder = createMessageBuilder();
 
@@ -68,6 +69,7 @@ const createService = (overrides?: Record<string, unknown>) => {
 		pushoverProvider,
 		twilioProvider,
 		ntfyProvider,
+		googleChatProvider,
 		settingsService,
 		notificationMessageBuilder,
 		...overrides,
@@ -88,6 +90,7 @@ const createService = (overrides?: Record<string, unknown>) => {
 			pushover: defaults.pushoverProvider,
 			twilio: defaults.twilioProvider,
 			ntfy: defaults.ntfyProvider,
+			google_chat: defaults.googleChatProvider,
 		},
 		settingsService: defaults.settingsService,
 		logger: defaults.logger,
@@ -160,7 +163,20 @@ describe("NotificationsService", () => {
 		});
 
 		it("routes to correct provider for each notification type", async () => {
-			const types = ["webhook", "slack", "matrix", "pager_duty", "discord", "email", "teams", "telegram", "pushover", "twilio", "ntfy"] as const;
+			const types = [
+				"webhook",
+				"slack",
+				"matrix",
+				"pager_duty",
+				"discord",
+				"email",
+				"teams",
+				"telegram",
+				"pushover",
+				"twilio",
+				"ntfy",
+				"google_chat",
+			] as const;
 			for (const type of types) {
 				const deps = createService();
 				(deps.notificationsRepository.findNotificationsByIds as jest.Mock).mockResolvedValue([makeNotification({ type })]);
@@ -179,6 +195,7 @@ describe("NotificationsService", () => {
 					pushover: deps.pushoverProvider,
 					twilio: deps.twilioProvider,
 					ntfy: deps.ntfyProvider,
+					google_chat: deps.googleChatProvider,
 				};
 				expect(providerMap[type].sendMessage).toHaveBeenCalledTimes(1);
 			}
@@ -262,6 +279,7 @@ describe("NotificationsService", () => {
 			["pushover"],
 			["twilio"],
 			["ntfy"],
+			["google_chat"],
 		] as const)("routes %s to the correct provider", async (type) => {
 			const deps = createService();
 			const notification = makeNotification({ type: type as any });
@@ -281,6 +299,7 @@ describe("NotificationsService", () => {
 				pushover: deps.pushoverProvider,
 				twilio: deps.twilioProvider,
 				ntfy: deps.ntfyProvider,
+				google_chat: deps.googleChatProvider,
 			};
 			expect(providerMap[type].sendTestAlert).toHaveBeenCalledWith(notification);
 		});

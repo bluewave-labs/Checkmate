@@ -1399,6 +1399,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "Adres"
 				},
+				"googleChat": {
+					"description": "Wklej adres URL przychodzącego webhooka pokoju Google Chat.",
+					"optionWebhookUrl": "Adres URL webhooka",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Konfiguracja Google Chat"
+				},
 				"homeServer": {
 					"optionHomeServer": "Serwer domowy",
 					"placeholder": "example.com"
@@ -1487,7 +1493,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				}
 			},
