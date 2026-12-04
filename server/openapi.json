@@ -90,7 +90,8 @@
 			"bearerAuth": {
 				"type": "http",
 				"scheme": "bearer",
-				"bearerFormat": "JWT"
+				"bearerFormat": "JWT",
+				"description": "A session token from `POST /auth/login`, or an API key (`ckm_...`). An API key is accepted only on operations whose description names the scope it needs."
 			}
 		},
 		"schemas": {
@@ -5114,6 +5115,7 @@
 			"post": {
 				"tags": ["tags"],
 				"summary": "Create a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5230,6 +5232,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "List the team's tags",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5272,6 +5275,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -5299,6 +5312,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "Get a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5404,6 +5418,7 @@
 			"patch": {
 				"tags": ["tags"],
 				"summary": "Edit a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5529,6 +5544,7 @@
 			"delete": {
 				"tags": ["tags"],
 				"summary": "Delete a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7194,6 +7210,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "Aggregate check summary for the caller's team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7275,6 +7292,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7302,6 +7329,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks across the team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7427,6 +7455,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7452,6 +7490,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete all checks for the team (admin/superadmin)",
+				"description": "Accepts an API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7534,6 +7573,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks for a monitor",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7705,6 +7745,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -7740,6 +7790,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete checks for a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7929,6 +7980,7 @@
 			"get": {
 				"tags": ["geo-checks"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `geo-checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8100,6 +8152,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -8137,6 +8199,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "List incidents for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8263,6 +8326,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8290,6 +8363,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Incident summary for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8350,6 +8424,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8377,6 +8461,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Get an incident by id",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8456,6 +8541,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Incident not found, or monitor not found, or user not found",
 						"content": {
@@ -8493,6 +8588,7 @@
 			"put": {
 				"tags": ["incidents"],
 				"summary": "Manually resolve an incident (admin/superadmin)",
+				"description": "Accepts an API key with the `incidents:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8940,6 +9036,7 @@
 			"post": {
 				"tags": ["maintenance-window"],
 				"summary": "Create one or more maintenance windows (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9082,6 +9179,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for the caller's team",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9188,6 +9286,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9215,6 +9323,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for a monitor",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9278,6 +9387,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9305,6 +9424,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "Get a maintenance window by id",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9365,6 +9485,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Maintenance window not found",
 						"content": {
@@ -9400,6 +9530,7 @@
 			"patch": {
 				"tags": ["maintenance-window"],
 				"summary": "Edit a maintenance window (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9555,6 +9686,7 @@
 			"delete": {
 				"tags": ["maintenance-window"],
 				"summary": "Delete a maintenance window (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9663,6 +9795,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List monitors for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9771,6 +9904,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9798,6 +9941,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List team monitors with their most recent checks (paginated)",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10006,6 +10150,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -10033,6 +10187,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get aggregate dashboard data for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10103,6 +10258,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -10130,6 +10295,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List the status, uptime and response time of every monitor in the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10169,6 +10335,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -10196,6 +10372,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get uptime details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10265,6 +10442,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10302,6 +10489,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get hardware metrics for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10372,6 +10560,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10409,6 +10607,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get PageSpeed detail for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10479,6 +10678,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10516,6 +10725,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get Docker host details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10586,6 +10796,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10623,6 +10843,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get details for one container on a Docker host monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10702,6 +10923,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10739,6 +10970,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get stored log lines for one container on a Docker host monitor, newest first (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10884,6 +11116,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11037,6 +11270,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -11074,6 +11317,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Toggle pause state for a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11181,6 +11425,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Pause or resume several monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11303,6 +11548,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get SSL certificate info for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11370,6 +11616,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -11407,6 +11663,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get domain registration expiry for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11478,6 +11735,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -11515,6 +11782,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Bulk update notifications across monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11638,6 +11906,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Create a new monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12006,6 +12275,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete every monitor (superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12083,6 +12353,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Insert preconfigured demo monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12159,6 +12430,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Export all team monitors as JSON (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12273,6 +12545,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Import monitors from JSON (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12734,6 +13007,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List supported game-server types",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12807,6 +13081,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -12834,6 +13118,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get a monitor by id",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12894,6 +13179,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -12929,6 +13224,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Edit a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13306,6 +13602,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15737,6 +16034,7 @@
 			"get": {
 				"tags": ["status-page"],
 				"summary": "List status pages for the caller's team",
+				"description": "Accepts an API key with the `status-page:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15779,6 +16077,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -15806,6 +16114,7 @@
 			"post": {
 				"tags": ["status-page"],
 				"summary": "Create a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16025,6 +16334,7 @@
 			"put": {
 				"tags": ["status-page"],
 				"summary": "Update a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16263,6 +16573,7 @@
 			"delete": {
 				"tags": ["status-page"],
 				"summary": "Delete a status page (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -19398,6 +19709,7 @@
 			"get": {
 				"tags": ["api-keys"],
 				"summary": "Describe the API key making the request, and the server version",
+				"description": "Accepts any API key.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -19438,7 +19750,7 @@
 						}
 					},
 					"403": {
-						"description": "This endpoint is for requests made with an API key",
+						"description": "Forbidden, or this endpoint is for requests made with an API key",
 						"content": {
 							"application/json": {
 								"schema": {

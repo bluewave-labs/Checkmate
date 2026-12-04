@@ -5,17 +5,25 @@ import { bearer, errorJson, json, multipart, okJson, okJsonNoData } from "@/api/
 import { middlewareErrors } from "@/api/middleware/middleware.errors.js";
 import { statusPageErrors } from "@/domain/status-pages/status-page.errors.js";
 import { internalError, type ErrorDefinition } from "@/utils/AppError.js";
+import { acceptsApiKey } from "@/api/routes/buildRouter.js";
+import { requiredScope } from "@/api/routes/requiredScope.js";
+import type { ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 
 /** The errors an entry's middleware can produce before its handler runs. */
-export const guardErrors = <C>(r: RouteDef<C>, auth: Auth): ErrorDefinition[] => {
+export const guardErrors = <C>(r: RouteDef<C>, auth: Auth, apiKey = false): ErrorDefinition[] => {
 	const guards: ErrorDefinition[] = [];
 	if (r.params || r.query || r.body || r.upload || auth === "statusPage") guards.push(middlewareErrors.invalidRequest);
 	if (auth === "statusPage") guards.push(statusPageErrors.notFound);
 	if (auth !== "none") guards.push(middlewareErrors.unauthenticated);
-	if (r.roles) guards.push(middlewareErrors.forbidden);
+	if (r.roles || apiKey) guards.push(middlewareErrors.forbidden);
 	if (r.upload) guards.push(middlewareErrors.fileTooLarge, middlewareErrors.unsupportedFileType);
 	guards.push(middlewareErrors.tooManyRequests, internalError);
 	return guards;
+};
+
+const describeApiKeyAccess = (scope: ApiKeyScope | null): string => {
+	if (!scope) return "Accepts any API key.";
+	return `Accepts an API key with the \`${scope}\` scope.`;
 };
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
@@ -36,6 +44,7 @@ const errorResponses = (guards: readonly ErrorDefinition[], definitions: readonl
 export const registerRoutes = <C>(registry: OpenAPIRegistry, table: RouteTable<C>): void => {
 	for (const r of table.routes) {
 		const auth = r.auth ?? table.auth;
+		const apiKey = acceptsApiKey(table, r);
 		const path = (`${table.prefix}${r.path}`.replace(/\/$/, "") || "/").replace(/:(\w+)/g, "{$1}");
 		const request: RouteConfig["request"] = {
 			...(r.params ? { params: r.params } : {}),
@@ -47,11 +56,12 @@ export const registerRoutes = <C>(registry: OpenAPIRegistry, table: RouteTable<C
 			path,
 			tags: [table.tag],
 			summary: r.summary,
+			...(apiKey ? { description: describeApiKeyAccess(requiredScope(table, r)) } : {}),
 			...(auth === "jwt" ? { security: bearer } : {}),
 			...(Object.keys(request).length > 0 ? { request } : {}),
 			responses: {
 				"200": r.response ? okJson(r.response) : okJsonNoData(),
-				...errorResponses(guardErrors(r, auth), r.errors ?? []),
+				...errorResponses(guardErrors(r, auth, apiKey), r.errors ?? []),
 			},
 		};
 		registry.registerPath(r.spec ? r.spec(derived) : derived);
