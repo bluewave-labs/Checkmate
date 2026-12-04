@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { apiKeySchema } from "@/domain/api-keys/api-key.schema.js";
+import type { UserRole } from "@/domain/users/user.type.js";
 import { MS_PER_HOUR } from "@/utils/time.js";
 
 export const ApiKeyScopeActions = ["read", "write"] as const;
@@ -12,6 +13,7 @@ export const API_KEY_ID_BYTES = 9;
 export const API_KEY_SECRET_BYTES = 32;
 export const API_KEY_ID_LENGTH = (API_KEY_ID_BYTES * 4) / 3;
 export const API_KEY_LAST_USED_INTERVAL_MS = MS_PER_HOUR;
+export const API_KEY_ROLE: UserRole = "admin";
 
 export type ApiKey = z.infer<typeof apiKeySchema>;
 export type NewApiKey = Pick<ApiKey, "teamId" | "createdBy" | "name" | "keyId" | "scopes" | "expiresAt"> & { secretHash: string };
