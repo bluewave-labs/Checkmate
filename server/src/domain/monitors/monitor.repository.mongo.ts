@@ -217,20 +217,23 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		}
 	};
 
-	findByIds = async (monitorIds: string[], options?: { recentChecks?: "all" | "latestHardware" | "none" }): Promise<Monitor[]> => {
+	findByIds = async (monitorIds: string[], options?: { teamId?: string; recentChecks?: RecentChecksMode }): Promise<Monitor[]> => {
 		if (!monitorIds.length) {
 			return [];
 		}
 
-		const objectIds = this.toObjectIds(monitorIds);
-
-		const pipeline: PipelineStage[] = [
-			{ $match: { _id: { $in: objectIds } } },
-			...this.recentChecksStages(options?.recentChecks),
-			...this.uptimeStatsLookupStages,
-		];
+		const match: FilterQuery<MonitorDocument> = { _id: { $in: this.toObjectIds(monitorIds) } };
+		if (options && "teamId" in options) {
+			if (!options.teamId) return [];
+			match.teamId = this.toObjectId(options.teamId);
+		}
+		const pipeline: PipelineStage[] = [{ $match: match }, ...this.recentChecksStages(options?.recentChecks), ...this.uptimeStatsLookupStages];
 		const documents = await MonitorModel.aggregate(pipeline);
 		return documents.map((doc) => this.toEntity(doc));
+	};
+
+	countByIdsAndTeamId = async (monitorIds: string[], teamId: string): Promise<number> => {
+		return MonitorModel.countDocuments({ _id: { $in: monitorIds }, teamId });
 	};
 
 	findMonitorCountByTeamIdAndType = async (teamId: string, config: TeamQueryConfig): Promise<number> => {
