@@ -141,6 +141,7 @@ You can also run Checkmate on any of these platforms:
   </tr>
   <tr>
     <td align="center" width="120"><a href="https://noderings.com/product/compute-instance/checkmate"><img src="https://checkmate.so/img/brands/hosts/noderings.png" height="28" alt="NodeRings"></a><br><sub><b>NodeRings</b></sub></td>
+    <td align="center" width="120"><a href="https://appdonia.com/self-host/checkmate"><img src="https://appdonia.com/apple-touch-icon.png" height="28" alt="Appdonia"></a><br><sub><b>Appdonia</b></sub></td>
   </tr>
 </table>
 
