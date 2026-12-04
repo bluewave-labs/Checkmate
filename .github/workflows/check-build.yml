@@ -21,7 +21,7 @@ jobs:
       - name: Check client build
         working-directory: client
         run: npm run build
-  build-server:
+  server-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
