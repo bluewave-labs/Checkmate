@@ -1196,6 +1196,54 @@
 				"description": "Verfolgen Sie die Serverleistung, identifizieren Sie Engpässe und gewährleisten Sie Zuverlässigkeit mit Echtzeit-Infrastrukturüberwachung."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Noch keine API-Schlüssel",
+				"description": "Erstellen Sie einen API-Schlüssel, damit ein anderes Tool wie Home Assistant dieses Checkmate lesen oder verwalten kann.",
+				"actionButton": "API-Schlüssel erstellen"
+			},
+			"table": {
+				"headers": {
+					"access": "Zugriff",
+					"created": "Erstellt",
+					"lastUsed": "Zuletzt verwendet",
+					"expires": "Läuft ab"
+				},
+				"never": "Nie"
+			},
+			"access": {
+				"read": {
+					"label": "Nur lesen",
+					"description": "Kann Monitore, Prüfungen, Vorfälle, Wartungsfenster, Statusseiten und Tags ansehen."
+				},
+				"readWrite": {
+					"label": "Lesen und schreiben",
+					"description": "Kann sie außerdem erstellen, ändern und löschen."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Name",
+					"description": "Ein Name, an dem Sie diesen Schlüssel erkennen, etwa das Tool, das ihn verwendet.",
+					"optionName": "Name",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Zugriff",
+					"description": "Was dieser Schlüssel tun darf."
+				}
+			},
+			"created": {
+				"title": "Ihr neuer API-Schlüssel",
+				"description": "Verwenden Sie diesen Schlüssel als Bearer-Token in Anfragen an die Checkmate-API.",
+				"keyLabel": "API-Schlüssel",
+				"copyNow": "Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht erneut gelesen werden.",
+				"done": "Fertig"
+			},
+			"delete": {
+				"description": "Alles, was diesen Schlüssel verwendet, funktioniert sofort nicht mehr. Dies kann nicht rückgängig gemacht werden."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Tags",
@@ -1572,6 +1620,7 @@
 				"integrations": "Integrationen",
 				"tags": "Tags",
 				"proxies": "Proxys",
+				"apiKeys": "API-Schlüssel",
 				"data": "Daten",
 				"connect": "Checkmate Connect"
 			},

@@ -1197,6 +1197,54 @@
 				"description": "Fes un seguiment del rendiment del servidor, identifica colls d'ampolla i garanteix la fiabilitat amb monitoratge d'infraestructura en temps real."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Encara no hi ha claus d'API",
+				"description": "Creeu una clau d'API perquè una altra eina, com ara Home Assistant, pugui llegir o gestionar aquest Checkmate.",
+				"actionButton": "Crea una clau d'API"
+			},
+			"table": {
+				"headers": {
+					"access": "Accés",
+					"created": "Creada",
+					"lastUsed": "Últim ús",
+					"expires": "Caduca"
+				},
+				"never": "Mai"
+			},
+			"access": {
+				"read": {
+					"label": "Només lectura",
+					"description": "Pot veure monitors, comprovacions, incidents, finestres de manteniment, pàgines d'estat i etiquetes."
+				},
+				"readWrite": {
+					"label": "Lectura i escriptura",
+					"description": "També pot crear-los, modificar-los i suprimir-los."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nom",
+					"description": "Un nom per reconèixer aquesta clau, com ara l'eina que la fa servir.",
+					"optionName": "Nom",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Accés",
+					"description": "Què pot fer aquesta clau."
+				}
+			},
+			"created": {
+				"title": "La vostra nova clau d'API",
+				"description": "Feu servir aquesta clau com a token bearer en les peticions a l'API de Checkmate.",
+				"keyLabel": "Clau d'API",
+				"copyNow": "Copieu aquesta clau ara. Es mostra una sola vegada i no es pot tornar a llegir.",
+				"done": "Fet"
+			},
+			"delete": {
+				"description": "Tot el que faci servir aquesta clau deixarà de funcionar immediatament. Això no es pot desfer."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Etiquetes",
@@ -1573,6 +1621,7 @@
 				"integrations": "Integracions",
 				"tags": "Etiquetes",
 				"proxies": "Proxies",
+				"apiKeys": "Claus d'API",
 				"data": "Dades",
 				"connect": "Checkmate Connect"
 			},

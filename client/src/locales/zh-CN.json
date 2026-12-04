@@ -1194,6 +1194,54 @@
 				"description": "跟踪服务器性能、识别瓶颈，通过实时基础设施监控确保可靠性。"
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "还没有 API 密钥",
+				"description": "创建 API 密钥，让 Home Assistant 等其他工具可以读取或管理此 Checkmate。",
+				"actionButton": "创建 API 密钥"
+			},
+			"table": {
+				"headers": {
+					"access": "访问权限",
+					"created": "创建时间",
+					"lastUsed": "上次使用",
+					"expires": "到期时间"
+				},
+				"never": "永不"
+			},
+			"access": {
+				"read": {
+					"label": "只读",
+					"description": "可以查看监控、检查、事件、维护窗口、状态页面和标签。"
+				},
+				"readWrite": {
+					"label": "读写",
+					"description": "还可以创建、修改和删除它们。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名称",
+					"description": "用于识别此密钥的名称，例如使用它的工具。",
+					"optionName": "名称",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "访问权限",
+					"description": "此密钥可以执行的操作。"
+				}
+			},
+			"created": {
+				"title": "您的新 API 密钥",
+				"description": "在向 Checkmate API 发送请求时，将此密钥用作 bearer 令牌。",
+				"keyLabel": "API 密钥",
+				"copyNow": "请立即复制此密钥。它只显示一次，之后无法再次查看。",
+				"done": "完成"
+			},
+			"delete": {
+				"description": "使用此密钥的所有内容将立即停止工作。此操作无法撤销。"
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "标签",
@@ -1570,6 +1618,7 @@
 				"integrations": "集成",
 				"tags": "标签",
 				"proxies": "代理",
+				"apiKeys": "API 密钥",
 				"data": "数据",
 				"connect": "Checkmate Connect"
 			},

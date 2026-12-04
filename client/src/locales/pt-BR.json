@@ -1265,6 +1265,54 @@
 				"description": "Acompanhe o desempenho dos servidores, identifique gargalos e garanta confiabilidade com monitoramento em tempo real."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Ainda não há chaves de API",
+				"description": "Crie uma chave de API para permitir que outra ferramenta, como o Home Assistant, leia ou gerencie este Checkmate.",
+				"actionButton": "Criar uma chave de API"
+			},
+			"table": {
+				"headers": {
+					"access": "Acesso",
+					"created": "Criada",
+					"lastUsed": "Último uso",
+					"expires": "Expira"
+				},
+				"never": "Nunca"
+			},
+			"access": {
+				"read": {
+					"label": "Somente leitura",
+					"description": "Pode ver monitores, verificações, incidentes, janelas de manutenção, páginas de status e tags."
+				},
+				"readWrite": {
+					"label": "Leitura e gravação",
+					"description": "Também pode criá-los, alterá-los e excluí-los."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nome",
+					"description": "Um nome para reconhecer esta chave, como a ferramenta que a utiliza.",
+					"optionName": "Nome",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Acesso",
+					"description": "O que esta chave tem permissão para fazer."
+				}
+			},
+			"created": {
+				"title": "Sua nova chave de API",
+				"description": "Use esta chave como token bearer nas requisições à API do Checkmate.",
+				"keyLabel": "Chave de API",
+				"copyNow": "Copie esta chave agora. Ela é exibida uma única vez e não pode ser lida novamente.",
+				"done": "Concluir"
+			},
+			"delete": {
+				"description": "Tudo o que usa esta chave deixará de funcionar imediatamente. Isso não pode ser desfeito."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Tags",
@@ -1641,6 +1689,7 @@
 				"integrations": "Integrações",
 				"tags": "Tags",
 				"proxies": "Proxies",
+				"apiKeys": "Chaves de API",
 				"data": "Dados",
 				"connect": "Checkmate Connect"
 			},

@@ -10,6 +10,7 @@ import {
 import {
 	Activity,
 	Cloud,
+	KeyRound,
 	Database,
 	Mail,
 	Plug,
@@ -32,6 +33,7 @@ import { ConnectSettings } from "@/Pages/Settings/components/Connect/ConnectSett
 import { CONNECT_SITE_URL } from "@/Pages/Settings/components/Connect/constants";
 import { TagsSettings } from "@/Pages/Settings/components/Tags/TagsSettings";
 import { ProxiesSettings } from "@/Pages/Settings/components/Proxies/ProxiesSettings";
+import { ApiKeysSettings } from "@/Pages/Settings/components/ApiKeys/ApiKeysSettings";
 import { useGet, usePatch, usePost, useLazyGet } from "@/Hooks/UseApi";
 import { useToast } from "@/Hooks/UseToast";
 import { useSettingsForm } from "@/Hooks/useSettingsForm";
@@ -112,6 +114,13 @@ const SETTINGS_TABS = [
 		key: "proxies",
 		labelKey: "pages.settings.tabs.proxies",
 		icon: Waypoints,
+		isList: true,
+		adminOnly: true,
+	},
+	{
+		key: "apiKeys",
+		labelKey: "pages.settings.tabs.apiKeys",
+		icon: KeyRound,
 		isList: true,
 		adminOnly: true,
 	},
@@ -579,6 +588,8 @@ export const SettingsPage = () => {
 				{activeTab === "tags" && <TagsSettings />}
 
 				{activeTab === "proxies" && <ProxiesSettings />}
+
+				{activeTab === "apiKeys" && <ApiKeysSettings />}
 
 				{!isListTab && (
 					<Stack

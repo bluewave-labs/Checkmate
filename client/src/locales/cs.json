@@ -1200,6 +1200,54 @@
 				"description": "Sledujte výkon serverů, identifikujte úzká místa a zajistěte spolehlivost pomocí monitoringu infrastruktury v reálném čase."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Zatím žádné klíče API",
+				"description": "Vytvořte klíč API, aby jiný nástroj, například Home Assistant, mohl z tohoto Checkmate číst nebo jej spravovat.",
+				"actionButton": "Vytvořit klíč API"
+			},
+			"table": {
+				"headers": {
+					"access": "Přístup",
+					"created": "Vytvořeno",
+					"lastUsed": "Naposledy použito",
+					"expires": "Platnost do"
+				},
+				"never": "Nikdy"
+			},
+			"access": {
+				"read": {
+					"label": "Pouze pro čtení",
+					"description": "Může zobrazit monitory, kontroly, incidenty, okna údržby, stavové stránky a štítky."
+				},
+				"readWrite": {
+					"label": "Čtení a zápis",
+					"description": "Může je také vytvářet, měnit a mazat."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Název",
+					"description": "Název, podle kterého klíč poznáte, například nástroj, který jej používá.",
+					"optionName": "Název",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Přístup",
+					"description": "Co tento klíč smí dělat."
+				}
+			},
+			"created": {
+				"title": "Váš nový klíč API",
+				"description": "Použijte tento klíč jako bearer token v požadavcích na API Checkmate.",
+				"keyLabel": "Klíč API",
+				"copyNow": "Zkopírujte si klíč nyní. Zobrazí se jen jednou a znovu jej nelze přečíst.",
+				"done": "Hotovo"
+			},
+			"delete": {
+				"description": "Vše, co tento klíč používá, okamžitě přestane fungovat. Tuto akci nelze vrátit."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Štítky",
@@ -1576,6 +1624,7 @@
 				"integrations": "Integrace",
 				"tags": "Štítky",
 				"proxies": "Proxy",
+				"apiKeys": "Klíče API",
 				"data": "Data",
 				"connect": "Checkmate Connect"
 			},
