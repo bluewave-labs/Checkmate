@@ -72,6 +72,7 @@ import { FormSwitchField } from "@/Components/inputs/forms/FormSwitchField";
 import type { ProxyResponse } from "@/Types/Proxy";
 import { formatDuration } from "@/Utils/TimeUtils";
 import { toHeartbeatSlug } from "@/Utils/heartbeat";
+import { MaintenanceWindowsPanel } from "@/Pages/CreateMonitor/Components/MaintenanceWindowsPanel";
 
 const httpMethodOptions = HttpMethods.map((method) => ({
 	value: method,
@@ -1074,6 +1075,7 @@ const CreateMonitorPage = () => {
 						}
 					/>
 				)}
+				{isEditMode && monitorId && <MaintenanceWindowsPanel monitorId={monitorId} />}
 				{showStep(1) && watchedType === "docker" && !isCaptureDocker && (
 					<ConfigBox
 						title={t("pages.createMonitor.form.dockerLogs.title")}

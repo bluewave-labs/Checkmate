@@ -873,6 +873,12 @@
 					"description": "Valitse tunnisteet, jotka haluat liittää tähän monitoriin",
 					"title": "Tunnisteet"
 				},
+				"maintenanceWindows": {
+					"title": "Huoltoikkunat",
+					"description": "Huoltoikkunat, joihin tämä valvonta kuuluu. Valitse yksi muokataksesi sitä.",
+					"empty": "Tämä valvonta ei kuulu mihinkään huoltoikkunaan.",
+					"createHint": "Tarvitsetko suunnitellun katkon?"
+				},
 				"type": {
 					"description": "Valitse suoritettavan tarkistuksen tyyppi",
 					"optionDockerDescription": "Käytä Dockeria monitoroimaan, onko kontti käynnissä.",

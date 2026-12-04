@@ -874,6 +874,12 @@
 					"description": "Selecione as tags que deseja aplicar a este monitor",
 					"title": "Tags"
 				},
+				"maintenanceWindows": {
+					"title": "Janelas de manutenção",
+					"description": "Janelas de manutenção às quais este monitor pertence. Selecione uma para editá-la.",
+					"empty": "Este monitor não faz parte de nenhuma janela de manutenção.",
+					"createHint": "Precisa de uma indisponibilidade planejada?"
+				},
 				"type": {
 					"description": "Selecione o tipo de verificação a ser realizada",
 					"optionDockerDescription": "Monitore um host Docker e todos os containers em execução nele.",
