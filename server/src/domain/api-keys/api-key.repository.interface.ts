@@ -5,6 +5,9 @@ export interface IApiKeysRepository {
 	create(apiKey: NewApiKey): Promise<ApiKey>;
 	//read
 	findByTeamId(teamId: string): Promise<ApiKey[]>;
+	findByCredentials(keyId: string, secretHash: string): Promise<ApiKey | null>;
+	//update
+	updateLastUsedAt(apiKeyId: string, lastUsedAt: Date): Promise<void>;
 	//delete
 	delete(apiKeyId: string, teamId: string): Promise<ApiKey>;
 }

@@ -109,6 +109,47 @@ describe("MongoApiKeysRepository", () => {
 		});
 	});
 
+	describe("findByCredentials", () => {
+		it("returns the key for its id and hash, without the hash", async () => {
+			const repo = new MongoApiKeysRepository();
+			const created = await repo.create(makeNewApiKey({ keyId: "credentials1", secretHash: "c".repeat(64) }));
+
+			const found = await repo.findByCredentials("credentials1", "c".repeat(64));
+
+			expect(found?.id).toBe(created.id);
+			expect(found).not.toHaveProperty("secretHash");
+		});
+
+		it("returns null for the right id with the wrong hash", async () => {
+			const repo = new MongoApiKeysRepository();
+			await repo.create(makeNewApiKey({ keyId: "credentials2", secretHash: "c".repeat(64) }));
+
+			await expect(repo.findByCredentials("credentials2", "d".repeat(64))).resolves.toBeNull();
+		});
+
+		it("returns null for the right hash with another key's id", async () => {
+			const repo = new MongoApiKeysRepository();
+			await repo.create(makeNewApiKey({ keyId: "credentials3", secretHash: "c".repeat(64) }));
+			await repo.create(makeNewApiKey({ keyId: "credentials4", secretHash: "e".repeat(64) }));
+
+			await expect(repo.findByCredentials("credentials4", "c".repeat(64))).resolves.toBeNull();
+		});
+	});
+
+	describe("updateLastUsedAt", () => {
+		it("sets the last use and leaves updatedAt alone", async () => {
+			const repo = new MongoApiKeysRepository();
+			const created = await repo.create(makeNewApiKey());
+			const usedAt = new Date("2030-01-01T00:00:00.000Z");
+
+			await repo.updateLastUsedAt(created.id, usedAt);
+
+			const [stored] = await repo.findByTeamId(created.teamId);
+			expect(stored.lastUsedAt).toBe(usedAt.toISOString());
+			expect(stored.updatedAt).toBe(created.updatedAt);
+		});
+	});
+
 	describe("delete", () => {
 		it("deletes the key and returns it", async () => {
 			const repo = new MongoApiKeysRepository();
