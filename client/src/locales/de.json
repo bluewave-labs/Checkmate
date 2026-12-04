@@ -1372,6 +1372,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Startbenachrichtigung",
+					"description": "Optional einen vorhandenen Kanal benachrichtigen, wenn dieses Wartungsfenster beginnt.",
+					"label": "Benachrichtigungskanal",
+					"none": "Nicht benachrichtigen",
+					"unavailable": "Gespeicherter Kanal nicht verfügbar"
+				},
 				"startDate": {
 					"title": "Startdatum",
 					"description": "Wählen Sie das Startdatum für Ihr Wartungsfenster.",

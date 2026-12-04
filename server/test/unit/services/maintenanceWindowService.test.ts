@@ -3,6 +3,7 @@ import { MaintenanceWindowService } from "../../../src/domain/maintenance-window
 import { maintenanceWindowErrors } from "../../../src/domain/maintenance-windows/maintenance-window.errors.ts";
 import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
+import type { INotificationsRepository } from "../../../src/domain/notifications/notification.repository.interface.ts";
 import type { IJobsRepository } from "../../../src/domain/jobs/job.repository.interface.ts";
 import type { IJobScheduler } from "../../../src/worker/worker.interface.ts";
 import type { MaintenanceWindow } from "../../../src/domain/maintenance-windows/maintenance-window.type.ts";
@@ -51,7 +52,14 @@ const createService = (overrides?: {
 	const maintenanceWindowsRepository = overrides?.maintenanceWindowsRepository ?? createMaintenanceWindowsRepo();
 	const jobsRepository = overrides?.jobsRepository ?? createJobsRepo();
 	const worker = overrides?.worker ?? createWorker();
-	const service = new MaintenanceWindowService({ monitorsRepository, maintenanceWindowsRepository, jobsRepository, scheduler: worker });
+	const notificationsRepository = { findNotificationsByIds: jest.fn().mockResolvedValue([]) } as unknown as jest.Mocked<INotificationsRepository>;
+	const service = new MaintenanceWindowService({
+		monitorsRepository,
+		maintenanceWindowsRepository,
+		notificationsRepository,
+		jobsRepository,
+		scheduler: worker,
+	});
 	return { service, monitorsRepository, maintenanceWindowsRepository, jobsRepository, worker };
 };
 

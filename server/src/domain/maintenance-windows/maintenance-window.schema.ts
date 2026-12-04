@@ -8,6 +8,7 @@ export const maintenanceWindowSchema = z
 		teamId: z.string(),
 		active: z.boolean(),
 		name: z.string(),
+		startNotificationId: z.string().nullable().optional(),
 		duration: z.number(),
 		durationUnit: z.enum(DurationUnits),
 		repeat: z.number(),

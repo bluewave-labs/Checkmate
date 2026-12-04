@@ -1,12 +1,17 @@
 import { Schema, model, type Types } from "mongoose";
 import { DurationUnits, type MaintenanceWindow } from "@/domain/maintenance-windows/maintenance-window.type.js";
 
-type MaintenanceWindowDocumentBase = Omit<MaintenanceWindow, "id" | "monitorIds" | "teamId" | "start" | "end" | "createdAt" | "updatedAt"> & {
+type MaintenanceWindowDocumentBase = Omit<
+	MaintenanceWindow,
+	"id" | "monitorIds" | "teamId" | "start" | "end" | "createdAt" | "updatedAt" | "startNotificationId"
+> & {
 	monitorIds: Types.ObjectId[];
 	teamId: Types.ObjectId;
 	start: Date;
 	end: Date;
 	expiry?: Date;
+	startNotificationId?: Types.ObjectId | null;
+	lastStartNotificationAt?: Date;
 	createdAt: Date;
 	updatedAt: Date;
 };
@@ -34,6 +39,8 @@ const MaintenanceWindowSchema = new Schema<MaintenanceWindowDocument>(
 		name: {
 			type: String,
 		},
+		startNotificationId: { type: Schema.Types.ObjectId, ref: "Notification" },
+		lastStartNotificationAt: Date,
 		duration: {
 			type: Number,
 		},
@@ -59,6 +66,8 @@ const MaintenanceWindowSchema = new Schema<MaintenanceWindowDocument>(
 		timestamps: true,
 	}
 );
+
+MaintenanceWindowSchema.index({ active: 1, start: 1 }, { partialFilterExpression: { startNotificationId: { $type: "objectId" } } });
 
 const MaintenanceWindowModel = model<MaintenanceWindowDocument>("MaintenanceWindow", MaintenanceWindowSchema);
 

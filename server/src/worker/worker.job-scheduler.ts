@@ -18,6 +18,7 @@ const CLEANUP_INTERVAL_MS = MS_PER_DAY;
 const TELEMETRY_INTERVAL_MS = MS_PER_DAY;
 const TELEMETRY_FIRST_RUN_JITTER_MS = MS_PER_HOUR;
 const CONNECT_HEARTBEAT_INTERVAL_MS = MS_PER_MINUTE;
+const MAINTENANCE_START_INTERVAL_MS = 1000; // start notifications go out within about a second of the scheduled time
 
 export class JobScheduler implements IJobScheduler {
 	static SERVICE_NAME = SERVICE_NAME;
@@ -56,6 +57,7 @@ export class JobScheduler implements IJobScheduler {
 		"connect-heartbeat": POLL_MS,
 		"connect-operation": POLL_MS,
 		"connect-backup": POLL_MS,
+		"maintenance-start": POLL_MS,
 	};
 
 	// Figures out when a job should first be run
@@ -308,6 +310,7 @@ export class JobScheduler implements IJobScheduler {
 			await this.jobsRepository.deleteGlobalJob("telemetry");
 		}
 		await this.jobsRepository.upsertJob(this.toConnectHeartbeatJob(now));
+		await this.jobsRepository.upsertJob(this.toGlobalRecurringJob("maintenance-start", MAINTENANCE_START_INTERVAL_MS, now));
 	};
 
 	// Register worker

@@ -34,6 +34,7 @@ export const useMaintenanceWindowForm = ({
 				duration: data.duration ?? 0,
 				durationUnit: data.durationUnit ?? "minutes",
 				monitors: data.monitorIds,
+				startNotificationId: data.startNotificationId ?? "",
 			};
 		} else {
 			const now = dayjs();
@@ -45,6 +46,7 @@ export const useMaintenanceWindowForm = ({
 				duration: 0,
 				durationUnit: "minutes",
 				monitors: [],
+				startNotificationId: "",
 			};
 		}
 

@@ -14,4 +14,6 @@ export interface IMaintenanceWindowsRepository {
 	deleteById(id: string, teamId: string): Promise<MaintenanceWindow>;
 	// other
 	countByTeamId(teamId: string, active?: boolean): Promise<number>;
+	findStartNotificationCandidates(now: Date): Promise<(MaintenanceWindow & { lastStartNotificationAt?: number })[]>;
+	claimStartNotification(window: MaintenanceWindow, occurrenceStart: number): Promise<boolean>;
 }
