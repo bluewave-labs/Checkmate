@@ -216,4 +216,52 @@ describe("registerRoutes", () => {
 		expect(responsesOf(registered)).toEqual(["200", "401", "409", "429", "500"]);
 		expect(registered.responses["409"]).toEqual({ description: "In use" });
 	});
+
+	it("says which API key scope each entry of a table open to keys accepts, and documents the 403", () => {
+		const { registry, routesOf } = setup();
+		const table: RouteTable<Controller> = {
+			prefix: "/things",
+			tag: "things",
+			auth: "jwt",
+			apiKey: true,
+			routes: [
+				{ method: "get", path: "/", handler: "list", summary: "List" },
+				{ method: "post", path: "/", handler: "create", summary: "Create", roles: ["admin"] },
+				{ method: "get", path: "/current", handler: "read", summary: "Current", scope: null },
+				{ method: "get", path: "/resolve", handler: "resolve", summary: "Resolve", auth: "none" },
+				{ method: "get", path: "/private", handler: "read", summary: "Private", apiKey: false },
+			],
+		};
+
+		registerRoutes(registry, table);
+
+		const [list, create, current, open, sessionOnly] = routesOf();
+		expect(list.description).toBe("Accepts an API key with the `things:read` scope.");
+		expect(create.description).toBe("Accepts an API key with the `things:write` scope.");
+		expect(current.description).toBe("Accepts any API key.");
+		expect(open.description).toBeUndefined();
+		expect(sessionOnly.description).toBeUndefined();
+		expect(responsesOf(list)).toEqual(["200", "401", "403", "429", "500"]);
+		expect(responsesOf(sessionOnly)).toEqual(["200", "401", "429", "500"]);
+	});
+
+	it("says nothing about API keys for a table that is not open to them, unless an entry opts in", () => {
+		const { registry, routesOf } = setup();
+		const table: RouteTable<Controller> = {
+			prefix: "/things",
+			tag: "things",
+			auth: "jwt",
+			routes: [
+				{ method: "get", path: "/", handler: "list", summary: "List" },
+				{ method: "get", path: "/current", handler: "read", summary: "Current", apiKey: true },
+			],
+		};
+
+		registerRoutes(registry, table);
+
+		const [list, current] = routesOf();
+		expect(list.description).toBeUndefined();
+		expect(responsesOf(list)).toEqual(["200", "401", "429", "500"]);
+		expect(current.description).toBe("Accepts an API key with the `things:read` scope.");
+	});
 });

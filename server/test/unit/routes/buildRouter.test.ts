@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { buildRouter, type AuthMiddlewareLookup } from "../../../src/api/routes/buildRouter.ts";
+import { acceptsApiKey, buildRouter, type AuthMiddlewareLookup } from "../../../src/api/routes/buildRouter.ts";
 import type { RouteTable } from "../../../src/api/routes/defineRoutes.ts";
 import { AppError } from "../../../src/utils/AppError.ts";
 
@@ -206,5 +206,22 @@ describe("buildRouter", () => {
 		expect(apiKey).not.toHaveBeenCalled();
 		expect(layers[0].route.stack.map((s) => s.handle)).toEqual([controller.resolve]);
 		expect(layers[1].route.stack.map((s) => s.handle)).toEqual([middleware.statusPage, controller.read]);
+	});
+});
+
+describe("acceptsApiKey", () => {
+	const route = { method: "get", path: "/", handler: "list", summary: "List" } as const;
+	const closed: RouteTable<{ list: unknown }> = { prefix: "/things", tag: "things", auth: "jwt", routes: [] };
+	const open: RouteTable<{ list: unknown }> = { ...closed, apiKey: true };
+
+	it("follows the table, and lets the route override it either way", () => {
+		expect(acceptsApiKey(closed, route)).toBe(false);
+		expect(acceptsApiKey(open, route)).toBe(true);
+		expect(acceptsApiKey(closed, { ...route, apiKey: true })).toBe(true);
+		expect(acceptsApiKey(open, { ...route, apiKey: false })).toBe(false);
+	});
+
+	it.each(["none", "statusPage"] as const)("is false for a route with %s auth, even in a table open to keys", (auth) => {
+		expect(acceptsApiKey(open, { ...route, auth })).toBe(false);
 	});
 });
