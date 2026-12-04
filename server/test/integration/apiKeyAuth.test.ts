@@ -178,15 +178,15 @@ describe("API key authentication across every route", () => {
 		expect(labelsWhere(results, (status) => status !== 403)).toEqual([]);
 	});
 
-	it("limits a key with one resource to that resource", async () => {
+	it("limits a key with one resource to that resource and the route any key may call", async () => {
 		const { key } = await createKey(["incidents:read"]);
 		const guarded = cases.filter((c) => authOf(c) !== "none");
 
 		const results = await statusesFor(key, guarded);
 
 		const reached = results.filter((result) => result.status === 200).map((result) => result.label);
-		expect(reached.length).toBeGreaterThan(0);
-		expect(reached.every((label) => label.includes(" /incidents"))).toBe(true);
+		expect(reached.length).toBeGreaterThan(1);
+		expect(reached.filter((label) => !label.includes(" /incidents"))).toEqual(["GET /api-keys/current"]);
 	});
 
 	it("leaves an admin session able to call every route its role allows", async () => {

@@ -24,7 +24,7 @@ const setup = (stored: ApiKey | null = makeApiKey()) => {
 	const verifyJWT = jest.fn<RequestHandler>();
 	const verify = createVerifyApiKey({ authenticate } as never, verifyJWT);
 	const next = jest.fn<NextFunction>();
-	const run = async (authorization: string | undefined, scope: `${string}:${"read" | "write"}`) => {
+	const run = async (authorization: string | undefined, scope: `${string}:${"read" | "write"}` | null) => {
 		const req = { headers: { authorization } } as Request;
 		await verify(scope)(req, {} as Response, next);
 		return req;
@@ -80,6 +80,23 @@ describe("verifyApiKey", () => {
 		expect(error.message).toContain("monitors:write");
 		expect(req.user).toBeUndefined();
 		expect(req.apiKey).toBeUndefined();
+	});
+
+	it("lets any key that authenticates through when the route needs no scope", async () => {
+		const { next, run } = setup(makeApiKey({ scopes: ["incidents:read"] }));
+
+		const req = await run(`Bearer ${KEY}`, null);
+
+		expect(next).toHaveBeenCalledWith();
+		expect(req.apiKey?.id).toBe("key-1");
+	});
+
+	it("still answers 401 for a key that does not authenticate when the route needs no scope", async () => {
+		const { next, run } = setup(null);
+
+		await run(`Bearer ${KEY}`, null);
+
+		expect((next.mock.calls[0] as [AppError])[0].status).toBe(401);
 	});
 
 	it("passes an error from authentication on", async () => {
