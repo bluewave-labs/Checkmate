@@ -9,7 +9,7 @@ const SERVICE_NAME = "verifyApiKey";
 const KEY_TOKEN_PREFIX = `${TOKEN_PREFIX}${API_KEY_PREFIX}`;
 
 export const createVerifyApiKey = (apiKeysService: IApiKeysService, verifyJWT: RequestHandler) => {
-	return (scope: ApiKeyScope) => async (req: Request, res: Response, next: NextFunction) => {
+	return (scope: ApiKeyScope | null) => async (req: Request, res: Response, next: NextFunction) => {
 		try {
 			const token = req.headers["authorization"];
 			if (!token?.startsWith(KEY_TOKEN_PREFIX)) {
@@ -20,7 +20,7 @@ export const createVerifyApiKey = (apiKeysService: IApiKeysService, verifyJWT: R
 			const apiKey = await apiKeysService.authenticate(token.slice(TOKEN_PREFIX.length));
 			if (!apiKey) throw new AppError(middlewareErrors.unauthenticated, { message: "Invalid API key", service: SERVICE_NAME });
 
-			if (!scopeAllows(apiKey.scopes, scope)) {
+			if (scope && !scopeAllows(apiKey.scopes, scope)) {
 				throw new AppError(middlewareErrors.forbidden, { message: `This API key does not have the ${scope} scope`, service: SERVICE_NAME });
 			}
 

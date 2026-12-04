@@ -15,6 +15,7 @@ import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
+import { APP_VERSION } from "../../src/utils/appVersion.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
 
 const JWT_SECRET = "test-jwt-secret";
@@ -36,7 +37,7 @@ beforeAll(async () => {
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
 	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
 	const verifyApiKey = createVerifyApiKey(service, verifyJWT);
-	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: (scope: `${string}:${"read" | "write"}`) => [verifyApiKey(scope)] };
+	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: (scope: `${string}:${"read" | "write"}` | null) => [verifyApiKey(scope)] };
 
 	const app = express();
 	app.use(express.json());
@@ -124,5 +125,56 @@ describe("API key endpoints", () => {
 		expect((await call("POST", "/", token, validBody)).status).toBe(403);
 		expect((await call("GET", "/", token)).status).toBe(403);
 		expect((await call("DELETE", `/${new mongoose.Types.ObjectId().toString()}`, token)).status).toBe(403);
+	});
+
+	it.each([
+		["no name", { scopes: ["*:read"] }],
+		["a blank name", { name: "  ", scopes: ["*:read"] }],
+		["no scopes", { name: "Key", scopes: [] }],
+		["a scope with an unknown action", { name: "Key", scopes: ["monitors:delete"] }],
+		["an expiry in the past", { ...validBody, expiresAt: "2020-01-01T00:00:00.000Z" }],
+		["an expiry that is not a date", { ...validBody, expiresAt: "tomorrow" }],
+	])("answers 400 and creates nothing for %s", async (_label, body) => {
+		const { status } = await call("POST", "/", session("admin"), body);
+
+		expect(status).toBe(400);
+		expect(await ApiKeyModel.countDocuments({})).toBe(0);
+	});
+
+	it("stores a future expiry", async () => {
+		const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
+
+		const { body } = await call("POST", "/", session("admin"), { ...validBody, expiresAt });
+
+		expect(body.data.apiKey.expiresAt).toBe(expiresAt);
+	});
+});
+
+describe("GET /api-keys/current", () => {
+	it("describes the key making the request and reports the server version", async () => {
+		const { key } = await service.createApiKey({ teamId, userId, name: "Home Assistant", scopes: ["*:read"] });
+
+		const { status, body } = await call("GET", "/current", key);
+
+		expect(status).toBe(200);
+		expect(body.data).toEqual({ version: APP_VERSION, teamId, name: "Home Assistant", scopes: ["*:read"] });
+		expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+/);
+	});
+
+	it("answers a key whatever its scopes", async () => {
+		const { key } = await service.createApiKey({ teamId, userId, name: "Incidents only", scopes: ["incidents:read"] });
+
+		const { status, body } = await call("GET", "/current", key);
+
+		expect(status).toBe(200);
+		expect(body.data.scopes).toEqual(["incidents:read"]);
+	});
+
+	it("answers 403 for a session, which has no key to describe", async () => {
+		expect((await call("GET", "/current", session("admin"))).status).toBe(403);
+	});
+
+	it("answers 401 for a key that does not authenticate", async () => {
+		expect((await call("GET", "/current", `ckm_${"a".repeat(12)}_${"b".repeat(43)}`)).status).toBe(401);
 	});
 });

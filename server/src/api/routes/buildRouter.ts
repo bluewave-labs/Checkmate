@@ -5,7 +5,7 @@ import { isAllowed } from "@/api/middleware/isAllowed.js";
 import { imageUpload } from "@/api/middleware/upload.js";
 import type { ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 
-export type AuthMiddlewareLookup = { jwt: RequestHandler; statusPage: RequestHandler; apiKey: (scope: ApiKeyScope) => RequestHandler[] };
+export type AuthMiddlewareLookup = { jwt: RequestHandler; statusPage: RequestHandler; apiKey: (scope: ApiKeyScope | null) => RequestHandler[] };
 
 const getAuthMiddleware = <C>(table: RouteTable<C>, route: RouteDef<C>, authMiddlewareLookup: AuthMiddlewareLookup): RequestHandler[] => {
 	const auth = route.auth ?? table.auth;
