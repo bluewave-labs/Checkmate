@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
+import { apiKeyLimiter } from "../../src/api/middleware/rateLimiter.ts";
 import { createVerifyApiKey } from "../../src/api/middleware/verifyApiKey.ts";
 import { createVerifyJWT } from "../../src/api/middleware/verifyJWT.ts";
 import { createVerifyStatusPageAccess } from "../../src/api/middleware/verifyStatusPageAccess.ts";
@@ -66,7 +67,7 @@ beforeAll(async () => {
 	const authMiddlewareLookup: AuthMiddlewareLookup = {
 		jwt: verifyJWT,
 		statusPage: verifyStatusPageAccess,
-		apiKey: (scope) => [verifyApiKey(scope)],
+		apiKey: (scope) => [verifyApiKey(scope), apiKeyLimiter],
 	};
 
 	const tables = await loadTables();
@@ -284,4 +285,29 @@ describe("API key authentication", () => {
 		const stored = await ApiKeyModel.findById(apiKey.id).lean();
 		expect(stored?.lastUsedAt).toBeUndefined();
 	});
+
+	it("limits each key on its own and leaves sessions alone", async () => {
+		const busy = await createKey(["*:read"], { name: "busy" });
+		const quiet = await createKey(["*:read"], { name: "quiet" });
+
+		const statuses: number[] = [];
+		for (let i = 0; i < 301; i++) {
+			statuses.push((await call(readRoute, busy.key)).status);
+		}
+
+		expect(statuses.slice(0, 300).every((status) => status === 200)).toBe(true);
+		expect(statuses[300]).toBe(429);
+		expect((await call(readRoute, quiet.key)).status).toBe(200);
+		expect((await call(readRoute, sessionToken("admin"))).status).toBe(200);
+	}, 60_000);
+
+	it("does not count a request the key was refused against its limit", async () => {
+		const { key } = await createKey(["*:read"], { name: "refused" });
+
+		for (let i = 0; i < 301; i++) {
+			await call(writeRoute, key);
+		}
+
+		expect((await call(readRoute, key)).status).toBe(200);
+	}, 60_000);
 });
