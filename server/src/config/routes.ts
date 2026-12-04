@@ -27,6 +27,7 @@ import { egressRoutes } from "@/api/routes/egressRoutes.js";
 import { heartbeatRoutes } from "@/api/routes/heartbeatRoutes.js";
 import { teamRoutes } from "@/api/routes/teamRoutes.js";
 import { connectRoutes } from "@/api/routes/connectRoutes.js";
+import { apiKeyRoutes } from "@/api/routes/apiKeyRoutes.js";
 
 export const setupRoutes = (app: Application, controllers: InitializedControllers, apiServices: ApiServices) => {
 	const verifyJWT = createVerifyJWT(apiServices.settingsService);
@@ -64,4 +65,5 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 	);
 	app.use("/api/v1/teams", buildRouter(teamRoutes, controllers.teamController, authMiddlewareLookup));
 	app.use("/api/v1/connect", buildRouter(connectRoutes, controllers.connectController, authMiddlewareLookup));
+	app.use("/api/v1/api-keys", buildRouter(apiKeyRoutes, controllers.apiKeyController, authMiddlewareLookup));
 };
