@@ -1,14 +1,14 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { AppError } from "@/utils/AppError.js";
 import { middlewareErrors } from "@/api/middleware/middleware.errors.js";
-import { ApiKeysService, type IApiKeysService } from "@/domain/api-keys/api-key.service.js";
+import type { IApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { API_KEY_PREFIX, API_KEY_ROLE, scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 import { TOKEN_PREFIX } from "@/api/middleware/verifyJWT.js";
 
 const SERVICE_NAME = "verifyApiKey";
-const KEY_TOKEN_PREFIX = `Bearer ${API_KEY_PREFIX}`;
+const KEY_TOKEN_PREFIX = `${TOKEN_PREFIX}${API_KEY_PREFIX}`;
 
-export const createVerifyApiKey = (ApiKeysService: IApiKeysService, verifyJWT: RequestHandler) => {
+export const createVerifyApiKey = (apiKeysService: IApiKeysService, verifyJWT: RequestHandler) => {
 	return (scope: ApiKeyScope) => async (req: Request, res: Response, next: NextFunction) => {
 		try {
 			const token = req.headers["authorization"];
@@ -17,7 +17,7 @@ export const createVerifyApiKey = (ApiKeysService: IApiKeysService, verifyJWT: R
 				return;
 			}
 
-			const apiKey = await ApiKeysService.authenticate(token.slice(TOKEN_PREFIX.length));
+			const apiKey = await apiKeysService.authenticate(token.slice(TOKEN_PREFIX.length));
 			if (!apiKey) throw new AppError(middlewareErrors.unauthenticated, { message: "Invalid API key", service: SERVICE_NAME });
 
 			if (!scopeAllows(apiKey.scopes, scope)) {
