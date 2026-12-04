@@ -23,6 +23,7 @@ import { ConnectBackupTools } from "@/domain/connect/connect.backup-tools.js";
 import { ConnectToolsService } from "@/domain/connect/connect-tools.service.js";
 import { ConnectApiService } from "@/domain/connect/connect-api.service.js";
 import { ConnectBackupService } from "@/domain/connect/connect-backup.service.js";
+import { MaintenanceStartNotificationService } from "@/domain/maintenance-windows/maintenance-start-notification.service.js";
 import { ConnectOperationService } from "@/domain/connect/connect-operation.service.js";
 import { ConnectScheduleService } from "@/domain/connect/connect-schedule.service.js";
 import { IQueueWorker, JobHandlers } from "@/worker/worker.interface.js";
@@ -66,6 +67,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		geoChecksService,
 		dockerLogsService,
 		notificationsService,
+		notificationsRepository,
 		incidentService,
 		workerId,
 		jobsRepository,
@@ -173,6 +175,14 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		checkRollupService
 	);
 
+	const maintenanceStartNotifications = new MaintenanceStartNotificationService(
+		maintenanceWindowsRepository,
+		monitorsRepository,
+		notificationsRepository,
+		notificationsService,
+		logger
+	);
+
 	const handlers: JobHandlers = {
 		check: pipeline.handleCheck,
 		evaluate: pipeline.handleEvaluate,
@@ -184,6 +194,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		"connect-heartbeat": workerHelper.getConnectHeartbeatJob(),
 		"connect-operation": () => connectOperationService.handleJob(),
 		"connect-backup": () => connectScheduleService.handleJob(),
+		"maintenance-start": () => maintenanceStartNotifications.handleJob(),
 	};
 
 	const worker = new DBQueueWorker({

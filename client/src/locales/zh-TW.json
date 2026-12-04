@@ -1370,6 +1370,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "開始通知",
+					"description": "在此維護時段開始時，可選擇向現有管道傳送通知。",
+					"label": "通知管道",
+					"none": "不通知",
+					"unavailable": "已儲存的管道無法使用"
+				},
 				"startDate": {
 					"title": "開始日期",
 					"description": "選擇維護時段的開始日期。",

@@ -5,6 +5,11 @@ import { SortOrders } from "@/types/query.js";
 import { maintenanceWindowSchema } from "@/domain/maintenance-windows/maintenance-window.schema.js";
 
 const dateToString = z.coerce.date().transform((d) => d.toISOString());
+const startNotificationId = z
+	.string()
+	.regex(/^[a-f\d]{24}$/i)
+	.nullable()
+	.optional();
 
 //****************************************
 // Maintenance Window Validations
@@ -14,6 +19,7 @@ export const createMaintenanceWindowBodyValidation = z
 	.object({
 		monitors: z.array(z.string()).min(1, "At least one monitor is required"),
 		name: z.string().min(1, "Name is required"),
+		startNotificationId,
 		active: z.boolean().default(true),
 		duration: z.number().min(1, "Duration is required"),
 		durationUnit: z.enum(DurationUnits),
@@ -70,6 +76,7 @@ export const editMaintenanceByIdWindowBodyValidation = z
 	.object({
 		active: z.boolean().optional(),
 		name: z.string().optional(),
+		startNotificationId,
 		repeat: z.number().optional(),
 		start: dateToString.optional(),
 		end: dateToString.optional(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { isWindowActive } from "../../../src/utils/maintenanceWindow.ts";
+import { getActiveWindowOccurrence, isWindowActive } from "../../../src/utils/maintenanceWindow.ts";
 import type { MaintenanceWindow } from "../../../src/domain/maintenance-windows/maintenance-window.type.ts";
 
 const makeWindow = (overrides?: Partial<MaintenanceWindow>): MaintenanceWindow => {
@@ -91,5 +91,25 @@ describe("isWindowActive", () => {
 		expect(isWindowActive(win, new Date("2026-01-15T12:00:00Z"))).toBe(true);
 		expect(isWindowActive(win, new Date("2026-01-15T14:00:00Z"))).toBe(false);
 		expect(isWindowActive(win, new Date("2026-01-15T10:00:00Z"))).toBe(false);
+	});
+});
+
+describe("getActiveWindowOccurrence", () => {
+	const repeat = 3_600_000;
+	const window = makeWindow({ start: "2026-01-01T09:00:00Z", end: "2026-01-01T09:10:00Z", repeat });
+
+	it("returns the same scheduled start throughout an occurrence", () => {
+		const start = Date.parse("2026-01-01T10:00:00Z");
+		expect(getActiveWindowOccurrence(window, new Date(start))).toBe(start);
+		expect(getActiveWindowOccurrence(window, new Date(start + 600_000))).toBe(start);
+	});
+
+	it("uses a distinct start for the next occurrence", () => {
+		const start = Date.parse("2026-01-01T11:00:00Z");
+		expect(getActiveWindowOccurrence(window, new Date(start + 1000))).toBe(start);
+	});
+
+	it("does not return an occurrence between scheduled windows", () => {
+		expect(getActiveWindowOccurrence(window, new Date("2026-01-01T10:30:00Z"))).toBeNull();
 	});
 });

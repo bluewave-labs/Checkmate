@@ -1373,6 +1373,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Notificación de inicio",
+					"description": "Opcionalmente, notifica a un canal existente cuando comience esta ventana de mantenimiento.",
+					"label": "Canal de notificación",
+					"none": "No notificar",
+					"unavailable": "El canal guardado no está disponible"
+				},
 				"startDate": {
 					"title": "Fecha de inicio",
 					"description": "Seleccione la fecha de inicio de su ventana de mantenimiento.",

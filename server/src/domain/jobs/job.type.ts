@@ -11,6 +11,7 @@ export const JOB_TYPES = [
 	"connect-heartbeat",
 	"connect-operation",
 	"connect-backup",
+	"maintenance-start",
 ] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 export const LOCK_MS = MS_PER_MINUTE;

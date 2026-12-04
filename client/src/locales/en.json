@@ -1440,6 +1440,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Start notification",
+					"description": "Optionally notify an existing channel when this maintenance window starts.",
+					"label": "Notification channel",
+					"none": "Do not notify",
+					"unavailable": "Saved channel unavailable"
+				},
 				"startDate": {
 					"title": "Start date",
 					"description": "Select the start date for your maintenance window.",

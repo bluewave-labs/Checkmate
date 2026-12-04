@@ -25,6 +25,7 @@ const maintenanceWindowBaseSchema = z.object({
 	duration: z.number().int().min(1, "Duration must be at least 1"),
 	durationUnit: z.string(),
 	monitors: z.array(z.string()).min(1, "At least one monitor is required"),
+	startNotificationId: z.string(),
 });
 
 export const maintenanceWindowSchema = maintenanceWindowBaseSchema.refine(

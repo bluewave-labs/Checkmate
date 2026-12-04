@@ -11,6 +11,7 @@ import type { INotificationMessageBuilder } from "@/domain/notifications/notific
 import type { NotificationChannel } from "@/domain/notifications/notification.type.js";
 import { CLIENT_HOST_FALLBACK } from "@/domain/notifications/providers/utils.js";
 import type { Check } from "@/domain/checks/check.type.js";
+import type { MaintenanceWindow } from "@/domain/maintenance-windows/maintenance-window.type.js";
 
 export type NotificationProviderRegistry = Record<NotificationChannel, INotificationProvider>;
 
@@ -21,6 +22,7 @@ export interface INotificationsService {
 	updateById(id: string, teamId: string, updateData: Partial<Notification>): Promise<Notification>;
 	deleteById: (id: string, teamId: string) => Promise<Notification>;
 	handleNotifications: (monitor: Monitor, check: Check, decision: MonitorActionDecision) => Promise<boolean>;
+	sendMaintenanceStart: (notification: Notification, window: MaintenanceWindow, occurrenceStart: number, monitors: Monitor[]) => Promise<boolean>;
 
 	sendTestNotification: (notification: Partial<Notification>) => Promise<boolean>;
 	testAllNotifications: (notificationIds: string[]) => Promise<boolean>;
@@ -109,6 +111,30 @@ export class NotificationsService implements INotificationsService {
 
 		// Send notifications based on decision
 		return await this.sendNotifications(monitor, check, decision);
+	};
+
+	sendMaintenanceStart = async (notification: Notification, window: MaintenanceWindow, occurrenceStart: number, monitors: Monitor[]) => {
+		const clientHost = this.resolveClientHost();
+		const timestamp = new Date(occurrenceStart);
+		return await this.send(notification, {
+			type: "maintenance_start",
+			severity: "info",
+			monitor: {
+				id: `${window.id}-${occurrenceStart}`,
+				name: window.name,
+				url: `${clientHost.replace(/\/$/, "")}/maintenance`,
+				type: "maintenance",
+				status: "maintenance",
+			},
+			content: {
+				title: "Scheduled maintenance started",
+				summary: `Maintenance window "${window.name}" has started.`,
+				details: [`Scheduled start: ${timestamp.toISOString()}`, `Affected monitors: ${monitors.map((monitor) => monitor.name).join(", ")}`],
+				timestamp,
+			},
+			clientHost,
+			metadata: { teamId: window.teamId },
+		});
 	};
 
 	sendTestNotification = async (notification: Partial<Notification>) => {

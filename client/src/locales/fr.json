@@ -1373,6 +1373,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Notification de début",
+					"description": "Notifier éventuellement un canal existant au début de cette fenêtre de maintenance.",
+					"label": "Canal de notification",
+					"none": "Ne pas notifier",
+					"unavailable": "Le canal enregistré n'est pas disponible"
+				},
 				"startDate": {
 					"title": "Date de début",
 					"description": "Sélectionnez la date de début de votre fenêtre de maintenance.",

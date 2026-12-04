@@ -1372,6 +1372,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Başlangıç bildirimi",
+					"description": "İsteğe bağlı olarak, bu bakım penceresi başladığında mevcut bir kanala bildirim gönderin.",
+					"label": "Bildirim kanalı",
+					"none": "Bildirme",
+					"unavailable": "Kayıtlı kanal kullanılamıyor"
+				},
 				"startDate": {
 					"title": "Başlangıç tarihi",
 					"description": "Bakım pencereniz için başlangıç tarihini seçin.",

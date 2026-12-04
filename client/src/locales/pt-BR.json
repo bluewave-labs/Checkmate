@@ -1441,6 +1441,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Notificação de início",
+					"description": "Opcionalmente, avise um canal existente quando esta janela de manutenção começar.",
+					"label": "Canal de notificações",
+					"none": "Não notificar",
+					"unavailable": "Canal salvo indisponível"
+				},
 				"startDate": {
 					"title": "Data de início",
 					"description": "Selecione a data de início da sua janela de manutenção.",

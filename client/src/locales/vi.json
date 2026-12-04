@@ -1370,6 +1370,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Thông báo bắt đầu",
+					"description": "Tùy chọn thông báo cho một kênh hiện có khi khung bảo trì này bắt đầu.",
+					"label": "Kênh thông báo",
+					"none": "Không thông báo",
+					"unavailable": "Kênh đã lưu không khả dụng"
+				},
 				"startDate": {
 					"title": "Ngày bắt đầu",
 					"description": "Chọn ngày bắt đầu cho cửa sổ bảo trì.",

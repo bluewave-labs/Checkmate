@@ -1370,6 +1370,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "开始通知",
+					"description": "在此维护窗口开始时，可选择向现有渠道发送通知。",
+					"label": "通知渠道",
+					"none": "不通知",
+					"unavailable": "已保存的渠道不可用"
+				},
 				"startDate": {
 					"title": "开始日期",
 					"description": "选择维护窗口的开始日期。",

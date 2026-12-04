@@ -17,6 +17,7 @@ import { mutate } from "swr";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Monitor } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
+import type { Notification } from "@/Types/Notification";
 import { useForm, FormProvider } from "react-hook-form";
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
@@ -45,6 +46,7 @@ const CreateMaintenanceWindowPage = () => {
 
 	const { data: monitors } = useGet<Monitor[]>("/monitors/team");
 	const { data: tags } = useGet<Tag[]>("/tags/team");
+	const { data: notifications } = useGet<Notification[]>("/notifications/team");
 
 	const { post, loading: isPosting } = usePost();
 	const { patch, loading: isPatching } = usePatch();
@@ -59,6 +61,19 @@ const CreateMaintenanceWindowPage = () => {
 	});
 
 	const { handleSubmit, trigger } = form;
+	const startNotificationOptions = (notifications ?? [])
+		.filter(({ type }) => type !== "pager_duty")
+		.map(({ id, notificationName }) => ({ value: id, label: notificationName }));
+	const savedChannel = existingMaintenanceWindow?.startNotificationId;
+	if (
+		savedChannel &&
+		!startNotificationOptions.some(({ value }) => value === savedChannel)
+	) {
+		startNotificationOptions.push({
+			value: savedChannel,
+			label: t("pages.maintenanceWindow.form.startNotification.unavailable"),
+		});
+	}
 	useEffect(() => {
 		if (existingMaintenanceWindow) {
 			form.reset(defaults);
@@ -85,6 +100,7 @@ const CreateMaintenanceWindowPage = () => {
 			start: startDateTime.toISOString(),
 			end: endDateTime.toISOString(),
 			repeat,
+			startNotificationId: data.startNotificationId || null,
 		};
 
 		return payload;
@@ -141,6 +157,23 @@ const CreateMaintenanceWindowPage = () => {
 								}))}
 							/>
 						</Stack>
+					}
+				/>
+				<ConfigBox
+					title={t("pages.maintenanceWindow.form.startNotification.title")}
+					subtitle={t("pages.maintenanceWindow.form.startNotification.description")}
+					rightContent={
+						<FormSelectField
+							name="startNotificationId"
+							fieldLabel={t("pages.maintenanceWindow.form.startNotification.label")}
+							options={[
+								{
+									value: "",
+									label: t("pages.maintenanceWindow.form.startNotification.none"),
+								},
+								...startNotificationOptions,
+							]}
+						/>
 					}
 				/>
 				<ConfigBox
