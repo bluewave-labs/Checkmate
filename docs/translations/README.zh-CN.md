@@ -34,8 +34,6 @@
 
 <p align="center"><strong>开源的可用性与基础设施监控应用</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
 <img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
@@ -44,6 +42,8 @@
 本仓库同时包含 Checkmate 的前端和后端代码。Checkmate 是一款开源、可自托管的监控工具，通过精美的可视化效果实时追踪服务器硬件、可用性、响应时间以及事件。Checkmate 会定期检查服务器或网站是否可访问、运行是否正常，并针对被监控服务的可用性、停机时间和响应时间提供实时告警与报告。
 
 Checkmate 还提供了一个名为 [Capture](https://github.com/bluewave-labs/capture) 的代理，用于从远程服务器拉取数据。Capture 并不是运行 Checkmate 所必需的，但它能提供服务器 CPU、内存、磁盘和温度的额外信息。Capture 可在 Linux、Windows、Mac、Raspberry Pi 或任何能运行 Go 的设备上运行。
+
+**缺少某个功能？** 在[功能需求看板](https://checkmate.so/requests)上为想法投票或提出新想法，无需 GitHub 账号。
 
 Checkmate 已经在 1000+ 个活跃监控项的环境下完成压力测试，未出现任何明显问题或性能瓶颈。
 
@@ -82,7 +82,7 @@ Checkmate 已经在 1000+ 个活跃监控项的环境下完成压力测试，未
 
 请参阅 [Checkmate 文档门户](https://checkmate.so/docs)中的安装说明。
 
-你也可以使用 [Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)（南非）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)（需要自备 MongoDB）、[Caliber Node](https://calibernode.com/cloud-apps/checkmate) 或 [Pikapods](https://www.pikapods.com/) 快速启动一个 Checkmate 实例。如果想监控服务器基础设施，你需要 [Capture 代理](https://checkmate.so/docs/infrastructure/installing-capture)，Capture 仓库中也提供了安装说明。
+你也可以使用 [Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)（南非）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)（需要自备 MongoDB）、[Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) 或 [Pikapods](https://www.pikapods.com/) 快速启动一个 Checkmate 实例。如果想监控服务器基础设施，你需要 [Capture 代理](https://checkmate.so/docs/infrastructure/installing-capture)，Capture 仓库中也提供了安装说明。
 
 ### 使用自定义 CA
 
@@ -107,6 +107,7 @@ Checkmate 已经在 1000+ 个活跃监控项的环境下完成压力测试，未
 如果你有任何问题、建议或意见，欢迎通过以下方式联系我们:
 
 - [Discord 频道](https://discord.gg/NAb6H3UTjK)（推荐）
+- [功能需求看板](https://checkmate.so/requests)：为功能投票并提出建议
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions)（我们会不定期查看）
 
 欢迎提问或分享你的想法 — 期待听到你的声音！
@@ -121,7 +122,7 @@ Checkmate 已经在 1000+ 个活跃监控项的环境下完成压力测试，未
   - 通过挂载点选择实现的选择性磁盘监控
 - 一目了然的事件视图
 - 提供 4 套精美主题的状态页
-- 通过邮件、Webhook、Discord、Slack、PagerDuty、Matrix、Microsoft Teams、Telegram、Pushover、Twilio (SMS) 发送通知
+- 通过邮件、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) 发送通知
 - 计划维护
 - JSON 查询监控
 - [Checkmate Connect](https://checkmate.so/docs/connect)（可选）：无需开放入站端口即可远程访问，支持定时运行与恢复的加密云备份，以及在服务器停止上报时发邮件提醒的看门狗

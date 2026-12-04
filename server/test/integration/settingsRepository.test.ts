@@ -31,6 +31,31 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 describe("MongoSettingsRepository", () => {
 	const repo = new MongoSettingsRepository();
 
+	describe("rollupTTL", () => {
+		it("defaults to 365 days on new settings", async () => {
+			const created = await repo.create({});
+
+			expect(created.rollupTTL).toBe(365);
+		});
+
+		it("reads 365 days from settings saved before the field existed", async () => {
+			await AppSettingsModel.collection.insertOne({ singleton: true, version: 2, checkTTL: 30, language: "gb" });
+
+			const settings = await repo.findSingleton();
+
+			expect(settings?.rollupTTL).toBe(365);
+		});
+
+		it("stores and returns an updated value", async () => {
+			await repo.create({});
+
+			const updated = await repo.update({ rollupTTL: 366 });
+
+			expect(updated.rollupTTL).toBe(366);
+			expect((await repo.findSingleton())?.rollupTTL).toBe(366);
+		});
+	});
+
 	describe("findOrCreateTelemetryInstanceId", () => {
 		it("creates a uuid on first call and returns the same one afterwards", async () => {
 			await AppSettingsModel.create({});

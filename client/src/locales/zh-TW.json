@@ -202,14 +202,20 @@
 				"day": "日",
 				"month": "月",
 				"recent": "最近",
-				"week": "週"
+				"week": "週",
+				"year": "年",
+				"all": "全部"
 			},
 			"description": {
 				"recent": "顯示過去 2 小時的統計資料。",
 				"day": "顯示過去 24 小時的統計資料。",
 				"week": "顯示過去 7 天的統計資料。",
-				"month": "顯示過去 30 天的統計資料。"
-			}
+				"month": "顯示過去 30 天的統計資料。",
+				"year": "顯示過去 365 天的統計資料。",
+				"all": "顯示全部時間的統計資料。"
+			},
+			"rangeExceedsRetention": "歷史記錄保留 {{days}} 天，因此此範圍最多顯示最近 {{days}} 天。",
+			"retentionSettingsLink": "變更保留時間"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "無法連線至伺服器",
@@ -750,7 +756,8 @@
 						},
 						"secret": {
 							"label": "授權密鑰",
-							"placeholder": "輸入您的密鑰"
+							"placeholder": "輸入您的密鑰",
+							"stored": "已儲存授權密鑰。留空即保留原密鑰。"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,11 +1102,46 @@
 			"charts": {
 				"labels": {
 					"disk": "磁碟使用率",
-					"netBytesRecv": "{{name}} - 接收位元組",
-					"netBytesSent": "{{name}} - 發送位元組",
 					"loopbackOnlyNotice": "Capture 只看得到容器的網路介面，而且這些介面都沒有承載實際流量。當 Capture 在只能觀察自身網路命名空間的容器中執行時，這是正常現象——名稱類似主機的介面（eth0、ens3）是容器的虛擬介面，而非主機的介面。請直接在主機上執行 Capture 以查看實際的網路活動。",
-					"temp": "溫度"
+					"temp": "溫度",
+					"sensor": "感測器 {{number}}",
+					"available": "可用"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "空間",
+				"inodes": "inode",
+				"throughput": "讀寫速率",
+				"queueDepth": "I/O 佇列深度",
+				"read": "讀取",
+				"write": "寫入"
+			},
+			"network": {
+				"throughput": "輸送量",
+				"packets": "每秒封包數",
+				"errors": "錯誤和丟棄封包",
+				"sent": "傳送",
+				"received": "接收",
+				"errIn": "輸入錯誤",
+				"errOut": "輸出錯誤",
+				"dropIn": "輸入丟棄",
+				"dropOut": "輸出丟棄",
+				"fifoIn": "輸入 FIFO 錯誤",
+				"fifoOut": "輸出 FIFO 錯誤"
+			},
+			"raid": {
+				"state": "狀態",
+				"level": "層級",
+				"disks": "磁碟",
+				"degradedDisks": "降級磁碟",
+				"syncAction": "同步動作",
+				"syncProgress": "同步進度",
+				"member": "成員",
+				"time": "時間"
+			},
+			"agentErrors": {
+				"title": "代理程式無法讀取的值"
 			},
 			"gauges": {
 				"cpu": {
@@ -1109,23 +1151,23 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁碟 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "記憶體使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "平均 CPU 溫度",
 				"cpuFrequency": "CPU 頻率",
 				"cpuLogical": "CPU (邏輯核心)",
 				"cpuPhysical": "CPU (實體核心)",
-				"disk": "磁碟",
 				"memory": "記憶體",
-				"os": "作業系統"
+				"os": "作業系統",
+				"host": "主機",
+				"kernel": "核心",
+				"agent": "代理程式",
+				"maxFrequency": "最大頻率"
 			},
 			"table": {
 				"headers": {
@@ -1137,7 +1179,9 @@
 			"tabs": {
 				"labels": {
 					"network": "網路",
-					"overview": "概覽"
+					"overview": "概覽",
+					"disks": "磁碟",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1148,6 +1192,54 @@
 			"header": {
 				"title": "基礎設施監視器",
 				"description": "追蹤伺服器效能、找出瓶頸，透過即時基礎設施監控確保可靠性。"
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "尚無 API 金鑰",
+				"description": "建立 API 金鑰，讓 Home Assistant 等其他工具可以讀取或管理此 Checkmate。",
+				"actionButton": "建立 API 金鑰"
+			},
+			"table": {
+				"headers": {
+					"access": "存取權限",
+					"created": "建立時間",
+					"lastUsed": "上次使用",
+					"expires": "到期時間"
+				},
+				"never": "永不"
+			},
+			"access": {
+				"read": {
+					"label": "唯讀",
+					"description": "可以檢視監控、檢查、事件、維護時段、狀態頁面和標籤。"
+				},
+				"readWrite": {
+					"label": "讀寫",
+					"description": "還可以建立、修改和刪除它們。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名稱",
+					"description": "用來辨識此金鑰的名稱，例如使用它的工具。",
+					"optionName": "名稱",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "存取權限",
+					"description": "此金鑰可以執行的操作。"
+				}
+			},
+			"created": {
+				"title": "您的新 API 金鑰",
+				"description": "向 Checkmate API 發送請求時，請將此金鑰作為 bearer 權杖使用。",
+				"keyLabel": "API 金鑰",
+				"copyNow": "請立即複製此金鑰。它只會顯示一次，之後無法再次檢視。",
+				"done": "完成"
+			},
+			"delete": {
+				"description": "使用此金鑰的所有項目將立即停止運作。此操作無法復原。"
 			}
 		},
 		"tags": {
@@ -1240,10 +1332,10 @@
 					"heapAllocation": "堆積配置",
 					"heapUsage": "堆積使用率",
 					"heapUtilization": "堆積利用率",
-					"instantCpuUsage": "即時 CPU 使用率",
+					"instantCpuUsage": "CPU 使用率",
 					"availableMemoryPercentage": "可用記憶體百分比",
 					"allocatedPercentage": "已配置百分比",
-					"usedSPercentage": "CPU 使用 1 秒百分比",
+					"usedSPercentage": "單一 CPU 核心的百分比",
 					"total": "總計",
 					"used": "已使用"
 				},
@@ -1414,6 +1506,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1430,7 +1523,9 @@
 					"optionBotToken": "機器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天室 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "話題 ID（選填）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 設定",
@@ -1523,6 +1618,7 @@
 				"integrations": "整合",
 				"tags": "標籤",
 				"proxies": "代理",
+				"apiKeys": "API 金鑰",
 				"data": "資料",
 				"connect": "Checkmate Connect"
 			},
@@ -1611,12 +1707,18 @@
 					}
 				},
 				"retention": {
-					"title": "檢查資料保留",
-					"description": "設定檢查資料在自動清除之前的保留時間。",
+					"title": "資料保留",
+					"description": "檢查保留時間是單次檢查的保留時長，用於近期圖表、檢查清單和狀態頁。長期歷史是每日平均值的保留時長，用於週、月、年和全部時間圖表。",
 					"option": {
 						"days": {
-							"label": "保留期間（天）",
+							"label": "檢查保留時間（天）",
 							"unlimited": "無限制"
+						},
+						"summaryDays": {
+							"label": "長期歷史（天）",
+							"validation": {
+								"belowChecks": "長期歷史不能短於檢查保留時間"
+							}
 						}
 					}
 				},
@@ -1941,7 +2043,6 @@
 		"statusPages": {
 			"deleteSuccess": "狀態頁面已成功刪除",
 			"rangeSelectorAria": "歷史範圍",
-			"rangeExceedsRetention": "檢查歷史保留期間設定為 {{days}} 天。延長保留期間可取得更多資料。",
 			"range": {
 				"latest": "最新",
 				"30d": "30 天",

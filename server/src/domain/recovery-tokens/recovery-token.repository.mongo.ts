@@ -6,9 +6,10 @@ import crypto from "crypto";
 import { AppError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { recoveryTokenErrors } from "@/domain/recovery-tokens/recovery-token.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 const SERVICE_NAME = "MongoRecoveryTokensRepository";
 
-class MongoRecoveryTokensRepository implements IRecoveryTokensRepository {
+class MongoRecoveryTokensRepository extends MongoRepository implements IRecoveryTokensRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: RecoveryTokenDocument): RecoveryToken => {

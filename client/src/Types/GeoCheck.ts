@@ -37,7 +37,6 @@ export interface GeoCheck {
 	id: string;
 	metadata: GeoCheckMetadata;
 	results: GeoCheckResult[];
-	expiry: string;
 	__v: number;
 	createdAt: string;
 	updatedAt: string;

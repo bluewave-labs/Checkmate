@@ -67,6 +67,15 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 			message: "Please enter a valid Rocket.Chat webhook URL",
 		}),
 	}),
+	// Mattermost notification
+	z.object({
+		notificationName: z.string().min(1, "Notification name is required"),
+		type: z.literal("mattermost"),
+		address: z.url({
+			protocol: /^https?$/,
+			message: "Please enter a valid Mattermost webhook URL",
+		}),
+	}),
 	// Slack notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
@@ -115,6 +124,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		type: z.literal("telegram"),
 		address: z.string().min(1, "Chat ID is required"),
 		accessToken: z.string().min(1, "Bot token is required"),
+		telegramThreadId: z.union([z.string().regex(/^\d+$/, "Topic ID must be a positive number"), z.literal("")]).optional(),
 	}),
 	// Pushover notification
 	z.object({
@@ -171,6 +181,14 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 			address: "https://chat.example.com/hooks/integration-id/token",
 		},
 	},
+	mattermost: {
+		component: "MattermostNotification",
+		example: {
+			notificationName: "Mattermost alerts",
+			type: "mattermost",
+			address: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
+		},
+	},
 	slack: {
 		component: "SlackNotification",
 		example: { notificationName: "#alerts", type: "slack", address: "https://hooks.slack.com/services/T000/B000/XXXX" },
@@ -199,7 +217,13 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 	},
 	telegram: {
 		component: "TelegramNotification",
-		example: { notificationName: "Telegram bot", type: "telegram", address: "-1001234567890", accessToken: "123456:ABC-DEF" },
+		example: {
+			notificationName: "Telegram bot",
+			type: "telegram",
+			address: "-1001234567890",
+			accessToken: "123456:ABC-DEF",
+			telegramThreadId: "42",
+		},
 	},
 	pushover: {
 		component: "PushoverNotification",

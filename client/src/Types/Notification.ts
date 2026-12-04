@@ -4,6 +4,7 @@ export const NotificationChannels = [
 	"discord",
 	"webhook",
 	"rocket_chat",
+	"mattermost",
 	"pager_duty",
 	"matrix",
 	"teams",
@@ -29,6 +30,7 @@ export interface Notification {
 	accountSid?: string;
 	twilioPhoneNumber?: string;
 	topic?: string;
+	telegramThreadId?: string;
 	createdAt: string;
 	updatedAt: string;
 }

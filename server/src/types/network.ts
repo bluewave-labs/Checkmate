@@ -6,6 +6,7 @@ import type {
 	CheckHostInfo,
 	CheckMemoryInfo,
 	CheckNetworkInterfaceInfo,
+	CheckRaidInfo,
 	CheckTimings,
 	ILighthouseAudit,
 } from "@/domain/checks/check.type.js";
@@ -89,11 +90,12 @@ export interface PageSpeedStatusPayload {
 }
 
 export interface HardwareStatusMetrics {
-	cpu?: CheckCpuInfo;
-	memory?: CheckMemoryInfo;
-	disk?: CheckDiskInfo[];
-	host?: CheckHostInfo;
-	net?: CheckNetworkInterfaceInfo[];
+	cpu?: CheckCpuInfo | null;
+	memory?: CheckMemoryInfo | null;
+	disk?: CheckDiskInfo[] | null;
+	host?: CheckHostInfo | null;
+	net?: CheckNetworkInterfaceInfo[] | null;
+	raid?: CheckRaidInfo[] | null;
 }
 
 export interface HardwareStatusPayload {
@@ -190,5 +192,6 @@ export type MonitorStatusResponseOverrides<T> = Partial<Omit<MonitorStatusRespon
 
 export type CheckContext = {
 	proxyUrl?: string;
+	secret?: string;
 	dockerTlsKey?: string;
 };

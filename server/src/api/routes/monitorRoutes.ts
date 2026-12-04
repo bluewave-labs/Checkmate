@@ -29,6 +29,7 @@ import {
 	domainResponseSchema,
 	importMonitorsResponseSchema,
 	monitorListResponseSchema,
+	exportedMonitorListResponseSchema,
 	updateNotificationsResponseSchema,
 } from "@/api/validation/monitorValidation.js";
 import { updateNotificationsValidation } from "@/api/validation/notificationValidation.js";
@@ -37,9 +38,10 @@ import { groupedGeoCheckResultSchema } from "@/domain/geo-checks/geo-check.schem
 import {
 	dashboardByTeamIdResultSchema,
 	dockerContainerDetailsResultSchema,
+	statusSummariesByTeamIdResultSchema,
 	dockerDetailsResultSchema,
 	gamesMapSchema,
-	hardwareDetailsResultSchema,
+	hardwareMetricsResultSchema,
 	monitorResponseSchema,
 	monitorsWithChecksByTeamIdResultSchema,
 	pageSpeedDetailsResultSchema,
@@ -51,6 +53,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 	prefix: "/monitors",
 	tag: "monitors",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",
@@ -78,6 +81,13 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 		},
 		{
 			method: "get",
+			path: "/team/status",
+			handler: "getStatusSummariesByTeamId",
+			summary: "List the status, uptime and response time of every monitor in the caller's team",
+			response: statusSummariesByTeamIdResultSchema,
+		},
+		{
+			method: "get",
 			path: "/uptime/details/:monitorId",
 			handler: "getUptimeDetailsById",
 			summary: "Get uptime details for a monitor",
@@ -89,12 +99,12 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 		{
 			method: "get",
 			path: "/hardware/details/:monitorId",
-			handler: "getHardwareDetailsById",
-			summary: "Get hardware metrics detail for a monitor",
+			handler: "getHardwareMetricsById",
+			summary: "Get hardware metrics for a monitor",
 			errors: [monitorErrors.notHardwareMonitor, monitorErrors.notFound],
 			params: getHardwareDetailsByIdParamValidation,
 			query: getHardwareDetailsByIdQueryValidation,
-			response: hardwareDetailsResultSchema,
+			response: hardwareMetricsResultSchema,
 		},
 		{
 			method: "get",
@@ -225,16 +235,16 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			path: "/export/json",
 			handler: "exportMonitorsToJSON",
 			summary: "Export all team monitors as JSON (admin/superadmin)",
-			errors: [monitorErrors.nothingToExport],
+			errors: [monitorErrors.nothingToExport, monitorErrors.encryptionKeyMissing],
 			roles: ["admin", "superadmin"],
-			response: monitorListResponseSchema,
+			response: exportedMonitorListResponseSchema,
 		},
 		{
 			method: "post",
 			path: "/import/json",
 			handler: "importMonitorsFromJSON",
 			summary: "Import monitors from JSON (admin/superadmin)",
-			errors: [monitorErrors.heartbeatSlugTaken],
+			errors: [monitorErrors.heartbeatSlugTaken, monitorErrors.encryptionKeyMissing],
 			roles: ["admin", "superadmin"],
 			body: importMonitorsBodyValidation,
 			response: importMonitorsResponseSchema,

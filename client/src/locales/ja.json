@@ -202,14 +202,20 @@
 				"day": "日",
 				"month": "月",
 				"recent": "最近",
-				"week": "週"
+				"week": "週",
+				"year": "年",
+				"all": "すべて"
 			},
 			"description": {
 				"recent": "過去2時間の統計を表示しています。",
 				"day": "過去24時間の統計を表示しています。",
 				"week": "過去7日間の統計を表示しています。",
-				"month": "過去30日間の統計を表示しています。"
-			}
+				"month": "過去30日間の統計を表示しています。",
+				"year": "過去365日間の統計を表示しています。",
+				"all": "全期間の統計を表示しています。"
+			},
+			"rangeExceedsRetention": "履歴は {{days}} 日間保持されるため、この範囲には最大で直近 {{days}} 日分が表示されます。",
+			"retentionSettingsLink": "保持期間を変更"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "サーバーに接続できません",
@@ -750,7 +756,8 @@
 						},
 						"secret": {
 							"label": "認証シークレット",
-							"placeholder": "シークレットキーを入力"
+							"placeholder": "シークレットキーを入力",
+							"stored": "シークレットは保存されています。そのまま保持するには空欄にしてください。"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,11 +1102,46 @@
 			"charts": {
 				"labels": {
 					"disk": "ディスク使用率",
-					"netBytesRecv": "{{name}} - 受信バイト数",
-					"netBytesSent": "{{name}} - 送信バイト数",
 					"loopbackOnlyNotice": "Captureからはコンテナのネットワークインターフェースしか見えず、いずれも実際のトラフィックを流していません。これは、Captureが自身のネットワーク名前空間しか観測できないコンテナ内で動作している場合には正常です。ホストのような名前のインターフェース（eth0、ens3）はコンテナの仮想インターフェースであり、ホストのものではありません。実際のネットワークアクティビティを確認するには、Captureをホスト上で直接実行してください。",
-					"temp": "温度"
+					"temp": "温度",
+					"sensor": "センサー {{number}}",
+					"available": "利用可能"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "容量",
+				"inodes": "inode",
+				"throughput": "読み取り・書き込み速度",
+				"queueDepth": "I/O キューの深さ",
+				"read": "読み取り",
+				"write": "書き込み"
+			},
+			"network": {
+				"throughput": "スループット",
+				"packets": "1 秒あたりのパケット数",
+				"errors": "エラーとドロップ",
+				"sent": "送信",
+				"received": "受信",
+				"errIn": "受信エラー",
+				"errOut": "送信エラー",
+				"dropIn": "受信ドロップ",
+				"dropOut": "送信ドロップ",
+				"fifoIn": "受信 FIFO エラー",
+				"fifoOut": "送信 FIFO エラー"
+			},
+			"raid": {
+				"state": "状態",
+				"level": "レベル",
+				"disks": "ディスク",
+				"degradedDisks": "劣化ディスク",
+				"syncAction": "同期アクション",
+				"syncProgress": "同期の進行状況",
+				"member": "メンバー",
+				"time": "時刻"
+			},
+			"agentErrors": {
+				"title": "エージェントが読み取れなかった値"
 			},
 			"gauges": {
 				"cpu": {
@@ -1109,23 +1151,23 @@
 				},
 				"disk": {
 					"lowerLabel": "空き",
-					"title": "ディスク{{idx}}使用率",
 					"upperLabel": "使用済み"
 				},
 				"memory": {
-					"lowerLabel": "空き",
 					"title": "メモリ使用率",
 					"upperLabel": "使用済み"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "平均CPU温度",
 				"cpuFrequency": "CPU周波数",
 				"cpuLogical": "CPU（論理）",
 				"cpuPhysical": "CPU（物理）",
-				"disk": "ディスク",
 				"memory": "メモリ",
-				"os": "OS"
+				"os": "OS",
+				"host": "ホスト",
+				"kernel": "カーネル",
+				"agent": "エージェント",
+				"maxFrequency": "最大周波数"
 			},
 			"table": {
 				"headers": {
@@ -1137,7 +1179,9 @@
 			"tabs": {
 				"labels": {
 					"network": "ネットワーク",
-					"overview": "概要"
+					"overview": "概要",
+					"disks": "ディスク",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1148,6 +1192,54 @@
 			"header": {
 				"title": "インフラ監視",
 				"description": "サーバーのパフォーマンスを追跡し、ボトルネックを特定し、リアルタイムのインフラ監視で信頼性を確保します。"
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "APIキーはまだありません",
+				"description": "Home Assistant などの別のツールがこの Checkmate を読み取ったり管理したりできるように、APIキーを作成します。",
+				"actionButton": "APIキーを作成"
+			},
+			"table": {
+				"headers": {
+					"access": "アクセス権",
+					"created": "作成日時",
+					"lastUsed": "最終使用",
+					"expires": "有効期限"
+				},
+				"never": "なし"
+			},
+			"access": {
+				"read": {
+					"label": "読み取り専用",
+					"description": "モニター、チェック、インシデント、メンテナンスウィンドウ、ステータスページ、タグを表示できます。"
+				},
+				"readWrite": {
+					"label": "読み取りと書き込み",
+					"description": "作成、変更、削除もできます。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名前",
+					"description": "このキーを見分けるための名前（使用するツール名など）。",
+					"optionName": "名前",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "アクセス権",
+					"description": "このキーに許可する操作。"
+				}
+			},
+			"created": {
+				"title": "新しいAPIキー",
+				"description": "Checkmate API へのリクエストで、このキーを bearer トークンとして使用してください。",
+				"keyLabel": "APIキー",
+				"copyNow": "このキーを今すぐコピーしてください。表示されるのは一度だけで、再度確認することはできません。",
+				"done": "完了"
+			},
+			"delete": {
+				"description": "このキーを使用しているものはすべて、直ちに動作しなくなります。この操作は元に戻せません。"
 			}
 		},
 		"tags": {
@@ -1240,10 +1332,10 @@
 					"heapAllocation": "ヒープ割り当て",
 					"heapUsage": "ヒープ使用率",
 					"heapUtilization": "ヒープ使用効率",
-					"instantCpuUsage": "瞬時CPU使用率",
+					"instantCpuUsage": "CPU使用率",
 					"availableMemoryPercentage": "利用可能メモリの%",
 					"allocatedPercentage": "割り当て済み%",
-					"usedSPercentage": "CPUによる1秒あたりの使用%",
+					"usedSPercentage": "CPU 1コアに対する%",
 					"total": "合計",
 					"used": "使用済み"
 				},
@@ -1414,6 +1506,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1430,7 +1523,9 @@
 					"optionBotToken": "ボットトークン",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "チャットID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "トピック ID（任意）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover の設定",
@@ -1523,6 +1618,7 @@
 				"integrations": "連携",
 				"tags": "タグ",
 				"proxies": "プロキシ",
+				"apiKeys": "APIキー",
 				"data": "データ",
 				"connect": "Checkmate Connect"
 			},
@@ -1611,12 +1707,18 @@
 					}
 				},
 				"retention": {
-					"title": "チェックデータの保持",
-					"description": "チェックデータが自動クリーンアップされるまでの保持期間を設定します。",
+					"title": "データ保持",
+					"description": "チェックの保持期間は、直近のグラフ、チェック一覧、ステータスページのために個々のチェックを保持する期間です。長期履歴は、週・月・年・全期間のグラフのために日次平均を保持する期間です。",
 					"option": {
 						"days": {
-							"label": "保持期間（日数）",
+							"label": "チェックの保持期間（日）",
 							"unlimited": "無制限"
+						},
+						"summaryDays": {
+							"label": "長期履歴（日）",
+							"validation": {
+								"belowChecks": "長期履歴をチェックの保持期間より短くすることはできません"
+							}
 						}
 					}
 				},
@@ -1941,7 +2043,6 @@
 		"statusPages": {
 			"deleteSuccess": "ステータスページが正常に削除されました",
 			"rangeSelectorAria": "履歴の期間",
-			"rangeExceedsRetention": "チェック履歴の保持期間は{{days}}日に設定されています。より多くのデータを表示するには保持期間を延長してください。",
 			"range": {
 				"latest": "最新",
 				"30d": "30日",

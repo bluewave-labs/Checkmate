@@ -824,11 +824,40 @@ describe("monitorValidation — Docker TLS credentials", () => {
 	});
 
 	describe("importMonitorsBodyValidation", () => {
-		it("strips TLS credentials from imported monitors instead of validating them", () => {
+		it("keeps a CA, client certificate, and matching key on an imported monitor", () => {
 			const parsed = importMonitorsBodyValidation.parse({ monitors: [fullTlsBody] });
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsCa");
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsCert");
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsKey");
+			expect(parsed.monitors[0].dockerTlsCa).toBe(CA);
+			expect(parsed.monitors[0].dockerTlsCert).toBe(CLIENT_CERT);
+			expect(parsed.monitors[0].dockerTlsKey).toBe(CLIENT_KEY);
+		});
+
+		it("accepts a monitor in the shape the export returns", () => {
+			const exported = { ...fullTlsBody, id: "65f1c2a4d8b9e01234567892", dockerTlsKeySet: true, secretSet: false, status: "up", recentChecks: [] };
+
+			const parsed = importMonitorsBodyValidation.parse({ monitors: [exported] });
+
+			expect(parsed.monitors[0].dockerTlsKey).toBe(CLIENT_KEY);
+			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsKeySet");
+		});
+
+		it("rejects an imported TLS host without a key", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseTlsBody, dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT }] });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues.map((issue) => issue.path.join("."))).toContain("monitors.0.dockerTlsKey");
+		});
+
+		it("rejects an imported key that does not match its certificate", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...fullTlsBody, dockerTlsKey: OTHER_KEY }] });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues.map((issue) => issue.path.join("."))).toContain("monitors.0.dockerTlsKey");
+		});
+
+		it("does not require TLS fields for an imported socket host", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseTlsBody, url: "unix:///var/run/docker.sock" }] });
+
+			expect(result.success).toBe(true);
 		});
 	});
 });

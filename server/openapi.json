@@ -34,7 +34,7 @@
 		},
 		{
 			"name": "notifications",
-			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Teams, Telegram, Pushover, Twilio) and test alerts."
+			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts."
 		},
 		{
 			"name": "maintenance-window",
@@ -90,7 +90,8 @@
 			"bearerAuth": {
 				"type": "http",
 				"scheme": "bearer",
-				"bearerFormat": "JWT"
+				"bearerFormat": "JWT",
+				"description": "A session token from `POST /auth/login`, or an API key (`ckm_...`). An API key is accepted only on operations whose description names the scope it needs."
 			}
 		},
 		"schemas": {
@@ -315,28 +316,35 @@
 						"type": "object",
 						"properties": {
 							"physical_core": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"logical_core": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"frequency": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"current_frequency": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"temperature": {
 								"type": "array",
+								"nullable": true,
 								"items": {
 									"type": "number"
 								}
 							},
 							"free_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"usage_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -344,16 +352,20 @@
 						"type": "object",
 						"properties": {
 							"total_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"available_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"used_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"usage_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -369,40 +381,52 @@
 									"type": "string"
 								},
 								"total_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"free_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"used_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"usage_percent": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"total_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"free_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"used_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"inodes_usage_percent": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"read_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"write_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"read_time": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"write_time": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								}
 							}
 						}
@@ -411,16 +435,20 @@
 						"type": "object",
 						"properties": {
 							"os": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"platform": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"kernel_version": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"pretty_name": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							}
 						}
 					},
@@ -529,6 +557,55 @@
 								"fifo_in",
 								"fifo_out"
 							]
+						}
+					},
+					"raid": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"level": {
+									"type": "string"
+								},
+								"state": {
+									"type": "string"
+								},
+								"raid_disks": {
+									"type": "number",
+									"nullable": true
+								},
+								"degraded_disks": {
+									"type": "number",
+									"nullable": true
+								},
+								"sync_action": {
+									"type": "string",
+									"nullable": true
+								},
+								"sync_progress": {
+									"type": "number",
+									"nullable": true
+								},
+								"members": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"device": {
+												"type": "string"
+											},
+											"state": {
+												"type": "string"
+											}
+										},
+										"required": ["device", "state"]
+									}
+								}
+							},
+							"required": ["device", "level", "state", "raid_disks", "degraded_disks", "sync_action", "sync_progress", "members"]
 						}
 					},
 					"accessibility": {
@@ -822,24 +899,30 @@
 					},
 					"mongoStats": {
 						"type": "object",
+						"nullable": true,
 						"properties": {
 							"readyState": {
 								"type": "number"
 							},
 							"readsPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"insertsPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"updatesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"deletesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"writesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"host": {
 								"type": "string"
@@ -1282,8 +1365,8 @@
 							"type": "number"
 						}
 					},
-					"secret": {
-						"type": "string"
+					"secretSet": {
+						"type": "boolean"
 					},
 					"heartbeatSlug": {
 						"type": "string"
@@ -1534,25 +1617,31 @@
 									"type": "object",
 									"properties": {
 										"physical_core": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"logical_core": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"frequency": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"current_frequency": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"temperature": {
 											"type": "array",
+											"nullable": true,
 											"items": {
 												"type": "number"
 											}
 										},
 										"usage_percent": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										}
 									}
 								},
@@ -1560,13 +1649,16 @@
 									"type": "object",
 									"properties": {
 										"total_bytes": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"used_bytes": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"usage_percent": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										}
 									}
 								},
@@ -1579,13 +1671,16 @@
 												"type": "string"
 											},
 											"total_bytes": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											},
 											"used_bytes": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											},
 											"usage_percent": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											}
 										}
 									}
@@ -1594,13 +1689,16 @@
 									"type": "object",
 									"properties": {
 										"os": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										},
 										"platform": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										},
 										"pretty_name": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										}
 									}
 								},
@@ -1913,6 +2011,41 @@
 				},
 				"required": ["summary", "byType", "down", "uptime"]
 			},
+			"MonitorsStatus": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string",
+							"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+						},
+						"status": {
+							"type": "string",
+							"enum": ["up", "down", "paused", "initializing", "maintenance", "breached"]
+						},
+						"uptimePercentage": {
+							"type": "number"
+						},
+						"avgResponseTime": {
+							"type": "number"
+						},
+						"lastResponseTime": {
+							"type": "number"
+						},
+						"lastCheckTimestamp": {
+							"type": "number"
+						}
+					},
+					"required": ["id", "name", "type", "status"]
+				}
+			},
 			"UptimeDetails": {
 				"type": "object",
 				"properties": {
@@ -2084,140 +2217,473 @@
 					"updatedAt"
 				]
 			},
-			"HardwareDetails": {
+			"HardwareMetrics": {
 				"type": "object",
 				"properties": {
-					"monitor": {
-						"$ref": "#/components/schemas/Monitor"
-					},
-					"stats": {
+					"checks": {
 						"type": "object",
 						"properties": {
-							"aggregateData": {
+							"total": {
+								"type": "number"
+							},
+							"up": {
+								"type": "number"
+							}
+						},
+						"required": ["total", "up"]
+					},
+					"latest": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"checkedAt": {
+								"type": "string"
+							},
+							"host": {
 								"type": "object",
 								"properties": {
-									"totalChecks": {
-										"type": "number"
+									"os": {
+										"type": "string",
+										"nullable": true
+									},
+									"platform": {
+										"type": "string",
+										"nullable": true
+									},
+									"kernelVersion": {
+										"type": "string",
+										"nullable": true
+									},
+									"prettyName": {
+										"type": "string",
+										"nullable": true
 									}
 								},
-								"required": ["totalChecks"]
+								"required": ["os", "platform", "kernelVersion", "prettyName"]
 							},
-							"upChecks": {
+							"capture": {
 								"type": "object",
 								"properties": {
-									"totalChecks": {
-										"type": "number"
+									"version": {
+										"type": "string",
+										"nullable": true
+									},
+									"mode": {
+										"type": "string",
+										"nullable": true
 									}
 								},
-								"required": ["totalChecks"]
+								"required": ["version", "mode"]
 							},
-							"checks": {
+							"cpu": {
+								"type": "object",
+								"properties": {
+									"physicalCore": {
+										"type": "number",
+										"nullable": true
+									},
+									"logicalCore": {
+										"type": "number",
+										"nullable": true
+									},
+									"frequency": {
+										"type": "number",
+										"nullable": true
+									},
+									"currentFrequency": {
+										"type": "number",
+										"nullable": true
+									},
+									"usage": {
+										"type": "number",
+										"nullable": true
+									},
+									"temperature": {
+										"type": "array",
+										"nullable": true,
+										"items": {
+											"type": "number"
+										}
+									}
+								},
+								"required": ["physicalCore", "logicalCore", "frequency", "currentFrequency", "usage", "temperature"]
+							},
+							"memory": {
+								"type": "object",
+								"properties": {
+									"totalBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"usedBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"availableBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"usage": {
+										"type": "number",
+										"nullable": true
+									}
+								},
+								"required": ["totalBytes", "usedBytes", "availableBytes", "usage"]
+							},
+							"errors": {
 								"type": "array",
 								"items": {
 									"type": "object",
 									"properties": {
-										"bucketDate": {
+										"metric": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"err": {
 											"type": "string"
-										},
-										"avgCpuUsage": {
-											"type": "number"
-										},
-										"avgMemoryUsage": {
-											"type": "number"
-										},
-										"avgTemperature": {
-											"type": "array",
-											"items": {
-												"type": "number"
-											}
-										},
-										"disks": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"readSpeed": {
-														"type": "number"
-													},
-													"writeSpeed": {
-														"type": "number"
-													},
-													"totalBytes": {
-														"type": "number"
-													},
-													"freeBytes": {
-														"type": "number"
-													},
-													"usagePercent": {
-														"type": "number"
-													}
-												},
-												"required": ["name", "readSpeed", "writeSpeed", "totalBytes", "freeBytes", "usagePercent"]
-											}
-										},
-										"net": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"bytesSentPerSecond": {
-														"type": "number"
-													},
-													"deltaBytesRecv": {
-														"type": "number"
-													},
-													"deltaPacketsSent": {
-														"type": "number"
-													},
-													"deltaPacketsRecv": {
-														"type": "number"
-													},
-													"deltaErrIn": {
-														"type": "number"
-													},
-													"deltaErrOut": {
-														"type": "number"
-													},
-													"deltaDropIn": {
-														"type": "number"
-													},
-													"deltaDropOut": {
-														"type": "number"
-													},
-													"deltaFifoIn": {
-														"type": "number"
-													},
-													"deltaFifoOut": {
-														"type": "number"
-													}
-												},
-												"required": [
-													"name",
-													"bytesSentPerSecond",
-													"deltaBytesRecv",
-													"deltaPacketsSent",
-													"deltaPacketsRecv",
-													"deltaErrIn",
-													"deltaErrOut",
-													"deltaDropIn",
-													"deltaDropOut",
-													"deltaFifoIn",
-													"deltaFifoOut"
-												]
-											}
 										}
 									},
-									"required": ["bucketDate", "avgCpuUsage", "avgMemoryUsage", "avgTemperature", "disks", "net"]
+									"required": ["metric", "err"]
 								}
 							}
 						},
-						"required": ["aggregateData", "upChecks", "checks"]
+						"required": ["checkedAt", "host", "capture", "cpu", "memory", "errors"]
+					},
+					"buckets": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"bucketDate": {
+									"type": "string"
+								},
+								"cpu": {
+									"type": "object",
+									"properties": {
+										"usage": {
+											"type": "number",
+											"nullable": true
+										},
+										"currentFrequency": {
+											"type": "number",
+											"nullable": true
+										},
+										"temperature": {
+											"type": "array",
+											"items": {
+												"type": "number",
+												"nullable": true
+											}
+										}
+									},
+									"required": ["usage", "currentFrequency", "temperature"]
+								},
+								"memory": {
+									"type": "object",
+									"properties": {
+										"usedBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"availableBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usage": {
+											"type": "number",
+											"nullable": true
+										}
+									},
+									"required": ["usedBytes", "availableBytes", "usage"]
+								}
+							},
+							"required": ["bucketDate", "cpu", "memory"]
+						}
+					},
+					"disks": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"mountpoint": {
+									"type": "string"
+								},
+								"latest": {
+									"type": "object",
+									"nullable": true,
+									"properties": {
+										"totalBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usedBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"freeBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usage": {
+											"type": "number",
+											"nullable": true
+										},
+										"totalInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usedInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"freeInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"inodesUsage": {
+											"type": "number",
+											"nullable": true
+										}
+									},
+									"required": ["totalBytes", "usedBytes", "freeBytes", "usage", "totalInodes", "usedInodes", "freeInodes", "inodesUsage"]
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"usedBytes": {
+												"type": "number",
+												"nullable": true
+											},
+											"freeBytes": {
+												"type": "number",
+												"nullable": true
+											},
+											"usage": {
+												"type": "number",
+												"nullable": true
+											},
+											"usedInodes": {
+												"type": "number",
+												"nullable": true
+											},
+											"freeInodes": {
+												"type": "number",
+												"nullable": true
+											},
+											"inodesUsage": {
+												"type": "number",
+												"nullable": true
+											},
+											"readBytesPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"writeBytesPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"readQueueDepth": {
+												"type": "number",
+												"nullable": true
+											},
+											"writeQueueDepth": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": [
+											"bucketDate",
+											"usedBytes",
+											"freeBytes",
+											"usage",
+											"usedInodes",
+											"freeInodes",
+											"inodesUsage",
+											"readBytesPerSecond",
+											"writeBytesPerSecond",
+											"readQueueDepth",
+											"writeQueueDepth"
+										]
+									}
+								}
+							},
+							"required": ["device", "mountpoint", "latest", "buckets"]
+						}
+					},
+					"interfaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"bytesSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"bytesRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"errIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"errOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoOut": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": [
+											"bucketDate",
+											"bytesSentPerSecond",
+											"bytesRecvPerSecond",
+											"packetsSentPerSecond",
+											"packetsRecvPerSecond",
+											"errIn",
+											"errOut",
+											"dropIn",
+											"dropOut",
+											"fifoIn",
+											"fifoOut"
+										]
+									}
+								}
+							},
+							"required": ["name", "buckets"]
+						}
+					},
+					"raid": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"latest": {
+									"type": "object",
+									"nullable": true,
+									"properties": {
+										"level": {
+											"type": "string",
+											"nullable": true
+										},
+										"state": {
+											"type": "string",
+											"nullable": true
+										},
+										"raidDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"degradedDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"syncAction": {
+											"type": "string",
+											"nullable": true
+										},
+										"syncProgress": {
+											"type": "number",
+											"nullable": true
+										},
+										"members": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"device": {
+														"type": "string"
+													},
+													"state": {
+														"type": "string"
+													}
+												},
+												"required": ["device", "state"]
+											}
+										}
+									},
+									"required": ["level", "state", "raidDisks", "degradedDisks", "syncAction", "syncProgress", "members"]
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"states": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"syncActions": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"maxDegradedDisks": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": ["bucketDate", "states", "syncActions", "maxDegradedDisks"]
+									}
+								}
+							},
+							"required": ["device", "latest", "buckets"]
+						}
+					},
+					"monitor": {
+						"$ref": "#/components/schemas/Monitor"
 					},
 					"monitorStats": {
 						"anyOf": [
@@ -2230,7 +2696,7 @@
 						]
 					}
 				},
-				"required": ["monitor", "stats", "monitorStats"]
+				"required": ["checks", "latest", "buckets", "disks", "interfaces", "raid", "monitor", "monitorStats"]
 			},
 			"PageSpeedDetails": {
 				"type": "object",
@@ -2552,6 +3018,7 @@
 							"discord",
 							"webhook",
 							"rocket_chat",
+							"mattermost",
 							"pager_duty",
 							"matrix",
 							"teams",
@@ -2596,6 +3063,9 @@
 					"ntfyUsername": {
 						"type": "string"
 					},
+					"telegramThreadId": {
+						"type": "string"
+					},
 					"createdAt": {
 						"type": "string"
 					},
@@ -2615,6 +3085,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/RocketChatNotification"
+					},
+					{
+						"$ref": "#/components/schemas/MattermostNotification"
 					},
 					{
 						"$ref": "#/components/schemas/SlackNotification"
@@ -2653,6 +3126,7 @@
 						"email": "#/components/schemas/EmailNotification",
 						"webhook": "#/components/schemas/WebhookNotification",
 						"rocket_chat": "#/components/schemas/RocketChatNotification",
+						"mattermost": "#/components/schemas/MattermostNotification",
 						"slack": "#/components/schemas/SlackNotification",
 						"discord": "#/components/schemas/DiscordNotification",
 						"pager_duty": "#/components/schemas/PagerDutyNotification",
@@ -2799,6 +3273,29 @@
 					"notificationName": "Rocket.Chat alerts",
 					"type": "rocket_chat",
 					"address": "https://chat.example.com/hooks/integration-id/token"
+				}
+			},
+			"MattermostNotification": {
+				"type": "object",
+				"properties": {
+					"notificationName": {
+						"type": "string",
+						"minLength": 1
+					},
+					"type": {
+						"type": "string",
+						"enum": ["mattermost"]
+					},
+					"address": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": ["notificationName", "type", "address"],
+				"example": {
+					"notificationName": "Mattermost alerts",
+					"type": "mattermost",
+					"address": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
 				}
 			},
 			"SlackNotification": {
@@ -3054,6 +3551,18 @@
 					"accessToken": {
 						"type": "string",
 						"minLength": 1
+					},
+					"telegramThreadId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"pattern": "^\\d+$"
+							},
+							{
+								"type": "string",
+								"enum": [""]
+							}
+						]
 					}
 				},
 				"required": ["notificationName", "type", "address", "accessToken"],
@@ -3061,7 +3570,8 @@
 					"notificationName": "Telegram bot",
 					"type": "telegram",
 					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF"
+					"accessToken": "123456:ABC-DEF",
+					"telegramThreadId": "42"
 				}
 			},
 			"PushoverNotification": {
@@ -3498,6 +4008,9 @@
 							"checkTTL": {
 								"type": "number"
 							},
+							"rollupTTL": {
+								"type": "number"
+							},
 							"language": {
 								"type": "string"
 							},
@@ -3586,6 +4099,7 @@
 						"required": [
 							"id",
 							"checkTTL",
+							"rollupTTL",
 							"language",
 							"systemEmailSecure",
 							"systemEmailPool",
@@ -3932,25 +4446,31 @@
 												"type": "object",
 												"properties": {
 													"physical_core": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"logical_core": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"frequency": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"current_frequency": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"temperature": {
 														"type": "array",
+														"nullable": true,
 														"items": {
 															"type": "number"
 														}
 													},
 													"usage_percent": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													}
 												}
 											},
@@ -3958,13 +4478,16 @@
 												"type": "object",
 												"properties": {
 													"total_bytes": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"used_bytes": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"usage_percent": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													}
 												}
 											},
@@ -3977,13 +4500,16 @@
 															"type": "string"
 														},
 														"total_bytes": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														},
 														"used_bytes": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														},
 														"usage_percent": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														}
 													}
 												}
@@ -3992,13 +4518,16 @@
 												"type": "object",
 												"properties": {
 													"os": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													},
 													"platform": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													},
 													"pretty_name": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													}
 												}
 											},
@@ -4503,6 +5032,80 @@
 					}
 				},
 				"required": ["queued"]
+			},
+			"CreatedApiKey": {
+				"type": "object",
+				"properties": {
+					"apiKey": {
+						"$ref": "#/components/schemas/ApiKey"
+					},
+					"key": {
+						"type": "string"
+					}
+				},
+				"required": ["apiKey", "key"]
+			},
+			"ApiKey": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"createdBy": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"keyId": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+						}
+					},
+					"expiresAt": {
+						"type": "string"
+					},
+					"lastUsedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "teamId", "createdBy", "name", "keyId", "scopes", "createdAt", "updatedAt"]
+			},
+			"CurrentApiKey": {
+				"type": "object",
+				"properties": {
+					"version": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+						}
+					}
+				},
+				"required": ["version", "teamId", "name", "scopes"]
 			}
 		},
 		"parameters": {}
@@ -4512,6 +5115,7 @@
 			"post": {
 				"tags": ["tags"],
 				"summary": "Create a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4628,6 +5232,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "List the team's tags",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4670,6 +5275,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -4697,6 +5312,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "Get a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4802,6 +5418,7 @@
 			"patch": {
 				"tags": ["tags"],
 				"summary": "Edit a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4927,6 +5544,7 @@
 			"delete": {
 				"tags": ["tags"],
 				"summary": "Delete a tag",
+				"description": "Accepts an API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6592,6 +7210,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "Aggregate check summary for the caller's team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6601,7 +7220,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": false,
 						"name": "dateRange",
@@ -6673,6 +7292,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6700,6 +7329,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks across the team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6727,7 +7357,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -6825,6 +7455,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6850,6 +7490,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete all checks for the team (admin/superadmin)",
+				"description": "Accepts an API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6932,6 +7573,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks for a monitor",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6977,7 +7619,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -7103,6 +7745,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -7138,6 +7790,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete checks for a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7327,6 +7980,7 @@
 			"get": {
 				"tags": ["geo-checks"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `geo-checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7372,7 +8026,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -7498,6 +8152,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -7535,6 +8199,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "List incidents for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7553,7 +8218,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "all"
 						},
 						"required": false,
@@ -7661,6 +8326,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7688,6 +8363,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Incident summary for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7748,6 +8424,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7775,6 +8461,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Get an incident by id",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7854,6 +8541,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Incident not found, or monitor not found, or user not found",
 						"content": {
@@ -7891,6 +8588,7 @@
 			"put": {
 				"tags": ["incidents"],
 				"summary": "Manually resolve an incident (admin/superadmin)",
+				"description": "Accepts an API key with the `incidents:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8338,6 +9036,7 @@
 			"post": {
 				"tags": ["maintenance-window"],
 				"summary": "Create one or more maintenance windows (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8480,6 +9179,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for the caller's team",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8586,6 +9286,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8613,6 +9323,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for a monitor",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8676,6 +9387,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8703,6 +9424,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "Get a maintenance window by id",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8763,6 +9485,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Maintenance window not found",
 						"content": {
@@ -8798,6 +9530,7 @@
 			"patch": {
 				"tags": ["maintenance-window"],
 				"summary": "Edit a maintenance window (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8953,6 +9686,7 @@
 			"delete": {
 				"tags": ["maintenance-window"],
 				"summary": "Delete a maintenance window (admin/superadmin)",
+				"description": "Accepts an API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9061,6 +9795,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List monitors for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9169,6 +9904,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9196,6 +9941,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List team monitors with their most recent checks (paginated)",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9404,6 +10150,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9431,6 +10187,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get aggregate dashboard data for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9501,6 +10258,93 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/monitors/team/status": {
+			"get": {
+				"tags": ["monitors"],
+				"summary": "List the status, uptime and response time of every monitor in the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/MonitorsStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9528,6 +10372,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get uptime details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9546,7 +10391,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -9597,6 +10442,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9633,7 +10488,8 @@
 		"/monitors/hardware/details/{monitorId}": {
 			"get": {
 				"tags": ["monitors"],
-				"summary": "Get hardware metrics detail for a monitor",
+				"summary": "Get hardware metrics for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9652,7 +10508,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9676,7 +10532,7 @@
 											"type": "string"
 										},
 										"data": {
-											"$ref": "#/components/schemas/HardwareDetails"
+											"$ref": "#/components/schemas/HardwareMetrics"
 										}
 									},
 									"required": ["success", "msg", "data"]
@@ -9696,6 +10552,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9741,6 +10607,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get PageSpeed detail for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9759,7 +10626,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9811,6 +10678,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9848,6 +10725,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get Docker host details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9866,7 +10744,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9918,6 +10796,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9955,6 +10843,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get details for one container on a Docker host monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9982,7 +10871,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -10034,6 +10923,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10071,6 +10970,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get stored log lines for one container on a Docker host monitor, newest first (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10216,6 +11116,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10260,7 +11161,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -10369,6 +11270,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10406,6 +11317,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Toggle pause state for a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10513,6 +11425,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Pause or resume several monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10635,6 +11548,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get SSL certificate info for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10702,6 +11616,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10739,6 +11663,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get domain registration expiry for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10810,6 +11735,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10847,6 +11782,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Bulk update notifications across monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10970,6 +11906,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Create a new monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11338,6 +12275,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete every monitor (superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11415,6 +12353,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Insert preconfigured demo monitors (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11491,6 +12430,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Export all team monitors as JSON (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11514,7 +12454,22 @@
 										"data": {
 											"type": "array",
 											"items": {
-												"$ref": "#/components/schemas/Monitor"
+												"allOf": [
+													{
+														"$ref": "#/components/schemas/Monitor"
+													},
+													{
+														"type": "object",
+														"properties": {
+															"secret": {
+																"type": "string"
+															},
+															"dockerTlsKey": {
+																"type": "string"
+															}
+														}
+													}
+												]
 											}
 										}
 									},
@@ -11553,6 +12508,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -11580,6 +12545,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Import monitors from JSON (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11865,6 +12831,39 @@
 													"type": "boolean",
 													"default": false
 												},
+												"dockerTlsCa": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsCert": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsKey": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
 												"dnsServer": {
 													"type": "string",
 													"minLength": 1
@@ -11971,6 +12970,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -11998,6 +13007,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List supported game-server types",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12071,6 +13081,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -12098,6 +13118,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get a monitor by id",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12158,6 +13179,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -12193,6 +13224,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Edit a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12570,6 +13602,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete a monitor (admin/superadmin)",
+				"description": "Accepts an API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14551,6 +15584,11 @@
 										"minimum": 1,
 										"maximum": 366
 									},
+									"rollupTTL": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 366
+									},
 									"systemEmailPort": {
 										"type": "number",
 										"nullable": true
@@ -14716,7 +15754,7 @@
 						}
 					},
 					"422": {
-						"description": "Referenced proxy does not exist",
+						"description": "Referenced proxy does not exist, or summary retention cannot be shorter than check retention",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14996,6 +16034,7 @@
 			"get": {
 				"tags": ["status-page"],
 				"summary": "List status pages for the caller's team",
+				"description": "Accepts an API key with the `status-page:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15038,6 +16077,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -15065,6 +16114,7 @@
 			"post": {
 				"tags": ["status-page"],
 				"summary": "Create a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15284,6 +16334,7 @@
 			"put": {
 				"tags": ["status-page"],
 				"summary": "Update a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15522,6 +16573,7 @@
 			"delete": {
 				"tags": ["status-page"],
 				"summary": "Delete a status page (admin/superadmin)",
+				"description": "Accepts an API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -18322,6 +19374,383 @@
 					},
 					"409": {
 						"description": "This installation is not enrolled with Checkmate Connect, or no recovery key set",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys": {
+			"post": {
+				"tags": ["api-keys"],
+				"summary": "Create an API key. The key is returned once and cannot be read again",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 100
+									},
+									"scopes": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+										},
+										"minItems": 1
+									},
+									"expiresAt": {
+										"type": "string",
+										"format": "date-time"
+									}
+								},
+								"required": ["name", "scopes"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/CreatedApiKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"tags": ["api-keys"],
+				"summary": "List the team's API keys",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ApiKey"
+											}
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys/{id}": {
+			"delete": {
+				"tags": ["api-keys"],
+				"summary": "Delete an API key",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										}
+									},
+									"required": ["success", "msg"]
+								},
+								"example": {
+									"success": true,
+									"msg": "OK"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "API key not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys/current": {
+			"get": {
+				"tags": ["api-keys"],
+				"summary": "Describe the API key making the request, and the server version",
+				"description": "Accepts any API key.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/CurrentApiKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden, or this endpoint is for requests made with an API key",
 						"content": {
 							"application/json": {
 								"schema": {

@@ -202,14 +202,20 @@
 				"day": "日",
 				"month": "月",
 				"recent": "最近",
-				"week": "周"
+				"week": "周",
+				"year": "年",
+				"all": "全部"
 			},
 			"description": {
 				"recent": "显示过去 2 小时的统计数据。",
 				"day": "显示过去 24 小时的统计数据。",
 				"week": "显示过去 7 天的统计数据。",
-				"month": "显示过去 30 天的统计数据。"
-			}
+				"month": "显示过去 30 天的统计数据。",
+				"year": "显示过去 365 天的统计数据。",
+				"all": "显示全部时间的统计数据。"
+			},
+			"rangeExceedsRetention": "历史记录保留 {{days}} 天，因此此范围最多显示最近 {{days}} 天。",
+			"retentionSettingsLink": "更改保留时间"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "无法连接到服务器",
@@ -750,7 +756,8 @@
 						},
 						"secret": {
 							"label": "授权密钥",
-							"placeholder": "输入您的密钥"
+							"placeholder": "输入您的密钥",
+							"stored": "已保存授权密钥。留空即保留原密钥。"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,11 +1102,46 @@
 			"charts": {
 				"labels": {
 					"disk": "磁盘使用率",
-					"netBytesRecv": "{{name}} - 接收字节",
-					"netBytesSent": "{{name}} - 发送字节",
 					"loopbackOnlyNotice": "Capture 只能看到容器的网络接口，且这些接口都没有承载真实流量。当 Capture 运行在只能观察自身网络命名空间的容器中时，这是正常现象——名称类似主机的接口（eth0、ens3）是容器的虚拟接口，而不是主机的接口。请直接在主机上运行 Capture 以查看真实的网络活动。",
-					"temp": "温度"
+					"temp": "温度",
+					"sensor": "传感器 {{number}}",
+					"available": "可用"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "空间",
+				"inodes": "inode",
+				"throughput": "读写速率",
+				"queueDepth": "I/O 队列深度",
+				"read": "读取",
+				"write": "写入"
+			},
+			"network": {
+				"throughput": "吞吐量",
+				"packets": "每秒数据包数",
+				"errors": "错误和丢包",
+				"sent": "发送",
+				"received": "接收",
+				"errIn": "入站错误",
+				"errOut": "出站错误",
+				"dropIn": "入站丢包",
+				"dropOut": "出站丢包",
+				"fifoIn": "入站 FIFO 错误",
+				"fifoOut": "出站 FIFO 错误"
+			},
+			"raid": {
+				"state": "状态",
+				"level": "级别",
+				"disks": "磁盘",
+				"degradedDisks": "降级磁盘",
+				"syncAction": "同步操作",
+				"syncProgress": "同步进度",
+				"member": "成员",
+				"time": "时间"
+			},
+			"agentErrors": {
+				"title": "代理无法读取的值"
 			},
 			"gauges": {
 				"cpu": {
@@ -1109,23 +1151,23 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁盘 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "内存使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "CPU 平均温度",
 				"cpuFrequency": "CPU 频率",
 				"cpuLogical": "CPU（逻辑核心）",
 				"cpuPhysical": "CPU（物理核心）",
-				"disk": "磁盘",
 				"memory": "内存",
-				"os": "系统"
+				"os": "系统",
+				"host": "主机",
+				"kernel": "内核",
+				"agent": "代理",
+				"maxFrequency": "最大频率"
 			},
 			"table": {
 				"headers": {
@@ -1137,7 +1179,9 @@
 			"tabs": {
 				"labels": {
 					"network": "网络",
-					"overview": "概览"
+					"overview": "概览",
+					"disks": "磁盘",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1148,6 +1192,54 @@
 			"header": {
 				"title": "基础设施监控器",
 				"description": "跟踪服务器性能、识别瓶颈，通过实时基础设施监控确保可靠性。"
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "还没有 API 密钥",
+				"description": "创建 API 密钥，让 Home Assistant 等其他工具可以读取或管理此 Checkmate。",
+				"actionButton": "创建 API 密钥"
+			},
+			"table": {
+				"headers": {
+					"access": "访问权限",
+					"created": "创建时间",
+					"lastUsed": "上次使用",
+					"expires": "到期时间"
+				},
+				"never": "永不"
+			},
+			"access": {
+				"read": {
+					"label": "只读",
+					"description": "可以查看监控、检查、事件、维护窗口、状态页面和标签。"
+				},
+				"readWrite": {
+					"label": "读写",
+					"description": "还可以创建、修改和删除它们。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名称",
+					"description": "用于识别此密钥的名称，例如使用它的工具。",
+					"optionName": "名称",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "访问权限",
+					"description": "此密钥可以执行的操作。"
+				}
+			},
+			"created": {
+				"title": "您的新 API 密钥",
+				"description": "在向 Checkmate API 发送请求时，将此密钥用作 bearer 令牌。",
+				"keyLabel": "API 密钥",
+				"copyNow": "请立即复制此密钥。它只显示一次，之后无法再次查看。",
+				"done": "完成"
+			},
+			"delete": {
+				"description": "使用此密钥的所有内容将立即停止工作。此操作无法撤销。"
 			}
 		},
 		"tags": {
@@ -1240,10 +1332,10 @@
 					"heapAllocation": "堆分配",
 					"heapUsage": "堆使用率",
 					"heapUtilization": "堆利用率",
-					"instantCpuUsage": "即时 CPU 使用率",
+					"instantCpuUsage": "CPU 使用率",
 					"availableMemoryPercentage": "可用内存百分比",
 					"allocatedPercentage": "已分配百分比",
-					"usedSPercentage": "CPU 1 秒使用百分比",
+					"usedSPercentage": "单个 CPU 核心的百分比",
 					"total": "总计",
 					"used": "已使用"
 				},
@@ -1414,6 +1506,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1430,7 +1523,9 @@
 					"optionBotToken": "机器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "话题 ID（可选）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 配置",
@@ -1523,6 +1618,7 @@
 				"integrations": "集成",
 				"tags": "标签",
 				"proxies": "代理",
+				"apiKeys": "API 密钥",
 				"data": "数据",
 				"connect": "Checkmate Connect"
 			},
@@ -1611,12 +1707,18 @@
 					}
 				},
 				"retention": {
-					"title": "检查数据保留",
-					"description": "设置检查数据在自动清理前保留多长时间。",
+					"title": "数据保留",
+					"description": "检查保留时间是单次检查的保留时长，用于近期图表、检查列表和状态页。长期历史是每日平均值的保留时长，用于周、月、年和全部时间图表。",
 					"option": {
 						"days": {
-							"label": "保留期限（天）",
+							"label": "检查保留时间（天）",
 							"unlimited": "无限制"
+						},
+						"summaryDays": {
+							"label": "长期历史（天）",
+							"validation": {
+								"belowChecks": "长期历史不能短于检查保留时间"
+							}
 						}
 					}
 				},
@@ -1941,7 +2043,6 @@
 		"statusPages": {
 			"deleteSuccess": "状态页已成功删除",
 			"rangeSelectorAria": "历史范围",
-			"rangeExceedsRetention": "检查历史保留期限设置为 {{days}} 天。延长保留期限可获取更多数据。",
 			"range": {
 				"latest": "最新",
 				"30d": "30 天",

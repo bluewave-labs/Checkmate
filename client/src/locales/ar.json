@@ -207,14 +207,20 @@
 				"day": "يوم",
 				"month": "شهر",
 				"recent": "الأخيرة",
-				"week": "أسبوع"
+				"week": "أسبوع",
+				"year": "سنة",
+				"all": "الكل"
 			},
 			"description": {
 				"recent": "عرض الإحصائيات لآخر ساعتين.",
 				"day": "عرض الإحصائيات لآخر 24 ساعة.",
 				"week": "عرض الإحصائيات لآخر 7 أيام.",
-				"month": "عرض الإحصائيات لآخر 30 يوماً."
-			}
+				"month": "عرض الإحصائيات لآخر 30 يوماً.",
+				"year": "عرض الإحصائيات لآخر 365 يوماً.",
+				"all": "عرض الإحصائيات لكل الفترات."
+			},
+			"rangeExceedsRetention": "يُحتفظ بالسجل لمدة {{days}} يومًا، لذلك يعرض هذا النطاق آخر {{days}} يومًا على الأكثر.",
+			"retentionSettingsLink": "تغيير مدة الاحتفاظ"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "تعذر الوصول إلى الخادم",
@@ -760,7 +766,8 @@
 						},
 						"secret": {
 							"label": "مفتاح التفويض",
-							"placeholder": "أدخل مفتاحك السري"
+							"placeholder": "أدخل مفتاحك السري",
+							"stored": "هناك مفتاح تفويض مخزَّن. اترك الحقل فارغًا للإبقاء عليه."
 						},
 						"url": {
 							"label": "URL",
@@ -1105,11 +1112,46 @@
 			"charts": {
 				"labels": {
 					"disk": "استخدام القرص",
-					"netBytesRecv": "{{name}} - البايتات المستلمة",
-					"netBytesSent": "{{name}} - البايتات المرسلة",
 					"loopbackOnlyNotice": "لا يرى Capture سوى واجهات شبكة الحاوية، ولا يحمل أي منها حركة مرور حقيقية. هذا طبيعي عندما يعمل Capture داخل حاوية لا يمكنها إلا مراقبة مساحة أسماء الشبكة الخاصة بها — فالواجهات ذات الأسماء الشبيهة بالمضيف (eth0، ens3) هي واجهات افتراضية للحاوية وليست واجهات المضيف. شغّل Capture مباشرة على المضيف لرؤية نشاط الشبكة الحقيقي.",
-					"temp": "الحرارة"
+					"temp": "الحرارة",
+					"sensor": "المستشعر {{number}}",
+					"available": "المتاح"
 				}
+			},
+			"disks": {
+				"inodeUsage": "استخدام الـ inode",
+				"space": "المساحة",
+				"inodes": "Inodes",
+				"throughput": "معدل القراءة والكتابة",
+				"queueDepth": "عمق قائمة انتظار الإدخال/الإخراج",
+				"read": "قراءة",
+				"write": "كتابة"
+			},
+			"network": {
+				"throughput": "معدل النقل",
+				"packets": "الحزم في الثانية",
+				"errors": "الأخطاء والحزم المُسقطة",
+				"sent": "المُرسَل",
+				"received": "المُستلَم",
+				"errIn": "أخطاء الوارد",
+				"errOut": "أخطاء الصادر",
+				"dropIn": "المُسقط الوارد",
+				"dropOut": "المُسقط الصادر",
+				"fifoIn": "أخطاء FIFO الواردة",
+				"fifoOut": "أخطاء FIFO الصادرة"
+			},
+			"raid": {
+				"state": "الحالة",
+				"level": "المستوى",
+				"disks": "الأقراص",
+				"degradedDisks": "الأقراص المتدهورة",
+				"syncAction": "إجراء المزامنة",
+				"syncProgress": "تقدم المزامنة",
+				"member": "العضو",
+				"time": "الوقت"
+			},
+			"agentErrors": {
+				"title": "قيم تعذّر على الوكيل قراءتها"
 			},
 			"gauges": {
 				"cpu": {
@@ -1119,23 +1161,23 @@
 				},
 				"disk": {
 					"lowerLabel": "متاح",
-					"title": "استخدام القرص {{idx}}",
 					"upperLabel": "مستخدم"
 				},
 				"memory": {
-					"lowerLabel": "متاح",
 					"title": "استخدام الذاكرة",
 					"upperLabel": "مستخدم"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "متوسط درجة حرارة المعالج",
 				"cpuFrequency": "تردد المعالج",
 				"cpuLogical": "المعالج (المنطقي)",
 				"cpuPhysical": "المعالج (الفعلي)",
-				"disk": "القرص",
 				"memory": "الذاكرة",
-				"os": "نظام التشغيل"
+				"os": "نظام التشغيل",
+				"host": "المضيف",
+				"kernel": "النواة",
+				"agent": "الوكيل",
+				"maxFrequency": "أقصى تردد"
 			},
 			"table": {
 				"headers": {
@@ -1147,7 +1189,9 @@
 			"tabs": {
 				"labels": {
 					"network": "الشبكة",
-					"overview": "نظرة عامة"
+					"overview": "نظرة عامة",
+					"disks": "الأقراص",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1158,6 +1202,54 @@
 			"header": {
 				"title": "مراقبات البنية التحتية",
 				"description": "تتبّع أداء الخوادم وحدد الاختناقات واضمن الموثوقية مع مراقبة البنية التحتية في الوقت الفعلي."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "لا توجد مفاتيح API بعد",
+				"description": "أنشئ مفتاح API للسماح لأداة أخرى، مثل Home Assistant، بالقراءة من Checkmate أو إدارته.",
+				"actionButton": "إنشاء مفتاح API"
+			},
+			"table": {
+				"headers": {
+					"access": "الصلاحية",
+					"created": "تاريخ الإنشاء",
+					"lastUsed": "آخر استخدام",
+					"expires": "تاريخ الانتهاء"
+				},
+				"never": "أبدًا"
+			},
+			"access": {
+				"read": {
+					"label": "قراءة فقط",
+					"description": "يمكنه عرض المراقِبات والفحوصات والحوادث وفترات الصيانة وصفحات الحالة والوسوم."
+				},
+				"readWrite": {
+					"label": "قراءة وكتابة",
+					"description": "يمكنه أيضًا إنشاؤها وتعديلها وحذفها."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "الاسم",
+					"description": "اسم يساعدك على تمييز هذا المفتاح، مثل الأداة التي تستخدمه.",
+					"optionName": "الاسم",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "الصلاحية",
+					"description": "ما يُسمح لهذا المفتاح بفعله."
+				}
+			},
+			"created": {
+				"title": "مفتاح API الجديد",
+				"description": "استخدم هذا المفتاح كرمز bearer في الطلبات إلى واجهة Checkmate البرمجية.",
+				"keyLabel": "مفتاح API",
+				"copyNow": "انسخ هذا المفتاح الآن. يُعرض مرة واحدة ولا يمكن قراءته مجددًا.",
+				"done": "تم"
+			},
+			"delete": {
+				"description": "سيتوقف فورًا كل ما يستخدم هذا المفتاح عن العمل. لا يمكن التراجع عن ذلك."
 			}
 		},
 		"tags": {
@@ -1250,10 +1342,10 @@
 					"heapAllocation": "تخصيص الذاكرة",
 					"heapUsage": "استخدام الذاكرة",
 					"heapUtilization": "معدل استخدام الذاكرة",
-					"instantCpuUsage": "استخدام CPU اللحظي",
+					"instantCpuUsage": "استخدام CPU",
 					"availableMemoryPercentage": "% من الذاكرة المتاحة",
 					"allocatedPercentage": "% مخصص",
-					"usedSPercentage": "% من 1 ثانية مستخدمة بواسطة CPU",
+					"usedSPercentage": "% من نواة CPU واحدة",
 					"total": "الإجمالي",
 					"used": "مستخدم"
 				},
@@ -1424,6 +1516,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1440,7 +1533,9 @@
 					"optionBotToken": "رمز البوت",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "معرّف المحادثة",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "معرّف الموضوع (اختياري)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "إعدادات Pushover",
@@ -1533,6 +1628,7 @@
 				"integrations": "التكاملات",
 				"tags": "الوسوم",
 				"proxies": "الوكلاء",
+				"apiKeys": "مفاتيح API",
 				"data": "البيانات",
 				"connect": "Checkmate Connect"
 			},
@@ -1621,12 +1717,18 @@
 					}
 				},
 				"retention": {
-					"title": "الاحتفاظ بالفحوصات",
-					"description": "حدد مدة الاحتفاظ ببيانات الفحص قبل التنظيف التلقائي.",
+					"title": "الاحتفاظ بالبيانات",
+					"description": "مدة الاحتفاظ بالفحوصات هي المدة التي تُحفظ فيها الفحوصات الفردية، للمخططات الحديثة وقائمة الفحوصات وصفحات الحالة. السجل طويل الأمد هو المدة التي تُحفظ فيها المتوسطات اليومية، لمخططات الأسبوع والشهر والسنة وكل الفترات.",
 					"option": {
 						"days": {
-							"label": "فترة الاحتفاظ (أيام)",
+							"label": "الاحتفاظ بالفحوصات (أيام)",
 							"unlimited": "غير محدود"
+						},
+						"summaryDays": {
+							"label": "السجل طويل الأمد (أيام)",
+							"validation": {
+								"belowChecks": "لا يمكن أن يكون السجل طويل الأمد أقصر من مدة الاحتفاظ بالفحوصات"
+							}
 						}
 					}
 				},
@@ -1951,7 +2053,6 @@
 		"statusPages": {
 			"deleteSuccess": "تم حذف صفحة الحالة بنجاح",
 			"rangeSelectorAria": "نطاق السجل",
-			"rangeExceedsRetention": "تم تعيين فترة الاحتفاظ بسجل الفحوصات على {{days}} يوماً. زد فترة الاحتفاظ للحصول على مزيد من البيانات.",
 			"range": {
 				"latest": "الأحدث",
 				"30d": "30 يوماً",

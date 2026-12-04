@@ -10,6 +10,7 @@ export const settingsThresholdsSchema = z.object({
 export const settingsSchema = z.object({
 	id: z.string(),
 	checkTTL: z.number(),
+	rollupTTL: z.number(),
 	language: z.string(),
 	jwtSecret: z.string().optional(),
 	pagespeedApiKey: z.string().optional(),

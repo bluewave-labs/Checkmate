@@ -2,14 +2,17 @@ import { type UpdateQuery } from "mongoose";
 import { ISettingsRepository } from "@/domain/app-settings/app-settings-repository.interface.js";
 import type { Settings, SettingsUpdate } from "@/domain/app-settings/app-settings.type.js";
 import { AppSettingsModel, type AppSettingsDocument } from "@/domain/app-settings/app-settings.model.js";
+import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { randomUUID } from "crypto";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
-class MongoSettingsRepository implements ISettingsRepository {
+class MongoSettingsRepository extends MongoRepository implements ISettingsRepository {
 	private toEntity = (doc: AppSettingsDocument): Settings => {
 		return {
 			id: toStringId(doc._id),
 			checkTTL: doc.checkTTL,
+			rollupTTL: doc.rollupTTL ?? ROLLUP_TTL_DEFAULT_DAYS,
 			language: doc.language,
 			jwtSecret: doc.jwtSecret ?? undefined,
 			pagespeedApiKey: doc.pagespeedApiKey ?? undefined,

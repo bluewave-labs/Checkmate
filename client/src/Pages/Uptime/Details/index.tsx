@@ -1,5 +1,5 @@
 import { BasePage, Icon } from "@/Components/design-elements";
-import { HeaderTimeRange } from "@/Components/common";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 import Stack from "@mui/material/Stack";
 import {
 	HistogramStatus,
@@ -29,7 +29,7 @@ import type {
 } from "@/Types/GeoCheck";
 import { t } from "i18next";
 import { Typography } from "@mui/material";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { useFormatDate } from "@/Hooks/useFormatDate";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
@@ -118,6 +118,7 @@ const UptimeDetailsPage = () => {
 		if (!monitorId || !monitor?.type) {
 			return null;
 		}
+
 		const params = new URLSearchParams();
 		params.append("type", monitor.type);
 		params.append("sortOrder", "desc");
@@ -214,7 +215,9 @@ const UptimeDetailsPage = () => {
 				hasDateRange={true}
 				dateRange={dateRange}
 				setDateRange={setDateRange}
+				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 
 			<Stack
 				direction={{ xs: "column", md: "row" }}

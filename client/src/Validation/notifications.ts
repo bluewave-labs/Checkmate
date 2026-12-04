@@ -38,6 +38,14 @@ const rocketChatSchema = baseSchema.extend({
 		.url({ protocol: /^https?$/, message: "Please enter a valid URL" }),
 });
 
+const mattermostSchema = baseSchema.extend({
+	type: z.literal("mattermost"),
+	address: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url({ protocol: /^https?$/, message: "Please enter a valid URL" }),
+});
+
 const pagerDutySchema = baseSchema.extend({
 	type: z.literal("pager_duty"),
 	address: z.string().min(1, "Integration key is required"),
@@ -62,6 +70,10 @@ const telegramSchema = baseSchema.extend({
 	type: z.literal("telegram"),
 	address: z.string().min(1, "Chat ID is required"),
 	accessToken: z.string().min(1, "Bot token is required"),
+	telegramThreadId: z
+		.string()
+		.regex(/^\d*$/, "Topic ID must be a positive number")
+		.optional(),
 });
 
 const pushoverSchema = baseSchema.extend({
@@ -96,6 +108,7 @@ export const notificationSchema = z.discriminatedUnion("type", [
 	discordSchema,
 	webhookSchema,
 	rocketChatSchema,
+	mattermostSchema,
 	pagerDutySchema,
 	matrixSchema,
 	teamsSchema,

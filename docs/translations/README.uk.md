@@ -37,8 +37,6 @@
 
 <p align="center"><strong>Open source застосунок для моніторингу доступності та інфраструктури</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
 <img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
@@ -47,6 +45,8 @@
 Цей репозиторій містить як фронтенд, так і бекенд Checkmate — інструменту моніторингу з відкритим кодом і самостійним розгортанням для відстеження апаратного забезпечення серверів, часу безперебійної роботи, часу відгуку та інцидентів у реальному часі з красивими візуалізаціями. Checkmate регулярно перевіряє, чи доступний сервер або сайт і чи працює він оптимально, надаючи сповіщення та звіти у реальному часі про доступність, простої та час відгуку моніторованих сервісів.
 
 У Checkmate також є агент під назвою [Capture](https://github.com/bluewave-labs/capture) для отримання даних з віддалених серверів. Capture не є обов'язковим для роботи Checkmate, але дає додаткову інформацію про стан CPU, RAM, диска та температури ваших серверів. Capture можна запускати на Linux, Windows, Mac, Raspberry Pi або будь-якому пристрої, здатному виконувати Go.
+
+**Бракує якоїсь функції?** Голосуйте за ідеї або пропонуйте нові на [дошці запитів функцій](https://checkmate.so/requests). Обліковий запис GitHub не потрібен.
 
 Checkmate пройшов навантажувальне тестування з понад 1000 активних моніторів без жодних помітних проблем чи вузьких місць.
 
@@ -85,7 +85,7 @@ Checkmate пройшов навантажувальне тестування з 
 
 Інструкції зі встановлення дивіться у [порталі документації Checkmate](https://checkmate.so/docs).
 
-Альтернативно, для швидкого розгортання Checkmate можна скористатися [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (Південна Африка), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (потрібна власна MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate) або [Pikapods](https://www.pikapods.com/). Якщо хочете моніторити серверну інфраструктуру, знадобиться агент [Capture](https://checkmate.so/docs/infrastructure/installing-capture). У репозиторії Capture також є інструкції зі встановлення.
+Альтернативно, для швидкого розгортання Checkmate можна скористатися [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (Південна Африка), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (потрібна власна MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) або [Pikapods](https://www.pikapods.com/). Якщо хочете моніторити серверну інфраструктуру, знадобиться агент [Capture](https://checkmate.so/docs/infrastructure/installing-capture). У репозиторії Capture також є інструкції зі встановлення.
 
 ### Використання власного УЦ
 
@@ -110,6 +110,7 @@ Checkmate пройшов навантажувальне тестування з 
 Якщо у вас є запитання, пропозиції чи коментарі, є кілька варіантів:
 
 - [Канал у Discord](https://discord.gg/NAb6H3UTjK) (бажано)
+- [Дошка запитів функцій](https://checkmate.so/requests) — голосуйте та пропонуйте нові функції
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (заходимо туди час від часу)
 
 Не соромтеся ставити запитання чи ділитися ідеями — ми будемо раді почути вас!
@@ -124,7 +125,7 @@ Checkmate пройшов навантажувальне тестування з 
   - Вибірковий моніторинг дисків із вибором точок монтування
 - Інциденти з одного погляду
 - Сторінки статусу з 4 красивими темами
-- Сповіщення електронною поштою, через вебхуки, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Сповіщення електронною поштою, через вебхуки, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Заплановане обслуговування
 - Моніторинг за допомогою JSON-запитів
 - [Checkmate Connect](https://checkmate.so/docs/connect) (необов'язково): віддалений доступ без відкриття вхідних портів, зашифровані хмарні резервні копії з розкладом і відновленням, а також вартовий, який сповіщає поштою, коли сервер перестає виходити на зв'язок

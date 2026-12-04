@@ -215,14 +215,20 @@
 				"day": "Day",
 				"month": "Month",
 				"recent": "Recent",
-				"week": "Week"
+				"week": "Week",
+				"year": "Year",
+				"all": "All"
 			},
 			"description": {
 				"recent": "Showing statistics for past 2 hours.",
 				"day": "Showing statistics for past 24 hours.",
 				"week": "Showing statistics for past 7 days.",
-				"month": "Showing statistics for past 30 days."
-			}
+				"month": "Showing statistics for past 30 days.",
+				"year": "Showing statistics for past 365 days.",
+				"all": "Showing statistics for all time."
+			},
+			"rangeExceedsRetention": "History is kept for {{days}} days, so this range shows at most the last {{days}} days.",
+			"retentionSettingsLink": "Change retention"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Unable to reach server",
@@ -756,7 +762,8 @@
 						},
 						"secret": {
 							"label": "Authorization secret",
-							"placeholder": "Enter your secret key"
+							"placeholder": "Enter your secret key",
+							"stored": "A secret is stored. Leave blank to keep it."
 						},
 						"url": {
 							"label": "URL",
@@ -1165,11 +1172,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Disk usage",
-					"netBytesRecv": "{{name}} - Bytes received",
-					"netBytesSent": "{{name}} - Bytes sent",
 					"loopbackOnlyNotice": "Capture is only seeing container network interfaces, and none of them are carrying real traffic. This is normal when Capture runs inside a container that can only observe its own network namespace — interfaces with host-like names (eth0, ens3) are the container's virtual interfaces, not the host's. Run Capture directly on the host to see real network activity.",
-					"temp": "CPU temperature"
+					"temp": "CPU temperature",
+					"sensor": "Sensor {{number}}",
+					"available": "Available"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inode usage",
+				"space": "Space",
+				"inodes": "Inodes",
+				"throughput": "Read and write rate",
+				"queueDepth": "I/O queue depth",
+				"read": "Read",
+				"write": "Write"
+			},
+			"network": {
+				"throughput": "Throughput",
+				"packets": "Packets per second",
+				"errors": "Errors and drops",
+				"sent": "Sent",
+				"received": "Received",
+				"errIn": "Errors in",
+				"errOut": "Errors out",
+				"dropIn": "Drops in",
+				"dropOut": "Drops out",
+				"fifoIn": "FIFO errors in",
+				"fifoOut": "FIFO errors out"
+			},
+			"raid": {
+				"state": "State",
+				"level": "Level",
+				"disks": "Disks",
+				"degradedDisks": "Degraded disks",
+				"syncAction": "Sync action",
+				"syncProgress": "Sync progress",
+				"member": "Member",
+				"time": "Time"
+			},
+			"agentErrors": {
+				"title": "Values the agent could not read"
 			},
 			"gauges": {
 				"cpu": {
@@ -1179,23 +1221,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Free",
-					"title": "Disk {{idx}} usage",
 					"upperLabel": "Used"
 				},
 				"memory": {
-					"lowerLabel": "Free",
 					"title": "Memory usage",
 					"upperLabel": "Used"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Average CPU temperature",
 				"cpuFrequency": "CPU frequency",
 				"cpuLogical": "CPU (Logical)",
 				"cpuPhysical": "CPU (Physical)",
-				"disk": "Disk",
 				"memory": "Memory",
-				"os": "OS"
+				"os": "OS",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agent",
+				"maxFrequency": "Max frequency"
 			},
 			"table": {
 				"headers": {
@@ -1207,7 +1249,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Network",
-					"overview": "Overview"
+					"overview": "Overview",
+					"disks": "Disks",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1218,6 +1262,54 @@
 			"header": {
 				"title": "Infrastructure monitors",
 				"description": "Track server performance, identify bottlenecks, and ensure reliability with real-time infrastructure monitoring."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "No API keys yet",
+				"description": "Create an API key to let another tool, such as Home Assistant, read from or manage this Checkmate.",
+				"actionButton": "Create an API key"
+			},
+			"table": {
+				"headers": {
+					"access": "Access",
+					"created": "Created",
+					"lastUsed": "Last used",
+					"expires": "Expires"
+				},
+				"never": "Never"
+			},
+			"access": {
+				"read": {
+					"label": "Read-only",
+					"description": "Can view monitors, checks, incidents, maintenance windows, status pages and tags."
+				},
+				"readWrite": {
+					"label": "Read and write",
+					"description": "Can also create, change and delete them."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Name",
+					"description": "A name to recognise this key by, such as the tool that uses it.",
+					"optionName": "Name",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Access",
+					"description": "What this key is allowed to do."
+				}
+			},
+			"created": {
+				"title": "Your new API key",
+				"description": "Use this key as the bearer token in requests to the Checkmate API.",
+				"keyLabel": "API key",
+				"copyNow": "Copy this key now. It is shown once and cannot be read again.",
+				"done": "Done"
+			},
+			"delete": {
+				"description": "Anything using this key will stop working straight away. This cannot be undone."
 			}
 		},
 		"tags": {
@@ -1332,10 +1424,10 @@
 					"heapAllocation": "Heap allocation",
 					"heapUsage": "Heap usage",
 					"heapUtilization": "Heap utilization",
-					"instantCpuUsage": "Instant CPU usage",
+					"instantCpuUsage": "CPU usage",
 					"availableMemoryPercentage": "% of available memory",
 					"allocatedPercentage": "% allocated",
-					"usedSPercentage": "% of 1s used by CPU",
+					"usedSPercentage": "% of one CPU core",
 					"total": "Total",
 					"used": "Used"
 				}
@@ -1484,6 +1576,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1500,7 +1593,9 @@
 					"optionBotToken": "Bot token",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Topic ID (optional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover configuration",
@@ -1593,6 +1688,7 @@
 				"integrations": "Integrations",
 				"tags": "Tags",
 				"proxies": "Proxies",
+				"apiKeys": "API keys",
 				"data": "Data",
 				"connect": "Checkmate Connect"
 			},
@@ -1681,12 +1777,18 @@
 					}
 				},
 				"retention": {
-					"title": "Check retention",
-					"description": "Set how long check data is retained before being automatically cleaned up.",
+					"title": "Data retention",
+					"description": "Check retention is how long individual checks are kept, for recent charts, the checks list and status pages. Long-term history is how long daily averages are kept, for the week, month, year and all-time charts.",
 					"option": {
 						"days": {
-							"label": "Retention period (days)",
+							"label": "Check retention (days)",
 							"unlimited": "Unlimited"
+						},
+						"summaryDays": {
+							"label": "Long-term history (days)",
+							"validation": {
+								"belowChecks": "Long-term history cannot be shorter than check retention"
+							}
 						}
 					}
 				},
@@ -2011,7 +2113,6 @@
 		"statusPages": {
 			"deleteSuccess": "Status page deleted successfully",
 			"rangeSelectorAria": "History range",
-			"rangeExceedsRetention": "Check history retention is set to {{days}} days. Increase retention for more data.",
 			"range": {
 				"latest": "Latest",
 				"30d": "30 days",

@@ -15,6 +15,7 @@ export const checkRoutes: RouteTable<ICheckController> = {
 	prefix: "/checks",
 	tag: "checks",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",

@@ -156,6 +156,100 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("secret access", () => {
+		const seedHardwareMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown> = {}) =>
+			MonitorModel.create({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name: "hardware",
+				type: "hardware",
+				url: "http://capture:59232/api/v1/metrics",
+				...overrides,
+			});
+
+		it("never returns the secret on a normal load, and reports that one is set", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const byId = await repo.findById(doc._id.toString(), teamId.toString());
+			const lean = await repo.findByIdLean(doc._id.toString());
+			const [listed] = await repo.findByTeamId(teamId.toString(), {});
+			const [withStats] = await repo.findByTeamIdWithStats(teamId.toString(), {});
+
+			for (const monitor of [byId, lean, listed, withStats]) {
+				expect(monitor).not.toHaveProperty("secret");
+				expect(monitor?.secretSet).toBe(true);
+			}
+		});
+
+		it("reports no secret set for a monitor without one", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId);
+
+			const monitor = await repo.findByIdLean(doc._id.toString());
+
+			expect(monitor?.secretSet).toBe(false);
+		});
+
+		it("does not return the secret from a create or an update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { secret: "rotated", secretSet: true });
+
+			expect(updated).not.toHaveProperty("secret");
+			expect(updated.secretSet).toBe(true);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("rotated");
+		});
+
+		it("leaves the secret out of an ordinary model read", async () => {
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
+
+			const loaded = await MonitorModel.findById(doc._id).lean();
+
+			expect(loaded).not.toHaveProperty("secret");
+			expect(loaded?.secretSet).toBe(true);
+		});
+
+		it("findSecretById returns the stored secret despite select: false", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("capture-secret");
+		});
+
+		it("findSecretById returns null for a monitor without a secret and for an unknown id", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId());
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+			await expect(repo.findSecretById(new mongoose.Types.ObjectId().toString())).resolves.toBeNull();
+		});
+
+		it("findSecretsByTeamId returns the team's secrets and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const first = await seedHardwareMonitor(teamId, { secret: "first", secretSet: true });
+			const second = await seedHardwareMonitor(teamId, { secret: "second", secretSet: true });
+			await seedHardwareMonitor(teamId);
+			await seedHardwareMonitor(teamId, { secretSet: true }); // flag without secret: inconsistent, dropped
+			await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "other-team", secretSet: true });
+
+			const secrets = await repo.findSecretsByTeamId(teamId.toString());
+
+			expect(secrets).toHaveLength(2);
+			expect(secrets).toEqual(
+				expect.arrayContaining([
+					{ id: first._id.toString(), secret: "first" },
+					{ id: second._id.toString(), secret: "second" },
+				])
+			);
+		});
+	});
+
 	describe("docker tls key access", () => {
 		const seedDockerMonitor = (overrides: Record<string, unknown> = {}) =>
 			MonitorModel.create({
@@ -206,6 +300,17 @@ describe("MongoMonitorsRepository", () => {
 			});
 
 			await expect(repo.findAllDockerTlsKeys()).resolves.toEqual([{ id: keyed._id.toString(), dockerTlsKey: "v1.abc123.k1" }]);
+		});
+
+		it("findDockerTlsKeysByTeamId returns the team's keys and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const keyed = await seedDockerMonitor({ teamId, dockerTlsKey: "v1.abc123.k1", dockerTlsKeySet: true });
+			await seedDockerMonitor({ teamId, url: "unix:///var/run/docker.sock" });
+			await seedDockerMonitor({ teamId, dockerTlsKeySet: true }); // flag without key: inconsistent, dropped
+			await seedDockerMonitor({ dockerTlsKey: "v1.other.k", dockerTlsKeySet: true });
+
+			await expect(repo.findDockerTlsKeysByTeamId(teamId.toString())).resolves.toEqual([{ id: keyed._id.toString(), dockerTlsKey: "v1.abc123.k1" }]);
 		});
 
 		it("updateDockerTlsKey replaces the key and nothing else", async () => {
@@ -333,6 +438,118 @@ describe("MongoMonitorsRepository", () => {
 					type: "http",
 				})
 			).rejects.toThrow(/url/);
+		});
+	});
+
+	describe("findStatusSummariesByTeamId", () => {
+		const seedStatusMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown>) =>
+			MonitorModel.create({ userId: new mongoose.Types.ObjectId(), teamId, type: "http", url: "https://example.com", ...overrides });
+
+		it("returns each monitor with its status and stats", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const monitor = await seedStatusMonitor(teamId, { name: "API", status: "down" });
+			await MonitorStatsModel.create({
+				monitorId: monitor._id,
+				uptimePercentage: 0.75,
+				avgResponseTime: 120,
+				lastResponseTime: 95,
+				lastCheckTimestamp: 1790265600000,
+			});
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result).toEqual([
+				{
+					id: monitor._id.toString(),
+					name: "API",
+					type: "http",
+					status: "down",
+					uptimePercentage: 0.75,
+					avgResponseTime: 120,
+					lastResponseTime: 95,
+					lastCheckTimestamp: 1790265600000,
+				},
+			]);
+		});
+
+		it("returns nothing but the status fields, even for a monitor with credentials", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, {
+				name: "Host",
+				type: "hardware",
+				url: "http://capture:59232/api/v1/metrics",
+				secret: "capture-secret",
+				secretSet: true,
+			});
+
+			const [status] = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(Object.keys(status).sort()).toEqual([
+				"avgResponseTime",
+				"id",
+				"lastCheckTimestamp",
+				"lastResponseTime",
+				"name",
+				"status",
+				"type",
+				"uptimePercentage",
+			]);
+		});
+
+		it("leaves the stats undefined for a monitor that has none", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, { name: "New" });
+
+			const [status] = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(status).toMatchObject({ name: "New", status: "initializing" });
+			expect(status.uptimePercentage).toBeUndefined();
+			expect(status.avgResponseTime).toBeUndefined();
+			expect(status.lastResponseTime).toBeUndefined();
+			expect(status.lastCheckTimestamp).toBeUndefined();
+		});
+
+		it("returns every monitor of the team by name, and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			await seedStatusMonitor(teamId, { name: "charlie", status: "paused" });
+			await seedStatusMonitor(teamId, { name: "alpha", status: "up" });
+			await seedStatusMonitor(teamId, { name: "bravo", type: "ping", status: "maintenance" });
+			await seedStatusMonitor(new mongoose.Types.ObjectId(), { name: "other-team" });
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result.map((monitor) => [monitor.name, monitor.type, monitor.status])).toEqual([
+				["alpha", "http", "up"],
+				["bravo", "ping", "maintenance"],
+				["charlie", "http", "paused"],
+			]);
+		});
+
+		it("is not capped at a page of 100", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const monitors = Array.from({ length: 150 }, (_, index) => ({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name: `monitor-${String(index).padStart(3, "0")}`,
+				type: "http",
+				url: "https://example.com",
+			}));
+			await MonitorModel.insertMany(monitors);
+
+			const result = await repo.findStatusSummariesByTeamId(teamId.toString());
+
+			expect(result).toHaveLength(150);
+		});
+
+		it("returns an empty list for a team with no monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+
+			await expect(repo.findStatusSummariesByTeamId(new mongoose.Types.ObjectId().toString())).resolves.toEqual([]);
 		});
 	});
 

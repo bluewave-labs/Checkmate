@@ -5,9 +5,10 @@ import { GenerateAvatarImage } from "@/utils/imageProcessing.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { userErrors } from "@/domain/users/user.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 const SERVICE_NAME = "MongoUsersRepository";
 
-class MongoUsersRepository implements IUsersRepository {
+class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private mapProfileImage = (image?: (UserProfileImage & { data?: Buffer }) | null) => {

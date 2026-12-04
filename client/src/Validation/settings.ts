@@ -34,6 +34,11 @@ export const settingsSchema = z
 			.int()
 			.min(1, "Please enter a value")
 			.max(CHECK_TTL_SENTINEL, `Maximum ${CHECK_TTL_SENTINEL}`),
+		rollupTTL: z
+			.number()
+			.int()
+			.min(1, "Please enter a value")
+			.max(CHECK_TTL_SENTINEL, `Maximum ${CHECK_TTL_SENTINEL}`),
 		pagespeedApiKey: z
 			.string()
 			.transform((val) => (val.trim() === "" ? null : val.trim()))
@@ -117,6 +122,15 @@ export const settingsSchema = z
 				code: "custom",
 				path: ["globalProxyId"],
 				message: "A proxy must be selected to enable the global proxy",
+			});
+		}
+		if (body.rollupTTL < body.checkTTL) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["rollupTTL"],
+				message: i18n.t(
+					"pages.settings.form.retention.option.summaryDays.validation.belowChecks"
+				),
 			});
 		}
 	});
