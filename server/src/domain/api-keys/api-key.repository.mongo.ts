@@ -36,6 +36,16 @@ class MongoApiKeysRepository extends MongoRepository implements IApiKeysReposito
 		return apiKeys.map(this.toEntity);
 	};
 
+	findByCredentials = async (keyId: string, secretHash: string): Promise<ApiKey | null> => {
+		const apiKey = await ApiKeyModel.findOne({ keyId, secretHash });
+		if (!apiKey) return null;
+		return this.toEntity(apiKey);
+	};
+
+	updateLastUsedAt = async (apiKeyId: string, lastUsedAt: Date): Promise<void> => {
+		await ApiKeyModel.updateOne({ _id: apiKeyId }, { $set: { lastUsedAt } }, { timestamps: false });
+	};
+
 	delete = async (apiKeyId: string, teamId: string): Promise<ApiKey> => {
 		const deleted = await ApiKeyModel.findOneAndDelete({ _id: apiKeyId, teamId });
 		if (!deleted) {

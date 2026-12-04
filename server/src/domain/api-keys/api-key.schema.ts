@@ -19,3 +19,14 @@ export const apiKeySchema = z
 		updatedAt: z.string(),
 	})
 	.meta({ id: "ApiKey" });
+
+export const createdApiKeySchema = z.object({ apiKey: apiKeySchema, key: z.string() }).meta({ id: "CreatedApiKey" });
+
+export const currentApiKeySchema = z
+	.object({
+		version: z.string(),
+		teamId: z.string(),
+		name: z.string(),
+		scopes: z.array(apiKeyScopeSchema),
+	})
+	.meta({ id: "CurrentApiKey" });

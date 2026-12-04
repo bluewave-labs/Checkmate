@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import nodeCrypto from "node:crypto";
 import { ApiKeysService } from "../../../src/domain/api-keys/api-key.service.ts";
 import type { ApiKey, NewApiKey } from "../../../src/domain/api-keys/api-key.type.ts";
@@ -22,6 +22,8 @@ const setup = () => {
 		create: jest.fn(async (apiKey: NewApiKey) => makeApiKey({ name: apiKey.name, keyId: apiKey.keyId, scopes: apiKey.scopes })),
 		findByTeamId: jest.fn<() => Promise<ApiKey[]>>(),
 		delete: jest.fn<() => Promise<ApiKey>>(),
+		findByCredentials: jest.fn<(keyId: string, secretHash: string) => Promise<ApiKey | null>>(),
+		updateLastUsedAt: jest.fn<(apiKeyId: string, lastUsedAt: Date) => Promise<void>>(),
 	};
 	const encryptionService = new EncryptionService([], createMockLogger(), nodeCrypto);
 	const service = new ApiKeysService(apiKeysRepository, encryptionService);
@@ -117,6 +119,86 @@ describe("ApiKeysService", () => {
 
 			expect(apiKeysRepository.delete).toHaveBeenCalledWith("key-1", "team-1");
 			expect(result.id).toBe("key-1");
+		});
+	});
+
+	describe("authenticate", () => {
+		const NOW = new Date("2026-06-01T12:00:00.000Z");
+		const key = `ckm_abcdefghijkl_${"s".repeat(43)}`;
+
+		const setupAt = (stored: ApiKey | null) => {
+			jest.useFakeTimers({ now: NOW });
+			const context = setup();
+			context.apiKeysRepository.findByCredentials.mockResolvedValue(stored);
+			return context;
+		};
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		it("looks the key up by its id and the hash of its secret", async () => {
+			const { service, apiKeysRepository, encryptionService } = setupAt(makeApiKey());
+
+			const result = await service.authenticate(key);
+
+			expect(apiKeysRepository.findByCredentials).toHaveBeenCalledWith("abcdefghijkl", encryptionService.hash("s".repeat(43)));
+			expect(result?.id).toBe("key-1");
+		});
+
+		it("returns null without a lookup for a key it cannot parse", async () => {
+			const { service, apiKeysRepository } = setupAt(makeApiKey());
+
+			await expect(service.authenticate("ckm_short")).resolves.toBeNull();
+			await expect(service.authenticate("not-a-key")).resolves.toBeNull();
+			expect(apiKeysRepository.findByCredentials).not.toHaveBeenCalled();
+		});
+
+		it("returns null when no key matches", async () => {
+			const { service, apiKeysRepository } = setupAt(null);
+
+			await expect(service.authenticate(key)).resolves.toBeNull();
+			expect(apiKeysRepository.updateLastUsedAt).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			["a second ago", "2026-06-01T11:59:59.000Z"],
+			["exactly now", "2026-06-01T12:00:00.000Z"],
+		])("returns null for a key that expired %s, and does not record a use", async (_label, expiresAt) => {
+			const { service, apiKeysRepository } = setupAt(makeApiKey({ expiresAt }));
+
+			await expect(service.authenticate(key)).resolves.toBeNull();
+			expect(apiKeysRepository.updateLastUsedAt).not.toHaveBeenCalled();
+		});
+
+		it("accepts a key that expires in the future", async () => {
+			const { service } = setupAt(makeApiKey({ expiresAt: "2026-06-01T12:00:01.000Z" }));
+
+			await expect(service.authenticate(key)).resolves.toMatchObject({ id: "key-1" });
+		});
+
+		it("records the first use", async () => {
+			const { service, apiKeysRepository } = setupAt(makeApiKey());
+
+			await service.authenticate(key);
+
+			expect(apiKeysRepository.updateLastUsedAt).toHaveBeenCalledWith("key-1", NOW);
+		});
+
+		it("does not record another use within an hour of the last", async () => {
+			const { service, apiKeysRepository } = setupAt(makeApiKey({ lastUsedAt: "2026-06-01T11:00:01.000Z" }));
+
+			await service.authenticate(key);
+
+			expect(apiKeysRepository.updateLastUsedAt).not.toHaveBeenCalled();
+		});
+
+		it("records a use an hour or more after the last", async () => {
+			const { service, apiKeysRepository } = setupAt(makeApiKey({ lastUsedAt: "2026-06-01T11:00:00.000Z" }));
+
+			await service.authenticate(key);
+
+			expect(apiKeysRepository.updateLastUsedAt).toHaveBeenCalledWith("key-1", NOW);
 		});
 	});
 });

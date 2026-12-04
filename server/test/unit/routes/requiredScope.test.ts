@@ -55,6 +55,12 @@ describe("requiredScope", () => {
 		);
 	});
 
+	it("requires no scope when the route declares none", () => {
+		const table = setup();
+
+		expect(requiredScope(table, { method: "get", path: "/current", handler: "current", summary: "Current", scope: null })).toBeNull();
+	});
+
 	it("names the resource after the table's tag", () => {
 		const table: Table = { ...setup(), tag: "maintenance-window" };
 
@@ -71,14 +77,14 @@ describe("route tables", () => {
 		expect(reachable.sort()).toEqual(["checks", "geo-checks", "incidents", "maintenance-window", "monitors", "status-page", "tags"]);
 	});
 
-	it("open no single route to API keys outside those tables", async () => {
+	it("open exactly one route to API keys outside those tables", async () => {
 		const tables = await loadTables();
 
 		const overrides = tables.flatMap((table) =>
 			table.routes.filter((route) => route.apiKey !== undefined).map((route) => `${route.method} ${table.prefix}${route.path}`)
 		);
 
-		expect(overrides).toEqual([]);
+		expect(overrides).toEqual(["get /api-keys/current"]);
 	});
 
 	it("only open tables that sit behind the session middleware", async () => {
@@ -96,7 +102,7 @@ describe("route tables", () => {
 			.filter((table) => table.apiKey)
 			.flatMap((table) =>
 				table.routes
-					.filter((route) => route.method === "get" && requiredScope(table, route).endsWith(":write"))
+					.filter((route) => route.method === "get" && requiredScope(table, route)?.endsWith(":write"))
 					.map((route) => `${table.prefix}${route.path}`)
 			);
 
