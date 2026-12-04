@@ -12,7 +12,7 @@ import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { createVerifyApiKey } from "../../src/api/middleware/verifyApiKey.ts";
 import { createVerifyJWT } from "../../src/api/middleware/verifyJWT.ts";
 import { createVerifyStatusPageAccess } from "../../src/api/middleware/verifyStatusPageAccess.ts";
-import { buildRouter, type AuthMiddleware } from "../../src/api/routes/buildRouter.ts";
+import { buildRouter, type AuthMiddlewareLookup } from "../../src/api/routes/buildRouter.ts";
 import type { RouteDef, RouteTable } from "../../src/api/routes/defineRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
@@ -63,7 +63,7 @@ beforeAll(async () => {
 	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
 	const verifyStatusPageAccess = createVerifyStatusPageAccess({ findByUrl: async () => ({ isPublished: false }) } as never, verifyJWT);
 	const verifyApiKey = createVerifyApiKey(service, verifyJWT);
-	const middleware: AuthMiddleware = {
+	const authMiddlewareLookup: AuthMiddlewareLookup = {
 		jwt: verifyJWT,
 		statusPage: verifyStatusPageAccess,
 		apiKey: (scope) => [verifyApiKey(scope)],
@@ -72,7 +72,7 @@ beforeAll(async () => {
 	const tables = await loadTables();
 	const app = express();
 	for (const table of tables) {
-		app.use(`/api/v1${table.prefix}`, buildRouter(table, controller, middleware));
+		app.use(`/api/v1${table.prefix}`, buildRouter(table, controller, authMiddlewareLookup));
 	}
 	app.use(handleErrors(logger));
 	const server = app.listen(0);

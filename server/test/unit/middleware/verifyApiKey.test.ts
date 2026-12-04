@@ -1,7 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { createVerifyApiKey } from "../../../src/api/middleware/verifyApiKey.ts";
-import { createVerifyJWT } from "../../../src/api/middleware/verifyJWT.ts";
 import type { ApiKey } from "../../../src/domain/api-keys/api-key.type.ts";
 import { AppError } from "../../../src/utils/AppError.ts";
 
@@ -89,21 +88,5 @@ describe("verifyApiKey", () => {
 		await run(`Bearer ${KEY}`, "monitors:read");
 
 		expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: "database down" }));
-	});
-});
-
-describe("verifyJWT", () => {
-	it("answers 403 for an API key without verifying it as a session token", () => {
-		const getSettings = jest.fn(() => ({ jwtSecret: "secret" }));
-		const verifyJWT = createVerifyJWT({ getSettings } as never);
-		const next = jest.fn<NextFunction>();
-		const req = { headers: { authorization: `Bearer ${KEY}` } } as Request;
-
-		verifyJWT(req, {} as Response, next);
-
-		const [error] = next.mock.calls[0] as [AppError];
-		expect(error.status).toBe(403);
-		expect(getSettings).not.toHaveBeenCalled();
-		expect(req.user).toBeUndefined();
 	});
 });

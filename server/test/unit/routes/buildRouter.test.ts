@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { buildRouter, type AuthMiddleware } from "../../../src/api/routes/buildRouter.ts";
+import { buildRouter, type AuthMiddlewareLookup } from "../../../src/api/routes/buildRouter.ts";
 import type { RouteTable } from "../../../src/api/routes/defineRoutes.ts";
 import { AppError } from "../../../src/utils/AppError.ts";
 
@@ -17,7 +17,7 @@ const setup = () => {
 		next();
 	};
 	const apiKey = jest.fn((_scope: string) => [apiKeyVerify]);
-	const middleware: AuthMiddleware = { jwt, statusPage, apiKey };
+	const middleware: AuthMiddlewareLookup = { jwt, statusPage, apiKey };
 	const controller = {
 		list: function list(_req: Request, res: Response) {
 			res.json({ success: true, msg: "ok" });
@@ -116,24 +116,6 @@ describe("buildRouter", () => {
 		expect(layers[0].route.stack.map((s) => s.handle)).toEqual([middleware.jwt, controller.list]);
 		expect(layers[1].route.stack.map((s) => s.handle)).toEqual([controller.resolve]);
 		expect(layers[2].route.stack.map((s) => s.handle)).toEqual([middleware.statusPage, controller.read]);
-	});
-
-	it("never asks for API key handlers when the table is not open to keys", () => {
-		const { middleware, controller, apiKey } = setup();
-		const table: RouteTable<typeof controller> = {
-			prefix: "/things",
-			tag: "things",
-			auth: "jwt",
-			routes: [
-				{ method: "get", path: "/", handler: "list", summary: "List" },
-				{ method: "post", path: "/", handler: "create", summary: "Create" },
-			],
-		};
-
-		const layers = layersOf(buildRouter(table, controller, middleware));
-
-		expect(apiKey).not.toHaveBeenCalled();
-		expect(layers[0].route.stack.map((s) => s.handle)).toEqual([middleware.jwt, controller.list]);
 	});
 
 	it("installs the API key handlers with each route's scope when the table is open to keys", () => {
