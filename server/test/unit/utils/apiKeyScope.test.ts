@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { apiKeyScopeSchema } from "../../../src/domain/api-keys/api-key.schema.ts";
-import { formatApiKey, scopeAllows, toScope } from "../../../src/domain/api-keys/api-key.type.ts";
+import { formatApiKey, parseApiKey, scopeAllows, toScope } from "../../../src/domain/api-keys/api-key.type.ts";
 
 describe("toScope", () => {
 	it("joins the resource and the action", () => {
@@ -70,5 +70,30 @@ describe("apiKeyScopeSchema", () => {
 		["an empty string", ""],
 	])("rejects %s", (_label, scope) => {
 		expect(apiKeyScopeSchema.safeParse(scope).success).toBe(false);
+	});
+});
+
+describe("parseApiKey", () => {
+	const keyId = "abcdefghijkl";
+	const secret = "s".repeat(43);
+
+	it("reads back what formatApiKey wrote", () => {
+		expect(parseApiKey(formatApiKey(keyId, secret))).toEqual({ keyId, secret });
+	});
+
+	it("reads the key id by position when both parts contain underscores", () => {
+		expect(parseApiKey(formatApiKey("ab_cd_ef_gh_", "_x_y_"))).toEqual({ keyId: "ab_cd_ef_gh_", secret: "_x_y_" });
+	});
+
+	it.each([
+		["no prefix", `${keyId}_${secret}`],
+		["another prefix", `sk_${keyId}_${secret}`],
+		["only the prefix", "ckm_"],
+		["a short key id", `ckm_abc_${secret}`],
+		["no separator after the key id", `ckm_${keyId}x${secret}`],
+		["no secret", `ckm_${keyId}_`],
+		["an empty string", ""],
+	])("returns null for %s", (_label, key) => {
+		expect(parseApiKey(key)).toBeNull();
 	});
 });
