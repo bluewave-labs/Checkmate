@@ -46,6 +46,8 @@ Tento repozitář obsahuje jak frontend, tak backend Checkmate, open source, sam
 
 Checkmate má také agenta zvaného [Capture](https://github.com/bluewave-labs/capture), který získává data ze vzdálených serverů. Capture není pro běh Checkmate povinný, ale poskytuje další informace o stavu CPU, RAM, disku a teploty serverů. Capture lze provozovat na Linuxu, Windows, Macu, Raspberry Pi nebo jakémkoli zařízení, které dokáže spouštět Go.
 
+Používáte Home Assistant? [Integrace Checkmate pro Home Assistant](https://github.com/bluewave-labs/ha-checkmate) přenese vaše monitory do Home Assistantu, takže je můžete zobrazit na dashboardech a používat v automatizacích.
+
 **Chybí vám nějaká funkce?** Hlasujte o nápadech nebo navrhněte nový na [nástěnce požadavků na funkce](https://checkmate.so/requests). Účet na GitHubu není potřeba.
 
 Checkmate byl zátěžově otestován s více než 1000 aktivními monitory bez jakýchkoli problémů nebo výkonnostních úzkých míst.

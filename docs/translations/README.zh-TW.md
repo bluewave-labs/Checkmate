@@ -43,6 +43,8 @@
 
 Checkmate 還提供一個名為 [Capture](https://github.com/bluewave-labs/capture) 的代理程式,用以從遠端伺服器擷取資料。Capture 並非執行 Checkmate 的必要元件,但能提供伺服器 CPU、記憶體、磁碟與溫度的額外資訊。Capture 可在 Linux、Windows、Mac、Raspberry Pi 或任何能執行 Go 的裝置上運行。
 
+在用 Home Assistant 嗎？[Checkmate 的 Home Assistant 整合](https://github.com/bluewave-labs/ha-checkmate) 會把你的監控項目帶進 Home Assistant，讓你在儀表板上顯示，並在自動化中使用。
+
 **缺少某個功能？** 在[功能需求看板](https://checkmate.so/requests)上為想法投票或提出新想法，不需要 GitHub 帳號。
 
 Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生任何明顯問題或效能瓶頸。

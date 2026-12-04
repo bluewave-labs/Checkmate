@@ -46,6 +46,8 @@ Kho mã nguồn này chứa cả frontend và backend của Checkmate — một 
 
 Checkmate cũng có một agent tên là [Capture](https://github.com/bluewave-labs/capture) dùng để lấy dữ liệu từ các máy chủ từ xa. Capture không bắt buộc để chạy Checkmate, nhưng cung cấp thêm thông tin về CPU, RAM, ổ đĩa và nhiệt độ của máy chủ. Capture có thể chạy trên Linux, Windows, Mac, Raspberry Pi hoặc bất kỳ thiết bị nào có thể chạy Go.
 
+Bạn dùng Home Assistant? [Tích hợp Checkmate cho Home Assistant](https://github.com/bluewave-labs/ha-checkmate) đưa các monitor của bạn vào Home Assistant để bạn hiển thị chúng trên dashboard và dùng trong tự động hóa.
+
 **Thiếu tính năng bạn cần?** Bình chọn ý tưởng hoặc đề xuất ý tưởng mới trên [bảng yêu cầu tính năng](https://checkmate.so/requests). Không cần tài khoản GitHub.
 
 Checkmate đã được kiểm thử với hơn 1000 monitor đang hoạt động mà không gặp bất kỳ vấn đề nào hay điểm nghẽn hiệu năng đáng kể.

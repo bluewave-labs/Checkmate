@@ -48,6 +48,8 @@
 
 يمتلك Checkmate أيضًا وكيلًا يُسمى [Capture](https://github.com/bluewave-labs/capture) لجلب البيانات من الخوادم البعيدة. ليس Capture مطلوبًا لتشغيل Checkmate، لكنه يوفر معلومات إضافية حول حالة المعالج، والذاكرة، والقرص، ودرجة الحرارة لخوادمك. يعمل Capture على Linux وWindows وMac وRaspberry Pi، أو أي جهاز قادر على تشغيل Go.
 
+هل تستخدم Home Assistant؟ يجلب [تكامل Checkmate مع Home Assistant](https://github.com/bluewave-labs/ha-checkmate) أجهزة المراقبة الخاصة بك إلى Home Assistant، لتتمكن من عرضها في لوحات المعلومات واستخدامها في الأتمتة.
+
 **هل تفتقد ميزة ما؟** صوّت على الأفكار أو اقترح فكرة جديدة على [لوحة طلبات الميزات](https://checkmate.so/requests). لا حاجة إلى حساب GitHub.
 
 تم اختبار Checkmate تحت الضغط مع أكثر من 1000 مراقبة نشطة دون أي مشاكل أو اختناقات أداء ملحوظة.
