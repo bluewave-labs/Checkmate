@@ -35,8 +35,8 @@ describe("isContainerStopped", () => {
 		expect(isContainerStopped(makeContainer({ state: "exited", exitCode: 0 }))).toBe(false);
 	});
 
-	it("treats exited with an unknown exit code as stopped", () => {
-		expect(isContainerStopped(makeContainer({ state: "exited" }))).toBe(true);
+	it("does not treat exited with an unknown exit code as stopped", () => {
+		expect(isContainerStopped(makeContainer({ state: "exited" }))).toBe(false);
 	});
 
 	it.each(["running", "restarting", "paused", "created", "removing"] as const)("does not treat %s as stopped", (state) => {
@@ -51,6 +51,10 @@ describe("isContainerUnhealthy", () => {
 
 	it.each(["healthy", "starting", "none"] as const)("does not treat %s as unhealthy", (health) => {
 		expect(isContainerUnhealthy(makeContainer({ health }))).toBe(false);
+	});
+
+	it.each(["exited", "dead", "created", "paused"] as const)("does not treat %s container with unhealthy status as unhealthy", (state) => {
+		expect(isContainerUnhealthy(makeContainer({ state, health: "unhealthy" }))).toBe(false);
 	});
 });
 
@@ -85,6 +89,12 @@ describe("findContainerBreaches", () => {
 
 	it("ignores healthy running containers", () => {
 		const breaches = findContainerBreaches(makeMonitor({ dockerAlertOnStopped: true, dockerAlertOnUnhealthy: true }), [makeContainer()]);
+		expect(breaches).toEqual([]);
+	});
+
+	it("ignores exited containers with unknown exit code and stale unhealthy status", () => {
+		const exitedCapture = makeContainer({ name: "one-shot", state: "exited", health: "unhealthy" });
+		const breaches = findContainerBreaches(makeMonitor({ dockerAlertOnStopped: true, dockerAlertOnUnhealthy: true }), [exitedCapture]);
 		expect(breaches).toEqual([]);
 	});
 });
