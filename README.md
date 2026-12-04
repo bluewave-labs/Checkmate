@@ -139,6 +139,9 @@ You can also run Checkmate on any of these platforms:
     <td align="center" width="120"><a href="https://zeabur.com/templates/RX55P3"><img src="https://zeabur.com/apple-touch-icon.png" height="28" alt="Zeabur"></a><br><sub><b>Zeabur</b></sub></td>
     <td align="center" width="120"><a href="https://levelrail.glinr.com/templates/checkmate/"><img src="https://levelrail.glinr.com/apple-touch-icon.png" height="28" alt="Levelrail"></a><br><sub><b>Levelrail</b></sub></td>
   </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://noderings.com/product/compute-instance/checkmate"><img src="https://checkmate.so/img/brands/hosts/noderings.png" height="28" alt="NodeRings"></a><br><sub><b>NodeRings</b></sub></td>
+  </tr>
 </table>
 
 Note that the Helm chart has not yet been migrated to the all-in-one image: it still deploys the legacy `checkmate-client`, `checkmate-backend` and `checkmate-mongo` images, pinned at v3.8.1.
