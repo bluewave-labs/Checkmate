@@ -1194,6 +1194,54 @@
 				"description": "Theo dõi hiệu suất máy chủ, xác định nút thắt cổ chai và đảm bảo độ tin cậy với giám sát hạ tầng theo thời gian thực."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Chưa có khóa API nào",
+				"description": "Tạo khóa API để công cụ khác, chẳng hạn Home Assistant, có thể đọc hoặc quản lý Checkmate này.",
+				"actionButton": "Tạo khóa API"
+			},
+			"table": {
+				"headers": {
+					"access": "Quyền truy cập",
+					"created": "Ngày tạo",
+					"lastUsed": "Dùng lần cuối",
+					"expires": "Hết hạn"
+				},
+				"never": "Không bao giờ"
+			},
+			"access": {
+				"read": {
+					"label": "Chỉ đọc",
+					"description": "Có thể xem các giám sát, lần kiểm tra, sự cố, khung thời gian bảo trì, trang trạng thái và thẻ."
+				},
+				"readWrite": {
+					"label": "Đọc và ghi",
+					"description": "Cũng có thể tạo, thay đổi và xóa chúng."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Tên",
+					"description": "Tên để nhận biết khóa này, chẳng hạn công cụ sử dụng nó.",
+					"optionName": "Tên",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Quyền truy cập",
+					"description": "Những gì khóa này được phép làm."
+				}
+			},
+			"created": {
+				"title": "Khóa API mới của bạn",
+				"description": "Dùng khóa này làm bearer token trong các yêu cầu tới API của Checkmate.",
+				"keyLabel": "Khóa API",
+				"copyNow": "Hãy sao chép khóa này ngay. Khóa chỉ hiển thị một lần và không thể xem lại.",
+				"done": "Xong"
+			},
+			"delete": {
+				"description": "Mọi thứ đang dùng khóa này sẽ ngừng hoạt động ngay lập tức. Không thể hoàn tác thao tác này."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Thẻ",
@@ -1570,6 +1618,7 @@
 				"integrations": "Tích hợp",
 				"tags": "Thẻ",
 				"proxies": "Proxy",
+				"apiKeys": "Khóa API",
 				"data": "Dữ liệu",
 				"connect": "Checkmate Connect"
 			},

@@ -1197,6 +1197,54 @@
 				"description": "Rastrea el rendimiento de los servidores, identifica cuellos de botella y garantiza la fiabilidad con monitoreo en tiempo real."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Aún no hay claves de API",
+				"description": "Cree una clave de API para que otra herramienta, como Home Assistant, pueda leer o gestionar este Checkmate.",
+				"actionButton": "Crear una clave de API"
+			},
+			"table": {
+				"headers": {
+					"access": "Acceso",
+					"created": "Creada",
+					"lastUsed": "Último uso",
+					"expires": "Caduca"
+				},
+				"never": "Nunca"
+			},
+			"access": {
+				"read": {
+					"label": "Solo lectura",
+					"description": "Puede ver monitores, comprobaciones, incidentes, ventanas de mantenimiento, páginas de estado y etiquetas."
+				},
+				"readWrite": {
+					"label": "Lectura y escritura",
+					"description": "También puede crearlos, modificarlos y eliminarlos."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nombre",
+					"description": "Un nombre para reconocer esta clave, como la herramienta que la usa.",
+					"optionName": "Nombre",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Acceso",
+					"description": "Qué puede hacer esta clave."
+				}
+			},
+			"created": {
+				"title": "Su nueva clave de API",
+				"description": "Use esta clave como token bearer en las solicitudes a la API de Checkmate.",
+				"keyLabel": "Clave de API",
+				"copyNow": "Copie esta clave ahora. Se muestra una sola vez y no se puede volver a leer.",
+				"done": "Listo"
+			},
+			"delete": {
+				"description": "Todo lo que use esta clave dejará de funcionar de inmediato. Esto no se puede deshacer."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Etiquetas",
@@ -1573,6 +1621,7 @@
 				"integrations": "Integraciones",
 				"tags": "Etiquetas",
 				"proxies": "Proxies",
+				"apiKeys": "Claves de API",
 				"data": "Datos",
 				"connect": "Checkmate Connect"
 			},

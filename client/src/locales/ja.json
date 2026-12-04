@@ -1194,6 +1194,54 @@
 				"description": "サーバーのパフォーマンスを追跡し、ボトルネックを特定し、リアルタイムのインフラ監視で信頼性を確保します。"
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "APIキーはまだありません",
+				"description": "Home Assistant などの別のツールがこの Checkmate を読み取ったり管理したりできるように、APIキーを作成します。",
+				"actionButton": "APIキーを作成"
+			},
+			"table": {
+				"headers": {
+					"access": "アクセス権",
+					"created": "作成日時",
+					"lastUsed": "最終使用",
+					"expires": "有効期限"
+				},
+				"never": "なし"
+			},
+			"access": {
+				"read": {
+					"label": "読み取り専用",
+					"description": "モニター、チェック、インシデント、メンテナンスウィンドウ、ステータスページ、タグを表示できます。"
+				},
+				"readWrite": {
+					"label": "読み取りと書き込み",
+					"description": "作成、変更、削除もできます。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名前",
+					"description": "このキーを見分けるための名前（使用するツール名など）。",
+					"optionName": "名前",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "アクセス権",
+					"description": "このキーに許可する操作。"
+				}
+			},
+			"created": {
+				"title": "新しいAPIキー",
+				"description": "Checkmate API へのリクエストで、このキーを bearer トークンとして使用してください。",
+				"keyLabel": "APIキー",
+				"copyNow": "このキーを今すぐコピーしてください。表示されるのは一度だけで、再度確認することはできません。",
+				"done": "完了"
+			},
+			"delete": {
+				"description": "このキーを使用しているものはすべて、直ちに動作しなくなります。この操作は元に戻せません。"
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "タグ",
@@ -1570,6 +1618,7 @@
 				"integrations": "連携",
 				"tags": "タグ",
 				"proxies": "プロキシ",
+				"apiKeys": "APIキー",
 				"data": "データ",
 				"connect": "Checkmate Connect"
 			},

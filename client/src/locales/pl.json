@@ -1545,6 +1545,7 @@
 				"integrations": "Integracje",
 				"tags": "Tagi",
 				"proxies": "Serwery proxy",
+				"apiKeys": "Klucze API",
 				"data": "Dane",
 				"connect": "Checkmate Connect"
 			},
@@ -2195,6 +2196,54 @@
 				"unpublished": "Nieopublikowane"
 			},
 			"title": "Strony statusu"
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Brak kluczy API",
+				"description": "Utwórz klucz API, aby inne narzędzie, na przykład Home Assistant, mogło odczytywać dane z tego Checkmate lub nim zarządzać.",
+				"actionButton": "Utwórz klucz API"
+			},
+			"table": {
+				"headers": {
+					"access": "Dostęp",
+					"created": "Utworzono",
+					"lastUsed": "Ostatnie użycie",
+					"expires": "Wygasa"
+				},
+				"never": "Nigdy"
+			},
+			"access": {
+				"read": {
+					"label": "Tylko odczyt",
+					"description": "Może wyświetlać monitory, sprawdzenia, incydenty, okna serwisowe, strony statusu i tagi."
+				},
+				"readWrite": {
+					"label": "Odczyt i zapis",
+					"description": "Może je także tworzyć, zmieniać i usuwać."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nazwa",
+					"description": "Nazwa pozwalająca rozpoznać ten klucz, na przykład narzędzie, które go używa.",
+					"optionName": "Nazwa",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Dostęp",
+					"description": "Co ten klucz może robić."
+				}
+			},
+			"created": {
+				"title": "Twój nowy klucz API",
+				"description": "Użyj tego klucza jako tokenu bearer w żądaniach do API Checkmate.",
+				"keyLabel": "Klucz API",
+				"copyNow": "Skopiuj ten klucz teraz. Jest wyświetlany tylko raz i nie można go odczytać ponownie.",
+				"done": "Gotowe"
+			},
+			"delete": {
+				"description": "Wszystko, co używa tego klucza, natychmiast przestanie działać. Tej operacji nie można cofnąć."
+			}
 		},
 		"tags": {
 			"fallback": {

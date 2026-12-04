@@ -1194,6 +1194,54 @@
 				"description": "追蹤伺服器效能、找出瓶頸，透過即時基礎設施監控確保可靠性。"
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "尚無 API 金鑰",
+				"description": "建立 API 金鑰，讓 Home Assistant 等其他工具可以讀取或管理此 Checkmate。",
+				"actionButton": "建立 API 金鑰"
+			},
+			"table": {
+				"headers": {
+					"access": "存取權限",
+					"created": "建立時間",
+					"lastUsed": "上次使用",
+					"expires": "到期時間"
+				},
+				"never": "永不"
+			},
+			"access": {
+				"read": {
+					"label": "唯讀",
+					"description": "可以檢視監控、檢查、事件、維護時段、狀態頁面和標籤。"
+				},
+				"readWrite": {
+					"label": "讀寫",
+					"description": "還可以建立、修改和刪除它們。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名稱",
+					"description": "用來辨識此金鑰的名稱，例如使用它的工具。",
+					"optionName": "名稱",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "存取權限",
+					"description": "此金鑰可以執行的操作。"
+				}
+			},
+			"created": {
+				"title": "您的新 API 金鑰",
+				"description": "向 Checkmate API 發送請求時，請將此金鑰作為 bearer 權杖使用。",
+				"keyLabel": "API 金鑰",
+				"copyNow": "請立即複製此金鑰。它只會顯示一次，之後無法再次檢視。",
+				"done": "完成"
+			},
+			"delete": {
+				"description": "使用此金鑰的所有項目將立即停止運作。此操作無法復原。"
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "標籤",
@@ -1570,6 +1618,7 @@
 				"integrations": "整合",
 				"tags": "標籤",
 				"proxies": "代理",
+				"apiKeys": "API 金鑰",
 				"data": "資料",
 				"connect": "Checkmate Connect"
 			},

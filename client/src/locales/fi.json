@@ -1196,6 +1196,54 @@
 				"description": "Seuraa palvelinten suorituskykyä, tunnista pullonkauloja ja varmista luotettavuus reaaliaikaisella valvonnalla."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Ei vielä API-avaimia",
+				"description": "Luo API-avain, jotta toinen työkalu, kuten Home Assistant, voi lukea tai hallita tätä Checkmatea.",
+				"actionButton": "Luo API-avain"
+			},
+			"table": {
+				"headers": {
+					"access": "Käyttöoikeus",
+					"created": "Luotu",
+					"lastUsed": "Viimeksi käytetty",
+					"expires": "Vanhenee"
+				},
+				"never": "Ei koskaan"
+			},
+			"access": {
+				"read": {
+					"label": "Vain luku",
+					"description": "Voi tarkastella monitoreja, tarkistuksia, häiriöitä, huoltoikkunoita, tilasivuja ja tunnisteita."
+				},
+				"readWrite": {
+					"label": "Luku ja kirjoitus",
+					"description": "Voi myös luoda, muuttaa ja poistaa niitä."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nimi",
+					"description": "Nimi, josta tunnistat tämän avaimen, esimerkiksi sitä käyttävä työkalu.",
+					"optionName": "Nimi",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Käyttöoikeus",
+					"description": "Mitä tällä avaimella saa tehdä."
+				}
+			},
+			"created": {
+				"title": "Uusi API-avaimesi",
+				"description": "Käytä tätä avainta bearer-tunnisteena Checkmaten API-pyynnöissä.",
+				"keyLabel": "API-avain",
+				"copyNow": "Kopioi avain nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
+				"done": "Valmis"
+			},
+			"delete": {
+				"description": "Kaikki tätä avainta käyttävä lakkaa toimimasta heti. Tätä ei voi perua."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Tunnisteet",
@@ -1572,6 +1620,7 @@
 				"integrations": "Integraatiot",
 				"tags": "Tunnisteet",
 				"proxies": "Välityspalvelimet",
+				"apiKeys": "API-avaimet",
 				"data": "Tiedot",
 				"connect": "Checkmate Connect"
 			},

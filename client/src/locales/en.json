@@ -1264,6 +1264,54 @@
 				"description": "Track server performance, identify bottlenecks, and ensure reliability with real-time infrastructure monitoring."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "No API keys yet",
+				"description": "Create an API key to let another tool, such as Home Assistant, read from or manage this Checkmate.",
+				"actionButton": "Create an API key"
+			},
+			"table": {
+				"headers": {
+					"access": "Access",
+					"created": "Created",
+					"lastUsed": "Last used",
+					"expires": "Expires"
+				},
+				"never": "Never"
+			},
+			"access": {
+				"read": {
+					"label": "Read-only",
+					"description": "Can view monitors, checks, incidents, maintenance windows, status pages and tags."
+				},
+				"readWrite": {
+					"label": "Read and write",
+					"description": "Can also create, change and delete them."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Name",
+					"description": "A name to recognise this key by, such as the tool that uses it.",
+					"optionName": "Name",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Access",
+					"description": "What this key is allowed to do."
+				}
+			},
+			"created": {
+				"title": "Your new API key",
+				"description": "Use this key as the bearer token in requests to the Checkmate API.",
+				"keyLabel": "API key",
+				"copyNow": "Copy this key now. It is shown once and cannot be read again.",
+				"done": "Done"
+			},
+			"delete": {
+				"description": "Anything using this key will stop working straight away. This cannot be undone."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Tags",
@@ -1640,6 +1688,7 @@
 				"integrations": "Integrations",
 				"tags": "Tags",
 				"proxies": "Proxies",
+				"apiKeys": "API keys",
 				"data": "Data",
 				"connect": "Checkmate Connect"
 			},

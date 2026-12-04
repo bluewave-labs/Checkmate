@@ -1196,6 +1196,54 @@
 				"description": "Sunucu performansını izleyin, darboğazları belirleyin ve gerçek zamanlı altyapı izleme ile güvenilirliği sağlayın."
 			}
 		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Henüz API anahtarı yok",
+				"description": "Home Assistant gibi başka bir aracın bu Checkmate'i okuyabilmesi veya yönetebilmesi için bir API anahtarı oluşturun.",
+				"actionButton": "API anahtarı oluştur"
+			},
+			"table": {
+				"headers": {
+					"access": "Erişim",
+					"created": "Oluşturuldu",
+					"lastUsed": "Son kullanım",
+					"expires": "Sona erme"
+				},
+				"never": "Hiçbir zaman"
+			},
+			"access": {
+				"read": {
+					"label": "Salt okunur",
+					"description": "Monitörleri, kontrolleri, olayları, bakım pencerelerini, durum sayfalarını ve etiketleri görüntüleyebilir."
+				},
+				"readWrite": {
+					"label": "Okuma ve yazma",
+					"description": "Bunları ayrıca oluşturabilir, değiştirebilir ve silebilir."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Ad",
+					"description": "Bu anahtarı tanımanızı sağlayacak bir ad, örneğin onu kullanan araç.",
+					"optionName": "Ad",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Erişim",
+					"description": "Bu anahtarın neler yapabileceği."
+				}
+			},
+			"created": {
+				"title": "Yeni API anahtarınız",
+				"description": "Checkmate API'sine yapılan isteklerde bu anahtarı bearer belirteci olarak kullanın.",
+				"keyLabel": "API anahtarı",
+				"copyNow": "Bu anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
+				"done": "Bitti"
+			},
+			"delete": {
+				"description": "Bu anahtarı kullanan her şey hemen çalışmayı durdurur. Bu işlem geri alınamaz."
+			}
+		},
 		"tags": {
 			"header": {
 				"title": "Etiketler",
@@ -1572,6 +1620,7 @@
 				"integrations": "Entegrasyonlar",
 				"tags": "Etiketler",
 				"proxies": "Proxy sunucuları",
+				"apiKeys": "API anahtarları",
 				"data": "Veri",
 				"connect": "Checkmate Connect"
 			},
