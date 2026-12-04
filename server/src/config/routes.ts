@@ -2,7 +2,7 @@ import type { Application } from "express";
 import { createVerifyJWT } from "../api/middleware/verifyJWT.js";
 import { createVerifyApiKey } from "../api/middleware/verifyApiKey.js";
 import { createVerifyStatusPageAccess } from "../api/middleware/verifyStatusPageAccess.js";
-import { authApiLimiter, heartbeatApiLimiter, heartbeatCreateLimiter } from "../api/middleware/rateLimiter.js";
+import { apiKeyLimiter, authApiLimiter, heartbeatApiLimiter, heartbeatCreateLimiter } from "../api/middleware/rateLimiter.js";
 import type { InitializedControllers } from "./controllers.js";
 import type { ApiServices } from "@/config/services.api.js";
 
@@ -37,7 +37,7 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 	const authMiddlewareLookup: AuthMiddlewareLookup = {
 		jwt: verifyJWT,
 		statusPage: verifyStatusPageAccess,
-		apiKey: (scope) => [verifyApiKey(scope)],
+		apiKey: (scope) => [verifyApiKey(scope), apiKeyLimiter],
 	};
 
 	app.use("/api/v1/auth", authApiLimiter, buildRouter(authRoutes, controllers.authController, authMiddlewareLookup));
