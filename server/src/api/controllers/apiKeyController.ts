@@ -2,8 +2,6 @@ import { RequestHandler } from "express";
 import { IApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { Handler, requireTeamId, requireUserId } from "./controllerUtils.js";
 import { createApiKeyBodyValidation, deleteApiKeyParamValidation } from "@/api/validation/index.js";
-import { ParamsDictionary } from "express-serve-static-core";
-import { ParsedQs } from "qs";
 
 export interface IApiKeysController {
 	createApiKey: RequestHandler;
