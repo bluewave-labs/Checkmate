@@ -2,11 +2,17 @@ import { RequestHandler } from "express";
 import { IApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { Handler, requireTeamId, requireUserId } from "./controllerUtils.js";
 import { createApiKeyBodyValidation, deleteApiKeyParamValidation } from "@/api/validation/index.js";
+import { apiKeyErrors } from "@/domain/api-keys/api-key.errors.js";
+import { AppError } from "@/utils/AppError.js";
+import { APP_VERSION } from "@/utils/appVersion.js";
+
+const SERVICE_NAME = "ApiKeysController";
 
 export interface IApiKeysController {
 	createApiKey: RequestHandler;
 	getApiKeysByTeamId: RequestHandler;
 	deleteApiKey: RequestHandler;
+	getCurrentApiKey: RequestHandler;
 }
 
 class ApiKeysController implements IApiKeysController {
@@ -31,6 +37,12 @@ class ApiKeysController implements IApiKeysController {
 		const { id: apiKeyId } = deleteApiKeyParamValidation.parse(req.params);
 		await this.apiKeysService.deleteApiKey(apiKeyId, teamId);
 		res.json({ success: true, msg: "API key deleted successfully" });
+	};
+
+	getCurrentApiKey: Handler = async (req, res) => {
+		if (!req.apiKey) throw new AppError(apiKeyErrors.keyRequired, { service: SERVICE_NAME });
+		const { teamId, name, scopes } = req.apiKey;
+		res.json({ success: true, msg: "API key retrieved successfully", data: { version: APP_VERSION, teamId, name, scopes } });
 	};
 }
 

@@ -1,7 +1,7 @@
 import type { IApiKeysController } from "@/api/controllers/apiKeyController.js";
 import type { RouteTable } from "@/api/routes/defineRoutes.js";
 import { apiKeyListResponseSchema, createApiKeyBodyValidation, deleteApiKeyParamValidation } from "@/api/validation/index.js";
-import { createdApiKeySchema } from "@/domain/api-keys/api-key.schema.js";
+import { createdApiKeySchema, currentApiKeySchema } from "@/domain/api-keys/api-key.schema.js";
 import { apiKeyErrors } from "@/domain/api-keys/api-key.errors.js";
 
 export const apiKeyRoutes: RouteTable<IApiKeysController> = {
@@ -34,6 +34,16 @@ export const apiKeyRoutes: RouteTable<IApiKeysController> = {
 			errors: [apiKeyErrors.notFound],
 			roles: ["admin", "superadmin"],
 			params: deleteApiKeyParamValidation,
+		},
+		{
+			method: "get",
+			path: "/current",
+			handler: "getCurrentApiKey",
+			summary: "Describe the API key making the request, and the server version",
+			apiKey: true,
+			scope: null,
+			errors: [apiKeyErrors.keyRequired],
+			response: currentApiKeySchema,
 		},
 	],
 };

@@ -17,7 +17,7 @@ export type RouteDef<C> = {
 	auth?: Auth;
 	apiKey?: boolean;
 	roles?: UserRole[];
-	scope?: ApiKeyScope;
+	scope?: ApiKeyScope | null;
 	upload?: string; // multer field name; body is documented as multipart
 	params?: ZodObject;
 	query?: ZodObject;

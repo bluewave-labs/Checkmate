@@ -5083,6 +5083,28 @@
 					}
 				},
 				"required": ["id", "teamId", "createdBy", "name", "keyId", "scopes", "createdAt", "updatedAt"]
+			},
+			"CurrentApiKey": {
+				"type": "object",
+				"properties": {
+					"version": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+						}
+					}
+				},
+				"required": ["version", "teamId", "name", "scopes"]
 			}
 		},
 		"parameters": {}
@@ -19341,6 +19363,82 @@
 					},
 					"404": {
 						"description": "API key not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys/current": {
+			"get": {
+				"tags": ["api-keys"],
+				"summary": "Describe the API key making the request, and the server version",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/CurrentApiKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "This endpoint is for requests made with an API key",
 						"content": {
 							"application/json": {
 								"schema": {
