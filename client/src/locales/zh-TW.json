@@ -871,6 +871,12 @@
 					"description": "選擇要套用到此監控的標籤",
 					"title": "標籤"
 				},
+				"maintenanceWindows": {
+					"title": "維護時段",
+					"description": "此監控所屬的維護時段。選擇一個即可編輯。",
+					"empty": "此監控不屬於任何維護時段。",
+					"createHint": "需要計畫停機嗎？"
+				},
 				"type": {
 					"description": "選擇要執行的檢查類型",
 					"optionDockerDescription": "使用 Docker 監控容器是否正在執行。",

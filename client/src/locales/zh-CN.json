@@ -871,6 +871,12 @@
 					"description": "选择要应用于此监控的标签",
 					"title": "标签"
 				},
+				"maintenanceWindows": {
+					"title": "维护窗口",
+					"description": "此监控所属的维护窗口。选择一个即可编辑。",
+					"empty": "此监控不属于任何维护窗口。",
+					"createHint": "需要计划停机？"
+				},
 				"type": {
 					"description": "选择要执行的检查类型",
 					"optionDockerDescription": "使用 Docker 监控容器是否正在运行。",

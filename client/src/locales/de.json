@@ -873,6 +873,12 @@
 					"description": "Wählen Sie die Tags aus, die Sie diesem Monitor zuweisen möchten",
 					"title": "Tags"
 				},
+				"maintenanceWindows": {
+					"title": "Wartungsfenster",
+					"description": "Wartungsfenster, zu denen dieser Monitor gehört. Wählen Sie eines aus, um es zu bearbeiten.",
+					"empty": "Dieser Monitor ist keinem Wartungsfenster zugeordnet.",
+					"createHint": "Geplante Ausfallzeit nötig?"
+				},
 				"type": {
 					"description": "Wählen Sie die Art der durchzuführenden Prüfung",
 					"optionDockerDescription": "Docker verwenden, um zu überwachen, ob ein Container läuft.",
