@@ -43,6 +43,8 @@ Bu depo, sunucu donanımını, çalışma süresini, yanıt sürelerini ve olayl
 
 Checkmate'in ayrıca uzak sunuculardan veri çekmek için [Capture](https://github.com/bluewave-labs/capture) adında bir ajanı vardır. Capture, Checkmate'i çalıştırmak için zorunlu değildir; ancak sunucularınızın CPU, RAM, disk ve sıcaklık durumu hakkında ek bilgi sağlar. Capture; Linux, Windows, Mac, Raspberry Pi ve Go çalıştırabilen herhangi bir cihazda kullanılabilir.
 
+Home Assistant mı kullanıyorsunuz? [Home Assistant için Checkmate entegrasyonu](https://github.com/bluewave-labs/ha-checkmate) monitörlerinizi Home Assistant'a getirir; böylece onları panolarda gösterebilir ve otomasyonlarda kullanabilirsiniz.
+
 **Eksik bir özellik mi var?** [Özellik istekleri panosunda](https://checkmate.so/requests) fikirlere oy verin veya yeni bir fikir önerin. GitHub hesabı gerekmez.
 
 Checkmate, 1000'den fazla aktif monitör ile herhangi bir sorun ya da performans darboğazı yaşamadan stres testinden geçirilmiştir.
