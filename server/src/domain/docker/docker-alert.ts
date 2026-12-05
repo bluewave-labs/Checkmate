@@ -11,12 +11,13 @@ export interface DockerContainerBreach {
 }
 
 export const isContainerStopped = (container: DockerContainerInfo): boolean => {
-	// Container with exit code 0 is probably a one shot container don't report stopped
-	return container.state === "dead" || (container.state === "exited" && container.exitCode !== 0);
+	// Container with exit code 0 is probably a one shot container don't report stopped.
+	// When exit code is unknown (e.g. Capture without exit_code), do not treat exited as stopped.
+	return container.state === "dead" || (container.state === "exited" && container.exitCode !== undefined && container.exitCode !== 0);
 };
 
 export const isContainerUnhealthy = (container: DockerContainerInfo): boolean => {
-	return container.health === "unhealthy";
+	return container.state === "running" && container.health === "unhealthy";
 };
 
 export const findContainerBreaches = (monitor: Monitor, containers: DockerContainerInfo[]): DockerContainerBreach[] => {

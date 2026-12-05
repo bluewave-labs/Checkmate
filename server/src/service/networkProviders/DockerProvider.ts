@@ -187,6 +187,7 @@ export class DockerProvider implements IStatusProvider<DockerStatusPayload> {
 			// Capture derives health from state when no Docker healthcheck exists.
 			// Keep Checkmate's `none` value in that case so summaries retain their existing semantics.
 			health: container.health?.source === "container_health_check" ? (container.health.healthy ? "healthy" : "unhealthy") : "none",
+			exitCode: typeof container.exit_code === "number" ? container.exit_code : undefined,
 			startedAt,
 			ports: (container.exposed_ports ?? []).flatMap((port) => {
 				const privatePort = Number(port.port);
