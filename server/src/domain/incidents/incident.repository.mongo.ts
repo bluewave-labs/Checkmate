@@ -7,6 +7,7 @@ import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
 import { MS_PER_HOUR } from "@/utils/time.js";
 import { MongoRepository } from "@/db/db.mongo.repository.base.js";
+import { PipelineStage } from "mongoose";
 
 const SERVICE_NAME = "IncidentsRepository";
 
@@ -173,11 +174,12 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 		return started + ended;
 	};
 
-	findLatestByTeamId = async (teamId: string, limit: number): Promise<IncidentSummaryItem[]> => {
-		const latestIncidents = await IncidentModel.aggregate([
-			{ $match: { teamId: this.toObjectId(teamId) } },
-			{ $sort: { createdAt: -1 } },
-			{ $limit: limit },
+	private findWithMonitorName = async (match: Record<string, unknown>, limit?: number): Promise<IncidentSummaryItem[]> => {
+		const pipeline: PipelineStage[] = [{ $match: match }, { $sort: { createdAt: -1 } }];
+		if (limit !== undefined) {
+			pipeline.push({ $limit: limit });
+		}
+		pipeline.push(
 			{
 				$lookup: {
 					from: "monitors",
@@ -199,10 +201,10 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 					statusCode: 1,
 					createdAt: 1,
 				},
-			},
-		]);
-
-		return latestIncidents.map((incident) => ({
+			}
+		);
+		const incidents = await IncidentModel.aggregate(pipeline);
+		return incidents.map((incident) => ({
 			id: toStringId(incident._id),
 			monitorId: toStringId(incident.monitorId),
 			monitorName: incident.monitorName ?? null,
@@ -214,6 +216,14 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 			statusCode: incident.statusCode ?? null,
 			createdAt: toDateString(incident.createdAt),
 		}));
+	};
+
+	findUnseenByTeamId = async (teamId: string, since: Date): Promise<IncidentSummaryItem[]> => {
+		const match = {
+			teamId: this.toObjectId(teamId),
+			$or: [{ startTime: { $gt: since } }, { endTime: { $gt: since } }],
+		};
+		return await this.findWithMonitorName(match);
 	};
 
 	findSummaryByTeamId = async (teamId: string, limit: number): Promise<IncidentSummary> => {
@@ -273,7 +283,7 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 			{ $project: { monitorId: "$_id", count: 1, monitorName: { $arrayElemAt: ["$monitor.name", 0] } } },
 		]);
 
-		const latestIncidents = await this.findLatestByTeamId(teamId, limit);
+		const latestIncidents = await this.findWithMonitorName(matchStage, limit);
 
 		return {
 			total,

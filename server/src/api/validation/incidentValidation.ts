@@ -24,10 +24,6 @@ export const getIncidentSummaryQueryValidation = z.object({
 	limit: z.coerce.number().int().min(1).default(10),
 });
 
-export const getLatestIncidentsQueryValidation = z.object({
-	limit: z.coerce.number().int().min(1).max(50).default(20),
-});
-
 export const incidentIdParamValidation = z.object({
 	incidentId: z.string().min(1, "Incident ID is required"),
 });
@@ -49,4 +45,4 @@ export const incidentDetailResponseSchema = z.object({
 
 export const unseenIncidentCountResponseSchema = z.object({ count: z.number() });
 
-export const latestIncidentsResponseSchema = z.array(incidentSummaryItemSchema);
+export const unseenIncidentsResponseSchema = z.array(incidentSummaryItemSchema);
