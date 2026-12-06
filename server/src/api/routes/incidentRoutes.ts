@@ -7,6 +7,7 @@ import {
 	resolveIncidentBodyValidation,
 	incidentListResponseSchema,
 	incidentDetailResponseSchema,
+	unseenIncidentCountResponseSchema,
 	getLatestIncidentsQueryValidation,
 	latestIncidentsResponseSchema,
 } from "@/api/validation/incidentValidation.js";
@@ -55,6 +56,16 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			params: incidentIdParamValidation,
 			response: incidentDetailResponseSchema,
 		},
+		{
+			method: "get",
+			path: "/team/unseen-count",
+			handler: "getUnseenCount",
+			summary: "Number of incident events since the caller last viewed their notifications",
+			errors: [userErrors.notFound],
+			apiKey: false,
+			response: unseenIncidentCountResponseSchema,
+		},
+
 		{
 			method: "put",
 			path: "/:incidentId/resolve",

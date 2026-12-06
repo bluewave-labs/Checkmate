@@ -21,7 +21,7 @@ export interface IIncidentsRepository {
 	findLatestByTeamId(teamId: string, limit: number): Promise<IncidentSummaryItem[]>;
 	findSummaryByTeamId(teamId: string, limit: number): Promise<IncidentSummary>;
 	countByTeamId(teamId: string, startDate: Date | undefined, status?: boolean, monitorId?: string, resolutionType?: string): Promise<number>;
-
+	countUnseenByTeamId(teamId: string, since: Date): Promise<number>;
 	// update
 	updateById(incidentId: string, teamId: string, updateData: Partial<Incident>): Promise<Incident>;
 	// delete

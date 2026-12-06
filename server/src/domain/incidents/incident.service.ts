@@ -30,6 +30,7 @@ export interface IIncidentService {
 	getIncidentSummary(teamId: string, limit: number): Promise<IncidentSummary>;
 	getLatestIncidents(teamId: string, limit: number): Promise<IncidentSummaryItem[]>;
 	getIncidentById(incidentId: string, teamId: string): Promise<{ incident: Incident; monitor: Monitor; user: UserResponse | null }>;
+	getUnseenCount(teamId: string, userId: string): Promise<number>;
 }
 
 export class IncidentService implements IIncidentService {
@@ -184,5 +185,11 @@ export class IncidentService implements IIncidentService {
 			this.logger.error({ err: error, incidentId }, "Failed to get incident");
 			throw error;
 		}
+	};
+
+	getUnseenCount = async (teamId: string, userId: string) => {
+		const user = await this.usersRepository.findById(userId);
+		const since = new Date(user.notificationsSeenAt ?? user.createdAt);
+		return await this.incidentsRepository.countUnseenByTeamId(teamId, since);
 	};
 }

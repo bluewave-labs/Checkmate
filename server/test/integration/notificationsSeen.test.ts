@@ -17,6 +17,7 @@ import { createMockLogger } from "../helpers/createMockLogger.ts";
 const JWT_SECRET = "test-jwt-secret";
 const PATH = "/user/notifications-seen";
 const teamId = new mongoose.Types.ObjectId().toString();
+const CREATED_SEEN_AT = "2026-12-01T12:00:00.000Z";
 
 let mongod: MongoMemoryServer;
 let base: string;
@@ -55,7 +56,15 @@ beforeEach(async () => {
 });
 
 const createUser = async (email: string, role = "user") => {
-	const user = await UserModel.create({ firstName: "Ada", lastName: "Lovelace", email, password: "hashed", role: [role], teamId });
+	const user = await UserModel.create({
+		firstName: "Ada",
+		lastName: "Lovelace",
+		email,
+		password: "hashed",
+		role: [role],
+		teamId,
+		notificationsSeenAt: new Date(CREATED_SEEN_AT),
+	});
 	return user._id.toString();
 };
 
@@ -124,7 +133,7 @@ describe("POST /auth/user/notifications-seen", () => {
 		await markSeen(session(id));
 
 		const other = await usersRepository.findById(otherId);
-		expect(other.notificationsSeenAt).toBeUndefined();
+		expect(other.notificationsSeenAt).toBe(CREATED_SEEN_AT);
 	});
 
 	it("ignores a user id sent in the request", async () => {
@@ -135,7 +144,7 @@ describe("POST /auth/user/notifications-seen", () => {
 
 		expect(body.data.id).toBe(id);
 		const other = await usersRepository.findById(otherId);
-		expect(other.notificationsSeenAt).toBeUndefined();
+		expect(other.notificationsSeenAt).toBe(CREATED_SEEN_AT);
 	});
 
 	it("returns the stored time when the user is read afterwards", async () => {
@@ -155,14 +164,14 @@ describe("POST /auth/user/notifications-seen", () => {
 		expect(status).toBe(200);
 	});
 
-	it("answers 403 for the demo user and stores nothing", async () => {
+	it("answers 403 for the demo user and leaves their time unchanged", async () => {
 		const id = await createUser("demo@example.com", "demo");
 
 		const { status } = await markSeen(session(id, "demo"));
 
 		expect(status).toBe(403);
 		const stored = await UserModel.findById(id).lean();
-		expect(stored?.notificationsSeenAt).toBeUndefined();
+		expect(stored?.notificationsSeenAt?.toISOString()).toBe(CREATED_SEEN_AT);
 	});
 
 	it("answers 401 without a token", async () => {

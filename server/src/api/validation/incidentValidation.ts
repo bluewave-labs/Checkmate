@@ -47,4 +47,6 @@ export const incidentDetailResponseSchema = z.object({
 	user: userResponseSchema.or(z.null()),
 });
 
+export const unseenIncidentCountResponseSchema = z.object({ count: z.number() });
+
 export const latestIncidentsResponseSchema = z.array(incidentSummaryItemSchema);
