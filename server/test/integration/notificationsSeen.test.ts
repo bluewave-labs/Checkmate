@@ -127,6 +127,17 @@ describe("POST /auth/user/notifications-seen", () => {
 		expect(other.notificationsSeenAt).toBeUndefined();
 	});
 
+	it("ignores a user id sent in the request", async () => {
+		const id = await createUser("ada@example.com");
+		const otherId = await createUser("grace@example.com");
+
+		const { body } = await markSeen(session(id), { userId: otherId, id: otherId });
+
+		expect(body.data.id).toBe(id);
+		const other = await usersRepository.findById(otherId);
+		expect(other.notificationsSeenAt).toBeUndefined();
+	});
+
 	it("returns the stored time when the user is read afterwards", async () => {
 		const id = await createUser("ada@example.com");
 
