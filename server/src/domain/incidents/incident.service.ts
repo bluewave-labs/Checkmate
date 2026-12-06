@@ -5,7 +5,7 @@ import { getDateForRange } from "@/utils/dataUtils.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
 import type { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import type { IUsersRepository } from "@/domain/users/user.repository.interface.js";
-import type { Incident, IncidentSummary } from "@/domain/incidents/incident.type.js";
+import type { Incident, IncidentSummary, IncidentSummaryItem } from "@/domain/incidents/incident.type.js";
 import type { UserResponse } from "@/domain/users/user.type.js";
 import type { MonitorActionDecision } from "@/worker/worker.interface.js";
 import type { INotificationMessageBuilder } from "@/domain/notifications/notification.message-builder.js";
@@ -27,7 +27,8 @@ export interface IIncidentService {
 		monitorId: string | undefined,
 		resolutionType: string | undefined
 	): Promise<{ incidents: Incident[]; count: number }>;
-	getIncidentSummary(teamId: string, limit?: number): Promise<IncidentSummary>;
+	getIncidentSummary(teamId: string, limit: number): Promise<IncidentSummary>;
+	getLatestIncidents(teamId: string, limit: number): Promise<IncidentSummaryItem[]>;
 	getIncidentById(incidentId: string, teamId: string): Promise<{ incident: Incident; monitor: Monitor; user: UserResponse | null }>;
 }
 
@@ -151,14 +152,21 @@ export class IncidentService implements IIncidentService {
 		}
 	};
 
-	getIncidentSummary = async (teamId: string, limit?: number) => {
+	getIncidentSummary = async (teamId: string, limit: number) => {
 		try {
-			const parsedLimit = limit ?? 10;
-			const summary = await this.incidentsRepository.findSummaryByTeamId(teamId, parsedLimit);
-
+			const summary = await this.incidentsRepository.findSummaryByTeamId(teamId, limit);
 			return summary;
 		} catch (error: unknown) {
 			this.logger.error({ err: error, teamId }, "Failed to get incident summary");
+			throw error;
+		}
+	};
+
+	getLatestIncidents = async (teamId: string, limit: number) => {
+		try {
+			return await this.incidentsRepository.findLatestByTeamId(teamId, limit);
+		} catch (error: unknown) {
+			this.logger.error({ err: error, teamId }, "Failed to get latest incidents");
 			throw error;
 		}
 	};
