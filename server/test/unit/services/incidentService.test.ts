@@ -23,6 +23,7 @@ const createIncidentsRepo = () =>
 		countByTeamId: jest.fn(),
 		countUnseenByTeamId: jest.fn(),
 		findSummaryByTeamId: jest.fn(),
+		findLatestByTeamId: jest.fn(),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
 const createMonitorsRepo = () =>
@@ -354,20 +355,11 @@ describe("IncidentService", () => {
 			expect(incidentsRepository.findSummaryByTeamId).toHaveBeenCalledWith("team-1", 5);
 		});
 
-		it("defaults limit to 10 when not provided", async () => {
-			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockResolvedValue({});
-
-			await service.getIncidentSummary("team-1");
-
-			expect(incidentsRepository.findSummaryByTeamId).toHaveBeenCalledWith("team-1", 10);
-		});
-
 		it("logs error and rethrows on unexpected failure", async () => {
 			const { service, logger, incidentsRepository } = createService();
 			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockRejectedValue(new Error("db error"));
 
-			await expect(service.getIncidentSummary("team-1")).rejects.toThrow("db error");
+			await expect(service.getIncidentSummary("team-1", 10)).rejects.toThrow("db error");
 			expect(logger.error).toHaveBeenCalledWith({ err: new Error("db error"), teamId: "team-1" }, "Failed to get incident summary");
 		});
 
@@ -375,8 +367,29 @@ describe("IncidentService", () => {
 			const { service, logger, incidentsRepository } = createService();
 			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockRejectedValue("boom");
 
-			await expect(service.getIncidentSummary("team-1")).rejects.toBe("boom");
+			await expect(service.getIncidentSummary("team-1", 10)).rejects.toBe("boom");
 			expect(logger.error).toHaveBeenCalledWith({ err: "boom", teamId: "team-1" }, "Failed to get incident summary");
+		});
+	});
+
+	describe("getLatestIncidents", () => {
+		it("returns the latest incidents from the repository", async () => {
+			const latest = [{ id: "incident-1" }];
+			const { service, incidentsRepository } = createService();
+			(incidentsRepository.findLatestByTeamId as jest.Mock).mockResolvedValue(latest);
+
+			const result = await service.getLatestIncidents("team-1", 20);
+
+			expect(result).toBe(latest);
+			expect(incidentsRepository.findLatestByTeamId).toHaveBeenCalledWith("team-1", 20);
+		});
+
+		it("logs error and rethrows on failure", async () => {
+			const { service, logger, incidentsRepository } = createService();
+			(incidentsRepository.findLatestByTeamId as jest.Mock).mockRejectedValue(new Error("db error"));
+
+			await expect(service.getLatestIncidents("team-1", 20)).rejects.toThrow("db error");
+			expect(logger.error).toHaveBeenCalledWith({ err: new Error("db error"), teamId: "team-1" }, "Failed to get latest incidents");
 		});
 	});
 
