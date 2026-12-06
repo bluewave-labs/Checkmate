@@ -58,15 +58,7 @@ const settingsService = {
 	},
 };
 
-const emailService = new EmailService(
-	settingsService,
-	fs,
-	path,
-	handlebars.compile,
-	mjml2html,
-	nodemailer,
-	logger
-);
+const emailService = new EmailService(settingsService, fs, path, handlebars.compile, mjml2html, nodemailer, logger);
 
 for (const [template, context] of Object.entries(contexts)) {
 	const html = await emailService.buildEmail(template, context);
