@@ -8,8 +8,7 @@ import {
 	incidentListResponseSchema,
 	incidentDetailResponseSchema,
 	unseenIncidentCountResponseSchema,
-	getLatestIncidentsQueryValidation,
-	latestIncidentsResponseSchema,
+	unseenIncidentsResponseSchema,
 } from "@/api/validation/incidentValidation.js";
 
 import { incidentSchema, incidentSummarySchema } from "@/domain/incidents/incident.schema.js";
@@ -39,14 +38,7 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			query: getIncidentSummaryQueryValidation,
 			response: incidentSummarySchema,
 		},
-		{
-			method: "get",
-			path: "/team/latest",
-			handler: "getLatestIncidents",
-			summary: "Latest incidents for the caller's team, newest first",
-			query: getLatestIncidentsQueryValidation,
-			response: latestIncidentsResponseSchema,
-		},
+
 		{
 			method: "get",
 			path: "/:incidentId",
@@ -64,6 +56,16 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			errors: [userErrors.notFound],
 			apiKey: false,
 			response: unseenIncidentCountResponseSchema,
+		},
+
+		{
+			method: "get",
+			path: "/team/unseen",
+			handler: "getUnseenIncidents",
+			summary: "Incidents that started or ended since the caller last viewed their notifications",
+			errors: [userErrors.notFound],
+			apiKey: false,
+			response: unseenIncidentsResponseSchema,
 		},
 
 		{

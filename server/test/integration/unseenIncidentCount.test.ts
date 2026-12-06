@@ -71,7 +71,12 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-	await Promise.all([IncidentModel.deleteMany({}), UserModel.deleteMany({}), ApiKeyModel.deleteMany({})]);
+	await Promise.all([
+		IncidentModel.deleteMany({}),
+		UserModel.deleteMany({}),
+		ApiKeyModel.deleteMany({}),
+		mongoose.connection.collection("monitors").deleteMany({}),
+	]);
 });
 
 const createUser = async (email: string, notificationsSeenAt?: Date, team = teamId) => {
@@ -212,6 +217,137 @@ describe("GET /incidents/team/unseen-count", () => {
 		const { body } = await getCount(session(id));
 
 		expect(body.msg).toBe("Unseen incident count retrieved successfully");
+	});
+});
+
+const getUnseen = (token: string | null) => request("GET", "/incidents/team/unseen", token);
+const startTimes = (body: { data: { startTime: string }[] }) => body.data.map((incident) => incident.startTime);
+
+describe("GET /incidents/team/unseen", () => {
+	it("returns an empty list when nothing has happened since the user last looked", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(before(3), before(2));
+		await createIncident(SEEN_AT, SEEN_AT);
+
+		const { status, body } = await getUnseen(session(id));
+
+		expect(status).toBe(200);
+		expect(body.msg).toBe("Unseen incidents retrieved successfully");
+		expect(body.data).toEqual([]);
+	});
+
+	it("returns each incident that started or ended since, once", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(before(5), before(4));
+		await createIncident(before(1), after(1));
+		await createIncident(after(1), after(2));
+		await createIncident(after(3));
+
+		const { body } = await getUnseen(session(id));
+
+		expect(startTimes(body).sort()).toEqual([before(1).toISOString(), after(1).toISOString(), after(3).toISOString()]);
+	});
+
+	it("returns the most recently created incident first", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(after(2));
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		await createIncident(after(1));
+
+		expect(startTimes((await getUnseen(session(id))).body)).toEqual([after(1).toISOString(), after(2).toISOString()]);
+	});
+
+	it("returns each incident with its monitor's name and its times as ISO strings", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await mongoose.connection.collection("monitors").insertOne({ _id: monitorId, name: "Marketing site" });
+		await createIncident(before(1), after(1));
+
+		const { body } = await getUnseen(session(id));
+
+		expect(body.data).toHaveLength(1);
+		expect(body.data[0]).toMatchObject({
+			id: expect.any(String),
+			monitorId: monitorId.toString(),
+			monitorName: "Marketing site",
+			status: false,
+			startTime: before(1).toISOString(),
+			endTime: after(1).toISOString(),
+		});
+	});
+
+	it("returns a null monitor name when the monitor no longer exists", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(after(1));
+
+		expect((await getUnseen(session(id))).body.data[0].monitorName).toBeNull();
+	});
+
+	it("returns every unseen incident, however many there are", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await IncidentModel.insertMany(Array.from({ length: 120 }, (_, index) => ({ monitorId, teamId, startTime: after(index + 1), status: true })));
+
+		expect((await getUnseen(session(id))).body.data).toHaveLength(120);
+	});
+
+	it("leaves out other teams' incidents", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(after(1));
+		await createIncident(after(2), null, otherTeamId);
+
+		expect(startTimes((await getUnseen(session(id))).body)).toEqual([after(1).toISOString()]);
+	});
+
+	it("uses each user's own time", async () => {
+		const early = await createUser("ada@example.com", before(10));
+		const late = await createUser("grace@example.com", after(10));
+		await createIncident(after(1), after(2));
+
+		expect((await getUnseen(session(early))).body.data).toHaveLength(1);
+		expect((await getUnseen(session(late))).body.data).toEqual([]);
+	});
+
+	it("is empty once the user marks notifications as seen, and lists what happens next", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(new Date(Date.now() - 2 * HOUR), new Date(Date.now() - HOUR));
+		expect((await getUnseen(session(id))).body.data).toHaveLength(1);
+
+		await request("POST", "/auth/user/notifications-seen", session(id));
+		expect((await getUnseen(session(id))).body.data).toEqual([]);
+
+		const next = new Date(Date.now() + 1000);
+		await createIncident(next);
+		expect(startTimes((await getUnseen(session(id))).body)).toEqual([next.toISOString()]);
+	});
+
+	it("lists the incidents behind the count", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(before(5), before(4));
+		await createIncident(before(1), after(1));
+		await createIncident(after(1), after(2));
+		await createIncident(after(3));
+
+		const { body } = await getUnseen(session(id));
+		const events = body.data.flatMap((incident: { startTime: string; endTime: string | null }) =>
+			[incident.startTime, incident.endTime].filter((time) => time !== null && new Date(time) > SEEN_AT)
+		);
+
+		expect(events).toHaveLength((await getCount(session(id))).body.data.count);
+		expect(events).toHaveLength(4);
+	});
+
+	it("answers 403 for an API key, even one that can read incidents", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		const { key } = await apiKeys.createApiKey({ teamId: teamId.toString(), userId: id, name: "Home Assistant", scopes: ["*:read", "*:write"] });
+
+		expect((await getUnseen(key)).status).toBe(403);
+	});
+
+	it("answers 401 without a token", async () => {
+		expect((await getUnseen(null)).status).toBe(401);
+	});
+
+	it("answers 404 when the user no longer exists", async () => {
+		expect((await getUnseen(session(new mongoose.Types.ObjectId().toString()))).status).toBe(404);
 	});
 });
 

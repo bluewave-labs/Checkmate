@@ -87,14 +87,14 @@ describe("route tables", () => {
 		expect(opened).toEqual(["get /api-keys/current"]);
 	});
 
-	it("close exactly one route to API keys inside those tables", async () => {
+	it("close exactly these routes to API keys inside those tables", async () => {
 		const tables = await loadTables();
 
 		const closed = tables.flatMap((table) =>
 			table.routes.filter((route) => route.apiKey === false).map((route) => `${route.method} ${table.prefix}${route.path}`)
 		);
 
-		expect(closed).toEqual(["get /incidents/team/unseen-count"]);
+		expect(closed).toEqual(["get /incidents/team/unseen-count", "get /incidents/team/unseen"]);
 	});
 
 	it("only open tables that sit behind the session middleware", async () => {

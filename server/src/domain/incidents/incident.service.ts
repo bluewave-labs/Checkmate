@@ -28,9 +28,9 @@ export interface IIncidentService {
 		resolutionType: string | undefined
 	): Promise<{ incidents: Incident[]; count: number }>;
 	getIncidentSummary(teamId: string, limit: number): Promise<IncidentSummary>;
-	getLatestIncidents(teamId: string, limit: number): Promise<IncidentSummaryItem[]>;
 	getIncidentById(incidentId: string, teamId: string): Promise<{ incident: Incident; monitor: Monitor; user: UserResponse | null }>;
 	getUnseenCount(teamId: string, userId: string): Promise<number>;
+	getUnseenIncidents(teamId: string, userId: string): Promise<IncidentSummaryItem[]>;
 }
 
 export class IncidentService implements IIncidentService {
@@ -163,15 +163,6 @@ export class IncidentService implements IIncidentService {
 		}
 	};
 
-	getLatestIncidents = async (teamId: string, limit: number) => {
-		try {
-			return await this.incidentsRepository.findLatestByTeamId(teamId, limit);
-		} catch (error: unknown) {
-			this.logger.error({ err: error, teamId }, "Failed to get latest incidents");
-			throw error;
-		}
-	};
-
 	getIncidentById = async (incidentId: string, teamId: string) => {
 		try {
 			const incident = await this.incidentsRepository.findById(incidentId, teamId);
@@ -187,9 +178,18 @@ export class IncidentService implements IIncidentService {
 		}
 	};
 
-	getUnseenCount = async (teamId: string, userId: string) => {
+	private getSeenAt = async (userId: string): Promise<Date> => {
 		const user = await this.usersRepository.findById(userId);
-		const since = new Date(user.notificationsSeenAt ?? user.createdAt);
+		return new Date(user.notificationsSeenAt ?? user.createdAt);
+	};
+
+	getUnseenCount = async (teamId: string, userId: string) => {
+		const since = await this.getSeenAt(userId);
 		return await this.incidentsRepository.countUnseenByTeamId(teamId, since);
+	};
+
+	getUnseenIncidents = async (teamId: string, userId: string) => {
+		const since = await this.getSeenAt(userId);
+		return await this.incidentsRepository.findUnseenByTeamId(teamId, since);
 	};
 }

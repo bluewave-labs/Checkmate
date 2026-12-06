@@ -23,7 +23,7 @@ const createIncidentsRepo = () =>
 		countByTeamId: jest.fn(),
 		countUnseenByTeamId: jest.fn(),
 		findSummaryByTeamId: jest.fn(),
-		findLatestByTeamId: jest.fn(),
+		findUnseenByTeamId: jest.fn(),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
 const createMonitorsRepo = () =>
@@ -372,27 +372,6 @@ describe("IncidentService", () => {
 		});
 	});
 
-	describe("getLatestIncidents", () => {
-		it("returns the latest incidents from the repository", async () => {
-			const latest = [{ id: "incident-1" }];
-			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findLatestByTeamId as jest.Mock).mockResolvedValue(latest);
-
-			const result = await service.getLatestIncidents("team-1", 20);
-
-			expect(result).toBe(latest);
-			expect(incidentsRepository.findLatestByTeamId).toHaveBeenCalledWith("team-1", 20);
-		});
-
-		it("logs error and rethrows on failure", async () => {
-			const { service, logger, incidentsRepository } = createService();
-			(incidentsRepository.findLatestByTeamId as jest.Mock).mockRejectedValue(new Error("db error"));
-
-			await expect(service.getLatestIncidents("team-1", 20)).rejects.toThrow("db error");
-			expect(logger.error).toHaveBeenCalledWith({ err: new Error("db error"), teamId: "team-1" }, "Failed to get latest incidents");
-		});
-	});
-
 	// ── getIncidentById ──────────────────────────────────────────────────────
 
 	describe("getIncidentById", () => {
@@ -470,6 +449,39 @@ describe("IncidentService", () => {
 
 			await expect(service.getUnseenCount("team-1", "user-1")).rejects.toThrow("User not found");
 			expect(incidentsRepository.countUnseenByTeamId).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("getUnseenIncidents", () => {
+		it("lists from the time the user last saw their notifications", async () => {
+			const unseen = [{ id: "incident-1" }];
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", notificationsSeenAt: "2026-12-01T12:00:00.000Z" });
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue(unseen);
+
+			const result = await service.getUnseenIncidents("team-1", "user-1");
+
+			expect(result).toBe(unseen);
+			expect(usersRepository.findById).toHaveBeenCalledWith("user-1");
+			expect(incidentsRepository.findUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-12-01T12:00:00.000Z"));
+		});
+
+		it("lists from the account's creation for a user with no time stored", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", createdAt: "2026-11-01T09:00:00.000Z" });
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue([]);
+
+			await service.getUnseenIncidents("team-1", "user-1");
+
+			expect(incidentsRepository.findUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-11-01T09:00:00.000Z"));
+		});
+
+		it("does not list when the user cannot be found", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockRejectedValue(new Error("User not found"));
+
+			await expect(service.getUnseenIncidents("team-1", "user-1")).rejects.toThrow("User not found");
+			expect(incidentsRepository.findUnseenByTeamId).not.toHaveBeenCalled();
 		});
 	});
 });
