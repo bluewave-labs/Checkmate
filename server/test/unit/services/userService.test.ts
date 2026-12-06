@@ -645,4 +645,19 @@ describe("UserService", () => {
 			expect(result).toEqual(makeUserResponse());
 		});
 	});
+
+	describe("markNotificationsSeen", () => {
+		it("sets the time to now on the given user and returns the updated user", async () => {
+			jest.useFakeTimers({ now: new Date("2026-12-05T10:15:30.000Z") });
+			const { service, usersRepository } = createService();
+			const updated = makeUserResponse({ notificationsSeenAt: "2026-12-05T10:15:30.000Z" });
+			(usersRepository.updateById as jest.Mock).mockResolvedValue(updated);
+
+			const result = await service.markNotificationsSeen("user-1");
+
+			jest.useRealTimers();
+			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", { notificationsSeenAt: "2026-12-05T10:15:30.000Z" });
+			expect(result).toEqual(updated);
+		});
+	});
 });
