@@ -171,6 +171,16 @@ export const authRoutes: RouteTable<IAuthController> = {
 			response: userResponseSchema,
 		},
 		{
+			method: "post",
+			path: "/user/notifications-seen",
+			handler: "markNotificationsSeen",
+			summary: "Mark the current user's notifications as seen",
+			errors: [userErrors.notFound],
+			roles: ["admin", "superadmin", "user"],
+			response: userResponseSchema,
+		},
+
+		{
 			method: "delete",
 			path: "/user",
 			handler: "deleteUser",
