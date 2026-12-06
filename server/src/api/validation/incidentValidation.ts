@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { booleanCoercion } from "./shared.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
-import { incidentSchema } from "@/domain/incidents/incident.schema.js";
+import { incidentSchema, incidentSummaryItemSchema } from "@/domain/incidents/incident.schema.js";
 import { monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
 import { userResponseSchema } from "@/domain/users/user.schema.js";
 import { IncidentResolutionTypes } from "@/domain/incidents/incident.type.js";
@@ -21,7 +21,11 @@ export const getIncidentsByTeamQueryValidation = z.object({
 });
 
 export const getIncidentSummaryQueryValidation = z.object({
-	limit: z.coerce.number().int().min(1).optional(),
+	limit: z.coerce.number().int().min(1).default(10),
+});
+
+export const getLatestIncidentsQueryValidation = z.object({
+	limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
 export const incidentIdParamValidation = z.object({
@@ -42,3 +46,5 @@ export const incidentDetailResponseSchema = z.object({
 	monitor: monitorResponseSchema,
 	user: userResponseSchema.or(z.null()),
 });
+
+export const latestIncidentsResponseSchema = z.array(incidentSummaryItemSchema);

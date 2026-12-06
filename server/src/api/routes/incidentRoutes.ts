@@ -7,6 +7,8 @@ import {
 	resolveIncidentBodyValidation,
 	incidentListResponseSchema,
 	incidentDetailResponseSchema,
+	getLatestIncidentsQueryValidation,
+	latestIncidentsResponseSchema,
 } from "@/api/validation/incidentValidation.js";
 
 import { incidentSchema, incidentSummarySchema } from "@/domain/incidents/incident.schema.js";
@@ -35,6 +37,14 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			summary: "Incident summary for the caller's team",
 			query: getIncidentSummaryQueryValidation,
 			response: incidentSummarySchema,
+		},
+		{
+			method: "get",
+			path: "/team/latest",
+			handler: "getLatestIncidents",
+			summary: "Latest incidents for the caller's team, newest first",
+			query: getLatestIncidentsQueryValidation,
+			response: latestIncidentsResponseSchema,
 		},
 		{
 			method: "get",

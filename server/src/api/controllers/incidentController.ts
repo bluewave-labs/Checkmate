@@ -4,6 +4,7 @@ import { IIncidentService } from "@/domain/incidents/incident.service.js";
 import {
 	getIncidentsByTeamQueryValidation,
 	getIncidentSummaryQueryValidation,
+	getLatestIncidentsQueryValidation,
 	incidentIdParamValidation,
 	resolveIncidentBodyValidation,
 } from "@/api/validation/incidentValidation.js";
@@ -11,6 +12,7 @@ import {
 export interface IIncidentController {
 	getIncidentsByTeam: RequestHandler;
 	getIncidentSummary: RequestHandler;
+	getLatestIncidents: RequestHandler;
 	getIncidentById: RequestHandler;
 	resolveIncidentManually: RequestHandler;
 }
@@ -44,6 +46,13 @@ class IncidentController implements IIncidentController {
 
 		const data = await this.incidentService.getIncidentSummary(teamId, validatedQuery.limit);
 		res.json({ success: true, msg: "Incident summary retrieved successfully", data });
+	};
+
+	getLatestIncidents: Handler = async (req, res) => {
+		const teamId = requireTeamId(req.user?.teamId);
+		const validatedQuery = getLatestIncidentsQueryValidation.parse(req.query);
+		const data = await this.incidentService.getLatestIncidents(teamId, validatedQuery.limit);
+		res.json({ success: true, msg: "Latest incidents retrieved successfully", data });
 	};
 
 	getIncidentById: Handler = async (req, res) => {

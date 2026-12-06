@@ -1,4 +1,4 @@
-import type { Incident } from "@/domain/incidents/incident.type.js";
+import type { Incident, IncidentSummaryItem } from "@/domain/incidents/incident.type.js";
 import type { IncidentSummary } from "@/domain/incidents/incident.type.js";
 export interface IIncidentsRepository {
 	// create
@@ -18,7 +18,8 @@ export interface IIncidentsRepository {
 		resolutionType?: string
 	): Promise<Incident[]>;
 	findByMonitorIdAndDate(monitorId: string, teamId: string, dateStart: Date, dateEnd: Date): Promise<Incident[]>;
-	findSummaryByTeamId(teamId: string, limit?: number): Promise<IncidentSummary>;
+	findLatestByTeamId(teamId: string, limit: number): Promise<IncidentSummaryItem[]>;
+	findSummaryByTeamId(teamId: string, limit: number): Promise<IncidentSummary>;
 	countByTeamId(teamId: string, startDate: Date | undefined, status?: boolean, monitorId?: string, resolutionType?: string): Promise<number>;
 
 	// update
