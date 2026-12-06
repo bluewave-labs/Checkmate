@@ -13,6 +13,7 @@ export interface IIncidentController {
 	getIncidentSummary: RequestHandler;
 	getIncidentById: RequestHandler;
 	resolveIncidentManually: RequestHandler;
+	getUnseenCount: RequestHandler;
 }
 class IncidentController implements IIncidentController {
 	private incidentService: IIncidentService;
@@ -61,6 +62,13 @@ class IncidentController implements IIncidentController {
 		const { comment } = resolveIncidentBodyValidation.parse(req.body);
 		const data = await this.incidentService.resolveIncident(incidentId, userId, teamId, comment, userEmail);
 		res.json({ success: true, msg: "Incident resolved successfully", data });
+	};
+
+	getUnseenCount: Handler = async (req, res) => {
+		const teamId = requireTeamId(req.user?.teamId);
+		const userId = requireUserId(req.user?.id);
+		const count = await this.incidentService.getUnseenCount(teamId, userId);
+		res.json({ success: true, msg: "Unseen incident count retrieved successfully", data: { count } });
 	};
 }
 

@@ -42,3 +42,5 @@ export const incidentDetailResponseSchema = z.object({
 	monitor: monitorResponseSchema,
 	user: userResponseSchema.or(z.null()),
 });
+
+export const unseenIncidentCountResponseSchema = z.object({ count: z.number() });

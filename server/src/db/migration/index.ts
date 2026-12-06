@@ -15,6 +15,8 @@ import { backfillStatusPageTimezone } from "./0013_backfillStatusPageTimezone.js
 import { clearCheckRollups } from "./0014_clearCheckRollups.js";
 import { rebuildCheckRollups } from "./0015_rebuildCheckRollups.js";
 import { backfillMonitorSecretSet } from "./0016_backfillMonitorSecretSet.js";
+import { backfillUserNotificationsSeenAt } from "./0017_backfillUserNotificationsSeenAt.js";
+
 import type { ILogger } from "@/utils/logger/logger.js";
 
 type MigrationEntry = {
@@ -39,6 +41,7 @@ const migrations: MigrationEntry[] = [
 	{ name: "0014_clearCheckRollups", execute: clearCheckRollups },
 	{ name: "0015_rebuildCheckRollups", execute: rebuildCheckRollups },
 	{ name: "0016_backfillMonitorSecretSet", execute: backfillMonitorSecretSet },
+	{ name: "0017_backfillUserNotificationsSeenAt", execute: backfillUserNotificationsSeenAt },
 ];
 
 const runMigrations = async (logger: ILogger) => {

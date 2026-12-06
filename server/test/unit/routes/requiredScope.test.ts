@@ -80,11 +80,21 @@ describe("route tables", () => {
 	it("open exactly one route to API keys outside those tables", async () => {
 		const tables = await loadTables();
 
-		const overrides = tables.flatMap((table) =>
-			table.routes.filter((route) => route.apiKey !== undefined).map((route) => `${route.method} ${table.prefix}${route.path}`)
+		const opened = tables.flatMap((table) =>
+			table.routes.filter((route) => route.apiKey === true).map((route) => `${route.method} ${table.prefix}${route.path}`)
 		);
 
-		expect(overrides).toEqual(["get /api-keys/current"]);
+		expect(opened).toEqual(["get /api-keys/current"]);
+	});
+
+	it("close exactly one route to API keys inside those tables", async () => {
+		const tables = await loadTables();
+
+		const closed = tables.flatMap((table) =>
+			table.routes.filter((route) => route.apiKey === false).map((route) => `${route.method} ${table.prefix}${route.path}`)
+		);
+
+		expect(closed).toEqual(["get /incidents/team/unseen-count"]);
 	});
 
 	it("only open tables that sit behind the session middleware", async () => {

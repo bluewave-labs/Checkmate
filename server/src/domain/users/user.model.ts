@@ -48,7 +48,7 @@ const UserSchema = new Schema<UserDocument>(
 		},
 		checkTTL: { type: Number },
 		whatsNewSeen: { type: String },
-		notificationsSeenAt: { type: Date },
+		notificationsSeenAt: { type: Date, default: Date.now },
 	},
 	{ timestamps: true }
 );

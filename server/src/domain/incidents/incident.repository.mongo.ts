@@ -164,6 +164,15 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 		return IncidentModel.countDocuments(matchStage);
 	};
 
+	countUnseenByTeamId = async (teamId: string, since: Date): Promise<number> => {
+		const team = this.toObjectId(teamId);
+		const [started, ended] = await Promise.all([
+			IncidentModel.countDocuments({ teamId: team, startTime: { $gt: since } }),
+			IncidentModel.countDocuments({ teamId: team, endTime: { $gt: since } }),
+		]);
+		return started + ended;
+	};
+
 	findSummaryByTeamId = async (teamId: string, limit: number): Promise<IncidentSummary> => {
 		const matchStage = { teamId: this.toObjectId(teamId) };
 
