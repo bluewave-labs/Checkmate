@@ -40,6 +40,7 @@ export interface IUserService {
 	getUserById(roles: UserRole[], userId: string): Promise<UserResponse>;
 	editUserById(userId: string, patch: Partial<User>): Promise<void>;
 	setPasswordByUserId(userId: string, password: string): Promise<UserResponse>;
+	markNotificationsSeen(userId: string): Promise<UserResponse>;
 }
 
 export class UserService implements IUserService {
@@ -353,5 +354,9 @@ export class UserService implements IUserService {
 		const hashedPassword = this.hashPassword(password);
 		const updatedUser = await this.usersRepository.updateById(userId, { password: hashedPassword }, null);
 		return updatedUser;
+	};
+
+	markNotificationsSeen = async (userId: string) => {
+		return await this.usersRepository.updateById(userId, { notificationsSeenAt: new Date().toISOString() });
 	};
 }
