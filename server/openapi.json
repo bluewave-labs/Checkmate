@@ -1371,19 +1371,10 @@
 					"secretSet": {
 						"type": "boolean"
 					},
-					"headers": {
+					"headerKeys": {
 						"type": "array",
 						"items": {
-							"type": "object",
-							"properties": {
-								"key": {
-									"type": "string"
-								},
-								"value": {
-									"type": "string"
-								}
-							},
-							"required": ["key", "value"]
+							"type": "string"
 						}
 					},
 					"heartbeatSlug": {
@@ -12769,6 +12760,21 @@
 															"secret": {
 																"type": "string"
 															},
+															"headers": {
+																"type": "array",
+																"items": {
+																	"type": "object",
+																	"properties": {
+																		"key": {
+																			"type": "string"
+																		},
+																		"value": {
+																			"type": "string"
+																		}
+																	},
+																	"required": ["key", "value"]
+																}
+															},
 															"dockerTlsKey": {
 																"type": "string"
 															}
@@ -13637,8 +13643,16 @@
 													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
 												},
 												"value": {
-													"type": "string",
-													"pattern": "^[\\t\\x20-\\x7e]+$"
+													"anyOf": [
+														{
+															"type": "string",
+															"enum": [""]
+														},
+														{
+															"type": "string",
+															"pattern": "^[\\t\\x20-\\x7e]+$"
+														}
+													]
 												}
 											},
 											"required": ["key", "value"]
@@ -13908,7 +13922,7 @@
 						}
 					},
 					"422": {
-						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or a new request header needs a value, or docker TLS credentials need ENCRYPTION_KEY set on the server",
 						"content": {
 							"application/json": {
 								"schema": {

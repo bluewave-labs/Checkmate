@@ -33,6 +33,8 @@ const createMonitorsRepositoryMock = () =>
 		deleteByTeamId: jest.fn(),
 		findExistingHeartbeatSlugs: jest.fn(async () => []),
 		findSecretsByTeamId: jest.fn(async () => []),
+		findHeadersById: jest.fn(async () => []),
+		findHeadersByTeamId: jest.fn(async () => []),
 		findDockerTlsKeysByTeamId: jest.fn(async () => []),
 	}) as unknown as IMonitorsRepository;
 
@@ -193,6 +195,19 @@ describe("MonitorService", () => {
 
 			const [body] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
 			expect(body.secretSet).toBe(false);
+		});
+
+		it("records the header names of a monitor created with headers", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+			const headers = [{ key: "X-Api-Key", value: "abc" }];
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ headers }) as any);
+
+			const [body] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+			expect(body.headers).toEqual(headers);
+			expect(body.headerKeys).toEqual(["X-Api-Key"]);
 		});
 
 		it("leaves the flag alone for a monitor created without a secret", async () => {
@@ -1421,6 +1436,61 @@ describe("MonitorService", () => {
 			expect(patch.secretSet).toBe(false);
 		});
 
+		it("records the header names when the edit sends headers", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+			const headers = [{ key: "X-Api-Key", value: "abc" }];
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { headers } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.headers).toEqual(headers);
+			expect(patch.headerKeys).toEqual(["X-Api-Key"]);
+			expect(monitorsRepository.findHeadersById).not.toHaveBeenCalled();
+		});
+
+		it("keeps the stored value of a header the edit sends blank, matching names case-insensitively", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor());
+			(monitorsRepository.findHeadersById as jest.Mock).mockResolvedValue([
+				{ key: "X-Api-Key", value: "stored" },
+				{ key: "NC-Token", value: "dropped" },
+			]);
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({
+				teamId: TEAM_ID,
+				monitorId: MONITOR_ID,
+				body: {
+					headers: [
+						{ key: "x-api-key", value: "" },
+						{ key: "X-New", value: "fresh" },
+					],
+				},
+			});
+
+			expect(monitorsRepository.findById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.headers).toEqual([
+				{ key: "x-api-key", value: "stored" },
+				{ key: "X-New", value: "fresh" },
+			]);
+			expect(patch.headerKeys).toEqual(["x-api-key", "X-New"]);
+		});
+
+		it("rejects with a 422 when a blank value names a header that was not stored", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await expect(
+				service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { headers: [{ key: "X-Api-Key", value: "" }] } })
+			).rejects.toMatchObject({ status: 422 });
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
 		it("leaves the stored secret and its flag alone when the edit omits the secret", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
@@ -2321,6 +2391,24 @@ describe("MonitorService", () => {
 
 			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
 			expect(result).toEqual(monitors);
+		});
+
+		it("adds each monitor's stored headers", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([
+				makeMonitor({ id: "m1", headerKeys: ["X-Api-Key"] }),
+				makeMonitor({ id: "m2" }),
+			]);
+			(monitorsRepository.findHeadersByTeamId as jest.Mock).mockResolvedValue([{ id: "m1", headers: [{ key: "X-Api-Key", value: "abc" }] }]);
+			const { service } = createService({ monitorsRepository });
+
+			const result = await service.exportMonitorsToJSON({ teamId: TEAM_ID });
+
+			expect(monitorsRepository.findHeadersByTeamId).toHaveBeenCalledWith(TEAM_ID);
+			expect(result.map((monitor) => [monitor.id, monitor.headers])).toEqual([
+				["m1", [{ key: "X-Api-Key", value: "abc" }]],
+				["m2", undefined],
+			]);
 		});
 
 		it("adds each stored secret to its monitor", async () => {

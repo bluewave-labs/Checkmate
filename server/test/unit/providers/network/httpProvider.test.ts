@@ -642,11 +642,11 @@ describe("HttpProvider", () => {
 	// ── request headers ──────────────────────────────────────────────────
 
 	describe("request headers", () => {
-		it("sends the configured headers", async () => {
+		it("sends the headers from the check context", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
-			await provider.handle(makeMonitor({ headers: [{ key: "X-Api-Key", value: "abc" }] }));
+			await provider.handle(makeMonitor(), { headers: [{ key: "X-Api-Key", value: "abc" }] });
 
 			expect(mockGot).toHaveBeenCalledWith("https://example.com", expect.objectContaining({ headers: { "X-Api-Key": "abc" } }));
 		});
@@ -659,7 +659,7 @@ describe("HttpProvider", () => {
 				{ key: "Authorization", value: "Bearer user-token" },
 			];
 
-			await provider.handle(makeMonitor({ headers }), { secret: "secret-token" });
+			await provider.handle(makeMonitor(), { headers, secret: "secret-token" });
 
 			expect(mockGot).toHaveBeenCalledWith(
 				"https://example.com",

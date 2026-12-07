@@ -215,7 +215,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		}
 
 		// The Capture secret owns Authorization: it is applied last, so it wins over a configured header of that name
-		const headers = Object.fromEntries((monitor.headers ?? []).map(({ key, value }) => [key, value]));
+		const headers = Object.fromEntries((ctx?.headers ?? []).map(({ key, value }) => [key, value]));
 		if (ctx?.secret) headers.Authorization = `Bearer ${ctx.secret}`;
 
 		const options: Record<string, unknown> = {

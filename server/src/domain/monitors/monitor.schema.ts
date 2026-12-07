@@ -52,6 +52,7 @@ export const monitorSchema = z.object({
 	secret: z.string().optional(),
 	secretSet: z.boolean().optional(),
 	headers: z.array(monitorHeaderSchema).optional(),
+	headerKeys: z.array(z.string()).optional(),
 	heartbeatSlug: z.string().optional(),
 	cpuAlertThreshold: z.number(),
 	cpuAlertCounter: z.number(),
@@ -126,7 +127,9 @@ const monitorExample = {
 	lastEvaluatedAt: 1776254400000,
 } satisfies Omit<z.infer<typeof monitorSchema>, "dockerTlsKey">;
 
-export const monitorResponseSchema = monitorSchema.omit({ dockerTlsKey: true, secret: true }).meta({ id: "Monitor", example: monitorExample });
+export const monitorResponseSchema = monitorSchema
+	.omit({ dockerTlsKey: true, secret: true, headers: true })
+	.meta({ id: "Monitor", example: monitorExample });
 
 export const monitorsSummarySchema = z.object({
 	totalMonitors: z.number(),

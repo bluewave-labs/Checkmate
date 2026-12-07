@@ -83,6 +83,7 @@ const createPipeline = (overrides?: Record<string, any>) => {
 			updateById: jest.fn<any>().mockResolvedValue({}),
 			findDockerTlsKeyById: jest.fn<any>().mockResolvedValue(null),
 			findSecretById: jest.fn<any>().mockResolvedValue(null),
+			findHeadersById: jest.fn<any>().mockResolvedValue([]),
 		},
 		maintenanceWindowsRepository: { findByMonitorId: jest.fn<any>().mockResolvedValue([]) },
 		checksRepository: { findUnevaluatedByMonitorId: jest.fn<any>().mockResolvedValue([]) },
@@ -317,6 +318,27 @@ describe("WorkerPipeline", () => {
 
 			expect(deps.monitorsRepository.findSecretById).toHaveBeenCalledWith("m1");
 			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, secret: "capture-secret", dockerTlsKey: undefined });
+		});
+
+		it("fetches the stored headers for a monitor that has some and passes them in the context", async () => {
+			const headers = [{ key: "X-Api-Key", value: "abc" }];
+			const { pipeline, deps } = createPipeline({
+				monitorsRepository: { updateById: jest.fn<any>(), findHeadersById: jest.fn<any>().mockResolvedValue(headers) },
+			});
+			const monitor = makeMonitor({ type: "http", headerKeys: ["X-Api-Key"] });
+
+			await pipeline.produce(monitor);
+
+			expect(deps.monitorsRepository.findHeadersById).toHaveBeenCalledWith("m1");
+			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, headers, dockerTlsKey: undefined });
+		});
+
+		it("does not fetch headers for a monitor without any", async () => {
+			const { pipeline, deps } = createPipeline();
+
+			await pipeline.produce(makeMonitor({ type: "http", headerKeys: [] }));
+
+			expect(deps.monitorsRepository.findHeadersById).not.toHaveBeenCalled();
 		});
 
 		it("does not fetch a secret for a monitor without one set", async () => {

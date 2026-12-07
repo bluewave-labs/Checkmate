@@ -1,3 +1,4 @@
+import type { MonitorHeader } from "@/domain/monitors/monitor.type.js";
 import type {
 	CheckCaptureInfo,
 	CheckCpuInfo,
@@ -193,5 +194,6 @@ export type MonitorStatusResponseOverrides<T> = Partial<Omit<MonitorStatusRespon
 export type CheckContext = {
 	proxyUrl?: string;
 	secret?: string;
+	headers?: MonitorHeader[];
 	dockerTlsKey?: string;
 };

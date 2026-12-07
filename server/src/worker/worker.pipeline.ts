@@ -7,7 +7,7 @@ import { IJobsRepository } from "@/domain/jobs/job.repository.interface.js";
 import { Job, PendingCheck } from "@/domain/jobs/job.type.js";
 import { IMaintenanceWindowsRepository } from "@/domain/maintenance-windows/maintenance-window.repository.interface.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
-import { isEgressAttributable, Monitor } from "@/domain/monitors/monitor.type.js";
+import { MonitorHeader, isEgressAttributable, Monitor } from "@/domain/monitors/monitor.type.js";
 import { IBufferService } from "@/service/bufferService.js";
 import { IProxyResolver } from "@/service/networkProviders/ProxyResolver.js";
 import { IProviderRegistry } from "@/service/networkProviders/providerRegistry.js";
@@ -113,9 +113,10 @@ export class WorkerPipeline implements IWorkerPipeline {
 		// Step 1b: Acquire status
 		const proxyUrl = await this.deps.proxyResolver.resolve(monitor);
 		const secret = await this.resolveSecret(monitor);
+		const headers = await this.resolveHeaders(monitor);
 		const dockerTlsKey = await this.resolveDockerTlsKey(monitor);
 
-		const status = await this.deps.providerRegistry.probe(monitor, { proxyUrl, secret, dockerTlsKey });
+		const status = await this.deps.providerRegistry.probe(monitor, { proxyUrl, secret, headers, dockerTlsKey });
 		if (!status) {
 			throw new AppError(internalError, { message: "No network response", service: SERVICE_NAME });
 		}
@@ -165,6 +166,11 @@ export class WorkerPipeline implements IWorkerPipeline {
 		if (!monitor.secretSet || !monitor.id) return undefined;
 		const secret = await this.deps.monitorsRepository.findSecretById(monitor.id);
 		return secret ?? undefined;
+	}
+
+	private async resolveHeaders(monitor: Monitor): Promise<MonitorHeader[] | undefined> {
+		if (!monitor.headerKeys?.length || !monitor.id) return undefined;
+		return await this.deps.monitorsRepository.findHeadersById(monitor.id);
 	}
 
 	private async resolveDockerTlsKey(monitor: Monitor): Promise<string | undefined> {

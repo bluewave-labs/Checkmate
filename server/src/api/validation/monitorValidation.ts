@@ -17,20 +17,19 @@ import { DOCKER_LOG_PAGE_DEFAULT, DOCKER_LOG_PAGE_MAX } from "@/domain/docker/do
 import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
 import { X509Certificate } from "node:crypto";
 import { keyMatchesCertificate, parseCertificates, parsePrivateKey } from "@/utils/pem.js";
-import { monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
+import { monitorHeaderSchema, monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
 import { HEARTBEAT_SLUG_MAX_LENGTH, HEARTBEAT_SLUG_PATTERN } from "@/domain/heartbeat/heartbeat.type.js";
 
 const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), { message: "Must be a valid HTTP status code" });
 
 // Names are RFC 9110 tokens and values printable ASCII, the same rules Node applies when sending.
 // Rejecting a malformed header here keeps it from failing at request time and showing the monitor as down.
-// Kept in sync with client/src/Validation/monitor.ts
-const headersValidation = z.array(
-	z.object({
-		key: z.string().regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed"),
-		value: z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII"),
-	})
-);
+// An edit sends a blank value to keep the stored one, since values are never returned. Kept in sync with
+// client/src/Validation/monitor.ts
+const headerName = z.string().regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed");
+const headerValue = z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
+const headersValidation = z.array(z.object({ key: headerName, value: headerValue }));
+const editHeadersValidation = z.array(z.object({ key: headerName, value: z.literal("").or(headerValue) }));
 
 // The client form submits proxyId: "" when no proxy is selected, set it to undefined
 const proxyIdValidation = z
@@ -309,7 +308,7 @@ export const editMonitorBodyValidation = z
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).optional(),
 		secret: z.string().optional(),
-		headers: headersValidation.optional(),
+		headers: editHeadersValidation.optional(),
 		ignoreTlsErrors: z.boolean().optional(),
 		proxyMode: z.enum(ProxyModes).optional(),
 		proxyId: proxyIdValidation,
@@ -495,7 +494,9 @@ export const getDockerContainerLogsQueryValidation = z
 export const monitorListResponseSchema = z.array(monitorResponseSchema);
 
 export const exportedMonitorListResponseSchema = z.array(
-	monitorResponseSchema.and(z.object({ secret: z.string().optional(), dockerTlsKey: z.string().optional() }))
+	monitorResponseSchema.and(
+		z.object({ secret: z.string().optional(), headers: z.array(monitorHeaderSchema).optional(), dockerTlsKey: z.string().optional() })
+	)
 );
 
 export const bulkPauseResponseSchema = z.object({

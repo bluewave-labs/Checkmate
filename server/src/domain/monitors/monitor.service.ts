@@ -216,6 +216,7 @@ export class MonitorService implements IMonitorService {
 		}
 
 		this.flagSecret(body);
+		this.flagHeaders(body);
 
 		const monitor = await this.monitorsRepository.create(body, teamId, userId);
 		if (!monitor) {
@@ -230,6 +231,7 @@ export class MonitorService implements IMonitorService {
 		monitors.forEach((monitor) => {
 			this.applyHeartbeatDefaults(monitor);
 			this.flagSecret(monitor);
+			this.flagHeaders(monitor);
 			this.encryptDockerTls(monitor, "create");
 		});
 
@@ -676,6 +678,8 @@ export class MonitorService implements IMonitorService {
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
 		this.flagSecret(body);
+		await this.keepStoredHeaderValues(body, monitorId, teamId);
+		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
 		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId });
 		await this.scheduler.updateJob(editedMonitor);
@@ -811,6 +815,8 @@ export class MonitorService implements IMonitorService {
 
 		const secrets = await this.monitorsRepository.findSecretsByTeamId(teamId);
 		const secretById = new Map(secrets.map(({ id, secret }) => [id, secret]));
+		const headerSets = await this.monitorsRepository.findHeadersByTeamId(teamId);
+		const headersById = new Map(headerSets.map(({ id, headers }) => [id, headers]));
 		const tlsKeys = await this.monitorsRepository.findDockerTlsKeysByTeamId(teamId);
 		if (tlsKeys.length > 0 && !this.encryptionService.isConfigured()) {
 			throw new AppError(monitorErrors.encryptionKeyMissing, {
@@ -819,7 +825,12 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 		const tlsKeyById = new Map(tlsKeys.map(({ id, dockerTlsKey }) => [id, this.encryptionService.decrypt(dockerTlsKey)]));
-		return monitors.map((monitor) => ({ ...monitor, secret: secretById.get(monitor.id), dockerTlsKey: tlsKeyById.get(monitor.id) }));
+		return monitors.map((monitor) => ({
+			...monitor,
+			secret: secretById.get(monitor.id),
+			headers: headersById.get(monitor.id),
+			dockerTlsKey: tlsKeyById.get(monitor.id),
+		}));
 	};
 
 	importMonitorsFromJSON = async ({
@@ -920,6 +931,28 @@ export class MonitorService implements IMonitorService {
 
 		body.dockerTlsKey = this.encryptionService.encrypt(body.dockerTlsKey);
 		body.dockerTlsKeySet = true;
+	};
+
+	// Header values are never sent back to the client, so an edit sends a blank value for a header it keeps.
+	// Fill those from the stored headers; a blank value for a header that was not stored before is an error.
+	private keepStoredHeaderValues = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.some(({ value }) => value === "")) return;
+		await this.monitorsRepository.findById(monitorId, teamId); // scopes the stored values to the caller's team
+		const stored = await this.monitorsRepository.findHeadersById(monitorId);
+		const storedValue = new Map(stored.map(({ key, value }) => [key.toLowerCase(), value]));
+		body.headers = body.headers.map((header) => {
+			if (header.value !== "") return header;
+			const value = storedValue.get(header.key.toLowerCase());
+			if (value === undefined) {
+				throw new AppError(monitorErrors.headerValueRequired, { message: `Header "${header.key}" needs a value`, service: SERVICE_NAME });
+			}
+			return { key: header.key, value };
+		});
+	};
+
+	private flagHeaders = (body: Partial<Monitor>) => {
+		if (body.headers === undefined) return;
+		body.headerKeys = body.headers.map(({ key }) => key);
 	};
 
 	private flagSecret = (body: Partial<Monitor>) => {

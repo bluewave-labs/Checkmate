@@ -1015,8 +1015,15 @@ describe("monitorValidation — request headers", () => {
 		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key, value: "abc" }] }).success).toBe(false);
 	});
 
-	it.each(["", "abc\r\nX-Injected: 1", "café"])("rejects the header value %j", (value) => {
+	it.each(["abc\r\nX-Injected: 1", "café"])("rejects the header value %j", (value) => {
 		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
 		expect(editMonitorBodyValidation.safeParse({ headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
+	});
+
+	it("requires a value on create and import, but lets an edit send a blank value to keep the stored one", () => {
+		const blank = [{ key: "X-Api-Key", value: "" }];
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: blank }).success).toBe(false);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseHttpBody, headers: blank }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.parse({ headers: blank }).headers).toEqual(blank);
 	});
 });

@@ -7,6 +7,7 @@ import {
 	type DashboardByTeamIdResult,
 	type DashboardMonitor,
 	type Monitor,
+	type MonitorHeader,
 	type MonitorScheduleFields,
 	type MonitorStatus,
 	type MonitorsSummary,
@@ -396,6 +397,16 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return docs.flatMap((doc) => (doc.secret ? [{ id: doc._id.toString(), secret: doc.secret }] : []));
 	};
 
+	findHeadersById = async (monitorId: string): Promise<MonitorHeader[]> => {
+		const doc = await MonitorModel.findOne({ _id: monitorId }, { headers: 1 }).lean();
+		return (doc?.headers ?? []).map(({ key, value }) => ({ key, value }));
+	};
+
+	findHeadersByTeamId = async (teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]> => {
+		const docs = await MonitorModel.find({ teamId, "headerKeys.0": { $exists: true } }, { headers: 1 }).lean();
+		return docs.map((doc) => ({ id: doc._id.toString(), headers: (doc.headers ?? []).map(({ key, value }) => ({ key, value })) }));
+	};
+
 	findDockerTlsKeyById = async (monitorId: string): Promise<string | null> => {
 		const doc = await MonitorModel.findOne({ _id: monitorId }, { dockerTlsKey: 1 }).lean();
 		return doc?.dockerTlsKey ?? null;
@@ -622,8 +633,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			tags: tagIds,
 			customUpCodes: doc.customUpCodes ?? [],
 			secretSet: doc.secretSet ?? false,
-			// Subdocuments carry mongoose internals, so map to plain header pairs
-			headers: (doc.headers ?? []).map(({ key, value }) => ({ key, value })),
+			headerKeys: doc.headerKeys ?? [],
 			heartbeatSlug: doc.heartbeatSlug ?? undefined,
 			cpuAlertThreshold: doc.cpuAlertThreshold,
 			cpuAlertCounter: doc.cpuAlertCounter,
