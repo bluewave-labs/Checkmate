@@ -176,7 +176,7 @@ export const authRoutes: RouteTable<IAuthController> = {
 			handler: "markNotificationsSeen",
 			summary: "Mark the current user's notifications as seen",
 			errors: [userErrors.notFound],
-			roles: ["admin", "superadmin", "user"],
+			roles: ["admin", "superadmin", "user", "demo"],
 			response: userResponseSchema,
 		},
 

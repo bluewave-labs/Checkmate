@@ -52,7 +52,7 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			method: "get",
 			path: "/team/unseen-count",
 			handler: "getUnseenCount",
-			summary: "Number of incident events since the caller last viewed their notifications",
+			summary: "Number of incidents that started or ended since the caller last viewed their notifications",
 			errors: [userErrors.notFound],
 			apiKey: false,
 			response: unseenIncidentCountResponseSchema,
