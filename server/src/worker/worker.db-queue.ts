@@ -28,6 +28,7 @@ const CONCURRENCY: Record<JobType, number> = {
 	"connect-heartbeat": 1,
 	"connect-operation": 1,
 	"connect-backup": 1,
+	"maintenance-start": 1,
 };
 
 export interface DBQueueWorkerDependencies {
@@ -62,6 +63,7 @@ export class DBQueueWorker extends JobScheduler implements IQueueWorker {
 		"connect-heartbeat": 0,
 		"connect-operation": 0,
 		"connect-backup": 0,
+		"maintenance-start": 0,
 	};
 
 	private bufferService: IBufferService;

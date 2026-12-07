@@ -1421,6 +1421,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Notificació d'inici",
+					"description": "Opcionalment, notifica un canal existent quan comenci aquesta finestra de manteniment.",
+					"label": "Canal de notificació",
+					"none": "No notificar",
+					"unavailable": "El canal desat no està disponible"
+				},
 				"startDate": {
 					"title": "Data d'inici",
 					"description": "Selecciona la data d'inici per a la teva finestra de manteniment.",

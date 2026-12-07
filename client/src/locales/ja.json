@@ -1418,6 +1418,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "開始通知",
+					"description": "このメンテナンスウィンドウの開始時に、既存のチャネルへ任意で通知します。",
+					"label": "通知チャネル",
+					"none": "通知しない",
+					"unavailable": "保存されたチャネルは利用できません"
+				},
 				"startDate": {
 					"title": "開始日",
 					"description": "メンテナンスウィンドウの開始日を選択してください。",

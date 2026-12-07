@@ -1420,6 +1420,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Aloitusilmoitus",
+					"description": "Ilmoita halutessasi olemassa olevalle kanavalle, kun tämä huoltoikkuna alkaa.",
+					"label": "Ilmoituskanava",
+					"none": "Älä ilmoita",
+					"unavailable": "Tallennettu kanava ei ole käytettävissä"
+				},
 				"startDate": {
 					"title": "Alkamispäivä",
 					"description": "Valitse huoltoikkunan alkamispäivä.",

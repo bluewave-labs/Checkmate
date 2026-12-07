@@ -1868,6 +1868,10 @@
 					"name": {
 						"type": "string"
 					},
+					"startNotificationId": {
+						"type": "string",
+						"nullable": true
+					},
 					"duration": {
 						"type": "number"
 					},
@@ -9310,6 +9314,11 @@
 										"type": "string",
 										"minLength": 1
 									},
+									"startNotificationId": {
+										"type": "string",
+										"nullable": true,
+										"pattern": "^[a-f\\d]{24}$/i"
+									},
 									"active": {
 										"type": "boolean",
 										"default": true
@@ -9374,7 +9383,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request, or choose a notification channel on your team that supports maintenance alerts",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9810,6 +9819,11 @@
 									"name": {
 										"type": "string"
 									},
+									"startNotificationId": {
+										"type": "string",
+										"nullable": true,
+										"pattern": "^[a-f\\d]{24}$/i"
+									},
 									"repeat": {
 										"type": "number"
 									},
@@ -9873,7 +9887,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request, or choose a notification channel on your team that supports maintenance alerts",
 						"content": {
 							"application/json": {
 								"schema": {

@@ -26,6 +26,7 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 			teamId: toStringId(doc.teamId),
 			active: doc.active,
 			name: doc.name,
+			startNotificationId: doc.startNotificationId ? toStringId(doc.startNotificationId) : null,
 			duration: doc.duration,
 			durationUnit: doc.durationUnit,
 			repeat: doc.repeat,
@@ -34,6 +35,36 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
+	};
+
+	findStartNotificationCandidates = async (now: Date): Promise<MaintenanceWindow[]> => {
+		const windows = await MaintenanceWindowModel.find({
+			active: true,
+			start: { $lte: now },
+			startNotificationId: { $type: "objectId" },
+			$or: [{ end: { $gte: now } }, { repeat: { $gt: 0 } }],
+		});
+		return windows.map((doc) => ({
+			...this.toEntity(doc),
+			lastStartNotificationAt: doc.lastStartNotificationAt?.getTime(),
+		}));
+	};
+
+	claimStartNotification = async (window: MaintenanceWindow, occurrenceStart: number): Promise<boolean> => {
+		const scheduledStart = new Date(occurrenceStart);
+		const result = await MaintenanceWindowModel.updateOne(
+			{
+				_id: window.id,
+				teamId: window.teamId,
+				active: true,
+				updatedAt: new Date(window.updatedAt),
+				startNotificationId: window.startNotificationId,
+				$or: [{ lastStartNotificationAt: { $exists: false } }, { lastStartNotificationAt: { $lt: scheduledStart } }],
+			},
+			{ $set: { lastStartNotificationAt: scheduledStart } },
+			{ timestamps: false }
+		);
+		return result.modifiedCount === 1;
 	};
 
 	create = async (data: Partial<MaintenanceWindow>): Promise<MaintenanceWindow> => {

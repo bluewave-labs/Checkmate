@@ -6,6 +6,7 @@ import { AppError } from "@/utils/AppError.js";
 import { isWindowActive } from "@/utils/maintenanceWindow.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
 import { maintenanceWindowErrors } from "@/domain/maintenance-windows/maintenance-window.errors.js";
+import type { INotificationsRepository } from "@/domain/notifications/notification.repository.interface.js";
 
 const SERVICE_NAME = "maintenanceWindowService";
 
@@ -13,6 +14,7 @@ export interface IMaintenanceWindowService {
 	createMaintenanceWindow(params: {
 		teamId: string;
 		monitorIDs: string[];
+		startNotificationId?: string | null;
 		name: string;
 		active: boolean;
 		duration: number;
@@ -45,15 +47,18 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 	private maintenanceWindowsRepository: IMaintenanceWindowsRepository;
 	private jobsRepository: IJobsRepository;
 	private scheduler: IJobScheduler;
+	private readonly notificationsRepository: INotificationsRepository;
 
 	constructor({
 		monitorsRepository,
 		maintenanceWindowsRepository,
+		notificationsRepository,
 		jobsRepository,
 		scheduler,
 	}: {
 		monitorsRepository: IMonitorsRepository;
 		maintenanceWindowsRepository: IMaintenanceWindowsRepository;
+		notificationsRepository: INotificationsRepository;
 		jobsRepository: IJobsRepository;
 		scheduler: IJobScheduler;
 	}) {
@@ -61,7 +66,16 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		this.maintenanceWindowsRepository = maintenanceWindowsRepository;
 		this.jobsRepository = jobsRepository;
 		this.scheduler = scheduler;
+		this.notificationsRepository = notificationsRepository;
 	}
+
+	private validateStartNotification = async (id: string | null | undefined, teamId: string): Promise<void> => {
+		if (!id) return;
+		const [channel] = await this.notificationsRepository.findNotificationsByIds([id]);
+		if (!channel || channel.teamId !== teamId || channel.type === "pager_duty") {
+			throw new AppError(maintenanceWindowErrors.invalidStartNotification, { service: SERVICE_NAME });
+		}
+	};
 
 	private flipMonitorsLeavingMaintenance = async (monitorIds: string[], teamId: string, excludeWindowId: string, now: Date): Promise<void> => {
 		if (monitorIds.length === 0) return;
@@ -98,6 +112,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 	createMaintenanceWindow = async ({
 		teamId,
 		monitorIDs,
+		startNotificationId,
 		name,
 		active,
 		duration,
@@ -108,6 +123,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 	}: {
 		teamId: string;
 		monitorIDs: string[];
+		startNotificationId?: string | null;
 		name: string;
 		active: boolean;
 		duration: number;
@@ -126,8 +142,10 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 			});
 		}
 
+		await this.validateStartNotification(startNotificationId, teamId);
 		const created = await this.maintenanceWindowsRepository.create({
 			teamId,
+			...(startNotificationId !== undefined ? { startNotificationId } : {}),
 			monitorIds: monitorIDs,
 			name: name,
 			active: active,
@@ -198,6 +216,9 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 
 		const { monitors, ...rest } = body;
 		const update: Partial<MaintenanceWindow> = rest;
+		if (update.startNotificationId !== existing.startNotificationId) {
+			await this.validateStartNotification(update.startNotificationId, teamId);
+		}
 
 		if (monitors !== undefined) {
 			const monitorDocs = await this.monitorsRepository.findByIds(monitors, { recentChecks: "none" });

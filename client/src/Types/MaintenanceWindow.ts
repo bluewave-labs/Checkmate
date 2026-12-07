@@ -6,6 +6,7 @@ export interface MaintenanceWindow {
 	teamId: string;
 	active: boolean;
 	name: string;
+	startNotificationId?: string | null;
 	duration: number;
 	durationUnit: DurationUnit;
 	repeat: number;

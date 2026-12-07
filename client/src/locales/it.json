@@ -1421,6 +1421,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Notifica di inizio",
+					"description": "Facoltativamente, notifica un canale esistente quando inizia questa finestra di manutenzione.",
+					"label": "Canale di notifica",
+					"none": "Non notificare",
+					"unavailable": "Il canale salvato non è disponibile"
+				},
 				"startDate": {
 					"title": "Data di inizio",
 					"description": "Seleziona la data di inizio per la tua finestra di manutenzione.",

@@ -1335,6 +1335,13 @@
 					},
 					"title": "Ustawienia ogólne"
 				},
+				"startNotification": {
+					"title": "Powiadomienie o rozpoczęciu",
+					"description": "Opcjonalnie powiadom istniejący kanał, gdy rozpocznie się to okno konserwacji.",
+					"label": "Kanał powiadomień",
+					"none": "Nie powiadamiaj",
+					"unavailable": "Zapisany kanał jest niedostępny"
+				},
 				"startDate": {
 					"description": "Wybierz datę rozpoczęcia przerwy technicznej.",
 					"option": {

@@ -1424,6 +1424,13 @@
 						}
 					}
 				},
+				"startNotification": {
+					"title": "Oznámení o zahájení",
+					"description": "Volitelně upozornit existující kanál, když toto okno údržby začne.",
+					"label": "Kanál oznámení",
+					"none": "Neoznamovat",
+					"unavailable": "Uložený kanál není dostupný"
+				},
 				"startDate": {
 					"title": "Datum zahájení",
 					"description": "Vyberte datum zahájení okna údržby.",

@@ -109,6 +109,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 	const maintenanceWindowService = new MaintenanceWindowService({
 		monitorsRepository,
 		maintenanceWindowsRepository,
+		notificationsRepository: shared.notificationsRepository,
 		jobsRepository,
 		scheduler: jobScheduler,
 	});
