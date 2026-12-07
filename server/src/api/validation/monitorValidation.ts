@@ -22,10 +22,6 @@ import { HEARTBEAT_SLUG_MAX_LENGTH, HEARTBEAT_SLUG_PATTERN } from "@/domain/hear
 
 const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), { message: "Must be a valid HTTP status code" });
 
-// Names are RFC 9110 tokens and values printable ASCII, the same rules Node applies when sending.
-// Rejecting a malformed header here keeps it from failing at request time and showing the monitor as down.
-// An edit sends a blank value to keep the stored one, since values are never returned. Kept in sync with
-// client/src/Validation/monitor.ts
 const headerName = z.string().regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed");
 const headerValue = z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
 const headersValidation = z.array(z.object({ key: headerName, value: headerValue }));

@@ -214,7 +214,6 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 			throw new Error("URL is required for HTTP monitor");
 		}
 
-		// The Capture secret owns Authorization: it is applied last, so it wins over a configured header of that name
 		const headers = Object.fromEntries((ctx?.headers ?? []).map(({ key, value }) => [key, value]));
 		if (ctx?.secret) headers.Authorization = `Bearer ${ctx.secret}`;
 

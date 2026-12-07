@@ -256,7 +256,6 @@ const MonitorSchema = new Schema<MonitorDocument>(
 		heartbeatSlug: {
 			type: String,
 		},
-		// Values can hold credentials, so they are only read by the worker and the export, like secret
 		headers: {
 			type: [headerSchema],
 			default: undefined,

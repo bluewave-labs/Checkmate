@@ -76,7 +76,6 @@ export interface IMonitorsRepository {
 	findSecretById(monitorId: string): Promise<string | null>;
 	findSecretsByTeamId(teamId: string): Promise<{ id: string; secret: string }[]>;
 
-	// Request headers (values are hidden from reads, like the secret)
 	findHeadersById(monitorId: string): Promise<MonitorHeader[]>;
 	findHeadersByTeamId(teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]>;
 

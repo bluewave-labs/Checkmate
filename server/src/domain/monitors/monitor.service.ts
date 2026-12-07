@@ -933,11 +933,9 @@ export class MonitorService implements IMonitorService {
 		body.dockerTlsKeySet = true;
 	};
 
-	// Header values are never sent back to the client, so an edit sends a blank value for a header it keeps.
-	// Fill those from the stored headers; a blank value for a header that was not stored before is an error.
 	private keepStoredHeaderValues = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
 		if (!body.headers?.some(({ value }) => value === "")) return;
-		await this.monitorsRepository.findById(monitorId, teamId); // scopes the stored values to the caller's team
+		await this.monitorsRepository.findById(monitorId, teamId);
 		const stored = await this.monitorsRepository.findHeadersById(monitorId);
 		const storedValue = new Map(stored.map(({ key, value }) => [key.toLowerCase(), value]));
 		body.headers = body.headers.map((header) => {

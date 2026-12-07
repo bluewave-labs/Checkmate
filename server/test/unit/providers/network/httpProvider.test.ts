@@ -639,8 +639,6 @@ describe("HttpProvider", () => {
 		});
 	});
 
-	// ── request headers ──────────────────────────────────────────────────
-
 	describe("request headers", () => {
 		it("sends the headers from the check context", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
