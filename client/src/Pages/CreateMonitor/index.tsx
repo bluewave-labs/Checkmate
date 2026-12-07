@@ -371,7 +371,6 @@ const CreateMonitorPage = () => {
 		append: appendHeader,
 		remove: removeHeader,
 	} = useFieldArray({ control: form.control, name: "headers" });
-	// Rows loaded from a saved monitor have a stored value the API never returns
 	const storedHeaderKeys = new Set(
 		(existingMonitor?.headerKeys ?? []).map((key) => key.toLowerCase())
 	);

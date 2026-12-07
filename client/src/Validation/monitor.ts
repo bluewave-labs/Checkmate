@@ -69,9 +69,6 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 	message: "Must be a valid HTTP status code",
 });
 
-// Names are RFC 9110 tokens and values printable ASCII, so a malformed header is caught in the form
-// instead of failing at request time. A blank value keeps a stored header (values are never returned);
-// monitorSchema requires a value for new headers. Kept in sync with server/src/api/validation/monitorValidation.ts
 const headersSchema = z.array(
 	z.object({
 		key: z

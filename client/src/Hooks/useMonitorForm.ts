@@ -54,7 +54,6 @@ export const getMonitorDefaults = (
 				expectedValue: data?.expectedValue || "",
 				jsonPath: data?.jsonPath || "",
 				customUpCodes: data?.customUpCodes || [],
-				// Header values are write-only; the API returns only the names. A blank value keeps the stored one.
 				headers: (data?.headerKeys ?? []).map((key) => ({ key, value: "" })),
 				headerKeys: data?.headerKeys ?? [],
 			};
