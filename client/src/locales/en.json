@@ -359,7 +359,9 @@
 		},
 		"notifications": {
 			"title": "Notifications",
-			"empty": "You're all caught up"
+			"empty": "You're all caught up",
+			"showRecent": "Show the last week",
+			"emptyRecent": "No incidents in the last week"
 		}
 	},
 	"pages": {

@@ -359,7 +359,9 @@
 		},
 		"notifications": {
 			"title": "Benachrichtigungen",
-			"empty": "Sie sind auf dem neuesten Stand"
+			"empty": "Sie sind auf dem neuesten Stand",
+			"showRecent": "Letzte Woche anzeigen",
+			"emptyRecent": "Keine Vorfälle in der letzten Woche"
 		}
 	},
 	"pages": {

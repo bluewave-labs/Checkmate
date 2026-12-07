@@ -357,7 +357,9 @@
 		},
 		"notifications": {
 			"title": "Thông báo",
-			"empty": "Bạn đã xem hết thông báo"
+			"empty": "Bạn đã xem hết thông báo",
+			"showRecent": "Hiển thị tuần vừa qua",
+			"emptyRecent": "Không có sự cố nào trong tuần vừa qua"
 		}
 	},
 	"pages": {

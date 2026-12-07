@@ -357,7 +357,9 @@
 		},
 		"notifications": {
 			"title": "通知",
-			"empty": "新しい通知はありません"
+			"empty": "新しい通知はありません",
+			"showRecent": "過去1週間を表示",
+			"emptyRecent": "過去1週間のインシデントはありません"
 		}
 	},
 	"pages": {

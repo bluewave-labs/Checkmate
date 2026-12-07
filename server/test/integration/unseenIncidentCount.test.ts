@@ -231,6 +231,9 @@ describe("GET /incidents/team/unseen-count", () => {
 });
 
 const getUnseen = (token: string | null) => request("GET", "/incidents/team/unseen", token);
+const DAY = 24 * HOUR;
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY);
+const getRecent = (token: string | null, days: string) => request("GET", `/incidents/team/unseen?days=${days}`, token);
 const startTimes = (body: { data: { startTime: string }[] }) => body.data.map((incident) => incident.startTime);
 
 describe("GET /incidents/team/unseen", () => {
@@ -355,6 +358,74 @@ describe("GET /incidents/team/unseen", () => {
 
 	it("answers 404 when the user no longer exists", async () => {
 		expect((await getUnseen(session(new mongoose.Types.ObjectId().toString()))).status).toBe(404);
+	});
+});
+
+describe("GET /incidents/team/unseen?days=", () => {
+	it("returns incidents from that many days back, including ones the user has already seen", async () => {
+		const id = await createUser("ada@example.com", new Date());
+		const threeDaysAgo = daysAgo(3);
+		const yesterday = daysAgo(1);
+		await createIncident(daysAgo(10), daysAgo(9));
+		await createIncident(threeDaysAgo, daysAgo(2));
+		await createIncident(yesterday);
+
+		const { status, body } = await getRecent(session(id), "7");
+
+		expect(status).toBe(200);
+		expect(startTimes(body).sort()).toEqual([threeDaysAgo.toISOString(), yesterday.toISOString()]);
+		expect((await getUnseen(session(id))).body.data).toEqual([]);
+	});
+
+	it("includes an incident that started before the window and ended inside it", async () => {
+		const id = await createUser("ada@example.com", new Date());
+		await createIncident(daysAgo(10), daysAgo(2));
+
+		expect((await getRecent(session(id), "7")).body.data).toHaveLength(1);
+	});
+
+	it("uses the number of days asked for", async () => {
+		const id = await createUser("ada@example.com", new Date());
+		await createIncident(daysAgo(3), daysAgo(2.5));
+
+		expect((await getRecent(session(id), "2")).body.data).toEqual([]);
+		expect((await getRecent(session(id), "30")).body.data).toHaveLength(1);
+	});
+
+	it("leaves the user's seen time and count unchanged", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		await createIncident(daysAgo(1));
+
+		await getRecent(session(id), "7");
+
+		const stored = await UserModel.findById(id).lean();
+		expect(stored?.notificationsSeenAt?.toISOString()).toBe(SEEN_AT.toISOString());
+		expect((await getCount(session(id))).body.data.count).toBe(1);
+	});
+
+	it("leaves out other teams' incidents", async () => {
+		const id = await createUser("ada@example.com", new Date());
+		await createIncident(daysAgo(1));
+		await createIncident(daysAgo(1), null, otherTeamId);
+
+		expect((await getRecent(session(id), "7")).body.data).toHaveLength(1);
+	});
+
+	it.each(["0", "31", "-1", "1.5", "abc"])("answers 400 for %s days", async (days) => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+
+		expect((await getRecent(session(id), days)).status).toBe(400);
+	});
+
+	it("answers 403 for an API key", async () => {
+		const id = await createUser("ada@example.com", SEEN_AT);
+		const { key } = await apiKeys.createApiKey({ teamId: teamId.toString(), userId: id, name: "Home Assistant", scopes: ["*:read", "*:write"] });
+
+		expect((await getRecent(key, "7")).status).toBe(403);
+	});
+
+	it("answers 401 without a token", async () => {
+		expect((await getRecent(null, "7")).status).toBe(401);
 	});
 });
 

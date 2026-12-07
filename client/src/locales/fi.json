@@ -359,7 +359,9 @@
 		},
 		"notifications": {
 			"title": "Ilmoitukset",
-			"empty": "Olet ajan tasalla"
+			"empty": "Olet ajan tasalla",
+			"showRecent": "Näytä viime viikko",
+			"emptyRecent": "Ei häiriöitä viime viikon aikana"
 		}
 	},
 	"pages": {

@@ -363,7 +363,9 @@
 		},
 		"notifications": {
 			"title": "Oznámení",
-			"empty": "Vše máte přečteno"
+			"empty": "Vše máte přečteno",
+			"showRecent": "Zobrazit poslední týden",
+			"emptyRecent": "Za poslední týden žádné incidenty"
 		}
 	},
 	"pages": {

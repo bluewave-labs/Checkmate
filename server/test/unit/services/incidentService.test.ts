@@ -476,6 +476,20 @@ describe("IncidentService", () => {
 			expect(incidentsRepository.findUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-11-01T09:00:00.000Z"));
 		});
 
+		it("lists from that many days ago when days are given, without reading the user", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue([]);
+			const before = Date.now();
+
+			await service.getUnseenIncidents("team-1", "user-1", 7);
+
+			const since = (incidentsRepository.findUnseenByTeamId as jest.Mock).mock.calls[0][1] as Date;
+			const sevenDays = 7 * 24 * 60 * 60 * 1000;
+			expect(since.getTime()).toBeGreaterThanOrEqual(before - sevenDays);
+			expect(since.getTime()).toBeLessThanOrEqual(Date.now() - sevenDays);
+			expect(usersRepository.findById).not.toHaveBeenCalled();
+		});
+
 		it("does not list when the user cannot be found", async () => {
 			const { service, incidentsRepository, usersRepository } = createService();
 			(usersRepository.findById as jest.Mock).mockRejectedValue(new Error("User not found"));

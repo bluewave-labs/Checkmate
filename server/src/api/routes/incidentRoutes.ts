@@ -9,6 +9,7 @@ import {
 	incidentDetailResponseSchema,
 	unseenIncidentCountResponseSchema,
 	unseenIncidentsResponseSchema,
+	getUnseenIncidentsQueryValidation,
 } from "@/api/validation/incidentValidation.js";
 
 import { incidentSchema, incidentSummarySchema } from "@/domain/incidents/incident.schema.js";
@@ -62,6 +63,7 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			method: "get",
 			path: "/team/unseen",
 			handler: "getUnseenIncidents",
+			query: getUnseenIncidentsQueryValidation,
 			summary: "Incidents that started or ended since the caller last viewed their notifications",
 			errors: [userErrors.notFound],
 			apiKey: false,
