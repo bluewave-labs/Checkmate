@@ -4,6 +4,7 @@ import { IIncidentService } from "@/domain/incidents/incident.service.js";
 import {
 	getIncidentsByTeamQueryValidation,
 	getIncidentSummaryQueryValidation,
+	getUnseenIncidentsQueryValidation,
 	incidentIdParamValidation,
 	resolveIncidentBodyValidation,
 } from "@/api/validation/incidentValidation.js";
@@ -75,7 +76,8 @@ class IncidentController implements IIncidentController {
 	getUnseenIncidents: Handler = async (req, res) => {
 		const teamId = requireTeamId(req.user?.teamId);
 		const userId = requireUserId(req.user?.id);
-		const data = await this.incidentService.getUnseenIncidents(teamId, userId);
+		const { days } = getUnseenIncidentsQueryValidation.parse(req.query);
+		const data = await this.incidentService.getUnseenIncidents(teamId, userId, days);
 		res.json({ success: true, msg: "Unseen incidents retrieved successfully", data });
 	};
 }

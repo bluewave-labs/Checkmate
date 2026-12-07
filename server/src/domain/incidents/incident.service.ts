@@ -12,6 +12,7 @@ import type { INotificationMessageBuilder } from "@/domain/notifications/notific
 import type { ILogger } from "@/utils/logger/logger.js";
 import { DateRange } from "@/types/query.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
+import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "incidentService";
 export interface IIncidentService {
@@ -30,7 +31,7 @@ export interface IIncidentService {
 	getIncidentSummary(teamId: string, limit: number): Promise<IncidentSummary>;
 	getIncidentById(incidentId: string, teamId: string): Promise<{ incident: Incident; monitor: Monitor; user: UserResponse | null }>;
 	getUnseenCount(teamId: string, userId: string): Promise<number>;
-	getUnseenIncidents(teamId: string, userId: string): Promise<IncidentSummaryItem[]>;
+	getUnseenIncidents(teamId: string, userId: string, days?: number): Promise<IncidentSummaryItem[]>;
 }
 
 export class IncidentService implements IIncidentService {
@@ -188,8 +189,15 @@ export class IncidentService implements IIncidentService {
 		return await this.incidentsRepository.countUnseenByTeamId(teamId, since);
 	};
 
-	getUnseenIncidents = async (teamId: string, userId: string) => {
-		const since = await this.getSeenAt(userId);
+	private getListSince = async (userId: string, days?: number): Promise<Date> => {
+		if (days !== undefined) {
+			return new Date(Date.now() - days * MS_PER_DAY);
+		}
+		return await this.getSeenAt(userId);
+	};
+
+	getUnseenIncidents = async (teamId: string, userId: string, days?: number) => {
+		const since = await this.getListSince(userId, days);
 		return await this.incidentsRepository.findUnseenByTeamId(teamId, since);
 	};
 }

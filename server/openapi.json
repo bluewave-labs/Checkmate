@@ -8765,6 +8765,18 @@
 						"bearerAuth": []
 					}
 				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 30
+						},
+						"required": false,
+						"name": "days",
+						"in": "query"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -8788,6 +8800,16 @@
 										}
 									},
 									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
 								}
 							}
 						}

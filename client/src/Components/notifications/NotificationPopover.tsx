@@ -8,21 +8,29 @@ import { useTheme } from "@mui/material/styles";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import type { IncidentSummaryItem } from "@/Types/Incident";
 import { useGet } from "@/Hooks/UseApi";
-import { fontWeights } from "@/Utils/Theme/Palette";
+import { fontWeights, typographyLevels } from "@/Utils/Theme/Palette";
 import { useTranslation } from "react-i18next";
 import { useFormatDate } from "@/Hooks/useFormatDate";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@/Components/design-elements/EmptyState";
 import { ValueLabel } from "@/Components/design-elements/StatusLabel";
 import { CircularProgress, List } from "@mui/material";
+import { ButtonInput } from "@/Components/inputs/Button";
+import { useState } from "react";
+
+const LOOKBACK_DAYS = 7;
 
 const NotificationList = ({
 	incidents,
 	isLoading,
+	showRecent,
+	onShowRecent,
 	onSelect,
 }: {
 	incidents: IncidentSummaryItem[];
 	isLoading: boolean;
+	showRecent: boolean;
+	onShowRecent: () => void;
 	onSelect: (incident: IncidentSummaryItem) => void;
 }) => {
 	const theme = useTheme();
@@ -42,12 +50,32 @@ const NotificationList = ({
 		);
 	}
 
-	if (incidents.length === 0) {
+	if (incidents.length === 0 && showRecent) {
 		return (
 			<EmptyState
 				compact
-				title={t("components.notifications.empty")}
+				title={t("components.notifications.emptyRecent")}
 			/>
+		);
+	}
+
+	if (incidents.length === 0) {
+		return (
+			<Stack
+				alignItems="center"
+				pb={theme.spacing(LAYOUT.SM)}
+			>
+				<EmptyState
+					compact
+					title={t("components.notifications.empty")}
+				/>
+				<ButtonInput
+					variant="text"
+					onClick={onShowRecent}
+				>
+					{t("components.notifications.showRecent")}
+				</ButtonInput>
+			</Stack>
 		);
 	}
 
@@ -140,6 +168,47 @@ const NotificationRow = ({
 	);
 };
 
+const NotificationContent = ({
+	onClose,
+	onSeen,
+}: {
+	onClose: () => void;
+	onSeen: () => void;
+}) => {
+	const navigate = useNavigate();
+	const [showRecent, setShowRecent] = useState(false);
+	const query = showRecent ? `?days=${LOOKBACK_DAYS}` : "";
+
+	const { data, isValidating } = useGet<IncidentSummaryItem[]>(
+		`/incidents/team/unseen${query}`,
+		undefined,
+		{
+			revalidateOnFocus: false,
+			revalidateOnReconnect: false,
+			dedupingInterval: 0,
+			onSuccess: (response) => {
+				if (!showRecent && response.data.length > 0) {
+					onSeen();
+				}
+			},
+		}
+	);
+	const incidents = sortByLatestActivity(data ?? []);
+
+	return (
+		<NotificationList
+			incidents={incidents}
+			isLoading={isValidating}
+			showRecent={showRecent}
+			onShowRecent={() => setShowRecent(true)}
+			onSelect={(incident) => {
+				navigate(`/incidents/${incident.monitorId}`);
+				onClose();
+			}}
+		/>
+	);
+};
+
 const POPOVER_MIN_WIDTH = 320;
 const POPOVER_MAX_HEIGHT = 480;
 
@@ -152,28 +221,12 @@ export const NotificationPopover = ({
 	onClose: () => void;
 	onSeen: () => void;
 }) => {
-	const navigate = useNavigate();
-	const open = Boolean(anchorEl);
-
-	const { data, isValidating } = useGet<IncidentSummaryItem[]>(
-		open ? "/incidents/team/unseen" : null,
-		undefined,
-		{
-			revalidateOnFocus: false,
-			revalidateOnReconnect: false,
-			dedupingInterval: 0,
-			onSuccess: (response) => {
-				if (response.data.length > 0) {
-					onSeen();
-				}
-			},
-		}
-	);
-	const incidents = sortByLatestActivity(data ?? []);
+	const theme = useTheme();
+	const { t } = useTranslation();
 
 	return (
 		<Popover
-			open={open}
+			open={Boolean(anchorEl)}
 			anchorEl={anchorEl}
 			onClose={onClose}
 			anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
@@ -187,13 +240,22 @@ export const NotificationPopover = ({
 				},
 			}}
 		>
-			<NotificationList
-				incidents={incidents}
-				isLoading={isValidating}
-				onSelect={(incident) => {
-					navigate(`/incidents/${incident.monitorId}`);
-					onClose();
-				}}
+			<Typography
+				position="sticky"
+				top={0}
+				zIndex={1}
+				px={theme.spacing(LAYOUT.MD)}
+				py={theme.spacing(LAYOUT.SM)}
+				fontSize={typographyLevels.l}
+				fontWeight={fontWeights.medium}
+				bgcolor={theme.palette.background.paper}
+				borderBottom={`1px solid ${theme.palette.divider}`}
+			>
+				{t("components.notifications.title")}
+			</Typography>
+			<NotificationContent
+				onClose={onClose}
+				onSeen={onSeen}
 			/>
 		</Popover>
 	);

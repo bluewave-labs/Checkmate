@@ -360,7 +360,9 @@
 		},
 		"notifications": {
 			"title": "Notifications",
-			"empty": "Vous êtes à jour"
+			"empty": "Vous êtes à jour",
+			"showRecent": "Afficher la dernière semaine",
+			"emptyRecent": "Aucun incident au cours de la dernière semaine"
 		}
 	},
 	"pages": {

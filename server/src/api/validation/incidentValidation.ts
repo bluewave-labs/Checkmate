@@ -32,6 +32,10 @@ export const resolveIncidentBodyValidation = z.object({
 	comment: z.string().optional(),
 });
 
+export const getUnseenIncidentsQueryValidation = z.object({
+	days: z.coerce.number().int().min(1).max(30).optional(),
+});
+
 export const incidentListResponseSchema = z.object({
 	incidents: z.array(incidentSchema),
 	count: z.number(),
