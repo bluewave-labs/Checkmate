@@ -132,24 +132,24 @@ describe("GET /incidents/team/unseen-count", () => {
 		expect((await getCount(session(id))).body.data.count).toBe(1);
 	});
 
-	it("counts two for an incident that started and ended since", async () => {
+	it("counts an incident that started and ended since once", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(after(1), after(2));
 
-		expect((await getCount(session(id))).body.data.count).toBe(2);
+		expect((await getCount(session(id))).body.data.count).toBe(1);
 	});
 
-	it("adds the events of every incident together", async () => {
+	it("counts every incident that started or ended since", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(before(5), before(4));
 		await createIncident(before(1), after(1));
 		await createIncident(after(1), after(2));
 		await createIncident(after(3));
 
-		expect((await getCount(session(id))).body.data.count).toBe(4);
+		expect((await getCount(session(id))).body.data.count).toBe(3);
 	});
 
-	it("does not count an event at the exact time the user last looked", async () => {
+	it("does not count an incident that started and ended at the exact time the user last looked", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(SEEN_AT, SEEN_AT);
 
@@ -166,6 +166,16 @@ describe("GET /incidents/team/unseen-count", () => {
 		expect((await getCount(session(id))).body.data.count).toBe(1);
 	});
 
+	it("counts from the account's creation for a user with no time stored", async () => {
+		const id = await createUser("ada@example.com");
+		await UserModel.collection.updateOne({ _id: new mongoose.Types.ObjectId(id) }, { $set: { createdAt: SEEN_AT } });
+		await createIncident(before(3), before(2));
+		await createIncident(before(1), after(1));
+		await createIncident(after(2));
+
+		expect((await getCount(session(id))).body.data.count).toBe(2);
+	});
+
 	it("leaves out other teams' incidents", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(after(1));
@@ -179,14 +189,14 @@ describe("GET /incidents/team/unseen-count", () => {
 		const late = await createUser("grace@example.com", after(10));
 		await createIncident(after(1), after(2));
 
-		expect((await getCount(session(early))).body.data.count).toBe(2);
+		expect((await getCount(session(early))).body.data.count).toBe(1);
 		expect((await getCount(session(late))).body.data.count).toBe(0);
 	});
 
 	it("drops to zero once the user marks notifications as seen, and counts what happens next", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(new Date(Date.now() - 2 * HOUR), new Date(Date.now() - HOUR));
-		expect((await getCount(session(id))).body.data.count).toBe(2);
+		expect((await getCount(session(id))).body.data.count).toBe(1);
 
 		const marked = await request("POST", "/auth/user/notifications-seen", session(id));
 		expect(marked.status).toBe(200);
@@ -319,7 +329,7 @@ describe("GET /incidents/team/unseen", () => {
 		expect(startTimes((await getUnseen(session(id))).body)).toEqual([next.toISOString()]);
 	});
 
-	it("lists the incidents behind the count", async () => {
+	it("lists as many incidents as the count reports", async () => {
 		const id = await createUser("ada@example.com", SEEN_AT);
 		await createIncident(before(5), before(4));
 		await createIncident(before(1), after(1));
@@ -327,12 +337,9 @@ describe("GET /incidents/team/unseen", () => {
 		await createIncident(after(3));
 
 		const { body } = await getUnseen(session(id));
-		const events = body.data.flatMap((incident: { startTime: string; endTime: string | null }) =>
-			[incident.startTime, incident.endTime].filter((time) => time !== null && new Date(time) > SEEN_AT)
-		);
 
-		expect(events).toHaveLength((await getCount(session(id))).body.data.count);
-		expect(events).toHaveLength(4);
+		expect(body.data).toHaveLength((await getCount(session(id))).body.data.count);
+		expect(body.data).toHaveLength(3);
 	});
 
 	it("answers 403 for an API key, even one that can read incidents", async () => {

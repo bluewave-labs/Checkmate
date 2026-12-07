@@ -357,6 +357,10 @@
 					"nextCheck": "Propera comprovació d'aquí a {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notificacions",
+			"empty": "Estàs al dia"
 		}
 	},
 	"pages": {

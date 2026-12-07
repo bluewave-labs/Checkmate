@@ -156,7 +156,7 @@ describe("POST /auth/user/notifications-seen", () => {
 		expect(user.notificationsSeenAt).toBe(body.data.notificationsSeenAt);
 	});
 
-	it.each(["admin", "superadmin"])("is open to a user with the %s role", async (role) => {
+	it.each(["admin", "superadmin", "demo"])("is open to a user with the %s role", async (role) => {
 		const id = await createUser("ada@example.com", role);
 
 		const { status } = await markSeen(session(id, role));
@@ -164,14 +164,15 @@ describe("POST /auth/user/notifications-seen", () => {
 		expect(status).toBe(200);
 	});
 
-	it("answers 403 for the demo user and leaves their time unchanged", async () => {
+	it("moves the demo user's time forward", async () => {
 		const id = await createUser("demo@example.com", "demo");
+		const before = Date.now();
 
 		const { status } = await markSeen(session(id, "demo"));
 
-		expect(status).toBe(403);
+		expect(status).toBe(200);
 		const stored = await UserModel.findById(id).lean();
-		expect(stored?.notificationsSeenAt?.toISOString()).toBe(CREATED_SEEN_AT);
+		expect(stored?.notificationsSeenAt?.getTime()).toBeGreaterThanOrEqual(before);
 	});
 
 	it("answers 401 without a token", async () => {

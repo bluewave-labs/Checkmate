@@ -22,6 +22,7 @@ export const LAYOUT = {
 } as const;
 
 export const INPUT_BASE_HEIGHT = 30;
+export const HEADER_LINK_WIDTH = 32;
 export const SCROLLBAR_SIZE = 8;
 export const BADGE_HEIGHT = 24;
 export const TAG_HEIGHT = 22;

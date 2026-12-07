@@ -360,6 +360,10 @@
 					"nextCheck": "Další kontrola za {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Oznámení",
+			"empty": "Vše máte přečteno"
 		}
 	},
 	"pages": {

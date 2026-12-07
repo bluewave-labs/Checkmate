@@ -356,6 +356,10 @@
 					"nextCheck": "Sonraki kontrol {{interval}} sonra"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Bildirimler",
+			"empty": "Yeni bildirim yok"
 		}
 	},
 	"pages": {

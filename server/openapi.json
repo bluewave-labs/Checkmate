@@ -8677,7 +8677,7 @@
 		"/incidents/team/unseen-count": {
 			"get": {
 				"tags": ["incidents"],
-				"summary": "Number of incident events since the caller last viewed their notifications",
+				"summary": "Number of incidents that started or ended since the caller last viewed their notifications",
 				"security": [
 					{
 						"bearerAuth": []

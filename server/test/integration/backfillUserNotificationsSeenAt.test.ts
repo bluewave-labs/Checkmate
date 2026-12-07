@@ -84,12 +84,18 @@ describe("0017_backfillUserNotificationsSeenAt", () => {
 });
 
 describe("a new user", () => {
-	it("starts with the time set to when they were created", async () => {
-		const before = Date.now();
-
+	it("starts with no time stored", async () => {
 		const user = await UserModel.create({ firstName: "Ada", lastName: "Lovelace", email: "ada@example.com", password: "hashed" });
 
-		expect(user.notificationsSeenAt?.getTime()).toBeGreaterThanOrEqual(before);
-		expect(user.notificationsSeenAt?.getTime()).toBeLessThanOrEqual(Date.now());
+		const stored = await UserModel.collection.findOne({ _id: user._id });
+		expect(stored).not.toHaveProperty("notificationsSeenAt");
+	});
+
+	it("reads as having no time until one is stored", async () => {
+		const user = await UserModel.create({ firstName: "Ada", lastName: "Lovelace", email: "ada@example.com", password: "hashed" });
+
+		const read = await UserModel.findById(user._id);
+
+		expect(read?.notificationsSeenAt).toBeUndefined();
 	});
 });

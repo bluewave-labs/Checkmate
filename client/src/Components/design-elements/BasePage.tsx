@@ -11,6 +11,7 @@ import { NoticeBanner } from "@/Components/design-elements/NoticeBanner";
 import { Breadcrumb } from "@/Components/design-elements/Breadcrumb";
 import { PageHeader } from "@/Components/design-elements/PageHeader";
 import CircularProgress from "@mui/material/CircularProgress";
+import { HeaderActions } from "@/Components/design-elements/HeaderActions";
 
 import type { StackProps } from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
@@ -21,6 +22,7 @@ import { fontWeights } from "@/Utils/Theme/Palette";
 export const PageSpeedKeyPriorityFallback = () => {
 	const theme = useTheme();
 	const { t } = useTranslation();
+
 	return (
 		<EmptyState
 			fullscreen
@@ -73,34 +75,12 @@ export const BasePage = ({
 	const theme = useTheme();
 	const { t } = useTranslation();
 
-	if (loading) {
-		return (
-			<Stack
-				alignItems="center"
-				justifyContent="center"
-				sx={{ height: "100%" }}
-			>
-				<CircularProgress
-					color="primary"
-					size={28}
-				/>
-			</Stack>
-		);
-	}
-
-	if (error) {
-		return (
-			<ErrorFallback
-				title="Something went wrong..."
-				subtitle="Please try again later"
-			/>
-		);
-	}
-
-	return (
+	const header = (
 		<Stack
-			spacing={theme.spacing(LAYOUT.LG)}
-			{...props}
+			direction="row"
+			alignItems="flex-start"
+			justifyContent="space-between"
+			gap={LAYOUT.SM}
 		>
 			{headerKey ? (
 				<PageHeader
@@ -112,6 +92,48 @@ export const BasePage = ({
 			) : (
 				<Breadcrumb breadcrumbOverride={breadcrumbOverride} />
 			)}
+			<HeaderActions />
+		</Stack>
+	);
+
+	if (loading) {
+		return (
+			<Stack
+				spacing={theme.spacing(LAYOUT.LG)}
+				height="100%"
+			>
+				{header}
+				<Stack
+					alignItems="center"
+					justifyContent="center"
+					flex={1}
+				>
+					<CircularProgress
+						color="primary"
+						size={28}
+					/>
+				</Stack>
+			</Stack>
+		);
+	}
+
+	if (error) {
+		return (
+			<Stack spacing={theme.spacing(LAYOUT.LG)}>
+				{header}
+				<ErrorFallback
+					title="Something went wrong..."
+					subtitle="Please try again later"
+				/>
+			</Stack>
+		);
+	}
+	return (
+		<Stack
+			spacing={theme.spacing(LAYOUT.LG)}
+			{...props}
+		>
+			{header}
 			{children}
 		</Stack>
 	);
@@ -147,13 +169,15 @@ export const BasePageWithStates = ({
 
 	if (!loading && totalCount === 0) {
 		return (
-			<EmptyFallback
-				showActionButton={showActionButton}
-				description={description}
-				title={page}
-				actionButtonText={actionButtonText}
-				actionLink={actionLink}
-			/>
+			<BasePage headerKey={headerKey}>
+				<EmptyFallback
+					showActionButton={showActionButton}
+					description={description}
+					title={page}
+					actionButtonText={actionButtonText}
+					actionLink={actionLink}
+				/>
+			</BasePage>
 		);
 	}
 
@@ -198,19 +222,21 @@ export const MonitorBasePageWithStates = ({
 	const showLoading = loading && totalCount === 0;
 
 	if (priorityFallback) {
-		return <>{priorityFallback}</>;
+		return <BasePage headerKey={headerKey}>{priorityFallback}</BasePage>;
 	}
 
 	if (!loading && totalCount === 0) {
 		return (
-			<EmptyMonitorFallback
-				showActionButton={showActionButton}
-				page={page}
-				title={t(`pages.${page}.fallback.title`)}
-				description={t(`pages.${page}.fallback.description`)}
-				actionButtonText={t(`pages.${page}.fallback.actionButton`)}
-				actionLink={actionLink || ""}
-			/>
+			<BasePage headerKey={headerKey}>
+				<EmptyMonitorFallback
+					showActionButton={showActionButton}
+					page={page}
+					title={t(`pages.${page}.fallback.title`)}
+					description={t(`pages.${page}.fallback.description`)}
+					actionButtonText={t(`pages.${page}.fallback.actionButton`)}
+					actionLink={actionLink || ""}
+				/>
+			</BasePage>
 		);
 	}
 

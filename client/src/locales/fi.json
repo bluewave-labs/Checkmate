@@ -356,6 +356,10 @@
 					"nextCheck": "Seuraava tarkistus: {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Ilmoitukset",
+			"empty": "Olet ajan tasalla"
 		}
 	},
 	"pages": {
