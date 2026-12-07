@@ -2118,6 +2118,7 @@
 		},
 		"statusPages": {
 			"deleteSuccess": "Status page deleted successfully",
+			"documentTitle": "{{health}} · {{companyName}}",
 			"rangeSelectorAria": "History range",
 			"range": {
 				"latest": "Latest",
