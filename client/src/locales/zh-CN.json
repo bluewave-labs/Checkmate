@@ -354,6 +354,10 @@
 					"nextCheck": "{{interval}}后进行下次检查"
 				}
 			}
+		},
+		"notifications": {
+			"title": "通知",
+			"empty": "没有新通知"
 		}
 	},
 	"pages": {

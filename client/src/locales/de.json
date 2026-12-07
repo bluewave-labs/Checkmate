@@ -356,6 +356,10 @@
 					"nextCheck": "Nächste Prüfung in {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Benachrichtigungen",
+			"empty": "Sie sind auf dem neuesten Stand"
 		}
 	},
 	"pages": {

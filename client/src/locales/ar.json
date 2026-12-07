@@ -364,6 +364,10 @@
 					"nextCheck": "الفحص التالي بعد {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "الإشعارات",
+			"empty": "لا توجد إشعارات جديدة"
 		}
 	},
 	"pages": {

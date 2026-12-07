@@ -357,6 +357,10 @@
 					"nextCheck": "Prochaine vérification dans {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notifications",
+			"empty": "Vous êtes à jour"
 		}
 	},
 	"pages": {

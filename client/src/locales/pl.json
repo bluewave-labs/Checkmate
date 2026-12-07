@@ -360,6 +360,10 @@
 					"nextCheck": "Następne sprawdzenie za {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Powiadomienia",
+			"empty": "Jesteś na bieżąco"
 		}
 	},
 	"pages": {

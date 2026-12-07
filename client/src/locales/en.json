@@ -356,6 +356,10 @@
 					"nextCheck": "Next check in {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notifications",
+			"empty": "You're all caught up"
 		}
 	},
 	"pages": {

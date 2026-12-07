@@ -113,11 +113,13 @@ const Checks = () => {
 	const noMonitors = !isLoadingMonitors && (monitorsResponse?.length ?? 0) === 0;
 	if (noMonitors) {
 		return (
-			<EmptyState
-				fullscreen
-				title={t("pages.checks.fallback.title")}
-				description={t("pages.checks.fallback.description")}
-			/>
+			<BasePage headerKey="checks">
+				<EmptyState
+					fullscreen
+					title={t("pages.checks.fallback.title")}
+					description={t("pages.checks.fallback.description")}
+				/>
+			</BasePage>
 		);
 	}
 
