@@ -862,7 +862,8 @@
 							"placeholder": "Název hlavičky"
 						},
 						"value": {
-							"placeholder": "Hodnota hlavičky"
+							"placeholder": "Hodnota hlavičky",
+							"stored": "Uloženo, ponechte prázdné pro zachování"
 						},
 						"addButton": "Přidat hlavičku",
 						"removeAriaLabel": "Odebrat hlavičku"

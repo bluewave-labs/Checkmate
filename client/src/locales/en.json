@@ -858,7 +858,8 @@
 							"placeholder": "Header name"
 						},
 						"value": {
-							"placeholder": "Header value"
+							"placeholder": "Header value",
+							"stored": "Stored, leave blank to keep"
 						},
 						"addButton": "Add header",
 						"removeAriaLabel": "Remove header"

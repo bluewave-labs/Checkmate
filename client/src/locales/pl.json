@@ -888,7 +888,8 @@
 							"placeholder": "Nazwa nagłówka"
 						},
 						"value": {
-							"placeholder": "Wartość nagłówka"
+							"placeholder": "Wartość nagłówka",
+							"stored": "Zapisano, pozostaw puste, aby zachować"
 						},
 						"addButton": "Dodaj nagłówek",
 						"removeAriaLabel": "Usuń nagłówek"

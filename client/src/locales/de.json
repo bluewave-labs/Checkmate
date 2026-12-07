@@ -858,7 +858,8 @@
 							"placeholder": "Header-Name"
 						},
 						"value": {
-							"placeholder": "Header-Wert"
+							"placeholder": "Header-Wert",
+							"stored": "Gespeichert, leer lassen zum Beibehalten"
 						},
 						"addButton": "Header hinzufügen",
 						"removeAriaLabel": "Header entfernen"

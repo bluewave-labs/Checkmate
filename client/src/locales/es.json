@@ -859,7 +859,8 @@
 							"placeholder": "Nombre de la cabecera"
 						},
 						"value": {
-							"placeholder": "Valor de la cabecera"
+							"placeholder": "Valor de la cabecera",
+							"stored": "Guardado, déjalo en blanco para mantenerlo"
 						},
 						"addButton": "Añadir cabecera",
 						"removeAriaLabel": "Eliminar cabecera"

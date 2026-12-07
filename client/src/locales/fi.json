@@ -858,7 +858,8 @@
 							"placeholder": "Otsakkeen nimi"
 						},
 						"value": {
-							"placeholder": "Otsakkeen arvo"
+							"placeholder": "Otsakkeen arvo",
+							"stored": "Tallennettu, jätä tyhjäksi säilyttääksesi"
 						},
 						"addButton": "Lisää otsake",
 						"removeAriaLabel": "Poista otsake"

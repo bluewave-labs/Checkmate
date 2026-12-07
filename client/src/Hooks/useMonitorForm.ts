@@ -54,7 +54,9 @@ export const getMonitorDefaults = (
 				expectedValue: data?.expectedValue || "",
 				jsonPath: data?.jsonPath || "",
 				customUpCodes: data?.customUpCodes || [],
-				headers: data?.headers || [],
+				// Header values are write-only; the API returns only the names. A blank value keeps the stored one.
+				headers: (data?.headerKeys ?? []).map((key) => ({ key, value: "" })),
+				headerKeys: data?.headerKeys ?? [],
 			};
 			break;
 		case "ping":
@@ -177,6 +179,7 @@ export const getMonitorDefaults = (
 				jsonPath: "",
 				customUpCodes: [],
 				headers: [],
+				headerKeys: [],
 			};
 	}
 

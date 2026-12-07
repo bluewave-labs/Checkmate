@@ -70,7 +70,8 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 });
 
 // Names are RFC 9110 tokens and values printable ASCII, so a malformed header is caught in the form
-// instead of failing at request time. Kept in sync with server/src/api/validation/monitorValidation.ts
+// instead of failing at request time. A blank value keeps a stored header (values are never returned);
+// monitorSchema requires a value for new headers. Kept in sync with server/src/api/validation/monitorValidation.ts
 const headersSchema = z.array(
 	z.object({
 		key: z
@@ -79,7 +80,7 @@ const headersSchema = z.array(
 				/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/,
 				"Header name contains characters that are not allowed"
 			),
-		value: z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII"),
+		value: z.string().regex(/^[\t\x20-\x7e]*$/, "Header value must be printable ASCII"),
 	})
 );
 
@@ -107,6 +108,7 @@ const httpSchema = baseSchema.extend({
 		.optional()
 		.register(monitorStepRegistry, { step: 2 }),
 	headers: headersSchema.optional().register(monitorStepRegistry, { step: 2 }),
+	headerKeys: z.array(z.string()).optional(),
 	...geoCheckFields,
 });
 
@@ -293,6 +295,19 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 			code: "custom",
 			path: ["proxyId"],
 			message: "A proxy must be selected when proxy mode is custom",
+		});
+	}
+
+	if (data.type === "http") {
+		const stored = new Set((data.headerKeys ?? []).map((key) => key.toLowerCase()));
+		data.headers?.forEach((header, index) => {
+			if (header.value === "" && !stored.has(header.key.toLowerCase())) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["headers", index, "value"],
+					message: "Header value is required",
+				});
+			}
 		});
 	}
 

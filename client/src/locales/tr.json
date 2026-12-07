@@ -858,7 +858,8 @@
 							"placeholder": "Başlık adı"
 						},
 						"value": {
-							"placeholder": "Başlık değeri"
+							"placeholder": "Başlık değeri",
+							"stored": "Kayıtlı, korumak için boş bırakın"
 						},
 						"addButton": "Başlık ekle",
 						"removeAriaLabel": "Başlığı kaldır"

@@ -856,7 +856,8 @@
 							"placeholder": "Tên tiêu đề"
 						},
 						"value": {
-							"placeholder": "Giá trị tiêu đề"
+							"placeholder": "Giá trị tiêu đề",
+							"stored": "Đã lưu, để trống để giữ nguyên"
 						},
 						"addButton": "Thêm tiêu đề",
 						"removeAriaLabel": "Xóa tiêu đề"

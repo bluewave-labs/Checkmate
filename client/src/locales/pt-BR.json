@@ -859,7 +859,8 @@
 							"placeholder": "Nome do cabeçalho"
 						},
 						"value": {
-							"placeholder": "Valor do cabeçalho"
+							"placeholder": "Valor do cabeçalho",
+							"stored": "Salvo, deixe em branco para manter"
 						},
 						"addButton": "Adicionar cabeçalho",
 						"removeAriaLabel": "Remover cabeçalho"

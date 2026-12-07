@@ -183,6 +183,7 @@ export interface Monitor {
 	customUpCodes?: number[];
 	secretSet?: boolean;
 	headers?: MonitorHeader[];
+	headerKeys?: string[];
 	cpuAlertThreshold: number;
 	cpuAlertCounter: number;
 	memoryAlertThreshold: number;

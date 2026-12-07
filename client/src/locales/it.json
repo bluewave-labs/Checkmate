@@ -859,7 +859,8 @@
 							"placeholder": "Nome dell'intestazione"
 						},
 						"value": {
-							"placeholder": "Valore dell'intestazione"
+							"placeholder": "Valore dell'intestazione",
+							"stored": "Salvato, lascia vuoto per mantenerlo"
 						},
 						"addButton": "Aggiungi intestazione",
 						"removeAriaLabel": "Rimuovi intestazione"

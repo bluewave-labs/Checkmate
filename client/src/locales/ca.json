@@ -859,7 +859,8 @@
 							"placeholder": "Nom de la capçalera"
 						},
 						"value": {
-							"placeholder": "Valor de la capçalera"
+							"placeholder": "Valor de la capçalera",
+							"stored": "Desat, deixa-ho en blanc per mantenir-lo"
 						},
 						"addButton": "Afegeix una capçalera",
 						"removeAriaLabel": "Elimina la capçalera"

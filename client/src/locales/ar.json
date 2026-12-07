@@ -866,7 +866,8 @@
 							"placeholder": "اسم الترويسة"
 						},
 						"value": {
-							"placeholder": "قيمة الترويسة"
+							"placeholder": "قيمة الترويسة",
+							"stored": "محفوظة، اتركها فارغة للإبقاء عليها"
 						},
 						"addButton": "إضافة ترويسة",
 						"removeAriaLabel": "إزالة الترويسة"

@@ -371,6 +371,11 @@ const CreateMonitorPage = () => {
 		append: appendHeader,
 		remove: removeHeader,
 	} = useFieldArray({ control: form.control, name: "headers" });
+	// Rows loaded from a saved monitor have a stored value the API never returns
+	const storedHeaderKeys = new Set(
+		(existingMonitor?.headerKeys ?? []).map((key) => key.toLowerCase())
+	);
+	const isStoredHeader = (key: string) => storedHeaderKeys.has(key.toLowerCase());
 
 	useEffect(() => {
 		reset(defaults);
@@ -1254,7 +1259,9 @@ const CreateMonitorPage = () => {
 										<FormTextField
 											name={`headers.${index}.value`}
 											placeholder={t(
-												"pages.createMonitor.form.headers.option.value.placeholder"
+												isStoredHeader(watch(`headers.${index}.key`) ?? "")
+													? "pages.createMonitor.form.headers.option.value.stored"
+													: "pages.createMonitor.form.headers.option.value.placeholder"
 											)}
 										/>
 										<IconButton

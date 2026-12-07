@@ -856,7 +856,8 @@
 							"placeholder": "ชื่อส่วนหัว"
 						},
 						"value": {
-							"placeholder": "ค่าของส่วนหัว"
+							"placeholder": "ค่าของส่วนหัว",
+							"stored": "บันทึกไว้แล้ว เว้นว่างไว้เพื่อใช้ค่าเดิม"
 						},
 						"addButton": "เพิ่มส่วนหัว",
 						"removeAriaLabel": "ลบส่วนหัว"

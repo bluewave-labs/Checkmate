@@ -856,7 +856,8 @@
 							"placeholder": "標頭名稱"
 						},
 						"value": {
-							"placeholder": "標頭值"
+							"placeholder": "標頭值",
+							"stored": "已儲存，留空則保持不變"
 						},
 						"addButton": "新增標頭",
 						"removeAriaLabel": "移除標頭"

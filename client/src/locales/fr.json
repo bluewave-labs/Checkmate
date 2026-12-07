@@ -859,7 +859,8 @@
 							"placeholder": "Nom de l'en-tête"
 						},
 						"value": {
-							"placeholder": "Valeur de l'en-tête"
+							"placeholder": "Valeur de l'en-tête",
+							"stored": "Enregistrée, laissez vide pour la conserver"
 						},
 						"addButton": "Ajouter un en-tête",
 						"removeAriaLabel": "Supprimer l'en-tête"
