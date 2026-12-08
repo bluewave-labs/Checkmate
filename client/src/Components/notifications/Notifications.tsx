@@ -17,17 +17,28 @@ import { post } from "@/Utils/ApiClient";
 import { logger } from "@/Utils/logger";
 
 const POLL_MS = 5000;
+const HIDDEN_POLL_MS = 30000;
 const MAX_COUNT = 99;
 const BADGE_SIZE = 14;
 
 export const Notifications = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+	const buttonRef = useRef<HTMLButtonElement | null>(null);
+	const previousCount = useRef<number | null>(null);
+	const { toastInfo } = useToast();
+
 	const { data, refetch } = useGet<UnseenIncidentCount>(
 		"/incidents/team/unseen-count",
 		undefined,
 		{
-			refreshInterval: POLL_MS,
+			refreshInterval: () => {
+				if (document.hidden) {
+					return HIDDEN_POLL_MS;
+				}
+				return POLL_MS;
+			},
 			refreshWhenHidden: true,
 		}
 	);
@@ -44,26 +55,20 @@ export const Notifications = () => {
 		}
 	};
 
-	const unseenCount = data?.count ?? 0;
+	const count = data?.count;
+	const unseenCount = count ?? 0;
 
 	useEffect(() => {
-		const appName = t("common.appName");
 		if (unseenCount === 0) {
-			document.title = appName;
 			return;
 		}
+		const appName = t("common.appName");
 		const countLabel = unseenCount > MAX_COUNT ? `${MAX_COUNT}+` : unseenCount;
 		document.title = `(${countLabel}) ${appName}`;
 		return () => {
 			document.title = appName;
 		};
 	}, [unseenCount, t]);
-
-	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-	const buttonRef = useRef<HTMLButtonElement | null>(null);
-	const previousCount = useRef<number | null>(null);
-	const { toastInfo } = useToast();
-	const count = data?.count;
 
 	useEffect(() => {
 		if (count === undefined) {
