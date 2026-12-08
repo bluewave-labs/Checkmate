@@ -665,6 +665,28 @@ describe("HttpProvider", () => {
 			);
 		});
 
+		it("lets the secret replace a configured authorization header whatever its case", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [{ key: "authorization", value: "Bearer user-token" }];
+
+			await provider.handle(makeMonitor(), { headers, secret: "secret-token" });
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { headers: Record<string, string> }];
+			expect(options.headers).toEqual({ Authorization: "Bearer secret-token" });
+		});
+
+		it("sends a configured authorization header when there is no secret", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [{ key: "authorization", value: "Bearer user-token" }];
+
+			await provider.handle(makeMonitor(), { headers });
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { headers: Record<string, string> }];
+			expect(options.headers).toEqual({ authorization: "Bearer user-token" });
+		});
+
 		const redirectHookFor = async (headers: { key: string; value: string }[]) => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();

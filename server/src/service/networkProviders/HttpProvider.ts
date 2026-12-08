@@ -224,8 +224,10 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 			throw new Error("URL is required for HTTP monitor");
 		}
 
-		const headers = Object.fromEntries((ctx?.headers ?? []).map(({ key, value }) => [key, value]));
-		if (ctx?.secret) headers.Authorization = `Bearer ${ctx.secret}`;
+		const secret = ctx?.secret;
+		const configured = (ctx?.headers ?? []).filter(({ key }) => !secret || key.toLowerCase() !== "authorization");
+		const headers = Object.fromEntries(configured.map(({ key, value }) => [key, value]));
+		if (secret) headers.Authorization = `Bearer ${secret}`;
 
 		const options: Record<string, unknown> = {
 			headers: Object.keys(headers).length > 0 ? headers : undefined,
