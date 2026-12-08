@@ -361,7 +361,8 @@
 			"title": "Bildirimler",
 			"empty": "Yeni bildirim yok",
 			"showRecent": "Son haftayı göster",
-			"emptyRecent": "Son hafta içinde olay yok"
+			"emptyRecent": "Son hafta içinde olay yok",
+			"newIncidents": "Yeni olaylar: {{count}}"
 		}
 	},
 	"pages": {

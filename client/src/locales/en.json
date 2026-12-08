@@ -361,7 +361,8 @@
 			"title": "Notifications",
 			"empty": "You're all caught up",
 			"showRecent": "Show the last week",
-			"emptyRecent": "No incidents in the last week"
+			"emptyRecent": "No incidents in the last week",
+			"incidentUpdates": "Incident updates: {{count}}"
 		}
 	},
 	"pages": {

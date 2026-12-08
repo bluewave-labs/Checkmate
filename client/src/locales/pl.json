@@ -365,7 +365,8 @@
 			"title": "Powiadomienia",
 			"empty": "Jesteś na bieżąco",
 			"showRecent": "Pokaż ostatni tydzień",
-			"emptyRecent": "Brak incydentów w ostatnim tygodniu"
+			"emptyRecent": "Brak incydentów w ostatnim tygodniu",
+			"newIncidents": "Nowe incydenty: {{count}}"
 		}
 	},
 	"pages": {
