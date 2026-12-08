@@ -1438,6 +1438,7 @@ describe("MonitorService", () => {
 
 		it("records the header names when the edit sends headers", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor());
 			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
 			const { service } = createService({ monitorsRepository });
 			const headers = [{ key: "X-Api-Key", value: "abc" }];
@@ -1487,8 +1488,48 @@ describe("MonitorService", () => {
 
 			await expect(
 				service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { headers: [{ key: "X-Api-Key", value: "" }] } })
-			).rejects.toMatchObject({ status: 422 });
+			).rejects.toMatchObject({ definition: monitorErrors.headerValueRequired });
 			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("rejects headers on a stored monitor that is not an http monitor, even when the edit sends no type", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "ping" }));
+			const { service } = createService({ monitorsRepository });
+
+			await expect(
+				service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { headers: [{ key: "X-Api-Key", value: "abc" }] } })
+			).rejects.toMatchObject({ definition: monitorErrors.headersNotSupported });
+			expect(monitorsRepository.findById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("rejects headers on a stored monitor that is not an http monitor when the edit claims the http type", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "hardware" }));
+			const { service } = createService({ monitorsRepository });
+
+			await expect(
+				service.editMonitor({
+					teamId: TEAM_ID,
+					monitorId: MONITOR_ID,
+					body: { type: "http", headers: [{ key: "X-Api-Key", value: "abc" }] },
+				})
+			).rejects.toMatchObject({ definition: monitorErrors.headersNotSupported });
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("lets an edit clear the headers of a monitor that is not an http monitor without loading it", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "ping" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { headers: [] } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch.headers).toEqual([]);
+			expect(patch.headerKeys).toEqual([]);
+			expect(monitorsRepository.findById).not.toHaveBeenCalled();
 		});
 
 		it("leaves the stored secret and its flag alone when the edit omits the secret", async () => {

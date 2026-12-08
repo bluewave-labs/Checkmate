@@ -36,6 +36,7 @@ const headerName = z
 
 const headerValue = z
 	.string()
+	.min(1, "Header value is required")
 	.max(MONITOR_HEADER_VALUE_MAX_LENGTH)
 	.regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
 

@@ -275,6 +275,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 				monitorErrors.dockerTlsKeyRequired,
 				monitorErrors.captureSecretRequired,
 				monitorErrors.headerValueRequired,
+				monitorErrors.headersNotSupported,
 				monitorErrors.encryptionKeyMissing,
 				monitorErrors.heartbeatSlugTaken,
 			],

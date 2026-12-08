@@ -14,4 +14,5 @@ export const monitorErrors = {
 	headerValueRequired: { status: 422, description: "A new request header needs a value" },
 	encryptionKeyMissing: { status: 422, description: "Docker TLS credentials need ENCRYPTION_KEY set on the server" },
 	heartbeatSlugTaken: { status: 409, description: "A heartbeat monitor with this slug already exists" },
+	headersNotSupported: { status: 422, description: "Request headers are only valid for http monitors" },
 } satisfies Record<string, ErrorDefinition>;

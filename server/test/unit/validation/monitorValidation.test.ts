@@ -1098,6 +1098,11 @@ describe("monitorValidation — request headers", () => {
 		expect(acceptedEverywhere([{ key: "Host", value: "internal.example" }])).toEqual([true, true, true]);
 	});
 
+	it("reports a missing value, not an invalid one, for a blank header value on create", () => {
+		const result = createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value: "" }] });
+		expect(result.error?.issues.map((issue) => issue.message)).toContain("Header value is required");
+	});
+
 	it("points the duplicate error at the repeated header", () => {
 		const result = editMonitorBodyValidation.safeParse({
 			headers: [

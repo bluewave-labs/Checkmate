@@ -160,6 +160,7 @@ export const ForbiddenMonitorHeaderNames = [
 	"trailer",
 	"transfer-encoding",
 	"upgrade",
+	"__proto__",
 ] as const;
 export const ForbiddenMonitorHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
 
