@@ -6,7 +6,12 @@ import {
 	importMonitorsBodyValidation,
 	getDockerContainerLogsQueryValidation,
 } from "../../../src/api/validation/monitorValidation.ts";
-import { MONITOR_HEADER_NAME_MAX_LENGTH, MONITOR_HEADER_VALUE_MAX_LENGTH, MONITOR_HEADERS_MAX } from "../../../src/domain/monitors/monitor.type.ts";
+import {
+	ForbiddenMonitorHeaderNames,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	MONITOR_HEADERS_MAX,
+} from "../../../src/domain/monitors/monitor.type.ts";
 
 describe("getDockerContainerLogsQueryValidation", () => {
 	it("defaults limit to 20", () => {
@@ -1078,6 +1083,19 @@ describe("monitorValidation — request headers", () => {
 	it("points the header type error at the headers field", () => {
 		const result = editMonitorBodyValidation.safeParse({ type: "hardware", headers });
 		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers"]]);
+	});
+
+	it.each(ForbiddenMonitorHeaderNames)("rejects the request-managed header %s", (key) => {
+		expect(acceptedEverywhere([{ key, value: "abc" }])).toEqual([false, false, false]);
+	});
+
+	it("rejects a request-managed header whatever its case", () => {
+		expect(acceptedEverywhere([{ key: "Content-Length", value: "5" }])).toEqual([false, false, false]);
+		expect(acceptedEverywhere([{ key: "TRANSFER-ENCODING", value: "chunked" }])).toEqual([false, false, false]);
+	});
+
+	it("accepts a Host header", () => {
+		expect(acceptedEverywhere([{ key: "Host", value: "internal.example" }])).toEqual([true, true, true]);
 	});
 
 	it("points the duplicate error at the repeated header", () => {

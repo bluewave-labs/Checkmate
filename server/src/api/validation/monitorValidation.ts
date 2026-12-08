@@ -4,6 +4,7 @@ import { booleanCoercion, dnsHostnameRegex, dnsServerValidation } from "./shared
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import {
 	DnsRecordTypes,
+	ForbiddenMonitorHeaderNameSet,
 	HttpMethods,
 	HttpStatusCodeSet,
 	MONITOR_HEADER_NAME_MAX_LENGTH,
@@ -28,7 +29,11 @@ const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), 
 const headerName = z
 	.string()
 	.max(MONITOR_HEADER_NAME_MAX_LENGTH)
-	.regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed");
+	.regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed")
+	.refine((name) => !ForbiddenMonitorHeaderNameSet.has(name.toLowerCase()), {
+		message: "This header is managed by the request and cannot be set",
+	});
+
 const headerValue = z
 	.string()
 	.max(MONITOR_HEADER_VALUE_MAX_LENGTH)
