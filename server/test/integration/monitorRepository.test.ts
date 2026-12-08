@@ -250,6 +250,60 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("request header access", () => {
+		const headers = [
+			{ key: "X-Api-Key", value: "abc" },
+			{ key: "NC-Token", value: "tok" },
+		];
+		const seedHttpMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown> = {}) =>
+			MonitorModel.create({ userId: new mongoose.Types.ObjectId(), teamId, name: "http", type: "http", url: "https://example.com", ...overrides });
+
+		it("returns header names but never values on a load, a create or an update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const created = await repo.create(
+				{ name: "http", type: "http", url: "https://example.com", headers, headerKeys: ["X-Api-Key", "NC-Token"] } as never,
+				teamId.toString(),
+				new mongoose.Types.ObjectId().toString()
+			);
+			const loaded = await repo.findById(created.id, teamId.toString());
+			const updated = await repo.updateById(created.id, teamId.toString(), { name: "renamed" });
+
+			for (const monitor of [created, loaded, updated]) {
+				expect(monitor).not.toHaveProperty("headers");
+				expect(monitor.headerKeys).toEqual(["X-Api-Key", "NC-Token"]);
+			}
+			await expect(repo.findHeadersById(created.id)).resolves.toEqual(headers);
+		});
+
+		it("leaves the header values out of an ordinary model read", async () => {
+			const doc = await seedHttpMonitor(new mongoose.Types.ObjectId(), { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+
+			const loaded = await MonitorModel.findById(doc._id).lean();
+
+			expect(loaded).not.toHaveProperty("headers");
+			expect(loaded?.headerKeys).toEqual(["X-Api-Key", "NC-Token"]);
+		});
+
+		it("findHeadersById returns an empty list for a monitor without headers and for an unknown id", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHttpMonitor(new mongoose.Types.ObjectId());
+
+			await expect(repo.findHeadersById(doc._id.toString())).resolves.toEqual([]);
+			await expect(repo.findHeadersById(new mongoose.Types.ObjectId().toString())).resolves.toEqual([]);
+		});
+
+		it("findHeadersByTeamId returns the team's headers and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const withHeaders = await seedHttpMonitor(teamId, { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+			await seedHttpMonitor(teamId);
+			await seedHttpMonitor(new mongoose.Types.ObjectId(), { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+
+			await expect(repo.findHeadersByTeamId(teamId.toString())).resolves.toEqual([{ id: withHeaders._id.toString(), headers }]);
+		});
+	});
+
 	describe("docker tls key access", () => {
 		const seedDockerMonitor = (overrides: Record<string, unknown> = {}) =>
 			MonitorModel.create({

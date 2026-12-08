@@ -8,6 +8,7 @@ import type {
 	MonitorScheduleFields,
 	DashboardByTeamIdResult,
 	MonitorStatusSummary,
+	MonitorHeader,
 } from "@/domain/monitors/monitor.type.js";
 
 export interface TeamQueryConfig {
@@ -74,6 +75,9 @@ export interface IMonitorsRepository {
 	// Secret (Capture)
 	findSecretById(monitorId: string): Promise<string | null>;
 	findSecretsByTeamId(teamId: string): Promise<{ id: string; secret: string }[]>;
+
+	findHeadersById(monitorId: string): Promise<MonitorHeader[]>;
+	findHeadersByTeamId(teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]>;
 
 	// Docker TLS
 	findDockerTlsKeyById(monitorId: string): Promise<string | null>;

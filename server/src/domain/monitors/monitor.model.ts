@@ -1,5 +1,5 @@
 import { Query, Schema, model, Types } from "mongoose";
-import type { Monitor, MonitorMatchMethod, CheckSnapshot } from "@/domain/monitors/monitor.type.js";
+import type { Monitor, MonitorHeader, MonitorMatchMethod, CheckSnapshot } from "@/domain/monitors/monitor.type.js";
 import { DnsRecordTypes, MonitorTypes, MonitorStatuses, PageSpeedStrategies, HttpMethods, ProxyModes } from "@/domain/monitors/monitor.type.js";
 import type {
 	CheckAudits,
@@ -118,6 +118,14 @@ const checkSnapshotSchema = new Schema<CheckSnapshotDocument>(
 		createdAt: { type: Date, required: true },
 	},
 	{ _id: false, suppressReservedKeysWarning: true }
+);
+
+const headerSchema = new Schema<MonitorHeader>(
+	{
+		key: { type: String, required: true },
+		value: { type: String, required: true },
+	},
+	{ _id: false }
 );
 
 const MonitorSchema = new Schema<MonitorDocument>(
@@ -247,6 +255,15 @@ const MonitorSchema = new Schema<MonitorDocument>(
 		},
 		heartbeatSlug: {
 			type: String,
+		},
+		headers: {
+			type: [headerSchema],
+			default: undefined,
+			select: false,
+		},
+		headerKeys: {
+			type: [String],
+			default: [],
 		},
 		cpuAlertThreshold: {
 			type: Number,
