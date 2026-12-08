@@ -6,6 +6,9 @@ import {
 	DnsRecordTypes,
 	HttpMethods,
 	HttpStatusCodeSet,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	MONITOR_HEADERS_MAX,
 	MonitorMatchMethods,
 	MonitorStatuses,
 	MonitorTypes,
@@ -22,10 +25,34 @@ import { HEARTBEAT_SLUG_MAX_LENGTH, HEARTBEAT_SLUG_PATTERN } from "@/domain/hear
 
 const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), { message: "Must be a valid HTTP status code" });
 
-const headerName = z.string().regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed");
-const headerValue = z.string().regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
-const headersValidation = z.array(z.object({ key: headerName, value: headerValue }));
-const editHeadersValidation = z.array(z.object({ key: headerName, value: z.literal("").or(headerValue) }));
+const headerName = z
+	.string()
+	.max(MONITOR_HEADER_NAME_MAX_LENGTH)
+	.regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed");
+const headerValue = z
+	.string()
+	.max(MONITOR_HEADER_VALUE_MAX_LENGTH)
+	.regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
+
+const refineUniqueHeaderNames = (headers: { key: string }[], ctx: z.RefinementCtx) => {
+	const seen = new Set<string>();
+	headers.forEach(({ key }, index) => {
+		const name = key.toLowerCase();
+		if (seen.has(name)) {
+			ctx.addIssue({ code: "custom", path: [index, "key"], message: `Header "${key}" appears more than once` });
+		}
+		seen.add(name);
+	});
+};
+
+const headersValidation = z
+	.array(z.object({ key: headerName, value: headerValue }))
+	.max(MONITOR_HEADERS_MAX)
+	.superRefine(refineUniqueHeaderNames);
+const editHeadersValidation = z
+	.array(z.object({ key: headerName, value: z.literal("").or(headerValue) }))
+	.max(MONITOR_HEADERS_MAX)
+	.superRefine(refineUniqueHeaderNames);
 
 // The client form submits proxyId: "" when no proxy is selected, set it to undefined
 const proxyIdValidation = z

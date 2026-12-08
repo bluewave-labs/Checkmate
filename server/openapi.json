@@ -12301,15 +12301,18 @@
 											"properties": {
 												"key": {
 													"type": "string",
+													"maxLength": 256,
 													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
 												},
 												"value": {
 													"type": "string",
+													"maxLength": 4096,
 													"pattern": "^[\\t\\x20-\\x7e]+$"
 												}
 											},
 											"required": ["key", "value"]
-										}
+										},
+										"maxItems": 20
 									},
 									"jsonPath": {
 										"anyOf": [
@@ -13042,15 +13045,18 @@
 														"properties": {
 															"key": {
 																"type": "string",
+																"maxLength": 256,
 																"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
 															},
 															"value": {
 																"type": "string",
+																"maxLength": 4096,
 																"pattern": "^[\\t\\x20-\\x7e]+$"
 															}
 														},
 														"required": ["key", "value"]
 													},
+													"maxItems": 20,
 													"default": []
 												},
 												"cpuAlertThreshold": {
@@ -13640,6 +13646,7 @@
 											"properties": {
 												"key": {
 													"type": "string",
+													"maxLength": 256,
 													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
 												},
 												"value": {
@@ -13650,13 +13657,15 @@
 														},
 														{
 															"type": "string",
+															"maxLength": 4096,
 															"pattern": "^[\\t\\x20-\\x7e]+$"
 														}
 													]
 												}
 											},
 											"required": ["key", "value"]
-										}
+										},
+										"maxItems": 20
 									},
 									"ignoreTlsErrors": {
 										"type": "boolean"
