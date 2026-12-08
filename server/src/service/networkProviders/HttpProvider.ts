@@ -1,11 +1,11 @@
-import { type Got, HTTPError, RequestError } from "got";
+import { type BeforeRedirectHook, type Got, HTTPError, RequestError } from "got";
 import { IAdvancedMatcher } from "@/service/networkProviders/AdvancedMatcher.js";
 import { IStatusProvider } from "@/service/networkProviders/IStatusProvider.js";
 import { HttpStatusPayload } from "@/types/network.js";
 import { MonitorStatusResponse } from "@/types/network.js";
 import { Agent as HttpsAgent } from "https";
 import { Agent as HttpAgent } from "http";
-import { Monitor, MonitorType } from "@/domain/monitors/monitor.type.js";
+import { Monitor, MonitorHeader, MonitorType } from "@/domain/monitors/monitor.type.js";
 import { isStatusUp, peerAnsweredFromError } from "@/service/networkProviders/utils.js";
 import { NETWORK_ERROR } from "@/types/network.js";
 import { CookieJar } from "tough-cookie";
@@ -207,6 +207,16 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		};
 	}
 
+	private stripHeadersOnOriginChange = (url: string, headers: MonitorHeader[]): BeforeRedirectHook => {
+		const startOrigin = new URL(url).origin;
+		return (options) => {
+			if (!(options.url instanceof URL) || options.url.origin === startOrigin) return;
+			for (const { key } of headers) {
+				delete options.headers[key.toLowerCase()];
+			}
+		};
+	};
+
 	async handle<T>(monitor: Monitor, ctx?: CheckContext): Promise<MonitorStatusResponse<T>> {
 		const { url, ignoreTlsErrors } = monitor;
 
@@ -231,6 +241,10 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		options.method = monitor.method;
 		options.cookieJar = new CookieJar();
 		options.ignoreInvalidCookies = true;
+
+		if (ctx?.headers?.length) {
+			options.hooks = { beforeRedirect: [this.stripHeadersOnOriginChange(url, ctx.headers)] };
+		}
 
 		try {
 			const response = await this.got<string>(url, options);

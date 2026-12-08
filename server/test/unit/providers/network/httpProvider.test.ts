@@ -664,6 +664,51 @@ describe("HttpProvider", () => {
 				expect.objectContaining({ headers: { "X-Custom": "val", Authorization: "Bearer secret-token" } })
 			);
 		});
+
+		const redirectHookFor = async (headers: { key: string; value: string }[]) => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			await provider.handle(makeMonitor(), { headers });
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: ((options: unknown) => void)[] } }];
+			return options.hooks.beforeRedirect[0];
+		};
+
+		it("drops the configured headers when a redirect leaves the monitored origin", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("https://other.example/login"), headers: { "x-api-key": "abc", accept: "*/*" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({ accept: "*/*" });
+		});
+
+		it("keeps the configured headers when a redirect stays on the monitored origin", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("https://example.com/next"), headers: { "x-api-key": "abc", accept: "*/*" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({ "x-api-key": "abc", accept: "*/*" });
+		});
+
+		it("drops the configured headers when a redirect changes scheme on the same host", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("http://example.com/"), headers: { "x-api-key": "abc" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({});
+		});
+
+		it("registers no redirect hook for a monitor without headers", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor());
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, Record<string, unknown>];
+			expect(options).not.toHaveProperty("hooks");
+		});
 	});
 
 	// ── HTTP method (GET / HEAD) ─────────────────────────────────────────
