@@ -882,7 +882,7 @@
 				},
 				"headers": {
 					"title": "Nagłówki żądania",
-					"description": "Niestandardowe nagłówki wysyłane z każdym żądaniem tego monitora.",
+					"description": "Niestandardowe nagłówki wysyłane z każdym żądaniem tego monitora. Są pomijane, jeśli żądanie zostanie przekierowane do innego źródła, dlatego użyj docelowego adresu URL.",
 					"option": {
 						"name": {
 							"placeholder": "Nazwa nagłówka"

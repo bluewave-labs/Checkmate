@@ -853,7 +853,7 @@
 				},
 				"headers": {
 					"title": "Cabeceras de la solicitud",
-					"description": "Cabeceras personalizadas que se envían con cada solicitud de este monitor.",
+					"description": "Cabeceras personalizadas que se envían con cada solicitud de este monitor. Se descartan si la solicitud se redirige a un origen diferente, así que use la URL final.",
 					"option": {
 						"name": {
 							"placeholder": "Nombre de la cabecera"

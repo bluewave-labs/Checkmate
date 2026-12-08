@@ -852,7 +852,7 @@
 				},
 				"headers": {
 					"title": "Request headers",
-					"description": "Custom headers sent with every request for this monitor.",
+					"description": "Custom headers sent with every request for this monitor. They are dropped if the request is redirected to a different origin, so use the final URL.",
 					"option": {
 						"name": {
 							"placeholder": "Header name"

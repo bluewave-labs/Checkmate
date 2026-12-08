@@ -852,7 +852,7 @@
 				},
 				"headers": {
 					"title": "İstek başlıkları",
-					"description": "Bu monitörün her isteğiyle birlikte gönderilen özel başlıklar.",
+					"description": "Bu monitörün her isteğiyle birlikte gönderilen özel başlıklar. İstek farklı bir kaynağa yönlendirilirse bu başlıklar gönderilmez, bu nedenle nihai URL'yi kullanın.",
 					"option": {
 						"name": {
 							"placeholder": "Başlık adı"

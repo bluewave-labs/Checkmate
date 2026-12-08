@@ -853,7 +853,7 @@
 				},
 				"headers": {
 					"title": "Intestazioni della richiesta",
-					"description": "Intestazioni personalizzate inviate con ogni richiesta di questo monitor.",
+					"description": "Intestazioni personalizzate inviate con ogni richiesta di questo monitor. Vengono rimosse se la richiesta viene reindirizzata a un'origine diversa, quindi usa l'URL finale.",
 					"option": {
 						"name": {
 							"placeholder": "Nome dell'intestazione"

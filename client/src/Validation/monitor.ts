@@ -7,6 +7,10 @@ import {
 	PageSpeedStrategies,
 	ProxyModes,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	ForbiddenMonitorHeaderNames,
 	type MonitorType,
 } from "@/Types/Monitor";
 import { ALL_HTTP_STATUS_CODES } from "@/Utils/statusCode";
@@ -69,17 +73,51 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 	message: "Must be a valid HTTP status code",
 });
 
-const headersSchema = z.array(
-	z.object({
-		key: z
-			.string()
-			.regex(
-				/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/,
-				"Header name contains characters that are not allowed"
-			),
-		value: z.string().regex(/^[\t\x20-\x7e]*$/, "Header value must be printable ASCII"),
-	})
-);
+const forbiddenHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
+
+const headerName = z
+	.string()
+	.min(1, "Header name is required")
+	.max(
+		MONITOR_HEADER_NAME_MAX_LENGTH,
+		`Header name must be at most ${MONITOR_HEADER_NAME_MAX_LENGTH} characters`
+	)
+	.regex(
+		/^[!#$%&'*+\-.^_`|~0-9A-Za-z]*$/,
+		"Header name contains characters that are not allowed"
+	)
+	.refine((name) => !forbiddenHeaderNameSet.has(name.toLowerCase()), {
+		message: "This header is managed by the request and cannot be set",
+	});
+
+const headerValue = z
+	.string()
+	.max(
+		MONITOR_HEADER_VALUE_MAX_LENGTH,
+		`Header value must be at most ${MONITOR_HEADER_VALUE_MAX_LENGTH} characters`
+	)
+	.regex(/^[\t\x20-\x7e]*$/, "Header value must be printable ASCII");
+
+const refineUniqueHeaderNames = (headers: { key: string }[], ctx: z.RefinementCtx) => {
+	const seen = new Set<string>();
+	headers.forEach(({ key }, index) => {
+		const name = key.toLowerCase();
+		if (name === "") return;
+		if (seen.has(name)) {
+			ctx.addIssue({
+				code: "custom",
+				path: [index, "key"],
+				message: "Header name appears more than once",
+			});
+		}
+		seen.add(name);
+	});
+};
+
+const headersSchema = z
+	.array(z.object({ key: headerName, value: headerValue }))
+	.max(MONITOR_HEADERS_MAX, `A monitor can have at most ${MONITOR_HEADERS_MAX} headers`)
+	.superRefine(refineUniqueHeaderNames);
 
 const httpSchema = baseSchema.extend({
 	type: z.literal("http"),

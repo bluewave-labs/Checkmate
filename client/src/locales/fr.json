@@ -853,7 +853,7 @@
 				},
 				"headers": {
 					"title": "En-têtes de requête",
-					"description": "En-têtes personnalisés envoyés avec chaque requête de ce moniteur.",
+					"description": "En-têtes personnalisés envoyés avec chaque requête de ce moniteur. Ils sont supprimés si la requête est redirigée vers une autre origine, utilisez donc l'URL finale.",
 					"option": {
 						"name": {
 							"placeholder": "Nom de l'en-tête"

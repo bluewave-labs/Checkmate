@@ -852,7 +852,7 @@
 				},
 				"headers": {
 					"title": "Pyynnön otsakkeet",
-					"description": "Mukautetut otsakkeet, jotka lähetetään tämän monitorin jokaisen pyynnön mukana.",
+					"description": "Mukautetut otsakkeet, jotka lähetetään tämän monitorin jokaisen pyynnön mukana. Ne jätetään pois, jos pyyntö ohjataan toiseen alkuperään, joten käytä lopullista URL-osoitetta.",
 					"option": {
 						"name": {
 							"placeholder": "Otsakkeen nimi"

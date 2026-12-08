@@ -850,7 +850,7 @@
 				},
 				"headers": {
 					"title": "请求标头",
-					"description": "随该监控的每次请求一起发送的自定义标头。",
+					"description": "随该监控的每次请求一起发送的自定义标头。如果请求被重定向到其他源，这些标头将被丢弃，因此请使用最终 URL。",
 					"option": {
 						"name": {
 							"placeholder": "标头名称"

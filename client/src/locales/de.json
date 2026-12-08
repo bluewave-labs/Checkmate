@@ -852,7 +852,7 @@
 				},
 				"headers": {
 					"title": "Anfrage-Header",
-					"description": "Benutzerdefinierte Header, die mit jeder Anfrage dieses Monitors gesendet werden.",
+					"description": "Benutzerdefinierte Header, die mit jeder Anfrage dieses Monitors gesendet werden. Sie werden verworfen, wenn die Anfrage zu einem anderen Ursprung umgeleitet wird. Verwenden Sie daher die endgültige URL.",
 					"option": {
 						"name": {
 							"placeholder": "Header-Name"

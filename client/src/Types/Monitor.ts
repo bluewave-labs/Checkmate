@@ -72,6 +72,22 @@ export const getMonitorTypeLabel = (
 };
 export const MIN_MONITOR_INTERVAL_MS = 10000;
 
+export const MONITOR_HEADERS_MAX = 20;
+export const MONITOR_HEADER_NAME_MAX_LENGTH = 256;
+export const MONITOR_HEADER_VALUE_MAX_LENGTH = 4096;
+export const ForbiddenMonitorHeaderNames = [
+	"connection",
+	"content-length",
+	"expect",
+	"keep-alive",
+	"te",
+	"trailer",
+	"transfer-encoding",
+	"upgrade",
+	"__proto__",
+] as const;
+export type ForbiddenMonitorHeaderName = (typeof ForbiddenMonitorHeaderNames)[number];
+
 export const MonitorIntervalOptions = [
 	{ value: 15000, labelKey: "fifteenSeconds" },
 	{ value: 30000, labelKey: "thirtySeconds" },
@@ -149,11 +165,6 @@ export const ProxyModes = ["inherit", "none", "custom"] as const;
 export type ProxyMode = (typeof ProxyModes)[number];
 export const DefaultProxyMode: ProxyMode = "inherit";
 
-export interface MonitorHeader {
-	key: string;
-	value: string;
-}
-
 export interface Monitor {
 	id: string;
 	userId: string;
@@ -182,7 +193,6 @@ export interface Monitor {
 	tags: string[];
 	customUpCodes?: number[];
 	secretSet?: boolean;
-	headers?: MonitorHeader[];
 	headerKeys?: string[];
 	cpuAlertThreshold: number;
 	cpuAlertCounter: number;

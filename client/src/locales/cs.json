@@ -856,7 +856,7 @@
 				},
 				"headers": {
 					"title": "Hlavičky požadavku",
-					"description": "Vlastní hlavičky odesílané s každým požadavkem tohoto monitoru.",
+					"description": "Vlastní hlavičky odesílané s každým požadavkem tohoto monitoru. Pokud je požadavek přesměrován na jiný původ, jsou zahozeny, proto použijte konečnou adresu URL.",
 					"option": {
 						"name": {
 							"placeholder": "Název hlavičky"

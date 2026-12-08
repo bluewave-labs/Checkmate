@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "@mui/material";
 import Alert from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
-import IconButton from "@mui/material/IconButton";
 import { Trans, useTranslation } from "react-i18next";
 import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
@@ -25,7 +24,7 @@ import {
 	NoticeBanner,
 	StepProgress,
 } from "@/Components/design-elements";
-import { Button, Dialog } from "@/Components/inputs";
+import { Button, Dialog, IconButton } from "@/Components/inputs";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { useGet, usePost, usePatch, useDelete } from "@/Hooks/UseApi";
 import { useMonitorForm, getMonitorDefaults } from "@/Hooks/useMonitorForm";
@@ -45,6 +44,7 @@ import {
 	MonitorIntervalOptions,
 	HeartbeatIntervalOptions,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
 	DefaultMonitorMatchMethod,
 	MonitorMatchMethods,
 	GeoCheckIntervalOptions,
@@ -86,6 +86,11 @@ const PEM_FIELD_ROWS = 6;
 const withoutBlankSecret = (data: MonitorFormData): Partial<MonitorFormData> => {
 	if (!("secret" in data) || data.secret.trim()) return data;
 	return { ...data, secret: undefined };
+};
+
+const withoutHeaderKeys = (data: MonitorFormData): MonitorFormData => {
+	if (!("headerKeys" in data)) return data;
+	return { ...data, headerKeys: undefined };
 };
 
 // Hides the pasted key while the field is not focused. Ignored by browsers
@@ -479,9 +484,12 @@ const CreateMonitorPage = () => {
 	const onSubmit = async (data: MonitorFormData) => {
 		let result;
 		if (isEditMode && monitorId) {
-			result = await patch(`/monitors/${monitorId}`, withoutBlankSecret(data));
+			result = await patch(
+				`/monitors/${monitorId}`,
+				withoutBlankSecret(withoutHeaderKeys(data))
+			);
 		} else {
-			result = await post("/monitors", data);
+			result = await post("/monitors", withoutHeaderKeys(data));
 		}
 
 		if (result?.success) {
@@ -1254,6 +1262,13 @@ const CreateMonitorPage = () => {
 											placeholder={t(
 												"pages.createMonitor.form.headers.option.name.placeholder"
 											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.name.placeholder"
+													),
+												},
+											}}
 										/>
 										<FormTextField
 											name={`headers.${index}.value`}
@@ -1262,6 +1277,13 @@ const CreateMonitorPage = () => {
 													? "pages.createMonitor.form.headers.option.value.stored"
 													: "pages.createMonitor.form.headers.option.value.placeholder"
 											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.value.placeholder"
+													),
+												},
+											}}
 										/>
 										<IconButton
 											size="small"
@@ -1278,6 +1300,7 @@ const CreateMonitorPage = () => {
 									type="button"
 									variant="outlined"
 									color="secondary"
+									disabled={headerFields.length >= MONITOR_HEADERS_MAX}
 									onClick={() => appendHeader({ key: "", value: "" })}
 									sx={{ alignSelf: "flex-start" }}
 								>

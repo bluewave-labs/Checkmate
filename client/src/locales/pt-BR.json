@@ -853,7 +853,7 @@
 				},
 				"headers": {
 					"title": "Cabeçalhos da requisição",
-					"description": "Cabeçalhos personalizados enviados em cada requisição deste monitor.",
+					"description": "Cabeçalhos personalizados enviados em cada requisição deste monitor. Eles são descartados se a requisição for redirecionada para outra origem, portanto use a URL final.",
 					"option": {
 						"name": {
 							"placeholder": "Nome do cabeçalho"

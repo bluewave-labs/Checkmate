@@ -853,7 +853,7 @@
 				},
 				"headers": {
 					"title": "Capçaleres de la sol·licitud",
-					"description": "Capçaleres personalitzades que s'envien amb cada sol·licitud d'aquest monitor.",
+					"description": "Capçaleres personalitzades que s'envien amb cada sol·licitud d'aquest monitor. Es descarten si la sol·licitud es redirigeix a un origen diferent, així que utilitzeu l'URL final.",
 					"option": {
 						"name": {
 							"placeholder": "Nom de la capçalera"

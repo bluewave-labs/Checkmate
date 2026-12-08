@@ -850,7 +850,7 @@
 				},
 				"headers": {
 					"title": "請求標頭",
-					"description": "隨此監控的每次請求一併傳送的自訂標頭。",
+					"description": "隨此監控的每次請求一併傳送的自訂標頭。如果請求被重新導向至其他來源，這些標頭將被捨棄，因此請使用最終 URL。",
 					"option": {
 						"name": {
 							"placeholder": "標頭名稱"

@@ -850,7 +850,7 @@
 				},
 				"headers": {
 					"title": "Tiêu đề yêu cầu",
-					"description": "Tiêu đề tùy chỉnh được gửi kèm mọi yêu cầu của trình giám sát này.",
+					"description": "Tiêu đề tùy chỉnh được gửi kèm mọi yêu cầu của trình giám sát này. Chúng sẽ bị loại bỏ nếu yêu cầu được chuyển hướng sang một nguồn gốc khác, vì vậy hãy dùng URL cuối cùng.",
 					"option": {
 						"name": {
 							"placeholder": "Tên tiêu đề"
