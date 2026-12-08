@@ -18,6 +18,7 @@ export type RouteDef<C> = {
 	apiKey?: boolean;
 	roles?: UserRole[];
 	scope?: ApiKeyScope | null;
+	mcp?: { name: string; description: string }; // Exposes a route as an MCP tool
 	upload?: string; // multer field name; body is documented as multipart
 	params?: ZodObject;
 	query?: ZodObject;
