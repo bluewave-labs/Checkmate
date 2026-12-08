@@ -880,6 +880,21 @@
 					},
 					"title": "Kontrole rozproszone geograficznie"
 				},
+				"headers": {
+					"title": "Nagłówki żądania",
+					"description": "Niestandardowe nagłówki wysyłane z każdym żądaniem tego monitora. Są pomijane, jeśli żądanie zostanie przekierowane do innego źródła, dlatego użyj docelowego adresu URL.",
+					"option": {
+						"name": {
+							"placeholder": "Nazwa nagłówka"
+						},
+						"value": {
+							"placeholder": "Wartość nagłówka",
+							"stored": "Zapisano, pozostaw puste, aby zachować"
+						},
+						"addButton": "Dodaj nagłówek",
+						"removeAriaLabel": "Usuń nagłówek"
+					}
+				},
 				"ignoreTls": {
 					"description": "Skonfiguruj weryfikację certyfikatu TLS/SSL dla połączeń HTTPS.",
 					"option": {

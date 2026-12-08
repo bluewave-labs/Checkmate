@@ -851,6 +851,21 @@
 					},
 					"heartbeatAutoCreate": "Os jobs também podem criar monitores de heartbeat sozinhos: adicione <code>?create=true</code> à URL de ping."
 				},
+				"headers": {
+					"title": "Cabeçalhos da requisição",
+					"description": "Cabeçalhos personalizados enviados em cada requisição deste monitor. Eles são descartados se a requisição for redirecionada para outra origem, portanto use a URL final.",
+					"option": {
+						"name": {
+							"placeholder": "Nome do cabeçalho"
+						},
+						"value": {
+							"placeholder": "Valor do cabeçalho",
+							"stored": "Salvo, deixe em branco para manter"
+						},
+						"addButton": "Adicionar cabeçalho",
+						"removeAriaLabel": "Remover cabeçalho"
+					}
+				},
 				"ignoreTls": {
 					"description": "Configure a validação de certificados TLS/SSL para conexões HTTPS.",
 					"option": {

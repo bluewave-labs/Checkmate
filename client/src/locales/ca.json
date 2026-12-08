@@ -851,6 +851,21 @@
 					},
 					"heartbeatAutoCreate": "Les tasques també poden crear monitors de heartbeat per si soles: afegeix <code>?create=true</code> a l'URL de ping."
 				},
+				"headers": {
+					"title": "Capçaleres de la sol·licitud",
+					"description": "Capçaleres personalitzades que s'envien amb cada sol·licitud d'aquest monitor. Es descarten si la sol·licitud es redirigeix a un origen diferent, així que utilitzeu l'URL final.",
+					"option": {
+						"name": {
+							"placeholder": "Nom de la capçalera"
+						},
+						"value": {
+							"placeholder": "Valor de la capçalera",
+							"stored": "Desat, deixa-ho en blanc per mantenir-lo"
+						},
+						"addButton": "Afegeix una capçalera",
+						"removeAriaLabel": "Elimina la capçalera"
+					}
+				},
 				"ignoreTls": {
 					"description": "Configura la validació del certificat TLS/SSL per a connexions HTTPS.",
 					"option": {

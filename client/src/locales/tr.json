@@ -850,6 +850,21 @@
 					},
 					"heartbeatAutoCreate": "İşler heartbeat monitörlerini kendileri de oluşturabilir: ping URL'sine <code>?create=true</code> ekleyin."
 				},
+				"headers": {
+					"title": "İstek başlıkları",
+					"description": "Bu monitörün her isteğiyle birlikte gönderilen özel başlıklar. İstek farklı bir kaynağa yönlendirilirse bu başlıklar gönderilmez, bu nedenle nihai URL'yi kullanın.",
+					"option": {
+						"name": {
+							"placeholder": "Başlık adı"
+						},
+						"value": {
+							"placeholder": "Başlık değeri",
+							"stored": "Kayıtlı, korumak için boş bırakın"
+						},
+						"addButton": "Başlık ekle",
+						"removeAriaLabel": "Başlığı kaldır"
+					}
+				},
 				"ignoreTls": {
 					"description": "HTTPS bağlantıları için TLS/SSL sertifika doğrulamasını yapılandırın.",
 					"option": {

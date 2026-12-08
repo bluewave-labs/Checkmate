@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { logger } from "@/Utils/logger";
 import { ALL_HTTP_STATUS_CODES } from "@/Utils/statusCode";
 import { useParams, useLocation, useNavigate } from "react-router";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "@mui/material";
 import Alert from "@mui/material/Alert";
@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import { Trans, useTranslation } from "react-i18next";
 import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
+import { Trash2 } from "lucide-react";
 import { HeaderDeleteControls } from "@/Components/monitors";
 import { GeoContinents } from "@/Types/GeoCheck";
 
@@ -19,10 +20,11 @@ import {
 	BasePage,
 	ColoredLabel,
 	ConfigBox,
+	Icon,
 	NoticeBanner,
 	StepProgress,
 } from "@/Components/design-elements";
-import { Button, Dialog } from "@/Components/inputs";
+import { Button, Dialog, IconButton } from "@/Components/inputs";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { useGet, usePost, usePatch, useDelete } from "@/Hooks/UseApi";
 import { useMonitorForm, getMonitorDefaults } from "@/Hooks/useMonitorForm";
@@ -42,6 +44,7 @@ import {
 	MonitorIntervalOptions,
 	HeartbeatIntervalOptions,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
 	DefaultMonitorMatchMethod,
 	MonitorMatchMethods,
 	GeoCheckIntervalOptions,
@@ -83,6 +86,11 @@ const PEM_FIELD_ROWS = 6;
 const withoutBlankSecret = (data: MonitorFormData): Partial<MonitorFormData> => {
 	if (!("secret" in data) || data.secret.trim()) return data;
 	return { ...data, secret: undefined };
+};
+
+const withoutHeaderKeys = (data: MonitorFormData): MonitorFormData => {
+	if (!("headerKeys" in data)) return data;
+	return { ...data, headerKeys: undefined };
 };
 
 // Hides the pasted key while the field is not focused. Ignored by browsers
@@ -363,6 +371,15 @@ const CreateMonitorPage = () => {
 		defaultValues: defaults,
 	});
 	const { watch, handleSubmit, clearErrors, trigger, reset, setValue, formState } = form;
+	const {
+		fields: headerFields,
+		append: appendHeader,
+		remove: removeHeader,
+	} = useFieldArray({ control: form.control, name: "headers" });
+	const storedHeaderKeys = new Set(
+		(existingMonitor?.headerKeys ?? []).map((key) => key.toLowerCase())
+	);
+	const isStoredHeader = (key: string) => storedHeaderKeys.has(key.toLowerCase());
 
 	useEffect(() => {
 		reset(defaults);
@@ -467,9 +484,12 @@ const CreateMonitorPage = () => {
 	const onSubmit = async (data: MonitorFormData) => {
 		let result;
 		if (isEditMode && monitorId) {
-			result = await patch(`/monitors/${monitorId}`, withoutBlankSecret(data));
+			result = await patch(
+				`/monitors/${monitorId}`,
+				withoutBlankSecret(withoutHeaderKeys(data))
+			);
 		} else {
-			result = await post("/monitors", data);
+			result = await post("/monitors", withoutHeaderKeys(data));
 		}
 
 		if (result?.success) {
@@ -1223,6 +1243,74 @@ const CreateMonitorPage = () => {
 						}
 					/>
 				)}
+
+				{showStep(2) && watchedType === "http" && (
+					<ConfigBox
+						title={t("pages.createMonitor.form.headers.title")}
+						subtitle={t("pages.createMonitor.form.headers.description")}
+						rightContent={
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								{headerFields.map((field, index) => (
+									<Stack
+										key={field.id}
+										direction={{ xs: "column", md: "row" }}
+										alignItems={{ xs: "stretch", md: "flex-start" }}
+										spacing={theme.spacing(LAYOUT.SM)}
+									>
+										<FormTextField
+											name={`headers.${index}.key`}
+											placeholder={t(
+												"pages.createMonitor.form.headers.option.name.placeholder"
+											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.name.placeholder"
+													),
+												},
+											}}
+										/>
+										<FormTextField
+											name={`headers.${index}.value`}
+											placeholder={t(
+												isStoredHeader(watch(`headers.${index}.key`) ?? "")
+													? "pages.createMonitor.form.headers.option.value.stored"
+													: "pages.createMonitor.form.headers.option.value.placeholder"
+											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.value.placeholder"
+													),
+												},
+											}}
+										/>
+										<IconButton
+											size="small"
+											onClick={() => removeHeader(index)}
+											aria-label={t(
+												"pages.createMonitor.form.headers.option.removeAriaLabel"
+											)}
+										>
+											<Icon icon={Trash2} />
+										</IconButton>
+									</Stack>
+								))}
+								<Button
+									type="button"
+									variant="outlined"
+									color="secondary"
+									disabled={headerFields.length >= MONITOR_HEADERS_MAX}
+									onClick={() => appendHeader({ key: "", value: "" })}
+									sx={{ alignSelf: "flex-start" }}
+								>
+									{t("pages.createMonitor.form.headers.option.addButton")}
+								</Button>
+							</Stack>
+						}
+					/>
+				)}
+
 				{showStep(2) && supportsGeoCheck(watchedType) && (
 					<ConfigBox
 						title={t("pages.createMonitor.form.geoChecks.title")}

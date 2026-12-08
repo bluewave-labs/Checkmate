@@ -851,6 +851,21 @@
 					},
 					"heartbeatAutoCreate": "Les tâches peuvent aussi créer elles-mêmes des moniteurs heartbeat : ajoutez <code>?create=true</code> à l'URL de ping."
 				},
+				"headers": {
+					"title": "En-têtes de requête",
+					"description": "En-têtes personnalisés envoyés avec chaque requête de ce moniteur. Ils sont supprimés si la requête est redirigée vers une autre origine, utilisez donc l'URL finale.",
+					"option": {
+						"name": {
+							"placeholder": "Nom de l'en-tête"
+						},
+						"value": {
+							"placeholder": "Valeur de l'en-tête",
+							"stored": "Enregistrée, laissez vide pour la conserver"
+						},
+						"addButton": "Ajouter un en-tête",
+						"removeAriaLabel": "Supprimer l'en-tête"
+					}
+				},
 				"ignoreTls": {
 					"description": "Configurez la validation des certificats TLS/SSL pour les connexions HTTPS.",
 					"option": {

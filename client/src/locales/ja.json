@@ -848,6 +848,21 @@
 					},
 					"heartbeatAutoCreate": "ジョブがハートビートモニターを自動で作成することもできます。ping URL に <code>?create=true</code> を追加してください。"
 				},
+				"headers": {
+					"title": "リクエストヘッダー",
+					"description": "このモニターのすべてのリクエストとともに送信されるカスタムヘッダー。リクエストが別のオリジンにリダイレクトされるとヘッダーは破棄されるため、最終的なURLを指定してください。",
+					"option": {
+						"name": {
+							"placeholder": "ヘッダー名"
+						},
+						"value": {
+							"placeholder": "ヘッダーの値",
+							"stored": "保存済み。空欄のままにすると保持されます"
+						},
+						"addButton": "ヘッダーを追加",
+						"removeAriaLabel": "ヘッダーを削除"
+					}
+				},
 				"ignoreTls": {
 					"description": "HTTPS接続のTLS/SSL証明書検証を設定します。",
 					"option": {

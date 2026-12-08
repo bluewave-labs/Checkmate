@@ -7,6 +7,10 @@ import {
 	PageSpeedStrategies,
 	ProxyModes,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	ForbiddenMonitorHeaderNames,
 	type MonitorType,
 } from "@/Types/Monitor";
 import { ALL_HTTP_STATUS_CODES } from "@/Utils/statusCode";
@@ -69,6 +73,52 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 	message: "Must be a valid HTTP status code",
 });
 
+const forbiddenHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
+
+const headerName = z
+	.string()
+	.min(1, "Header name is required")
+	.max(
+		MONITOR_HEADER_NAME_MAX_LENGTH,
+		`Header name must be at most ${MONITOR_HEADER_NAME_MAX_LENGTH} characters`
+	)
+	.regex(
+		/^[!#$%&'*+\-.^_`|~0-9A-Za-z]*$/,
+		"Header name contains characters that are not allowed"
+	)
+	.refine((name) => !forbiddenHeaderNameSet.has(name.toLowerCase()), {
+		message: "This header is managed by the request and cannot be set",
+	});
+
+const headerValue = z
+	.string()
+	.max(
+		MONITOR_HEADER_VALUE_MAX_LENGTH,
+		`Header value must be at most ${MONITOR_HEADER_VALUE_MAX_LENGTH} characters`
+	)
+	.regex(/^[\t\x20-\x7e]*$/, "Header value must be printable ASCII");
+
+const refineUniqueHeaderNames = (headers: { key: string }[], ctx: z.RefinementCtx) => {
+	const seen = new Set<string>();
+	headers.forEach(({ key }, index) => {
+		const name = key.toLowerCase();
+		if (name === "") return;
+		if (seen.has(name)) {
+			ctx.addIssue({
+				code: "custom",
+				path: [index, "key"],
+				message: "Header name appears more than once",
+			});
+		}
+		seen.add(name);
+	});
+};
+
+const headersSchema = z
+	.array(z.object({ key: headerName, value: headerValue }))
+	.max(MONITOR_HEADERS_MAX, `A monitor can have at most ${MONITOR_HEADERS_MAX} headers`)
+	.superRefine(refineUniqueHeaderNames);
+
 const httpSchema = baseSchema.extend({
 	type: z.literal("http"),
 	url: urlSchema,
@@ -92,6 +142,8 @@ const httpSchema = baseSchema.extend({
 		.array(httpStatusCode)
 		.optional()
 		.register(monitorStepRegistry, { step: 2 }),
+	headers: headersSchema.optional().register(monitorStepRegistry, { step: 2 }),
+	headerKeys: z.array(z.string()).optional(),
 	...geoCheckFields,
 });
 
@@ -278,6 +330,19 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 			code: "custom",
 			path: ["proxyId"],
 			message: "A proxy must be selected when proxy mode is custom",
+		});
+	}
+
+	if (data.type === "http") {
+		const stored = new Set((data.headerKeys ?? []).map((key) => key.toLowerCase()));
+		data.headers?.forEach((header, index) => {
+			if (header.value === "" && !stored.has(header.key.toLowerCase())) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["headers", index, "value"],
+					message: "Header value is required",
+				});
+			}
 		});
 	}
 

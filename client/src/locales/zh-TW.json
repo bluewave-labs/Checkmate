@@ -848,6 +848,21 @@
 					},
 					"heartbeatAutoCreate": "工作也可以自行建立心跳監控：在 ping URL 中加入 <code>?create=true</code>。"
 				},
+				"headers": {
+					"title": "請求標頭",
+					"description": "隨此監控的每次請求一併傳送的自訂標頭。如果請求被重新導向至其他來源，這些標頭將被捨棄，因此請使用最終 URL。",
+					"option": {
+						"name": {
+							"placeholder": "標頭名稱"
+						},
+						"value": {
+							"placeholder": "標頭值",
+							"stored": "已儲存，留空則保持不變"
+						},
+						"addButton": "新增標頭",
+						"removeAriaLabel": "移除標頭"
+					}
+				},
 				"ignoreTls": {
 					"description": "設定 HTTPS 連線的 TLS/SSL 憑證驗證。",
 					"option": {

@@ -851,6 +851,21 @@
 					},
 					"heartbeatAutoCreate": "I job possono anche creare da soli i monitor heartbeat: aggiungi <code>?create=true</code> all'URL di ping."
 				},
+				"headers": {
+					"title": "Intestazioni della richiesta",
+					"description": "Intestazioni personalizzate inviate con ogni richiesta di questo monitor. Vengono rimosse se la richiesta viene reindirizzata a un'origine diversa, quindi usa l'URL finale.",
+					"option": {
+						"name": {
+							"placeholder": "Nome dell'intestazione"
+						},
+						"value": {
+							"placeholder": "Valore dell'intestazione",
+							"stored": "Salvato, lascia vuoto per mantenerlo"
+						},
+						"addButton": "Aggiungi intestazione",
+						"removeAriaLabel": "Rimuovi intestazione"
+					}
+				},
 				"ignoreTls": {
 					"description": "Configura la validazione del certificato TLS/SSL per le connessioni HTTPS.",
 					"option": {
