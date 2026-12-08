@@ -151,7 +151,23 @@ export type DnsRecordType = (typeof DnsRecordTypes)[number];
 export const HttpMethods = ["GET", "HEAD"] as const;
 export type HttpMethod = (typeof HttpMethods)[number];
 
+export const ForbiddenMonitorHeaderNames = [
+	"connection",
+	"content-length",
+	"expect",
+	"keep-alive",
+	"te",
+	"trailer",
+	"transfer-encoding",
+	"upgrade",
+	"__proto__",
+] as const;
+export const ForbiddenMonitorHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
+
 export const MAX_RECENT_CHECKS = 50;
+export const MONITOR_HEADERS_MAX = 20;
+export const MONITOR_HEADER_NAME_MAX_LENGTH = 256;
+export const MONITOR_HEADER_VALUE_MAX_LENGTH = 4096;
 export const DASHBOARD_DEFAULT_LIMIT = 5;
 
 export type Monitor = z.infer<typeof monitorSchema>;

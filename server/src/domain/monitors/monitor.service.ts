@@ -678,6 +678,7 @@ export class MonitorService implements IMonitorService {
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
 		this.flagSecret(body);
+		await this.rejectHeadersOnNonHttp(body, monitorId, teamId);
 		await this.keepStoredHeaderValues(body, monitorId, teamId);
 		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
@@ -946,6 +947,13 @@ export class MonitorService implements IMonitorService {
 			}
 			return { key: header.key, value };
 		});
+	};
+
+	private rejectHeadersOnNonHttp = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.length) return;
+		const stored = await this.monitorsRepository.findById(monitorId, teamId);
+		if (stored.type === "http") return;
+		throw new AppError(monitorErrors.headersNotSupported, { service: SERVICE_NAME });
 	};
 
 	private flagHeaders = (body: Partial<Monitor>) => {

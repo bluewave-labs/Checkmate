@@ -168,15 +168,15 @@ export class WorkerPipeline implements IWorkerPipeline {
 		return secret ?? undefined;
 	}
 
-	private async resolveHeaders(monitor: Monitor): Promise<MonitorHeader[] | undefined> {
-		if (!monitor.headerKeys?.length || !monitor.id) return undefined;
-		return await this.deps.monitorsRepository.findHeadersById(monitor.id);
-	}
-
 	private async resolveDockerTlsKey(monitor: Monitor): Promise<string | undefined> {
 		if (monitor.type !== "docker" || !monitor.dockerTlsKeySet || !monitor.id) return undefined;
 		const dockerTlsKey = await this.deps.monitorsRepository.findDockerTlsKeyById(monitor.id);
 		return dockerTlsKey ?? undefined;
+	}
+
+	private async resolveHeaders(monitor: Monitor): Promise<MonitorHeader[] | undefined> {
+		if (monitor.type !== "http" || !monitor.headerKeys?.length || !monitor.id) return undefined;
+		return await this.deps.monitorsRepository.findHeadersById(monitor.id);
 	}
 
 	// Only a failure to reach the target at all can be the instance's own fault. A provider that can tell the

@@ -6,6 +6,12 @@ import {
 	importMonitorsBodyValidation,
 	getDockerContainerLogsQueryValidation,
 } from "../../../src/api/validation/monitorValidation.ts";
+import {
+	ForbiddenMonitorHeaderNames,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	MONITOR_HEADERS_MAX,
+} from "../../../src/domain/monitors/monitor.type.ts";
 
 describe("getDockerContainerLogsQueryValidation", () => {
 	it("defaults limit to 20", () => {
@@ -1025,5 +1031,85 @@ describe("monitorValidation — request headers", () => {
 		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: blank }).success).toBe(false);
 		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseHttpBody, headers: blank }] }).success).toBe(false);
 		expect(editMonitorBodyValidation.parse({ headers: blank }).headers).toEqual(blank);
+	});
+
+	const acceptedEverywhere = (candidate: { key: string; value: string }[]) => [
+		createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: candidate }).success,
+		editMonitorBodyValidation.safeParse({ headers: candidate }).success,
+		importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseHttpBody, headers: candidate }] }).success,
+	];
+	const numberedHeaders = (count: number) => Array.from({ length: count }, (_, index) => ({ key: `X-Header-${index}`, value: "abc" }));
+
+	it("accepts the maximum number of headers and rejects one more", () => {
+		expect(acceptedEverywhere(numberedHeaders(MONITOR_HEADERS_MAX))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(numberedHeaders(MONITOR_HEADERS_MAX + 1))).toEqual([false, false, false]);
+	});
+
+	it("accepts a header name at the maximum length and rejects a longer one", () => {
+		const named = (length: number) => [{ key: "a".repeat(length), value: "abc" }];
+		expect(acceptedEverywhere(named(MONITOR_HEADER_NAME_MAX_LENGTH))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(named(MONITOR_HEADER_NAME_MAX_LENGTH + 1))).toEqual([false, false, false]);
+	});
+
+	it("accepts a header value at the maximum length and rejects a longer one", () => {
+		const valued = (length: number) => [{ key: "X-Api-Key", value: "a".repeat(length) }];
+		expect(acceptedEverywhere(valued(MONITOR_HEADER_VALUE_MAX_LENGTH))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(valued(MONITOR_HEADER_VALUE_MAX_LENGTH + 1))).toEqual([false, false, false]);
+	});
+
+	it("rejects a header name that appears twice, ignoring case", () => {
+		const duplicated = [
+			{ key: "X-Api-Key", value: "abc" },
+			{ key: "x-api-key", value: "def" },
+		];
+		expect(acceptedEverywhere(duplicated)).toEqual([false, false, false]);
+	});
+
+	it("rejects headers on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com" };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(createMonitorBodyValidation.safeParse({ ...pingBody, headers }).success).toBe(false);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...pingBody, headers }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers }).success).toBe(false);
+	});
+
+	it("accepts an empty header list on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com", headers: [] };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [pingBody] }).success).toBe(true);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers: [] }).success).toBe(true);
+	});
+
+	it("points the header type error at the headers field", () => {
+		const result = editMonitorBodyValidation.safeParse({ type: "hardware", headers });
+		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers"]]);
+	});
+
+	it.each(ForbiddenMonitorHeaderNames)("rejects the request-managed header %s", (key) => {
+		expect(acceptedEverywhere([{ key, value: "abc" }])).toEqual([false, false, false]);
+	});
+
+	it("rejects a request-managed header whatever its case", () => {
+		expect(acceptedEverywhere([{ key: "Content-Length", value: "5" }])).toEqual([false, false, false]);
+		expect(acceptedEverywhere([{ key: "TRANSFER-ENCODING", value: "chunked" }])).toEqual([false, false, false]);
+	});
+
+	it("accepts a Host header", () => {
+		expect(acceptedEverywhere([{ key: "Host", value: "internal.example" }])).toEqual([true, true, true]);
+	});
+
+	it("reports a missing value, not an invalid one, for a blank header value on create", () => {
+		const result = createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value: "" }] });
+		expect(result.error?.issues.map((issue) => issue.message)).toContain("Header value is required");
+	});
+
+	it("points the duplicate error at the repeated header", () => {
+		const result = editMonitorBodyValidation.safeParse({
+			headers: [
+				{ key: "X-Api-Key", value: "" },
+				{ key: "x-api-key", value: "" },
+			],
+		});
+		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers", 1, "key"]]);
 	});
 });

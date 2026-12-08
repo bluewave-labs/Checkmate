@@ -341,6 +341,16 @@ describe("WorkerPipeline", () => {
 			expect(deps.monitorsRepository.findHeadersById).not.toHaveBeenCalled();
 		});
 
+		it("does not fetch or send headers for a monitor that is not an http monitor", async () => {
+			const { pipeline, deps } = createPipeline();
+			const monitor = makeMonitor({ type: "hardware", url: "http://capture:59232/api/v1/metrics", headerKeys: ["X-Api-Key"] });
+
+			await pipeline.produce(monitor);
+
+			expect(deps.monitorsRepository.findHeadersById).not.toHaveBeenCalled();
+			expect(deps.providerRegistry.probe).toHaveBeenCalledWith(monitor, { proxyUrl: undefined, secret: undefined, dockerTlsKey: undefined });
+		});
+
 		it("does not fetch a secret for a monitor without one set", async () => {
 			const { pipeline, deps } = createPipeline();
 			const monitor = makeMonitor({ type: "hardware", url: "http://capture:59232/api/v1/metrics", secretSet: false });
