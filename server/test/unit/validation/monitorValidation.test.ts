@@ -1060,6 +1060,26 @@ describe("monitorValidation — request headers", () => {
 		expect(acceptedEverywhere(duplicated)).toEqual([false, false, false]);
 	});
 
+	it("rejects headers on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com" };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(createMonitorBodyValidation.safeParse({ ...pingBody, headers }).success).toBe(false);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...pingBody, headers }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers }).success).toBe(false);
+	});
+
+	it("accepts an empty header list on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com", headers: [] };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [pingBody] }).success).toBe(true);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers: [] }).success).toBe(true);
+	});
+
+	it("points the header type error at the headers field", () => {
+		const result = editMonitorBodyValidation.safeParse({ type: "hardware", headers });
+		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers"]]);
+	});
+
 	it("points the duplicate error at the repeated header", () => {
 		const result = editMonitorBodyValidation.safeParse({
 			headers: [

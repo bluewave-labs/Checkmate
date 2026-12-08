@@ -127,6 +127,15 @@ const refineStrategyType = (body: { type?: string; strategy?: string }, ctx: z.R
 	}
 };
 
+const refineHeadersType = (body: { type?: string; headers?: unknown[] }, ctx: z.RefinementCtx) => {
+	if (!body.headers?.length || body.type === undefined || body.type === "http") return;
+	ctx.addIssue({
+		code: "custom",
+		path: ["headers"],
+		message: "Request headers are only valid for http monitors",
+	});
+};
+
 // The regex is executed at check time with RE2, reject patterns RE2 won't accept
 const refineRegexPattern = (body: { matchMethod?: string; expectedValue?: string }, ctx: z.RefinementCtx) => {
 	if (body.matchMethod !== "regex" || !body.expectedValue) return;
@@ -316,7 +325,8 @@ export const createMonitorBodyValidation = z
 	.superRefine(refineDockerTls("create"))
 	.superRefine(refineUrlRequired("create"))
 	.superRefine(refineHeartbeat)
-	.superRefine(refineHeartbeatSlugRequired);
+	.superRefine(refineHeartbeatSlugRequired)
+	.superRefine(refineHeadersType);
 
 export const editMonitorBodyValidation = z
 	.object({
@@ -375,7 +385,8 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineDockerUrl)
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
-	.superRefine(refineHeartbeat);
+	.superRefine(refineHeartbeat)
+	.superRefine(refineHeadersType);
 
 export const pauseMonitorParamValidation = z.object({
 	monitorId: z.string().min(1, "Monitor ID is required"),
@@ -468,7 +479,8 @@ const importedMonitorSchema = z
 	.superRefine(refineCaptureSecret)
 	.superRefine(refineDockerTls("create"))
 	.superRefine(refineUrlRequired("create"))
-	.superRefine(refineHeartbeat);
+	.superRefine(refineHeartbeat)
+	.superRefine(refineHeadersType);
 
 export const importMonitorsBodyValidation = z.object({
 	monitors: z.array(importedMonitorSchema).min(1, "At least one monitor is required"),
