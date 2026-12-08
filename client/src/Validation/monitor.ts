@@ -172,6 +172,15 @@ const dockerSocketUrlRegex = /^(?:unix:\/\/\/\S+|\/\S+)$/;
 export const isDockerTlsUrl = (url: string | undefined): boolean =>
 	dockerTlsUrlRegex.test(url?.trim() ?? "");
 
+// Only a tcp:// host can turn TLS off; https:// always uses it.
+export const isDockerTcpUrl = (url: string | undefined): boolean =>
+	dockerTlsUrlRegex.exec(url?.trim() ?? "")?.[1] === "tcp";
+
+export const usesDockerTls = (
+	url: string | undefined,
+	dockerTlsEnabled: boolean
+): boolean => isDockerTlsUrl(url) && (dockerTlsEnabled || !isDockerTcpUrl(url));
+
 export const isCaptureDockerUrl = (url: string | undefined): boolean => {
 	try {
 		const parsed = new URL(url?.trim() ?? "");
@@ -200,6 +209,7 @@ const dockerSchema = baseSchema.extend({
 	secret: z.string(),
 	secretSet: z.boolean(),
 	ignoreTlsErrors: z.boolean(),
+	dockerTlsEnabled: z.boolean(),
 	dockerTlsCa: z.string(),
 	dockerTlsCert: z.string(),
 	// blank on edit keeps the stored key.
@@ -367,7 +377,7 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 		});
 	}
 
-	if (data.type === "docker" && isDockerTlsUrl(data.url)) {
+	if (data.type === "docker" && usesDockerTls(data.url, data.dockerTlsEnabled)) {
 		if (!data.dockerTlsCert.trim()) {
 			ctx.addIssue({
 				code: "custom",

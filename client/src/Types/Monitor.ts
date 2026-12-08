@@ -213,6 +213,7 @@ export interface Monitor {
 	dockerLogsEnabled?: boolean;
 	dockerAlertOnStopped?: boolean;
 	dockerAlertOnUnhealthy?: boolean;
+	dockerTlsEnabled?: boolean;
 	dockerTlsCa?: string;
 	dockerTlsCert?: string;
 	dockerTlsKeySet?: boolean;

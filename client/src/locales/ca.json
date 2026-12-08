@@ -1099,6 +1099,10 @@
 						"ignoreTls": {
 							"label": "Ignora els errors de TLS/SSL",
 							"description": "Omet la verificació del certificat del dimoni, de manera que el certificat de la CA passa a ser opcional. El certificat i la clau del client continuen sent obligatoris perquè el dimoni els verifica."
+						},
+						"useTls": {
+							"label": "Utilitza TLS",
+							"plainWarning": "Sense TLS, Checkmate es connecta per TCP sense xifrar (port per defecte 2375). La connexió no està xifrada ni autenticada, així que utilitza-la només en una xarxa de confiança."
 						}
 					}
 				},

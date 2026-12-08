@@ -82,6 +82,7 @@ export const getMonitorDefaults = (
 				secret: "",
 				secretSet: data?.secretSet ?? false,
 				ignoreTlsErrors: data?.ignoreTlsErrors || false,
+				dockerTlsEnabled: data?.dockerTlsEnabled ?? true,
 				dockerTlsCa: data?.dockerTlsCa || "",
 				dockerTlsCert: data?.dockerTlsCert || "",
 				// The key is write-only; the API never returns it.

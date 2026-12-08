@@ -1098,6 +1098,10 @@
 						"ignoreTls": {
 							"label": "Ohita TLS/SSL-virheet",
 							"description": "Ohittaa demonin varmenteen tarkistuksen, joten CA-varmenne muuttuu valinnaiseksi. Asiakasvarmenne ja -avain vaaditaan silti, koska demoni tarkistaa ne."
+						},
+						"useTls": {
+							"label": "Käytä TLS:ää",
+							"plainWarning": "Ilman TLS:ää Checkmate yhdistää tavallisella TCP:llä (oletusportti 2375). Yhteys on salaamaton eikä sitä todenneta, joten käytä sitä vain luotetussa verkossa."
 						}
 					}
 				},

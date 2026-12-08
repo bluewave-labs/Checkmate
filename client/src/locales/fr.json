@@ -1099,6 +1099,10 @@
 						"ignoreTls": {
 							"label": "Ignorer les erreurs TLS/SSL",
 							"description": "Ignore la vérification du certificat du démon, ce qui rend le certificat d'autorité optionnel. Le certificat et la clé client restent obligatoires car le démon les vérifie."
+						},
+						"useTls": {
+							"label": "Utiliser TLS",
+							"plainWarning": "Sans TLS, Checkmate se connecte en TCP simple (port par défaut 2375). La connexion n'est ni chiffrée ni authentifiée : utilisez-la uniquement sur un réseau de confiance."
 						}
 					}
 				},

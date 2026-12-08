@@ -59,6 +59,8 @@ import {
 	monitorStepCount,
 	isCaptureDockerUrl,
 	isDockerTlsUrl,
+	isDockerTcpUrl,
+	usesDockerTls,
 	type MonitorFormData,
 } from "@/Validation/monitor";
 import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
@@ -383,6 +385,9 @@ const CreateMonitorPage = () => {
 	const watchedType = watch("type") as MonitorType;
 	const watchedUrl = watch("url") as string;
 	const isCaptureDocker = watchedType === "docker" && isCaptureDockerUrl(watchedUrl);
+	const watchedDockerTlsEnabled =
+		(watch("dockerTlsEnabled") as boolean | undefined) ?? true;
+	const showDockerTlsFields = usesDockerTls(watchedUrl, watchedDockerTlsEnabled);
 	const watchedMethod = watch("method") as HttpMethod | undefined;
 	const watchedProxyMode = watch("proxyMode") as ProxyMode | undefined;
 	const watchedUseAdvancedMatching = watch("useAdvancedMatching") as boolean;
@@ -471,7 +476,14 @@ const CreateMonitorPage = () => {
 		setIsDeleteDialogOpen(false);
 	};
 
-	const onSubmit = async (data: MonitorFormData) => {
+	const onSubmit = async (formData: MonitorFormData) => {
+		// The TLS switch is only shown for tcp:// hosts; https:// always uses TLS.
+		const data =
+			formData.type === "docker" &&
+			isDockerTlsUrl(formData.url) &&
+			!isDockerTcpUrl(formData.url)
+				? { ...formData, dockerTlsEnabled: true }
+				: formData;
 		let result;
 		if (isEditMode && monitorId) {
 			result = await patch(`/monitors/${monitorId}`, withoutHeaderKeys(data));
@@ -858,47 +870,71 @@ const CreateMonitorPage = () => {
 						subtitle={t("pages.createMonitor.form.dockerTls.description")}
 						rightContent={
 							<Stack spacing={theme.spacing(LAYOUT.MD)}>
-								<FormTextField
-									name="dockerTlsCa"
-									multiline
-									rows={PEM_FIELD_ROWS}
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.ca.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.ca.placeholder"
-									)}
-									slotProps={{ input: { sx: pemInputSx } }}
-								/>
-								<FormTextField
-									name="dockerTlsCert"
-									multiline
-									rows={PEM_FIELD_ROWS}
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.cert.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.cert.placeholder"
-									)}
-									slotProps={{ input: { sx: pemInputSx } }}
-								/>
-								<FormSecretField
-									name="dockerTlsKey"
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.key.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.key.placeholder"
-									)}
-									isSet={existingMonitor?.dockerTlsKeySet ?? false}
-									multiline
-									rows={PEM_FIELD_ROWS}
-								/>
-								<FormSwitchField
-									name="ignoreTlsErrors"
-									label={t("pages.createMonitor.form.dockerTls.option.ignoreTls.label")}
-								/>
-								<Typography
-									component="span"
-									color={theme.palette.text.secondary}
-									sx={{ opacity: 0.8 }}
-								>
-									{t("pages.createMonitor.form.dockerTls.option.ignoreTls.description")}
-								</Typography>
+								{isDockerTcpUrl(watchedUrl) && (
+									<FormSwitchField
+										name="dockerTlsEnabled"
+										label={t("pages.createMonitor.form.dockerTls.option.useTls.label")}
+									/>
+								)}
+								{!showDockerTlsFields && (
+									<Alert
+										severity="warning"
+										sx={{ alignItems: "center" }}
+									>
+										{t("pages.createMonitor.form.dockerTls.option.useTls.plainWarning")}
+									</Alert>
+								)}
+								{showDockerTlsFields && (
+									<>
+										<FormTextField
+											name="dockerTlsCa"
+											multiline
+											rows={PEM_FIELD_ROWS}
+											fieldLabel={t("pages.createMonitor.form.dockerTls.option.ca.label")}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.ca.placeholder"
+											)}
+											slotProps={{ input: { sx: pemInputSx } }}
+										/>
+										<FormTextField
+											name="dockerTlsCert"
+											multiline
+											rows={PEM_FIELD_ROWS}
+											fieldLabel={t(
+												"pages.createMonitor.form.dockerTls.option.cert.label"
+											)}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.cert.placeholder"
+											)}
+											slotProps={{ input: { sx: pemInputSx } }}
+										/>
+										<FormSecretField
+											name="dockerTlsKey"
+											fieldLabel={t("pages.createMonitor.form.dockerTls.option.key.label")}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.key.placeholder"
+											)}
+											isSet={existingMonitor?.dockerTlsKeySet ?? false}
+											multiline
+											rows={PEM_FIELD_ROWS}
+										/>
+										<FormSwitchField
+											name="ignoreTlsErrors"
+											label={t(
+												"pages.createMonitor.form.dockerTls.option.ignoreTls.label"
+											)}
+										/>
+										<Typography
+											component="span"
+											color={theme.palette.text.secondary}
+											sx={{ opacity: 0.8 }}
+										>
+											{t(
+												"pages.createMonitor.form.dockerTls.option.ignoreTls.description"
+											)}
+										</Typography>
+									</>
+								)}
 							</Stack>
 						}
 					/>
