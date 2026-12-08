@@ -62,6 +62,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			summary: "List monitors for the caller's team",
 			query: getMonitorsByTeamIdQueryValidation,
 			response: monitorListResponseSchema,
+			mcp: {
+				name: "list_monitors",
+				description:
+					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, or by tag. Use this to find a monitor's id.",
+			},
 		},
 		{
 			method: "get",
