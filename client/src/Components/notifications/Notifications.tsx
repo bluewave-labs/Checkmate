@@ -62,7 +62,7 @@ export const Notifications = () => {
 	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 	const buttonRef = useRef<HTMLButtonElement | null>(null);
 	const previousCount = useRef<number | null>(null);
-	const { toastWarning } = useToast();
+	const { toastInfo } = useToast();
 	const count = data?.count;
 
 	useEffect(() => {
@@ -74,13 +74,10 @@ export const Notifications = () => {
 		if (previous === null || count <= previous || document.hidden) {
 			return;
 		}
-		toastWarning(
-			t("components.notifications.newIncidents", { count: count - previous }),
-			{
-				onClick: () => setAnchorEl(buttonRef.current),
-			}
-		);
-	}, [count, t, toastWarning]);
+		toastInfo(t("components.notifications.newIncidents", { count: count - previous }), {
+			onClick: () => setAnchorEl(buttonRef.current),
+		});
+	}, [count, t, toastInfo]);
 
 	return (
 		<>
