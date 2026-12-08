@@ -361,7 +361,8 @@
 			"title": "Ilmoitukset",
 			"empty": "Olet ajan tasalla",
 			"showRecent": "Näytä viime viikko",
-			"emptyRecent": "Ei häiriöitä viime viikon aikana"
+			"emptyRecent": "Ei häiriöitä viime viikon aikana",
+			"newIncidents": "Uusia häiriöitä: {{count}}"
 		}
 	},
 	"pages": {

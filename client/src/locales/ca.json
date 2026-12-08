@@ -362,7 +362,8 @@
 			"title": "Notificacions",
 			"empty": "Estàs al dia",
 			"showRecent": "Mostra l'última setmana",
-			"emptyRecent": "Cap incident en l'última setmana"
+			"emptyRecent": "Cap incident en l'última setmana",
+			"newIncidents": "Incidents nous: {{count}}"
 		}
 	},
 	"pages": {

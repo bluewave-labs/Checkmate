@@ -362,7 +362,8 @@
 			"title": "Notificaciones",
 			"empty": "Estás al día",
 			"showRecent": "Mostrar la última semana",
-			"emptyRecent": "No hay incidentes en la última semana"
+			"emptyRecent": "No hay incidentes en la última semana",
+			"newIncidents": "Incidentes nuevos: {{count}}"
 		}
 	},
 	"pages": {
