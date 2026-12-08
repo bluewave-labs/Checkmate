@@ -365,7 +365,8 @@
 			"title": "Oznámení",
 			"empty": "Vše máte přečteno",
 			"showRecent": "Zobrazit poslední týden",
-			"emptyRecent": "Za poslední týden žádné incidenty"
+			"emptyRecent": "Za poslední týden žádné incidenty",
+			"newIncidents": "Nové incidenty: {{count}}"
 		}
 	},
 	"pages": {

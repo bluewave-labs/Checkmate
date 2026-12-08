@@ -359,7 +359,8 @@
 			"title": "通知",
 			"empty": "沒有新通知",
 			"showRecent": "顯示最近一週",
-			"emptyRecent": "最近一週沒有事件"
+			"emptyRecent": "最近一週沒有事件",
+			"newIncidents": "新事件：{{count}}"
 		}
 	},
 	"pages": {
