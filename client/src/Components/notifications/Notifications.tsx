@@ -74,9 +74,13 @@ export const Notifications = () => {
 		if (previous === null || count <= previous || document.hidden) {
 			return;
 		}
-		toastInfo(t("components.notifications.newIncidents", { count: count - previous }), {
-			onClick: () => setAnchorEl(buttonRef.current),
-		});
+		toastInfo(
+			t("components.notifications.incidentUpdates", { count: count - previous }),
+			{
+				onClick: () => setAnchorEl(buttonRef.current),
+				dismissOthers: false,
+			}
+		);
 	}, [count, t, toastInfo]);
 
 	return (
