@@ -655,6 +655,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			dockerLogsEnabled: doc.dockerLogsEnabled ?? false,
 			dockerAlertOnStopped: doc.dockerAlertOnStopped ?? false,
 			dockerAlertOnUnhealthy: doc.dockerAlertOnUnhealthy ?? false,
+			dockerTlsEnabled: doc.dockerTlsEnabled ?? true,
 			dockerTlsCa: doc.dockerTlsCa ?? undefined,
 			dockerTlsCert: doc.dockerTlsCert ?? undefined,
 			dockerTlsKeySet: doc.dockerTlsKeySet ?? false,

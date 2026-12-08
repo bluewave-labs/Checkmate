@@ -18,7 +18,7 @@ import {
 } from "@/domain/monitors/monitor.type.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
 import { DOCKER_LOG_PAGE_DEFAULT, DOCKER_LOG_PAGE_MAX } from "@/domain/docker/docker-log.type.js";
-import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/dockerHost.js";
 import { X509Certificate } from "node:crypto";
 import { keyMatchesCertificate, parseCertificates, parsePrivateKey } from "@/utils/pem.js";
 import { monitorHeaderSchema, monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
@@ -231,6 +231,7 @@ type DockerTlsFields = {
 	type?: string;
 	url?: string;
 	ignoreTlsErrors?: boolean;
+	dockerTlsEnabled?: boolean;
 	dockerTlsCa?: string;
 	dockerTlsCert?: string;
 	dockerTlsKey?: string;
@@ -239,6 +240,12 @@ type DockerTlsFields = {
 const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx: z.RefinementCtx) => {
 	if (data.type !== "docker" || !isDockerTlsUrl(data.url)) return;
 	const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+
+	if (!usesDockerTls(data.url, data.dockerTlsEnabled)) return;
+	if (data.dockerTlsEnabled === false) {
+		issue("dockerTlsEnabled", "TLS can only be turned off for a tcp:// Docker host");
+		return;
+	}
 
 	if (!data.dockerTlsCert) issue("dockerTlsCert", "TLS certificate is required for a TLS Docker host");
 
@@ -310,6 +317,7 @@ export const createMonitorBodyValidation = z
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -372,6 +380,7 @@ export const editMonitorBodyValidation = z
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -463,6 +472,7 @@ const importedMonitorSchema = z
 		dockerLogsEnabled: z.boolean().default(false),
 		dockerAlertOnStopped: z.boolean().default(false),
 		dockerAlertOnUnhealthy: z.boolean().default(false),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
