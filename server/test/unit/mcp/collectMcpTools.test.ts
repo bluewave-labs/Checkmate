@@ -110,7 +110,12 @@ describe("collectMcpTools", () => {
 			})
 		);
 
-		expect(exposed).toEqual(["list_monitors: get /monitors/team (monitors:read)"]);
+		expect(exposed).toEqual([
+			"list_monitors: get /monitors/team (monitors:read)",
+			"get_monitor_statuses: get /monitors/team/status (monitors:read)",
+			"get_uptime_details: get /monitors/uptime/details/:monitorId (monitors:read)",
+			"get_monitor: get /monitors/:monitorId (monitors:read)",
+		]);
 	});
 
 	it("gives every tool a unique name", async () => {
