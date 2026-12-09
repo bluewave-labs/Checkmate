@@ -13,14 +13,11 @@ const textResult = (text: string, isError = false): CallToolResult => ({ content
 // This adapter's purpose is to allow MCP to call controllers directly.
 // They currently all take a request and a response, so we need to mock those here to allow them to talk
 
-export const mcpAdapter = async (
-	handler: Handler,
-	input: Record<string, unknown>,
-	user: AuthenticatedUser,
-	logger: ILogger
-): Promise<CallToolResult> => {
+export type McpRequestParts = { params: Record<string, unknown>; query: Record<string, unknown>; body: Record<string, unknown> };
+
+export const mcpAdapter = async (handler: Handler, parts: McpRequestParts, user: AuthenticatedUser, logger: ILogger): Promise<CallToolResult> => {
 	const captured: { envelope?: ApiEnvelope } = {};
-	const req = { params: input, query: input, user } as unknown as Request; // fake request
+	const req = { ...parts, user } as unknown as Request; // fake request
 
 	const res = {
 		json: (envelope: ApiEnvelope) => {
@@ -34,7 +31,9 @@ export const mcpAdapter = async (
 		if (error instanceof ZodError) return textResult(error.message, true);
 		if (error instanceof AppError && error.status < 500) return textResult(error.message, true);
 		logger.error({ err: error }, "MCP tool failed");
-		return textResult(INTERNAL_ERROR_MESSAGE, true);
+		const envelope = captured.envelope;
+		if (envelope && envelope.data === undefined) return textResult(envelope.msg);
+		return textResult(JSON.stringify(envelope?.data ?? null));
 	}
 
 	return textResult(JSON.stringify(captured.envelope?.data ?? null));
