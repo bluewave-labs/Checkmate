@@ -89,6 +89,11 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			params: incidentIdParamValidation,
 			body: resolveIncidentBodyValidation,
 			response: incidentSchema,
+			mcp: {
+				name: "resolve_incident",
+				description:
+					"Mark an ongoing incident as resolved by hand. Needs an incidentId from list_incidents. comment is optional and is stored with the incident. Fails if the incident is already resolved. This does not change the monitor: if it is still down, a new incident opens at the next check.",
+			},
 		},
 	],
 };

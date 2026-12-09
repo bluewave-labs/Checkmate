@@ -1,12 +1,12 @@
 import type { Request, RequestHandler, Response } from "express";
-import { z, type ZodObject } from "zod";
-import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { z, ZodObject } from "zod";
+import { createMcpHandler, McpServer, type ToolAnnotations } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Handler } from "@/api/controllers/controllerUtils.js";
-import { mcpAdapter } from "@/api/mcp/mcpAdapter.js";
-import type { RouteDef, RouteTable } from "@/api/routes/defineRoutes.js";
+import { mcpAdapter, type McpRequestParts } from "@/api/mcp/mcpAdapter.js";
+import type { Method, RouteDef, RouteTable } from "@/api/routes/defineRoutes.js";
 import { requiredScope } from "@/api/routes/requiredScope.js";
-import { scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
+import { API_KEY_ROLE, scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 import type { AuthenticatedUser } from "@/domain/users/user.type.js";
 import { APP_VERSION } from "@/utils/appVersion.js";
 import type { ILogger } from "@/utils/logger/logger.js";
@@ -15,14 +15,41 @@ import { acceptsApiKey } from "@/api/routes/buildRouter.js";
 const SERVICE_NAME = "mcpHandler";
 const MCP_SERVER_INFO = { name: "checkmate", version: APP_VERSION };
 
-export type McpTool = { name: string; description: string; inputSchema: ZodObject; scope: ApiKeyScope; handler: Handler };
+type McpToolFields = { params: string[]; query: string[]; body: string[] };
 
-const toInputSchema = <C>(route: RouteDef<C>, name: string): ZodObject => {
+export type McpTool = {
+	name: string;
+	description: string;
+	inputSchema: ZodObject;
+	fields: McpToolFields;
+	annotations: ToolAnnotations;
+	scope: ApiKeyScope;
+	handler: Handler;
+};
+
+const toBodyShape = <C>(route: RouteDef<C>, name: string) => {
+	if (!route.body) return {};
+	if (!(route.body instanceof ZodObject)) throw new Error(`MCP tool ${name}: the body must be an object`);
+	return route.body.shape;
+};
+
+const toInput = <C>(route: RouteDef<C>, name: string): { inputSchema: ZodObject; fields: McpToolFields } => {
 	const params = route.params?.shape ?? {};
 	const query = route.query?.shape ?? {};
-	const shared = Object.keys(params).filter((key) => key in query);
-	if (shared.length > 0) throw new Error(`MCP tool ${name}: ${shared.join(", ")} is both a path param and a query field`);
-	return z.object({ ...params, ...query });
+	const body = toBodyShape(route, name);
+	const fields = { params: Object.keys(params), query: Object.keys(query), body: Object.keys(body) };
+
+	const names = [...fields.params, ...fields.query, ...fields.body];
+	const shared = names.filter((field, index) => names.indexOf(field) !== index);
+	if (shared.length > 0) throw new Error(`MCP tool ${name}: ${shared.join(", ")} is used by more than one of path params, query and body`);
+
+	return { inputSchema: z.object({ ...params, ...query, ...body }), fields };
+};
+
+const toAnnotations = (method: Method): ToolAnnotations => {
+	if (method === "get") return { readOnlyHint: true };
+	if (method === "delete") return { readOnlyHint: false, destructiveHint: true };
+	return { readOnlyHint: false, destructiveHint: false };
 };
 
 export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool[] => {
@@ -30,16 +57,32 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 	for (const route of table.routes) {
 		if (!route.mcp) continue;
 		const { name, description } = route.mcp;
-		if (route.method !== "get") throw new Error(`MCP tool ${name}: only GET routes can be tools`);
 		if (!acceptsApiKey(table, route)) throw new Error(`MCP tool ${name}: the route does not accept API keys`);
-
+		if (route.roles && !route.roles.includes(API_KEY_ROLE)) throw new Error(`MCP tool ${name}: the route is not open to the API key role`);
+		if (route.upload) throw new Error(`MCP tool ${name}: upload routes cannot be tools`);
 		const scope = requiredScope(table, route);
 		if (!scope) throw new Error(`MCP tool ${name}: the route has no scope`);
 
-		tools.push({ name, description, inputSchema: toInputSchema(route, name), scope, handler: controller[route.handler] as Handler });
+		tools.push({
+			name,
+			description,
+			...toInput(route, name),
+			annotations: toAnnotations(route.method),
+			scope,
+			handler: controller[route.handler] as Handler,
+		});
 	}
 	return tools;
 };
+
+const pick = (input: Record<string, unknown>, fields: string[]): Record<string, unknown> =>
+	Object.fromEntries(fields.filter((field) => field in input).map((field) => [field, input[field]]));
+
+const toRequestParts = (tool: McpTool, input: Record<string, unknown>): McpRequestParts => ({
+	params: pick(input, tool.fields.params),
+	query: pick(input, tool.fields.query),
+	body: pick(input, tool.fields.body),
+});
 
 export const createMcpRequestHandler = (tools: McpTool[], logger: ILogger): RequestHandler => {
 	const log = logger.child({ service: SERVICE_NAME });
@@ -49,11 +92,13 @@ export const createMcpRequestHandler = (tools: McpTool[], logger: ILogger): Requ
 		if (!user) return server;
 
 		const scopes = ctx.authInfo?.scopes ?? [];
+		const apiKeyId = ctx.authInfo?.clientId;
 		for (const tool of tools) {
 			if (!scopeAllows(scopes, tool.scope)) continue;
-			server.registerTool(tool.name, { description: tool.description, inputSchema: tool.inputSchema, annotations: { readOnlyHint: true } }, (input) =>
-				mcpAdapter(tool.handler, input, user, log)
-			);
+			server.registerTool(tool.name, { description: tool.description, inputSchema: tool.inputSchema, annotations: tool.annotations }, (input) => {
+				if (!tool.annotations.readOnlyHint) log.info({ tool: tool.name, apiKeyId }, "MCP write tool called");
+				return mcpAdapter(tool.handler, toRequestParts(tool, input), user, log);
+			});
 		}
 		return server;
 	});
