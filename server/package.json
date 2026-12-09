@@ -38,6 +38,8 @@
 		"@csstools/css-tokenizer": "^3.0.4",
 		"@grpc/grpc-js": "^1.14.3",
 		"@grpc/proto-loader": "^0.8.0",
+		"@modelcontextprotocol/node": "^2.1.2",
+		"@modelcontextprotocol/server": "^2.5.0",
 		"bcryptjs": "3.0.2",
 		"compression": "1.8.1",
 		"cookie-parser": "^1.4.7",

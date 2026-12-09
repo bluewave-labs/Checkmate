@@ -84,6 +84,9 @@ const envSchema = z.object({
 	TELEMETRY_ENABLED: booleanCoercion.default(true),
 	TELEMETRY_URL: z.url("TELEMETRY_URL must be a valid URL").default(DEFAULT_TELEMETRY_URL),
 	CHECKMATE_DEPLOYMENT: z.enum(DeploymentTypes).default("source"),
+
+	// MCP
+	MCP_ENABLED: booleanCoercion.default(false),
 });
 
 export type ValidatedEnv = z.infer<typeof envSchema>;
