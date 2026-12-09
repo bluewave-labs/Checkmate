@@ -53,6 +53,7 @@ class SettingsController implements ISettingsController {
 		const returnSettings: Record<string, unknown | null> = {
 			pagespeedKeySet: false,
 			emailPasswordSet: false,
+			mcpEnabled: this.settingsService.getSettings().mcpEnabled,
 			globalProxy,
 			settings: null,
 		};

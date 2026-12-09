@@ -1260,6 +1260,14 @@
 				"copyNow": "請立即複製此金鑰。它只會顯示一次，之後無法再次檢視。",
 				"done": "完成"
 			},
+			"mcp": {
+				"title": "連接 AI 代理",
+				"descriptionWithKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定；其中已包含此金鑰。",
+				"descriptionWithoutKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定。如果您沒有儲存 API 金鑰，請建立新的金鑰。",
+				"urlLabel": "MCP 伺服器 URL",
+				"claudeCodeLabel": "Claude Code：執行此指令",
+				"codexLabel": "Codex：將此內容新增至 ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "使用此金鑰的所有項目將立即停止運作。此操作無法復原。"
 			}

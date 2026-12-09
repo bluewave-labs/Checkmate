@@ -3989,6 +3989,9 @@
 					"emailPasswordSet": {
 						"type": "boolean"
 					},
+					"mcpEnabled": {
+						"type": "boolean"
+					},
 					"globalProxy": {
 						"type": "object",
 						"nullable": true,
@@ -4125,7 +4128,7 @@
 						]
 					}
 				},
-				"required": ["pagespeedKeySet", "emailPasswordSet", "globalProxy", "settings"]
+				"required": ["pagespeedKeySet", "emailPasswordSet", "mcpEnabled", "globalProxy", "settings"]
 			},
 			"AppVersion": {
 				"type": "object",

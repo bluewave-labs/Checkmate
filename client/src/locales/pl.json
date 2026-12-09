@@ -2263,6 +2263,14 @@
 				"copyNow": "Skopiuj ten klucz teraz. Jest wyświetlany tylko raz i nie można go odczytać ponownie.",
 				"done": "Gotowe"
 			},
+			"mcp": {
+				"title": "Połącz agenta AI",
+				"descriptionWithKey": "Możesz połączyć agenta AI przez nasz serwer MCP. Skopiuj konfigurację dla swojego agenta; zawiera już ten klucz.",
+				"descriptionWithoutKey": "Możesz połączyć agenta AI przez nasz serwer MCP. Skopiuj konfigurację dla swojego agenta. Jeśli nie zapisano klucza API, utwórz nowy.",
+				"urlLabel": "Adres URL serwera MCP",
+				"claudeCodeLabel": "Claude Code: uruchom to polecenie",
+				"codexLabel": "Codex: dodaj to do ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Wszystko, co używa tego klucza, natychmiast przestanie działać. Tej operacji nie można cofnąć."
 			}

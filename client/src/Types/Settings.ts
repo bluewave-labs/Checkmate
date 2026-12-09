@@ -36,6 +36,7 @@ export interface Settings {
 export interface AppSettingsResponse {
 	pagespeedKeySet: boolean;
 	emailPasswordSet: boolean;
+	mcpEnabled: boolean;
 	globalProxy: {
 		id: string;
 		name: string;
