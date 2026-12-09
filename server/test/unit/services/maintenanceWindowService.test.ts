@@ -458,87 +458,36 @@ describe("MaintenanceWindowService", () => {
 
 		describe("schedule validation", () => {
 			const hour = 60 * 60 * 1000;
-			const futureWindow = () => {
-				const start = Date.now() + 24 * hour;
-				return makeWindow({ start: new Date(start).toISOString(), end: new Date(start + hour).toISOString() });
-			};
-			const setup = (existing: MaintenanceWindow) => {
-				const maintenanceWindowsRepository = createMaintenanceWindowsRepo();
+			const at = (offset: number) => new Date(Date.now() + offset).toISOString();
+			const upcoming = makeWindow({ start: at(24 * hour), end: at(25 * hour) });
+			const running = makeWindow({ start: at(-hour), end: at(hour) });
+			const recurring = makeWindow({ repeat: 24 * hour });
+
+			it.each([
+				["start-only edit past the stored end", upcoming, { start: at(26 * hour) }, maintenanceWindowErrors.endNotAfterStart],
+				["end-only edit before the stored start", upcoming, { end: at(23 * hour) }, maintenanceWindowErrors.endNotAfterStart],
+				["end equal to the stored start", upcoming, { end: upcoming.start }, maintenanceWindowErrors.endNotAfterStart],
+				["one-time window ending in the past", running, { end: at(-hour / 2) }, maintenanceWindowErrors.endInPast],
+				["finished recurring window made one-time", recurring, { repeat: 0 }, maintenanceWindowErrors.endInPast],
+			])("rejects a %s", async (_, existing, body, definition) => {
+				const { service, maintenanceWindowsRepository } = createService();
 				(maintenanceWindowsRepository.findById as jest.Mock).mockResolvedValue(existing);
-				return { ...createService({ maintenanceWindowsRepository }), existing };
-			};
 
-			it("rejects a start-only edit that moves start past the stored end", async () => {
-				const { service, maintenanceWindowsRepository, existing } = setup(futureWindow());
-				const start = new Date(new Date(existing.end).getTime() + 30 * 60 * 1000).toISOString();
-
-				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { start } })).rejects.toMatchObject({
-					definition: maintenanceWindowErrors.endNotAfterStart,
-				});
+				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body })).rejects.toMatchObject({ definition });
 				expect(maintenanceWindowsRepository.updateById).not.toHaveBeenCalled();
 			});
 
-			it("rejects an end-only edit that moves end before the stored start", async () => {
-				const { service, maintenanceWindowsRepository, existing } = setup(futureWindow());
-				const end = new Date(new Date(existing.start).getTime() - 30 * 60 * 1000).toISOString();
+			it.each([
+				["valid one-sided edit", upcoming, { end: at(26 * hour) }],
+				["past end on a recurring window", recurring, { end: "2026-04-10T04:00:00Z" }],
+				["non-schedule edit on a finished window", makeWindow(), { name: "Renamed", active: false }],
+			])("accepts a %s", async (_, existing, body) => {
+				const { service, maintenanceWindowsRepository } = createService();
+				(maintenanceWindowsRepository.findById as jest.Mock).mockResolvedValue(existing);
 
-				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { end } })).rejects.toMatchObject({
-					definition: maintenanceWindowErrors.endNotAfterStart,
-				});
-				expect(maintenanceWindowsRepository.updateById).not.toHaveBeenCalled();
-			});
+				await service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body });
 
-			it("rejects an end equal to the stored start", async () => {
-				const { service, existing } = setup(futureWindow());
-
-				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { end: existing.start } })).rejects.toMatchObject({
-					definition: maintenanceWindowErrors.endNotAfterStart,
-				});
-			});
-
-			it("rejects moving a one-time window's end into the past", async () => {
-				const { service, maintenanceWindowsRepository } = setup(
-					makeWindow({ start: new Date(Date.now() - 3 * hour).toISOString(), end: new Date(Date.now() + hour).toISOString() })
-				);
-
-				await expect(
-					service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { end: new Date(Date.now() - hour).toISOString() } })
-				).rejects.toMatchObject({ definition: maintenanceWindowErrors.endInPast });
-				expect(maintenanceWindowsRepository.updateById).not.toHaveBeenCalled();
-			});
-
-			it("rejects turning a finished recurring window into a one-time window", async () => {
-				const { service } = setup(makeWindow({ repeat: 24 * hour }));
-
-				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { repeat: 0 } })).rejects.toMatchObject({
-					definition: maintenanceWindowErrors.endInPast,
-				});
-			});
-
-			it("allows a past end on a recurring window", async () => {
-				const { service, maintenanceWindowsRepository } = setup(makeWindow({ repeat: 24 * hour }));
-				const end = "2026-04-10T04:00:00Z";
-
-				await service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { end } });
-
-				expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", { end });
-			});
-
-			it("accepts a valid one-sided edit", async () => {
-				const { service, maintenanceWindowsRepository, existing } = setup(futureWindow());
-				const end = new Date(new Date(existing.end).getTime() + hour).toISOString();
-
-				await service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { end } });
-
-				expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", { end });
-			});
-
-			it("still allows edits that do not touch the schedule on a finished one-time window", async () => {
-				const { service, maintenanceWindowsRepository } = setup(makeWindow());
-
-				await service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body: { name: "Renamed", active: false } });
-
-				expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", { name: "Renamed", active: false });
+				expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", body);
 			});
 		});
 
