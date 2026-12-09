@@ -90,6 +90,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			handler: "getStatusSummariesByTeamId",
 			summary: "List the status, uptime and response time of every monitor in the caller's team",
 			response: statusSummariesByTeamIdResultSchema,
+			mcp: {
+				name: "get_monitor_statuses",
+				description:
+					"Get the current status, uptime percentage and average response time of every monitor in the team. Use this for a quick health overview; it is lighter than list_monitors and takes no arguments.",
+			},
 		},
 		{
 			method: "get",
@@ -100,6 +105,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			params: getUptimeDetailsByIdParamValidation,
 			query: getUptimeDetailsByIdQueryValidation,
 			response: uptimeDetailsResultSchema,
+			mcp: {
+				name: "get_uptime_details",
+				description:
+					"Get uptime history and response-time statistics for one uptime monitor over a date range. Needs a monitorId from list_monitors. Only works for uptime monitor types such as http, ping and port.",
+			},
 		},
 		{
 			method: "get",
@@ -269,6 +279,10 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			errors: [monitorErrors.notFound],
 			params: getMonitorByIdParamValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "get_monitor",
+				description: "Get one monitor's full configuration and current status. Needs a monitorId from list_monitors.",
+			},
 		},
 		{
 			method: "patch",

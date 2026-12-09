@@ -15,13 +15,19 @@ import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
+import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
 
 type RpcResponse = {
 	result?: {
-		tools?: { name: string; description: string; inputSchema: { properties?: Record<string, unknown> }; annotations?: Record<string, unknown> }[];
+		tools?: {
+			name: string;
+			description: string;
+			inputSchema: { properties?: Record<string, unknown>; required?: string[] };
+			annotations?: Record<string, unknown>;
+		}[];
 		content?: { type: string; text: string }[];
 		isError?: boolean;
 	};
@@ -30,6 +36,9 @@ type RpcResponse = {
 
 const JWT_SECRET = "test-jwt-secret";
 const MONITORS = [{ id: "m1", name: "API", type: "http" }];
+const STATUSES = [{ id: "m1", status: "up", uptimePercentage: 99.9, avgResponseTime: 120 }];
+const UPTIME_DETAILS = { monitor: { id: "m1" }, groupedChecks: [] };
+const TOOL_NAMES = ["list_monitors", "get_monitor_statuses", "get_uptime_details", "get_monitor"];
 
 let mongod: MongoMemoryServer;
 let url: string;
@@ -38,7 +47,12 @@ let service: ApiKeysService;
 
 const teamId = new mongoose.Types.ObjectId().toString();
 const userId = new mongoose.Types.ObjectId().toString();
-const getMonitorsByTeamId = jest.fn<(args: Record<string, unknown>) => Promise<unknown>>();
+type ServiceMethod = (args: Record<string, unknown>) => Promise<unknown>;
+const getMonitorsByTeamId = jest.fn<ServiceMethod>();
+const getStatusSummariesByTeamId = jest.fn<ServiceMethod>();
+const getUptimeDetailsById = jest.fn<ServiceMethod>();
+const getMonitorById = jest.fn<ServiceMethod>();
+const monitorService = { getMonitorsByTeamId, getStatusSummariesByTeamId, getUptimeDetailsById, getMonitorById };
 
 beforeAll(async () => {
 	mongod = await MongoMemoryServer.create();
@@ -47,7 +61,7 @@ beforeAll(async () => {
 
 	const logger = createMockLogger();
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
-	const controller = new MonitorController({ getMonitorsByTeamId } as never, {} as never);
+	const controller = new MonitorController(monitorService as never, {} as never);
 
 	const app = express();
 	app.use(express.json());
@@ -72,8 +86,11 @@ afterAll(async () => {
 
 beforeEach(async () => {
 	await ApiKeyModel.deleteMany({});
-	getMonitorsByTeamId.mockReset();
+	jest.resetAllMocks();
 	getMonitorsByTeamId.mockResolvedValue(MONITORS);
+	getStatusSummariesByTeamId.mockResolvedValue(STATUSES);
+	getUptimeDetailsById.mockResolvedValue(UPTIME_DETAILS);
+	getMonitorById.mockResolvedValue(MONITORS[0]);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -158,12 +175,20 @@ describe("MCP endpoint authentication", () => {
 });
 
 describe("MCP tool listing", () => {
-	it("lists list_monitors for a key with monitors:read", async () => {
+	it.each([["monitors:read"], ["*:read"]])("lists the monitor tools for a key with %s", async (scope) => {
+		const key = await createKey([scope]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+	});
+
+	it("marks every tool read-only", async () => {
 		const key = await createKey(["monitors:read"]);
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect(result?.tools?.map((tool) => tool.name)).toEqual(["list_monitors"]);
+		expect(result?.tools?.map((tool) => tool.annotations)).toEqual(TOOL_NAMES.map(() => ({ readOnlyHint: true })));
 	});
 
 	it("describes the tool's inputs and marks it read-only", async () => {
@@ -175,14 +200,6 @@ describe("MCP tool listing", () => {
 		expect(Object.keys(tool?.inputSchema.properties ?? {})).toEqual(["type", "filter", "tags"]);
 		expect(tool?.annotations).toEqual({ readOnlyHint: true });
 		expect(tool?.description).toContain("monitors");
-	});
-
-	it("lists list_monitors for a key with *:read", async () => {
-		const key = await createKey(["*:read"]);
-
-		const { result } = await rpc(key, "tools/list");
-
-		expect(result?.tools?.map((tool) => tool.name)).toEqual(["list_monitors"]);
 	});
 
 	it.each([["incidents:read"], ["monitors:write"], ["*:write"]])("lists no tools for a key with only %s", async (scope) => {
@@ -264,5 +281,145 @@ describe("MCP list_monitors", () => {
 		const response = await post(key, "tools/call", { name: "list_monitors", arguments: {} });
 
 		expect(await response.text()).not.toContain("hunter2");
+	});
+});
+
+const inputSchemaOf = async (key: string, name: string) => {
+	const { result } = await rpc(key, "tools/list");
+	return result?.tools?.find((tool) => tool.name === name)?.inputSchema;
+};
+
+const jsonOf = (response: RpcResponse) => JSON.parse(response.result?.content?.[0]?.text ?? "") as unknown;
+
+const isRejected = (response: RpcResponse) => Boolean(response.error ?? response.result?.isError);
+
+describe("MCP get_monitor_statuses", () => {
+	it("returns the status summaries as JSON text", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "get_monitor_statuses");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(STATUSES);
+	});
+
+	it("reads the team from the key", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		await callTool(key, "get_monitor_statuses");
+
+		expect(getStatusSummariesByTeamId).toHaveBeenCalledWith({ teamId });
+	});
+
+	it("takes no arguments", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "get_monitor_statuses");
+
+		expect(inputSchema?.properties ?? {}).toEqual({});
+	});
+});
+
+describe("MCP get_uptime_details", () => {
+	it("returns the uptime details as JSON text", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "get_uptime_details", { monitorId: "m1", dateRange: "week" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(UPTIME_DETAILS);
+	});
+
+	it("passes the key's team, the monitor and the date range to the service", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		await callTool(key, "get_uptime_details", { monitorId: "m1", dateRange: "week" });
+
+		expect(getUptimeDetailsById).toHaveBeenCalledWith({ teamId, monitorId: "m1", dateRange: "week" });
+	});
+
+	it("requires monitorId and dateRange", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "get_uptime_details");
+
+		expect(Object.keys(inputSchema?.properties ?? {})).toEqual(["monitorId", "dateRange"]);
+		expect(inputSchema?.required).toEqual(["monitorId", "dateRange"]);
+	});
+
+	it.each([
+		["no dateRange", { monitorId: "m1" }],
+		["an invalid dateRange", { monitorId: "m1", dateRange: "fortnight" }],
+		["no monitorId", { dateRange: "week" }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "get_uptime_details", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(getUptimeDetailsById).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor that is not an uptime monitor", async () => {
+		const key = await createKey(["monitors:read"]);
+		getUptimeDetailsById.mockRejectedValue(new AppError(monitorErrors.notUptimeMonitor));
+
+		const { result } = await callTool(key, "get_uptime_details", { monitorId: "m1", dateRange: "week" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("The monitor is not an uptime monitor");
+	});
+});
+
+describe("MCP get_monitor", () => {
+	it("returns the monitor as JSON text", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "get_monitor", { monitorId: "m1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(MONITORS[0]);
+	});
+
+	it("passes the key's team and the monitor to the service", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		await callTool(key, "get_monitor", { monitorId: "m1" });
+
+		expect(getMonitorById).toHaveBeenCalledWith({ teamId, monitorId: "m1" });
+	});
+
+	it("rejects a call with no monitorId without calling the service", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "get_monitor");
+
+		expect(isRejected(response)).toBe(true);
+		expect(getMonitorById).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor the team does not have", async () => {
+		const key = await createKey(["monitors:read"]);
+		getMonitorById.mockRejectedValue(new AppError(monitorErrors.notFound));
+
+		const { result } = await callTool(key, "get_monitor", { monitorId: "another-teams-monitor" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Monitor not found");
+	});
+});
+
+describe("MCP monitor tools and scopes", () => {
+	it.each([
+		["get_monitor_statuses", {}, getStatusSummariesByTeamId],
+		["get_uptime_details", { monitorId: "m1", dateRange: "week" }, getUptimeDetailsById],
+		["get_monitor", { monitorId: "m1" }, getMonitorById],
+	])("does not run %s for a key whose scopes hide it", async (name, args, serviceMethod) => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(serviceMethod).not.toHaveBeenCalled();
 	});
 });
