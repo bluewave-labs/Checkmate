@@ -59,7 +59,12 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 			path: "/:id",
 			handler: "editMaintenanceWindow",
 			summary: "Edit a maintenance window (admin/superadmin)",
-			errors: [maintenanceWindowErrors.monitorNotOnTeam, maintenanceWindowErrors.notFound],
+			errors: [
+				maintenanceWindowErrors.monitorNotOnTeam,
+				maintenanceWindowErrors.notFound,
+				maintenanceWindowErrors.endNotAfterStart,
+				maintenanceWindowErrors.endInPast,
+			],
 			roles: ["admin", "superadmin"],
 			params: editMaintenanceWindowByIdParamValidation,
 			body: editMaintenanceByIdWindowBodyValidation,
