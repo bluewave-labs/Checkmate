@@ -896,6 +896,12 @@
 					"description": "Sélectionnez les étiquettes à appliquer à ce moniteur",
 					"title": "Étiquettes"
 				},
+				"maintenanceWindows": {
+					"title": "Fenêtres de maintenance",
+					"description": "Fenêtres de maintenance auxquelles ce moniteur appartient. Sélectionnez-en une pour la modifier.",
+					"empty": "Ce moniteur ne fait partie d'aucune fenêtre de maintenance.",
+					"createHint": "Besoin d'une interruption planifiée ?"
+				},
 				"type": {
 					"description": "Sélectionnez le type de vérification à effectuer",
 					"optionDockerDescription": "Utilisez Docker pour surveiller si un conteneur est en cours d'exécution.",

@@ -893,6 +893,12 @@
 					"description": "Chọn các thẻ bạn muốn áp dụng cho trình giám sát này",
 					"title": "Thẻ"
 				},
+				"maintenanceWindows": {
+					"title": "Khung bảo trì",
+					"description": "Các khung bảo trì mà monitor này thuộc về. Chọn một khung để chỉnh sửa.",
+					"empty": "Monitor này không thuộc khung bảo trì nào.",
+					"createHint": "Cần lên lịch thời gian ngừng hoạt động?"
+				},
 				"type": {
 					"description": "Chọn loại kiểm tra để thực hiện",
 					"optionDockerDescription": "Sử dụng Docker để giám sát xem container có đang chạy không.",

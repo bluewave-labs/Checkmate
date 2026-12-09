@@ -895,6 +895,12 @@
 					"description": "Bu monitöre uygulamak istediğiniz etiketleri seçin",
 					"title": "Etiketler"
 				},
+				"maintenanceWindows": {
+					"title": "Bakım pencereleri",
+					"description": "Bu monitörün dahil olduğu bakım pencereleri. Düzenlemek için birini seçin.",
+					"empty": "Bu monitör herhangi bir bakım penceresine dahil değil.",
+					"createHint": "Planlı kesinti mi gerekiyor?"
+				},
 				"type": {
 					"description": "Gerçekleştirilecek kontrol türünü seçin",
 					"optionDockerDescription": "Bir container'ın çalışıp çalışmadığını izlemek için Docker kullanın.",

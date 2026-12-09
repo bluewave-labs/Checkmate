@@ -896,6 +896,12 @@
 					"description": "Selecciona les etiquetes que vols aplicar a aquest monitor",
 					"title": "Etiquetes"
 				},
+				"maintenanceWindows": {
+					"title": "Finestres de manteniment",
+					"description": "Finestres de manteniment a les quals pertany aquest monitor. Selecciona'n una per editar-la.",
+					"empty": "Aquest monitor no forma part de cap finestra de manteniment.",
+					"createHint": "Necessites una aturada planificada?"
+				},
 				"type": {
 					"description": "Selecciona el tipus de comprovació a realitzar",
 					"optionDockerDescription": "Usa Docker per monitorar si un contenidor s'executa.",

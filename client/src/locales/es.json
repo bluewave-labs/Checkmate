@@ -896,6 +896,12 @@
 					"description": "Selecciona las etiquetas que quieres aplicar a este monitor",
 					"title": "Etiquetas"
 				},
+				"maintenanceWindows": {
+					"title": "Ventanas de mantenimiento",
+					"description": "Ventanas de mantenimiento a las que pertenece este monitor. Selecciona una para editarla.",
+					"empty": "Este monitor no forma parte de ninguna ventana de mantenimiento.",
+					"createHint": "¿Necesitas un tiempo de inactividad planificado?"
+				},
 				"type": {
 					"description": "Seleccione el tipo de verificación a realizar",
 					"optionDockerDescription": "Use Docker para monitorear si un contenedor está en ejecución.",

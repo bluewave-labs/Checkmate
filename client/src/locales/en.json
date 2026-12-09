@@ -895,6 +895,12 @@
 					"description": "Select the tags you want to apply to this monitor",
 					"title": "Tags"
 				},
+				"maintenanceWindows": {
+					"title": "Maintenance windows",
+					"description": "Maintenance windows this monitor belongs to. Select one to edit it.",
+					"empty": "This monitor is not part of any maintenance window.",
+					"createHint": "Need planned downtime?"
+				},
 				"type": {
 					"description": "Select the type of check to perform",
 					"optionDockerDescription": "Monitor a Docker host and every container running on it.",

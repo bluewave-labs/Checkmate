@@ -899,6 +899,12 @@
 					"description": "Vyberte štítky, které chcete použít pro tento monitor",
 					"title": "Štítky"
 				},
+				"maintenanceWindows": {
+					"title": "Okna údržby",
+					"description": "Okna údržby, do kterých tento monitor patří. Vyberte jedno pro úpravu.",
+					"empty": "Tento monitor není součástí žádného okna údržby.",
+					"createHint": "Potřebujete plánovanou odstávku?"
+				},
 				"type": {
 					"description": "Vyberte typ kontroly, která se má provádět",
 					"optionDockerDescription": "Použijte Docker ke sledování, zda je kontejner spuštěn.",

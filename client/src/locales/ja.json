@@ -893,6 +893,12 @@
 					"description": "このモニターに適用するタグを選択してください",
 					"title": "タグ"
 				},
+				"maintenanceWindows": {
+					"title": "メンテナンスウィンドウ",
+					"description": "このモニターが属するメンテナンスウィンドウです。選択すると編集できます。",
+					"empty": "このモニターはどのメンテナンスウィンドウにも属していません。",
+					"createHint": "計画的なダウンタイムが必要ですか？"
+				},
 				"type": {
 					"description": "実行するチェックの種類を選択",
 					"optionDockerDescription": "Dockerを使用してコンテナが稼働しているか監視します。",

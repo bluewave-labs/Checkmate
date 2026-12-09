@@ -129,7 +129,7 @@ const DAYJS_ALLOWED_FILES = [
 	"src/Components/inputs/TimePicker.tsx",
 	"src/Components/inputs/forms/FormDateTimePickerField.tsx",
 	"src/Hooks/useMaintenanceWindowForm.ts",
-	"src/Pages/Maintenance/MaintenanceWindowTable.tsx",
+	"src/Utils/maintenanceWindow.ts",
 	"src/Pages/Maintenance/create/index.tsx",
 	"src/Validation/maintenanceWindow.ts",
 ];

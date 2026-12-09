@@ -896,6 +896,12 @@
 					"description": "Seleziona i tag che vuoi applicare a questo monitor",
 					"title": "Tag"
 				},
+				"maintenanceWindows": {
+					"title": "Finestre di manutenzione",
+					"description": "Finestre di manutenzione a cui appartiene questo monitor. Selezionane una per modificarla.",
+					"empty": "Questo monitor non fa parte di alcuna finestra di manutenzione.",
+					"createHint": "Serve un fermo pianificato?"
+				},
 				"type": {
 					"description": "Seleziona il tipo di verifica da eseguire",
 					"optionDockerDescription": "Usa Docker per monitorare se un container è in esecuzione.",

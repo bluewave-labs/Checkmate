@@ -935,6 +935,12 @@
 					"description": "Wybierz tagi, które chcesz przypisać do tego monitora",
 					"title": "Tagi"
 				},
+				"maintenanceWindows": {
+					"title": "Okna serwisowe",
+					"description": "Okna serwisowe, do których należy ten monitor. Wybierz jedno, aby je edytować.",
+					"empty": "Ten monitor nie należy do żadnego okna serwisowego.",
+					"createHint": "Potrzebujesz planowanej przerwy?"
+				},
 				"thresholds": {
 					"description": "Określ progi, przy których mają być wyzwalane alerty dla tego monitora sprzętu.",
 					"option": {
