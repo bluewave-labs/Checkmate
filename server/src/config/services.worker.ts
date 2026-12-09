@@ -129,7 +129,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 
 	const notificationReactor = new NotificationReactor(notificationsService);
 	const incidentReactor = new IncidentReactor(incidentService);
-	const reactorDispatcher = new ReactorDispatcher(logger, [notificationReactor, incidentReactor]);
+	const reactorDispatcher = new ReactorDispatcher(logger, [incidentReactor, notificationReactor]);
 
 	const pipeline = new WorkerPipeline({
 		logger,

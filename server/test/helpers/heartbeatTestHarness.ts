@@ -136,7 +136,7 @@ export function createHeartbeatTestHarness(): HeartbeatTestHarness {
 	};
 	const notificationReactor = new NotificationReactor(guardedNotificationsService as any);
 	const incidentReactor = new IncidentReactor(incidentService as any);
-	const reactorDispatcher = new ReactorDispatcher(logger, [notificationReactor, incidentReactor]);
+	const reactorDispatcher = new ReactorDispatcher(logger, [incidentReactor, notificationReactor]);
 
 	// The harness drives stages 1 and 3 directly, so the stage 2 repositories are never reached.
 	const pipeline = new WorkerPipeline({

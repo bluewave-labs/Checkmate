@@ -15,8 +15,15 @@ import { incidentErrors } from "@/domain/incidents/incident.errors.js";
 import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "incidentService";
+
+export type IncidentHandlingResult = {
+	incident: Incident | null;
+	created: boolean;
+};
+
 export interface IIncidentService {
 	handleIncident(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null>;
+	handleIncidentWithOutcome(monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<IncidentHandlingResult>;
 	resolveIncident(incidentId: string, userId: string, teamId: string, comment?: string, userEmail?: string): Promise<Incident>;
 	getIncidentsByTeam(
 		teamId: string,
@@ -58,18 +65,23 @@ export class IncidentService implements IIncidentService {
 	}
 
 	handleIncident = async (monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<Incident | null> => {
+		const { incident } = await this.handleIncidentWithOutcome(monitor, decision, check);
+		return incident;
+	};
+
+	handleIncidentWithOutcome = async (monitor: Monitor, decision: MonitorActionDecision, check: Check): Promise<IncidentHandlingResult> => {
 		const { transition } = decision;
-		if (transition === null) return null;
+		if (transition === null) return { incident: null, created: false };
 
 		const activeIncident = await this.incidentsRepository.findActiveByMonitorId(monitor.id, monitor.teamId);
 
 		switch (transition) {
 			case "status_down":
 			case "threshold_breach": {
-				if (activeIncident) return activeIncident;
+				if (activeIncident) return { incident: activeIncident, created: false };
 				// A threshold breach has no HTTP status
 				const isBreach = transition === "threshold_breach";
-				return await this.incidentsRepository.create({
+				const incident = await this.incidentsRepository.create({
 					monitorId: monitor.id,
 					teamId: monitor.teamId,
 					startTime: Date.now().toString(),
@@ -77,14 +89,16 @@ export class IncidentService implements IIncidentService {
 					statusCode: isBreach ? 9999 : check.statusCode,
 					message: isBreach ? this.notificationMessageBuilder.buildThresholdBreachMessage(monitor, check, decision.thresholdBreaches) : undefined,
 				});
+				return { incident, created: true };
 			}
 			case "status_up":
 			case "threshold_resolved": {
-				if (!activeIncident) return null;
+				if (!activeIncident) return { incident: null, created: false };
 				activeIncident.status = false;
 				activeIncident.endTime = Date.now().toString();
 				activeIncident.resolutionType = "automatic";
-				return await this.incidentsRepository.updateById(activeIncident.id, activeIncident.teamId, activeIncident);
+				const incident = await this.incidentsRepository.updateById(activeIncident.id, activeIncident.teamId, activeIncident);
+				return { incident, created: false };
 			}
 		}
 	};
