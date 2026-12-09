@@ -1263,6 +1263,14 @@
 				"copyNow": "Copia questa chiave adesso. Viene mostrata una sola volta e non può essere riletta.",
 				"done": "Fatto"
 			},
+			"mcp": {
+				"title": "Collega un agente IA",
+				"descriptionWithKey": "Puoi collegare un agente IA tramite il nostro server MCP. Copia la configurazione per il tuo agente; include già questa chiave.",
+				"descriptionWithoutKey": "Puoi collegare un agente IA tramite il nostro server MCP. Copia la configurazione per il tuo agente. Se non hai salvato la tua chiave API, creane una nuova.",
+				"urlLabel": "URL del server MCP",
+				"claudeCodeLabel": "Claude Code: esegui questo comando",
+				"codexLabel": "Codex: aggiungi questo a ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Tutto ciò che usa questa chiave smetterà subito di funzionare. L'operazione non può essere annullata."
 			}

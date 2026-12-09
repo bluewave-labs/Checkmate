@@ -1263,6 +1263,14 @@
 				"copyNow": "Copiez cette clé maintenant. Elle n'est affichée qu'une fois et ne pourra plus être lue.",
 				"done": "Terminé"
 			},
+			"mcp": {
+				"title": "Connecter un agent IA",
+				"descriptionWithKey": "Vous pouvez connecter un agent IA via notre serveur MCP. Copiez la configuration pour votre agent ; elle inclut déjà cette clé.",
+				"descriptionWithoutKey": "Vous pouvez connecter un agent IA via notre serveur MCP. Copiez la configuration pour votre agent. Si vous n'avez pas enregistré votre clé API, créez-en une nouvelle.",
+				"urlLabel": "URL du serveur MCP",
+				"claudeCodeLabel": "Claude Code : exécutez cette commande",
+				"codexLabel": "Codex : ajoutez ceci à ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Tout ce qui utilise cette clé cessera de fonctionner immédiatement. Cette action est irréversible."
 			}

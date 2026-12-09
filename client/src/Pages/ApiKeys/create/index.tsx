@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mutate } from "swr";
-import { usePost } from "@/Hooks/UseApi";
+import { useGet, usePost } from "@/Hooks/UseApi";
 import { apiKeySchema, type ApiKeyFormData } from "@/Validation/apiKey";
 import {
 	API_KEY_ACCESS_SCOPES,
@@ -20,6 +20,8 @@ import { useTranslation } from "react-i18next";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { FormRadioGroup } from "@/Components/inputs/forms/FormRadioGroupField";
 import { LAYOUT } from "@/Utils/Theme/constants";
+import { McpSetup } from "@/Pages/Settings/components/ApiKeys/McpSetup";
+import type { AppSettingsResponse } from "@/Types/Settings";
 
 const LIST_PATH = "/settings?tab=apiKeys";
 
@@ -32,6 +34,7 @@ const ApiKeysCreatePage = () => {
 	const [createdKey, setCreatedKey] = useState<string | null>(null);
 
 	const { post, loading: isSubmitting } = usePost<CreateApiKeyBody, CreatedApiKey>();
+	const { data: settings } = useGet<AppSettingsResponse>("/settings");
 
 	const form = useForm<ApiKeyFormData>({
 		resolver: zodResolver(apiKeySchema),
@@ -72,6 +75,7 @@ const ApiKeysCreatePage = () => {
 						</Stack>
 					}
 				/>
+				{settings?.mcpEnabled && <McpSetup apiKey={createdKey} />}
 				<Stack
 					direction="row"
 					justifyContent="flex-end"

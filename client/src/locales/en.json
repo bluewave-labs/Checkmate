@@ -1330,6 +1330,14 @@
 				"copyNow": "Copy this key now. It is shown once and cannot be read again.",
 				"done": "Done"
 			},
+			"mcp": {
+				"title": "Connect an AI agent",
+				"descriptionWithKey": "You can connect an AI agent via our MCP server. Copy the setup for your agent; it already includes this key.",
+				"descriptionWithoutKey": "You can connect an AI agent via our MCP server. Copy the setup for your agent. If you did not save your API key, create a new one.",
+				"urlLabel": "MCP server URL",
+				"claudeCodeLabel": "Claude Code: run this command",
+				"codexLabel": "Codex: add this to ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Anything using this key will stop working straight away. This cannot be undone."
 			}

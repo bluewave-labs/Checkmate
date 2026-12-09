@@ -1263,6 +1263,14 @@
 				"copyNow": "Copieu aquesta clau ara. Es mostra una sola vegada i no es pot tornar a llegir.",
 				"done": "Fet"
 			},
+			"mcp": {
+				"title": "Connecta un agent d'IA",
+				"descriptionWithKey": "Podeu connectar un agent d'IA mitjançant el nostre servidor MCP. Copieu la configuració per al vostre agent; ja inclou aquesta clau.",
+				"descriptionWithoutKey": "Podeu connectar un agent d'IA mitjançant el nostre servidor MCP. Copieu la configuració per al vostre agent. Si no vau desar la clau d'API, creeu-ne una de nova.",
+				"urlLabel": "URL del servidor MCP",
+				"claudeCodeLabel": "Claude Code: executeu aquesta ordre",
+				"codexLabel": "Codex: afegiu això a ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Tot el que faci servir aquesta clau deixarà de funcionar immediatament. Això no es pot desfer."
 			}

@@ -3,6 +3,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { useTheme } from "@mui/material/styles";
 import { BaseFallback, EmptyFallback, ErrorFallback } from "@/Components/design-elements";
 import { ApiKeysTable } from "./ApiKeysTable";
+import { McpSetup } from "./McpSetup";
 import { Dialog } from "@/Components/inputs";
 import { HeaderCreate } from "@/Components/common";
 import { LAYOUT } from "@/Utils/Theme/constants";
@@ -11,6 +12,7 @@ import { useState } from "react";
 import { useGet, useDelete } from "@/Hooks/UseApi";
 import { useTranslation } from "react-i18next";
 import type { ApiKey } from "@/Types/ApiKey";
+import type { AppSettingsResponse } from "@/Types/Settings";
 
 const CREATE_PATH = "/api-keys/create";
 
@@ -30,6 +32,7 @@ export const ApiKeysSettings = () => {
 	} = useGet<ApiKey[]>("/api-keys", {}, { keepPreviousData: true });
 
 	const { deleteFn, loading: isDeleting } = useDelete();
+	const { data: settings } = useGet<AppSettingsResponse>("/settings");
 
 	const handleConfirm = async () => {
 		if (!selectedApiKey) return;
@@ -88,6 +91,7 @@ export const ApiKeysSettings = () => {
 				apiKeys={apiKeys ?? []}
 				setSelectedApiKey={setSelectedApiKey}
 			/>
+			{settings?.mcpEnabled && <McpSetup />}
 			<Dialog
 				open={isDialogOpen}
 				title={t("common.dialogs.delete.title")}

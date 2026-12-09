@@ -1262,6 +1262,14 @@
 				"copyNow": "Bu anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
 				"done": "Bitti"
 			},
+			"mcp": {
+				"title": "Bir yapay zekâ ajanı bağlayın",
+				"descriptionWithKey": "MCP sunucumuz üzerinden bir yapay zekâ ajanı bağlayabilirsiniz. Ajanınız için kurulumu kopyalayın; bu anahtarı zaten içerir.",
+				"descriptionWithoutKey": "MCP sunucumuz üzerinden bir yapay zekâ ajanı bağlayabilirsiniz. Ajanınız için kurulumu kopyalayın. API anahtarınızı kaydetmediyseniz yeni bir tane oluşturun.",
+				"urlLabel": "MCP sunucusu URL'si",
+				"claudeCodeLabel": "Claude Code: bu komutu çalıştırın",
+				"codexLabel": "Codex: bunu ~/.codex/config.toml dosyasına ekleyin"
+			},
 			"delete": {
 				"description": "Bu anahtarı kullanan her şey hemen çalışmayı durdurur. Bu işlem geri alınamaz."
 			}

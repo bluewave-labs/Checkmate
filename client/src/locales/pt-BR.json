@@ -1331,6 +1331,14 @@
 				"copyNow": "Copie esta chave agora. Ela é exibida uma única vez e não pode ser lida novamente.",
 				"done": "Concluir"
 			},
+			"mcp": {
+				"title": "Conectar um agente de IA",
+				"descriptionWithKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente; ela já inclui esta chave.",
+				"descriptionWithoutKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente. Se você não salvou sua chave de API, crie uma nova.",
+				"urlLabel": "URL do servidor MCP",
+				"claudeCodeLabel": "Claude Code: execute este comando",
+				"codexLabel": "Codex: adicione isto a ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Tudo o que usa esta chave deixará de funcionar imediatamente. Isso não pode ser desfeito."
 			}

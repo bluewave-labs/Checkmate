@@ -1266,6 +1266,14 @@
 				"copyNow": "Zkopírujte si klíč nyní. Zobrazí se jen jednou a znovu jej nelze přečíst.",
 				"done": "Hotovo"
 			},
+			"mcp": {
+				"title": "Připojit AI agenta",
+				"descriptionWithKey": "AI agenta můžete připojit přes náš MCP server. Zkopírujte nastavení pro svého agenta; tento klíč už obsahuje.",
+				"descriptionWithoutKey": "AI agenta můžete připojit přes náš MCP server. Zkopírujte nastavení pro svého agenta. Pokud jste si API klíč neuložili, vytvořte nový.",
+				"urlLabel": "URL MCP serveru",
+				"claudeCodeLabel": "Claude Code: spusťte tento příkaz",
+				"codexLabel": "Codex: přidejte toto do ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Vše, co tento klíč používá, okamžitě přestane fungovat. Tuto akci nelze vrátit."
 			}

@@ -1262,6 +1262,14 @@
 				"copyNow": "Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht erneut gelesen werden.",
 				"done": "Fertig"
 			},
+			"mcp": {
+				"title": "KI-Agenten verbinden",
+				"descriptionWithKey": "Sie können einen KI-Agenten über unseren MCP-Server verbinden. Kopieren Sie die Einrichtung für Ihren Agenten; sie enthält diesen Schlüssel bereits.",
+				"descriptionWithoutKey": "Sie können einen KI-Agenten über unseren MCP-Server verbinden. Kopieren Sie die Einrichtung für Ihren Agenten. Wenn Sie Ihren API-Schlüssel nicht gespeichert haben, erstellen Sie einen neuen.",
+				"urlLabel": "URL des MCP-Servers",
+				"claudeCodeLabel": "Claude Code: diesen Befehl ausführen",
+				"codexLabel": "Codex: zu ~/.codex/config.toml hinzufügen"
+			},
 			"delete": {
 				"description": "Alles, was diesen Schlüssel verwendet, funktioniert sofort nicht mehr. Dies kann nicht rückgängig gemacht werden."
 			}

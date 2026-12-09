@@ -1260,6 +1260,14 @@
 				"copyNow": "Hãy sao chép khóa này ngay. Khóa chỉ hiển thị một lần và không thể xem lại.",
 				"done": "Xong"
 			},
+			"mcp": {
+				"title": "Kết nối tác nhân AI",
+				"descriptionWithKey": "Bạn có thể kết nối tác nhân AI qua máy chủ MCP của chúng tôi. Sao chép cấu hình cho tác nhân của bạn; cấu hình đã bao gồm khóa này.",
+				"descriptionWithoutKey": "Bạn có thể kết nối tác nhân AI qua máy chủ MCP của chúng tôi. Sao chép cấu hình cho tác nhân của bạn. Nếu bạn chưa lưu khóa API, hãy tạo khóa mới.",
+				"urlLabel": "URL máy chủ MCP",
+				"claudeCodeLabel": "Claude Code: chạy lệnh này",
+				"codexLabel": "Codex: thêm nội dung này vào ~/.codex/config.toml"
+			},
 			"delete": {
 				"description": "Mọi thứ đang dùng khóa này sẽ ngừng hoạt động ngay lập tức. Không thể hoàn tác thao tác này."
 			}

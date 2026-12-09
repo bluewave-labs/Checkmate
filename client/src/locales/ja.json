@@ -1260,6 +1260,14 @@
 				"copyNow": "このキーを今すぐコピーしてください。表示されるのは一度だけで、再度確認することはできません。",
 				"done": "完了"
 			},
+			"mcp": {
+				"title": "AI エージェントを接続",
+				"descriptionWithKey": "MCP サーバー経由で AI エージェントを接続できます。エージェント用の設定をコピーしてください。このキーはすでに含まれています。",
+				"descriptionWithoutKey": "MCP サーバー経由で AI エージェントを接続できます。エージェント用の設定をコピーしてください。API キーを保存していない場合は、新しいキーを作成してください。",
+				"urlLabel": "MCP サーバーの URL",
+				"claudeCodeLabel": "Claude Code: このコマンドを実行",
+				"codexLabel": "Codex: ~/.codex/config.toml に追加"
+			},
 			"delete": {
 				"description": "このキーを使用しているものはすべて、直ちに動作しなくなります。この操作は元に戻せません。"
 			}
