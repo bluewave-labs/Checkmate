@@ -124,7 +124,7 @@ N'hésitez pas à poser vos questions ou partager vos idées — nous adorerions
   - Surveillance sélective du disque avec choix de points de montage
 - Incidents en un coup d'œil
 - Pages de statut avec 4 thèmes élégants
-- Notifications par e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
+- Notifications par e-mail, webhooks, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Google Chat, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Maintenance planifiée
 - Surveillance par requête JSON
 - [Checkmate Connect](https://checkmate.so/docs/connect) (facultatif) : accès à distance sans ouvrir de ports entrants, sauvegardes chiffrées dans le cloud avec planification et restauration, et une surveillance externe qui vous prévient par e-mail quand votre serveur ne répond plus

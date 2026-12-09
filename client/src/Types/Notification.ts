@@ -13,6 +13,7 @@ export const NotificationChannels = [
 	"signalgrid",
 	"twilio",
 	"ntfy",
+	"google_chat",
 ] as const;
 export type NotificationChannel = (typeof NotificationChannels)[number];
 

@@ -66,6 +66,14 @@ const teamsSchema = baseSchema.extend({
 	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
 });
 
+const googleChatSchema = baseSchema.extend({
+	type: z.literal("google_chat"),
+	address: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url({ protocol: /^https$/, message: "Please enter a valid HTTPS webhook URL" }),
+});
+
 const telegramSchema = baseSchema.extend({
 	type: z.literal("telegram"),
 	address: z.string().min(1, "Chat ID is required"),
@@ -112,6 +120,7 @@ export const notificationSchema = z.discriminatedUnion("type", [
 	pagerDutySchema,
 	matrixSchema,
 	teamsSchema,
+	googleChatSchema,
 	telegramSchema,
 	pushoverSchema,
 	signalgridSchema,

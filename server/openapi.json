@@ -3035,7 +3035,8 @@
 							"pushover",
 							"signalgrid",
 							"twilio",
-							"ntfy"
+							"ntfy",
+							"google_chat"
 						]
 					},
 					"notificationName": {
@@ -3114,6 +3115,9 @@
 						"$ref": "#/components/schemas/TeamsNotification"
 					},
 					{
+						"$ref": "#/components/schemas/GoogleChatNotification"
+					},
+					{
 						"$ref": "#/components/schemas/TelegramNotification"
 					},
 					{
@@ -3141,6 +3145,7 @@
 						"pager_duty": "#/components/schemas/PagerDutyNotification",
 						"matrix": "#/components/schemas/MatrixNotification",
 						"teams": "#/components/schemas/TeamsNotification",
+						"google_chat": "#/components/schemas/GoogleChatNotification",
 						"telegram": "#/components/schemas/TelegramNotification",
 						"pushover": "#/components/schemas/PushoverNotification",
 						"signalgrid": "#/components/schemas/SignalgridNotification",
@@ -3540,6 +3545,29 @@
 					"notificationName": "Teams ops channel",
 					"type": "teams",
 					"address": "https://outlook.office.com/webhook/..."
+				}
+			},
+			"GoogleChatNotification": {
+				"type": "object",
+				"properties": {
+					"notificationName": {
+						"type": "string",
+						"minLength": 1
+					},
+					"type": {
+						"type": "string",
+						"enum": ["google_chat"]
+					},
+					"address": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": ["notificationName", "type", "address"],
+				"example": {
+					"notificationName": "Google Chat ops space",
+					"type": "google_chat",
+					"address": "https://chat.googleapis.com/v1/spaces/AAAA/messages?key=xxx&token=yyy"
 				}
 			},
 			"TelegramNotification": {

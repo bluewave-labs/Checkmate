@@ -124,7 +124,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
   - マウントポイントを選択した選択的なディスク監視
 - インシデントを一目で確認
 - 4 種類の美しいテーマを備えたステータスページ
-- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) による通知
+- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Google Chat、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) による通知
 - メンテナンスのスケジューリング
 - JSON クエリ監視
 - [Checkmate Connect](https://checkmate.so/docs/connect)（任意）：受信ポートを開かずにリモートアクセス、スケジュール実行と復元に対応した暗号化クラウドバックアップ、サーバーからの報告が途絶えるとメールで通知するウォッチドッグ

@@ -1502,6 +1502,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "アドレス"
 				},
+				"googleChat": {
+					"description": "Google Chat スペースの受信 Webhook URL を貼り付けてください。",
+					"optionWebhookUrl": "Webhook URL",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat の設定"
+				},
 				"homeServer": {
 					"optionHomeServer": "ホームサーバー",
 					"placeholder": "example.com"
@@ -1544,7 +1550,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {
