@@ -30,6 +30,11 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			summary: "List incidents for the caller's team",
 			query: getIncidentsByTeamQueryValidation,
 			response: incidentListResponseSchema,
+			mcp: {
+				name: "list_incidents",
+				description:
+					"List the team's incidents, newest or oldest first, one page at a time. An incident is a period when a monitor was down. Set status to true for ongoing incidents or false for resolved ones, and monitorId to see one monitor's incidents. page starts at 0; use rowsPerPage 25 unless asked otherwise.",
+			},
 		},
 		{
 			method: "get",
@@ -48,6 +53,10 @@ export const incidentRoutes: RouteTable<IIncidentController> = {
 			errors: [incidentErrors.notFound, monitorErrors.notFound, userErrors.notFound],
 			params: incidentIdParamValidation,
 			response: incidentDetailResponseSchema,
+			mcp: {
+				name: "get_incident",
+				description: "Get one incident with its monitor and, if it was resolved manually, who resolved it. Needs an incidentId from list_incidents.",
+			},
 		},
 		{
 			method: "get",

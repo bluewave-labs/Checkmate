@@ -50,6 +50,11 @@ export const checkRoutes: RouteTable<ICheckController> = {
 			params: getChecksParamValidation,
 			query: getChecksQueryValidation,
 			response: checksPageSchema,
+			mcp: {
+				name: "list_checks",
+				description:
+					"List the individual check results for one monitor over a date range, one page at a time. Each check records whether the monitor was up, its response time and any error. Needs a monitorId from list_monitors. page starts at 0; use rowsPerPage 25 unless asked otherwise. Set filter to down to see only failures.",
+			},
 		},
 		{
 			method: "delete",

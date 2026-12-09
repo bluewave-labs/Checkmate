@@ -10,6 +10,7 @@ import { scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js
 import type { AuthenticatedUser } from "@/domain/users/user.type.js";
 import { APP_VERSION } from "@/utils/appVersion.js";
 import type { ILogger } from "@/utils/logger/logger.js";
+import { acceptsApiKey } from "@/api/routes/buildRouter.js";
 
 const SERVICE_NAME = "mcpHandler";
 const MCP_SERVER_INFO = { name: "checkmate", version: APP_VERSION };
@@ -30,6 +31,7 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 		if (!route.mcp) continue;
 		const { name, description } = route.mcp;
 		if (route.method !== "get") throw new Error(`MCP tool ${name}: only GET routes can be tools`);
+		if (!acceptsApiKey(table, route)) throw new Error(`MCP tool ${name}: the route does not accept API keys`);
 
 		const scope = requiredScope(table, route);
 		if (!scope) throw new Error(`MCP tool ${name}: the route has no scope`);
