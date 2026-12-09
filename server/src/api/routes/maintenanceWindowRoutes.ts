@@ -36,6 +36,11 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 			summary: "List maintenance windows for the caller's team",
 			query: getMaintenanceWindowsByTeamIdQueryValidation,
 			response: maintenanceWindowPageResponseSchema,
+			mcp: {
+				name: "list_maintenance_windows",
+				description:
+					"List the team's maintenance windows: scheduled periods when monitors are paused and do not raise incidents. Set active to true to see only the windows currently switched on.",
+			},
 		},
 		{
 			method: "get",

@@ -5,16 +5,23 @@ import nodeCrypto from "node:crypto";
 import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import CheckController from "../../src/api/controllers/checkController.ts";
+import IncidentController from "../../src/api/controllers/incidentController.ts";
+import MaintenanceWindowController from "../../src/api/controllers/maintenanceWindowController.ts";
 import MonitorController from "../../src/api/controllers/monitorController.ts";
 import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpHandler.ts";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { middlewareErrors } from "../../src/api/middleware/middleware.errors.ts";
 import { apiKeyLimiter } from "../../src/api/middleware/rateLimiter.ts";
 import { createVerifyMcpApiKey } from "../../src/api/middleware/verifyMcpApiKey.ts";
+import { checkRoutes } from "../../src/api/routes/checkRoutes.ts";
+import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
+import { maintenanceWindowRoutes } from "../../src/api/routes/maintenanceWindowRoutes.ts";
 import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
+import { incidentErrors } from "../../src/domain/incidents/incident.errors.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
@@ -38,7 +45,15 @@ const JWT_SECRET = "test-jwt-secret";
 const MONITORS = [{ id: "m1", name: "API", type: "http" }];
 const STATUSES = [{ id: "m1", status: "up", uptimePercentage: 99.9, avgResponseTime: 120 }];
 const UPTIME_DETAILS = { monitor: { id: "m1" }, groupedChecks: [] };
-const TOOL_NAMES = ["list_monitors", "get_monitor_statuses", "get_uptime_details", "get_monitor"];
+const INCIDENT_PAGE = { incidents: [{ id: "i1", monitorId: "m1", status: true }], count: 1 };
+const INCIDENT = { incident: { id: "i1" }, monitor: { id: "m1" }, user: null };
+const CHECK_PAGE = { checks: [{ id: "c1", status: false, responseTime: 0 }], checksCount: 1 };
+const WINDOW_PAGE = { maintenanceWindows: [{ id: "w1", name: "Deploy", active: true }], maintenanceWindowCount: 1 };
+const MONITOR_TOOLS = ["list_monitors", "get_monitor_statuses", "get_uptime_details", "get_monitor"];
+const INCIDENT_TOOLS = ["list_incidents", "get_incident"];
+const CHECK_TOOLS = ["list_checks"];
+const WINDOW_TOOLS = ["list_maintenance_windows"];
+const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS];
 
 let mongod: MongoMemoryServer;
 let url: string;
@@ -53,6 +68,10 @@ const getStatusSummariesByTeamId = jest.fn<ServiceMethod>();
 const getUptimeDetailsById = jest.fn<ServiceMethod>();
 const getMonitorById = jest.fn<ServiceMethod>();
 const monitorService = { getMonitorsByTeamId, getStatusSummariesByTeamId, getUptimeDetailsById, getMonitorById };
+const getIncidentsByTeam = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getIncidentById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getChecksByMonitor = jest.fn<ServiceMethod>();
+const getMaintenanceWindowsByTeamId = jest.fn<ServiceMethod>();
 
 beforeAll(async () => {
 	mongod = await MongoMemoryServer.create();
@@ -61,16 +80,16 @@ beforeAll(async () => {
 
 	const logger = createMockLogger();
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
-	const controller = new MonitorController(monitorService as never, {} as never);
+	const tools = [
+		...collectMcpTools(monitorRoutes, new MonitorController(monitorService as never, {} as never)),
+		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById } as never)),
+		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
+		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController({ getMaintenanceWindowsByTeamId } as never)),
+	];
 
 	const app = express();
 	app.use(express.json());
-	app.all(
-		"/api/v1/mcp",
-		createVerifyMcpApiKey(service),
-		apiKeyLimiter,
-		createMcpRequestHandler(collectMcpTools(monitorRoutes, controller), logger as never)
-	);
+	app.all("/api/v1/mcp", createVerifyMcpApiKey(service), apiKeyLimiter, createMcpRequestHandler(tools, logger as never));
 	app.use(handleErrors(logger));
 	const server = app.listen(0);
 	await new Promise((resolve) => server.once("listening", resolve));
@@ -91,6 +110,10 @@ beforeEach(async () => {
 	getStatusSummariesByTeamId.mockResolvedValue(STATUSES);
 	getUptimeDetailsById.mockResolvedValue(UPTIME_DETAILS);
 	getMonitorById.mockResolvedValue(MONITORS[0]);
+	getIncidentsByTeam.mockResolvedValue(INCIDENT_PAGE);
+	getIncidentById.mockResolvedValue(INCIDENT);
+	getChecksByMonitor.mockResolvedValue(CHECK_PAGE);
+	getMaintenanceWindowsByTeamId.mockResolvedValue(WINDOW_PAGE);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -175,16 +198,30 @@ describe("MCP endpoint authentication", () => {
 });
 
 describe("MCP tool listing", () => {
-	it.each([["monitors:read"], ["*:read"]])("lists the monitor tools for a key with %s", async (scope) => {
+	it.each([
+		["*:read", TOOL_NAMES],
+		["monitors:read", MONITOR_TOOLS],
+		["incidents:read", INCIDENT_TOOLS],
+		["checks:read", CHECK_TOOLS],
+		["maintenance-window:read", WINDOW_TOOLS],
+	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(expected);
+	});
+
+	it("lists the tools of every scope a key has", async () => {
+		const key = await createKey(["incidents:read", "checks:read"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual([...INCIDENT_TOOLS, ...CHECK_TOOLS]);
 	});
 
 	it("marks every tool read-only", async () => {
-		const key = await createKey(["monitors:read"]);
+		const key = await createKey(["*:read"]);
 
 		const { result } = await rpc(key, "tools/list");
 
@@ -202,7 +239,7 @@ describe("MCP tool listing", () => {
 		expect(tool?.description).toContain("monitors");
 	});
 
-	it.each([["incidents:read"], ["monitors:write"], ["*:write"]])("lists no tools for a key with only %s", async (scope) => {
+	it.each([["tags:read"], ["monitors:write"], ["*:write"]])("lists no tools for a key with only %s", async (scope) => {
 		const key = await createKey([scope]);
 
 		const { result } = await rpc(key, "tools/list");
@@ -416,6 +453,210 @@ describe("MCP monitor tools and scopes", () => {
 		["get_monitor", { monitorId: "m1" }, getMonitorById],
 	])("does not run %s for a key whose scopes hide it", async (name, args, serviceMethod) => {
 		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP list_incidents", () => {
+	const page = { sortOrder: "desc", page: 0, rowsPerPage: 25 };
+
+	it("returns the incidents as JSON text", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, "list_incidents", page);
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(INCIDENT_PAGE);
+	});
+
+	it("passes the key's team and every filter to the service", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		await callTool(key, "list_incidents", { ...page, dateRange: "week", status: true, monitorId: "m1", resolutionType: "manual" });
+
+		expect(getIncidentsByTeam).toHaveBeenCalledWith(teamId, "desc", "week", 0, 25, true, "m1", "manual");
+	});
+
+	it("defaults the date range to all", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		await callTool(key, "list_incidents", page);
+
+		expect(getIncidentsByTeam).toHaveBeenCalledWith(teamId, "desc", "all", 0, 25, undefined, undefined, undefined);
+	});
+
+	it("requires sortOrder, page and rowsPerPage", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "list_incidents");
+
+		expect(inputSchema?.required).toEqual(["sortOrder", "page", "rowsPerPage"]);
+	});
+
+	it.each([
+		["no page", { sortOrder: "desc", rowsPerPage: 25 }],
+		["no sortOrder", { page: 0, rowsPerPage: 25 }],
+		["a rowsPerPage of zero", { ...page, rowsPerPage: 0 }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, "list_incidents", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(getIncidentsByTeam).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP get_incident", () => {
+	it("returns the incident as JSON text", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, "get_incident", { incidentId: "i1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(INCIDENT);
+	});
+
+	it("passes the incident and the key's team to the service", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		await callTool(key, "get_incident", { incidentId: "i1" });
+
+		expect(getIncidentById).toHaveBeenCalledWith("i1", teamId);
+	});
+
+	it("reports an incident the team does not have", async () => {
+		const key = await createKey(["incidents:read"]);
+		getIncidentById.mockRejectedValue(new AppError(incidentErrors.notFound));
+
+		const { result } = await callTool(key, "get_incident", { incidentId: "another-teams-incident" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Incident not found");
+	});
+});
+
+describe("MCP list_checks", () => {
+	const page = { monitorId: "m1", sortOrder: "desc", dateRange: "day", page: 0, rowsPerPage: 25 };
+
+	it("returns the checks as JSON text", async () => {
+		const key = await createKey(["checks:read"]);
+
+		const response = await callTool(key, "list_checks", page);
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(CHECK_PAGE);
+	});
+
+	it("passes the key's team, the monitor and the filters to the service", async () => {
+		const key = await createKey(["checks:read"]);
+
+		await callTool(key, "list_checks", { ...page, filter: "down", status: false });
+
+		expect(getChecksByMonitor).toHaveBeenCalledWith({
+			teamId,
+			monitorId: "m1",
+			sortOrder: "desc",
+			dateRange: "day",
+			filter: "down",
+			page: 0,
+			rowsPerPage: 25,
+			status: false,
+		});
+	});
+
+	it("takes the monitor from the path and the rest from the query, and requires five of them", async () => {
+		const key = await createKey(["checks:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "list_checks");
+
+		expect(Object.keys(inputSchema?.properties ?? {})).toEqual([
+			"monitorId",
+			"type",
+			"sortOrder",
+			"limit",
+			"dateRange",
+			"filter",
+			"ack",
+			"page",
+			"rowsPerPage",
+			"status",
+			"continent",
+		]);
+		expect(inputSchema?.required).toEqual(["monitorId", "sortOrder", "dateRange", "page", "rowsPerPage"]);
+	});
+
+	it.each([
+		["no dateRange", { monitorId: "m1", sortOrder: "desc", page: 0, rowsPerPage: 25 }],
+		["no monitorId", { sortOrder: "desc", dateRange: "day", page: 0, rowsPerPage: 25 }],
+		["an invalid filter", { ...page, filter: "broken" }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(["checks:read"]);
+
+		const response = await callTool(key, "list_checks", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(getChecksByMonitor).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor the team does not have", async () => {
+		const key = await createKey(["checks:read"]);
+		getChecksByMonitor.mockRejectedValue(new AppError(monitorErrors.notFound));
+
+		const { result } = await callTool(key, "list_checks", page);
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Monitor not found");
+	});
+});
+
+describe("MCP list_maintenance_windows", () => {
+	it("returns the maintenance windows as JSON text with no arguments", async () => {
+		const key = await createKey(["maintenance-window:read"]);
+
+		const response = await callTool(key, "list_maintenance_windows");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(WINDOW_PAGE);
+	});
+
+	it("reads the team from the key", async () => {
+		const key = await createKey(["maintenance-window:read"]);
+
+		await callTool(key, "list_maintenance_windows");
+
+		expect(getMaintenanceWindowsByTeamId).toHaveBeenCalledWith(expect.objectContaining({ teamId }));
+	});
+
+	it("passes the filters to the service", async () => {
+		const key = await createKey(["maintenance-window:read"]);
+
+		await callTool(key, "list_maintenance_windows", { active: true, page: 1, rowsPerPage: 10, field: "name", order: "asc" });
+
+		expect(getMaintenanceWindowsByTeamId).toHaveBeenCalledWith({ teamId, active: true, page: 1, rowsPerPage: 10, field: "name", order: "asc" });
+	});
+
+	it("requires nothing", async () => {
+		const key = await createKey(["maintenance-window:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "list_maintenance_windows");
+
+		expect(inputSchema?.required ?? []).toEqual([]);
+	});
+});
+
+describe("MCP incident, check and maintenance window tools and scopes", () => {
+	it.each([
+		["list_incidents", { sortOrder: "desc", page: 0, rowsPerPage: 25 }, getIncidentsByTeam],
+		["get_incident", { incidentId: "i1" }, getIncidentById],
+		["list_checks", { monitorId: "m1", sortOrder: "desc", dateRange: "day", page: 0, rowsPerPage: 25 }, getChecksByMonitor],
+		["list_maintenance_windows", {}, getMaintenanceWindowsByTeamId],
+	])("does not run %s for a key with only monitors:read", async (name, args, serviceMethod) => {
+		const key = await createKey(["monitors:read"]);
 
 		const response = await callTool(key, name, args);
 

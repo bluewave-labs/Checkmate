@@ -71,6 +71,11 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 
 	// MCP server
 	if (!apiServices.settingsService.getSettings().mcpEnabled) return;
-	const mcpTools = [...collectMcpTools(monitorRoutes, controllers.monitorController)];
+	const mcpTools = [
+		...collectMcpTools(monitorRoutes, controllers.monitorController),
+		...collectMcpTools(incidentRoutes, controllers.incidentController),
+		...collectMcpTools(checkRoutes, controllers.checkController),
+		...collectMcpTools(maintenanceWindowRoutes, controllers.maintenanceWindowController),
+	];
 	app.all("/api/v1/mcp", createVerifyMcpApiKey(apiServices.apiKeysService), apiKeyLimiter, createMcpRequestHandler(mcpTools, apiServices.logger));
 };

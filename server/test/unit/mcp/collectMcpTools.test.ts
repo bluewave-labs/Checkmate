@@ -86,6 +86,24 @@ describe("collectMcpTools", () => {
 		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: thingId is both a path param and a query field");
 	});
 
+	it("refuses a route that is closed to API keys", () => {
+		const table = setup([tagged({ apiKey: false })]);
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route does not accept API keys");
+	});
+
+	it("refuses a route in a table that is closed to API keys", () => {
+		const table: Table = { ...setup([tagged()]), apiKey: false };
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route does not accept API keys");
+	});
+
+	it("accepts a route that opens itself to API keys in a closed table", () => {
+		const table: Table = { ...setup([tagged({ apiKey: true })]), apiKey: undefined };
+
+		expect(collectMcpTools(table, { list })).toHaveLength(1);
+	});
+
 	it("refuses a route with no scope", () => {
 		const table = setup([tagged({ scope: null })]);
 
@@ -111,6 +129,10 @@ describe("collectMcpTools", () => {
 		);
 
 		expect(exposed).toEqual([
+			"list_checks: get /checks/:monitorId (checks:read)",
+			"list_incidents: get /incidents/team (incidents:read)",
+			"get_incident: get /incidents/:incidentId (incidents:read)",
+			"list_maintenance_windows: get /maintenance-window/team (maintenance-window:read)",
 			"list_monitors: get /monitors/team (monitors:read)",
 			"get_monitor_statuses: get /monitors/team/status (monitors:read)",
 			"get_uptime_details: get /monitors/uptime/details/:monitorId (monitors:read)",
