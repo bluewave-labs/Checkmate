@@ -232,7 +232,6 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		return updated;
 	};
 
-	// Checks the schedule the edit would leave, so a one-sided date edit is checked against the stored date
 	private assertValidSchedule = (existing: MaintenanceWindow, body: Partial<MaintenanceWindow>) => {
 		if (body.start === undefined && body.end === undefined && body.repeat === undefined) return;
 
