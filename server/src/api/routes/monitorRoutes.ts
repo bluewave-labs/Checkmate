@@ -181,11 +181,6 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			params: pauseMonitorParamValidation,
 			response: monitorResponseSchema,
-			mcp: {
-				name: "create_monitor",
-				description:
-					"Create a monitor. name and type are required. Every type except heartbeat needs url; heartbeat needs heartbeatSlug instead. port monitors also need port, dns monitors take a plain domain as url, and game monitors need gameId. interval is in milliseconds and defaults to 60000. Leave _id out. Fields for other monitor types are ignored or rejected, so send only the ones for the chosen type. notifications takes notification channel ids. Checking starts as soon as the monitor is created.",
-			},
 		},
 		{
 			method: "post",
@@ -238,6 +233,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: createMonitorBodyValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "create_monitor",
+				description:
+					"Create a monitor. name and type are required. Every type except heartbeat needs url; heartbeat needs heartbeatSlug instead. port monitors also need port, dns monitors take a plain domain as url, and game monitors need gameId. interval is in milliseconds and defaults to 60000. Leave _id out. Fields for other monitor types are ignored or rejected, so send only the ones for the chosen type. notifications takes notification channel ids. Checking starts as soon as the monitor is created.",
+			},
 			spec: (d) => ({ ...d, responses: { ...d.responses, "200": okJson(monitorResponseSchema, "Monitor created") } }),
 		},
 		{
