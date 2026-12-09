@@ -9934,6 +9934,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "End must be after start, or end must be in the future for one-time maintenance windows",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
