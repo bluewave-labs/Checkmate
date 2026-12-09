@@ -79,6 +79,7 @@ export const appSettingsResponseSchema = z
 	.object({
 		pagespeedKeySet: z.boolean(),
 		emailPasswordSet: z.boolean(),
+		mcpEnabled: z.boolean(),
 		globalProxy: proxySummarySchema.nullable(),
 		settings: settingsSchema.omit({
 			version: true,
