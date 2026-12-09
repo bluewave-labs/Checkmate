@@ -74,16 +74,92 @@ describe("collectMcpTools", () => {
 		expect(Object.keys(tool?.inputSchema.shape ?? {})).toEqual([]);
 	});
 
-	it.each(["post", "put", "patch", "delete"] as const)("refuses a tagged %s route", (method) => {
+	it.each(["post", "put", "patch", "delete"] as const)("turns a tagged %s route into a tool with the write scope", (method) => {
 		const table = setup([tagged({ method })]);
 
-		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: only GET routes can be tools");
+		const [tool] = collectMcpTools(table, { list });
+
+		expect(tool).toMatchObject({ name: "list_things", scope: "things:write", handler: list });
 	});
 
-	it("refuses a route whose path param and query field share a name", () => {
-		const table = setup([tagged({ params: z.object({ thingId: z.string() }), query: z.object({ thingId: z.string() }) })]);
+	it("marks a GET route read-only", () => {
+		const [tool] = collectMcpTools(setup([tagged()]), { list });
 
-		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: thingId is both a path param and a query field");
+		expect(tool?.annotations).toEqual({ readOnlyHint: true });
+	});
+
+	it.each(["post", "put", "patch"] as const)("marks a %s route as neither read-only nor destructive", (method) => {
+		const [tool] = collectMcpTools(setup([tagged({ method })]), { list });
+
+		expect(tool?.annotations).toEqual({ readOnlyHint: false, destructiveHint: false });
+	});
+
+	it("marks a DELETE route destructive", () => {
+		const [tool] = collectMcpTools(setup([tagged({ method: "delete" })]), { list });
+
+		expect(tool?.annotations).toEqual({ readOnlyHint: false, destructiveHint: true });
+	});
+
+	it("merges the route's body fields into the input schema and records which part each field belongs to", () => {
+		const table = setup([
+			tagged({
+				method: "patch",
+				path: "/:thingId",
+				params: z.object({ thingId: z.string() }),
+				query: z.object({ notify: z.boolean().optional() }),
+				body: z.object({ name: z.string(), size: z.number().optional() }),
+			}),
+		]);
+
+		const [tool] = collectMcpTools(table, { list });
+
+		expect(Object.keys(tool?.inputSchema.shape ?? {})).toEqual(["thingId", "notify", "name", "size"]);
+		expect(tool?.fields).toEqual({ params: ["thingId"], query: ["notify"], body: ["name", "size"] });
+	});
+
+	it("reads the fields of a strict, refined body", () => {
+		const body = z
+			.object({ name: z.string() })
+			.strict()
+			.superRefine(() => undefined);
+
+		const [tool] = collectMcpTools(setup([tagged({ method: "post", body })]), { list });
+
+		expect(tool?.fields.body).toEqual(["name"]);
+	});
+
+	it("refuses a body that is not an object", () => {
+		const table = setup([tagged({ method: "post", body: z.array(z.string()) })]);
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the body must be an object");
+	});
+
+	it.each([
+		["a path param and a query field", { params: z.object({ thingId: z.string() }), query: z.object({ thingId: z.string() }) }],
+		["a path param and a body field", { params: z.object({ thingId: z.string() }), body: z.object({ thingId: z.string() }) }],
+		["a query field and a body field", { query: z.object({ thingId: z.string() }), body: z.object({ thingId: z.string() }) }],
+	])("refuses a route where %s share a name", (_label, schemas) => {
+		const table = setup([tagged({ method: "post", ...schemas })]);
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: thingId is used by more than one of path params, query and body");
+	});
+
+	it("refuses a route the API key role may not call", () => {
+		const table = setup([tagged({ method: "delete", roles: ["superadmin"] })]);
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route is not open to the API key role");
+	});
+
+	it("accepts a route the API key role may call", () => {
+		const table = setup([tagged({ method: "delete", roles: ["admin", "superadmin"] })]);
+
+		expect(collectMcpTools(table, { list })).toHaveLength(1);
+	});
+
+	it("refuses an upload route", () => {
+		const table = setup([tagged({ method: "post", upload: "logo" })]);
+
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: upload routes cannot be tools");
 	});
 
 	it("refuses a route that is closed to API keys", () => {
@@ -132,6 +208,7 @@ describe("collectMcpTools", () => {
 			"list_checks: get /checks/:monitorId (checks:read)",
 			"list_incidents: get /incidents/team (incidents:read)",
 			"get_incident: get /incidents/:incidentId (incidents:read)",
+			"resolve_incident: put /incidents/:incidentId/resolve (incidents:write)",
 			"list_maintenance_windows: get /maintenance-window/team (maintenance-window:read)",
 			"list_monitors: get /monitors/team (monitors:read)",
 			"get_monitor_statuses: get /monitors/team/status (monitors:read)",

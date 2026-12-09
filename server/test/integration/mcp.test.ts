@@ -47,6 +47,7 @@ const STATUSES = [{ id: "m1", status: "up", uptimePercentage: 99.9, avgResponseT
 const UPTIME_DETAILS = { monitor: { id: "m1" }, groupedChecks: [] };
 const INCIDENT_PAGE = { incidents: [{ id: "i1", monitorId: "m1", status: true }], count: 1 };
 const INCIDENT = { incident: { id: "i1" }, monitor: { id: "m1" }, user: null };
+const RESOLVED_INCIDENT = { id: "i1", monitorId: "m1", status: false, resolutionType: "manual" };
 const CHECK_PAGE = { checks: [{ id: "c1", status: false, responseTime: 0 }], checksCount: 1 };
 const WINDOW_PAGE = { maintenanceWindows: [{ id: "w1", name: "Deploy", active: true }], maintenanceWindowCount: 1 };
 const MONITOR_TOOLS = ["list_monitors", "get_monitor_statuses", "get_uptime_details", "get_monitor"];
@@ -54,6 +55,7 @@ const INCIDENT_TOOLS = ["list_incidents", "get_incident"];
 const CHECK_TOOLS = ["list_checks"];
 const WINDOW_TOOLS = ["list_maintenance_windows"];
 const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS];
+const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 
 let mongod: MongoMemoryServer;
 let url: string;
@@ -70,19 +72,20 @@ const getMonitorById = jest.fn<ServiceMethod>();
 const monitorService = { getMonitorsByTeamId, getStatusSummariesByTeamId, getUptimeDetailsById, getMonitorById };
 const getIncidentsByTeam = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getIncidentById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const resolveIncident = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getChecksByMonitor = jest.fn<ServiceMethod>();
 const getMaintenanceWindowsByTeamId = jest.fn<ServiceMethod>();
+const logger = createMockLogger();
 
 beforeAll(async () => {
 	mongod = await MongoMemoryServer.create();
 	await mongoose.connect(mongod.getUri());
 	await ApiKeyModel.init();
 
-	const logger = createMockLogger();
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
 	const tools = [
 		...collectMcpTools(monitorRoutes, new MonitorController(monitorService as never, {} as never)),
-		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById } as never)),
+		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById, resolveIncident } as never)),
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
 		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController({ getMaintenanceWindowsByTeamId } as never)),
 	];
@@ -112,6 +115,7 @@ beforeEach(async () => {
 	getMonitorById.mockResolvedValue(MONITORS[0]);
 	getIncidentsByTeam.mockResolvedValue(INCIDENT_PAGE);
 	getIncidentById.mockResolvedValue(INCIDENT);
+	resolveIncident.mockResolvedValue(RESOLVED_INCIDENT);
 	getChecksByMonitor.mockResolvedValue(CHECK_PAGE);
 	getMaintenanceWindowsByTeamId.mockResolvedValue(WINDOW_PAGE);
 });
@@ -204,6 +208,8 @@ describe("MCP tool listing", () => {
 		["incidents:read", INCIDENT_TOOLS],
 		["checks:read", CHECK_TOOLS],
 		["maintenance-window:read", WINDOW_TOOLS],
+		["incidents:write", INCIDENT_WRITE_TOOLS],
+		["*:write", INCIDENT_WRITE_TOOLS],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -220,7 +226,23 @@ describe("MCP tool listing", () => {
 		expect(result?.tools?.map((tool) => tool.name)).toEqual([...INCIDENT_TOOLS, ...CHECK_TOOLS]);
 	});
 
-	it("marks every tool read-only", async () => {
+	it("lists a resource's read and write tools for a key with both scopes", async () => {
+		const key = await createKey(["incidents:read", "incidents:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual([...INCIDENT_TOOLS, ...INCIDENT_WRITE_TOOLS]);
+	});
+
+	it("marks a write tool as neither read-only nor destructive", async () => {
+		const key = await createKey(["incidents:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.annotations)).toEqual([{ readOnlyHint: false, destructiveHint: false }]);
+	});
+
+	it("marks every read tool read-only", async () => {
 		const key = await createKey(["*:read"]);
 
 		const { result } = await rpc(key, "tools/list");
@@ -239,7 +261,7 @@ describe("MCP tool listing", () => {
 		expect(tool?.description).toContain("monitors");
 	});
 
-	it.each([["tags:read"], ["monitors:write"], ["*:write"]])("lists no tools for a key with only %s", async (scope) => {
+	it.each([["tags:read"], ["monitors:write"], ["tags:write"]])("lists no tools for a key with only %s", async (scope) => {
 		const key = await createKey([scope]);
 
 		const { result } = await rpc(key, "tools/list");
@@ -537,6 +559,106 @@ describe("MCP get_incident", () => {
 
 		expect(result?.isError).toBe(true);
 		expect(result?.content?.[0]?.text).toBe("Incident not found");
+	});
+});
+
+describe("MCP resolve_incident", () => {
+	const scopes = ["incidents:write"];
+
+	it("returns the resolved incident as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "resolve_incident", { incidentId: "i1", comment: "Fixed the DNS record" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(RESOLVED_INCIDENT);
+	});
+
+	it("passes the incident, the key's creator and team, the comment and the key's name to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "resolve_incident", { incidentId: "i1", comment: "Fixed the DNS record" });
+
+		expect(resolveIncident).toHaveBeenCalledWith("i1", userId, teamId, "Fixed the DNS record", "API key: Agent");
+	});
+
+	it("works with no comment", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "resolve_incident", { incidentId: "i1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(resolveIncident).toHaveBeenCalledWith("i1", userId, teamId, undefined, "API key: Agent");
+	});
+
+	it("takes the incident from the path and the comment from the body, and requires only the incident", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "resolve_incident");
+
+		expect(Object.keys(inputSchema?.properties ?? {})).toEqual(["incidentId", "comment"]);
+		expect(inputSchema?.required).toEqual(["incidentId"]);
+	});
+
+	it.each([
+		["no incidentId", { comment: "Fixed" }],
+		["a comment that is not text", { incidentId: "i1", comment: 5 }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "resolve_incident", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(resolveIncident).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["already resolved", incidentErrors.alreadyResolved],
+		["not the team's", incidentErrors.notFound],
+	])("reports an incident that is %s", async (_label, definition) => {
+		const key = await createKey(scopes);
+		const error = new AppError(definition);
+		resolveIncident.mockRejectedValue(error);
+
+		const { result } = await callTool(key, "resolve_incident", { incidentId: "i1" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe(error.message);
+	});
+
+	it.each([["incidents:read"], ["*:read"], ["monitors:write"]])("does not run for a key with only %s", async (scope) => {
+		const key = await createKey([scope]);
+
+		const response = await callTool(key, "resolve_incident", { incidentId: "i1" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(resolveIncident).not.toHaveBeenCalled();
+	});
+
+	it("logs the call with the tool and the key's id, and not its arguments", async () => {
+		const key = await createKey(scopes);
+		const stored = await ApiKeyModel.findOne({});
+
+		await callTool(key, "resolve_incident", { incidentId: "i1", comment: "Fixed the DNS record" });
+
+		expect(logger.info).toHaveBeenCalledWith({ tool: "resolve_incident", apiKeyId: stored?._id.toString() }, "MCP write tool called");
+	});
+
+	it("logs a call that the service rejects", async () => {
+		const key = await createKey(scopes);
+		resolveIncident.mockRejectedValue(new AppError(incidentErrors.notFound));
+
+		await callTool(key, "resolve_incident", { incidentId: "i1" });
+
+		expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ tool: "resolve_incident" }), "MCP write tool called");
+	});
+
+	it("does not log a read tool's call", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		await callTool(key, "get_incident", { incidentId: "i1" });
+
+		expect(logger.info).not.toHaveBeenCalledWith(expect.anything(), "MCP write tool called");
 	});
 });
 
