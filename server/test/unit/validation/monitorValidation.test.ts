@@ -1113,3 +1113,39 @@ describe("monitorValidation — request headers", () => {
 		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers", 1, "key"]]);
 	});
 });
+
+describe("monitorValidation — status window", () => {
+	describe("createMonitorBodyValidation", () => {
+		it("defaults the size to 5 and the threshold to 60", () => {
+			const parsed = createMonitorBodyValidation.parse({ name: "API", type: "http", url: "https://example.com" });
+
+			expect(parsed.statusWindowSize).toBe(5);
+			expect(parsed.statusWindowThreshold).toBe(60);
+		});
+	});
+
+	describe("editMonitorBodyValidation", () => {
+		it("leaves the size and the threshold out when the edit does not send them", () => {
+			const parsed = editMonitorBodyValidation.parse({ name: "API" });
+
+			expect(parsed).not.toHaveProperty("statusWindowSize");
+			expect(parsed).not.toHaveProperty("statusWindowThreshold");
+		});
+
+		it("keeps the size and the threshold an edit sends", () => {
+			const parsed = editMonitorBodyValidation.parse({ statusWindowSize: 10, statusWindowThreshold: 80 });
+
+			expect(parsed.statusWindowSize).toBe(10);
+			expect(parsed.statusWindowThreshold).toBe(80);
+		});
+
+		it.each([
+			["a size of 0", { statusWindowSize: 0 }],
+			["a size of 21", { statusWindowSize: 21 }],
+			["a threshold of 0", { statusWindowThreshold: 0 }],
+			["a threshold of 101", { statusWindowThreshold: 101 }],
+		])("rejects %s", (_label, body) => {
+			expect(() => editMonitorBodyValidation.parse(body)).toThrow();
+		});
+	});
+});
