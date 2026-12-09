@@ -9,7 +9,9 @@ import { requiredScope } from "@/api/routes/requiredScope.js";
 import { scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 import type { AuthenticatedUser } from "@/domain/users/user.type.js";
 import { APP_VERSION } from "@/utils/appVersion.js";
+import type { ILogger } from "@/utils/logger/logger.js";
 
+const SERVICE_NAME = "mcpHandler";
 const MCP_SERVER_INFO = { name: "checkmate", version: APP_VERSION };
 
 export type McpTool = { name: string; description: string; inputSchema: ZodObject; scope: ApiKeyScope; handler: Handler };
@@ -37,7 +39,8 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 	return tools;
 };
 
-export const createMcpRequestHandler = (tools: McpTool[]): RequestHandler => {
+export const createMcpRequestHandler = (tools: McpTool[], logger: ILogger): RequestHandler => {
+	const log = logger.child({ service: SERVICE_NAME });
 	const handler = createMcpHandler((ctx) => {
 		const server = new McpServer(MCP_SERVER_INFO);
 		const user = ctx.authInfo?.extra?.user as AuthenticatedUser | undefined;
@@ -47,7 +50,7 @@ export const createMcpRequestHandler = (tools: McpTool[]): RequestHandler => {
 		for (const tool of tools) {
 			if (!scopeAllows(scopes, tool.scope)) continue;
 			server.registerTool(tool.name, { description: tool.description, inputSchema: tool.inputSchema, annotations: { readOnlyHint: true } }, (input) =>
-				mcpAdapter(tool.handler, input, user)
+				mcpAdapter(tool.handler, input, user, log)
 			);
 		}
 		return server;
