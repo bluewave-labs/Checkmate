@@ -56,6 +56,8 @@ const CHECK_TOOLS = ["list_checks"];
 const WINDOW_TOOLS = ["list_maintenance_windows"];
 const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
+const MONITOR_WRITE_TOOLS = ["pause_monitors", "create_monitor", "edit_monitor", "delete_monitor"];
+const PAUSE_RESULT = { monitors: [{ id: "m1", isActive: false }], failedCount: 0 };
 
 let mongod: MongoMemoryServer;
 let url: string;
@@ -69,7 +71,22 @@ const getMonitorsByTeamId = jest.fn<ServiceMethod>();
 const getStatusSummariesByTeamId = jest.fn<ServiceMethod>();
 const getUptimeDetailsById = jest.fn<ServiceMethod>();
 const getMonitorById = jest.fn<ServiceMethod>();
-const monitorService = { getMonitorsByTeamId, getStatusSummariesByTeamId, getUptimeDetailsById, getMonitorById };
+const createMonitor = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const editMonitor = jest.fn<ServiceMethod>();
+const bulkPauseMonitors = jest.fn<ServiceMethod>();
+const deleteMonitor = jest.fn<ServiceMethod>();
+const pauseMonitor = jest.fn<ServiceMethod>();
+const monitorService = {
+	getMonitorsByTeamId,
+	getStatusSummariesByTeamId,
+	getUptimeDetailsById,
+	getMonitorById,
+	createMonitor,
+	editMonitor,
+	bulkPauseMonitors,
+	deleteMonitor,
+	pauseMonitor,
+};
 const getIncidentsByTeam = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getIncidentById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const resolveIncident = jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -113,6 +130,11 @@ beforeEach(async () => {
 	getStatusSummariesByTeamId.mockResolvedValue(STATUSES);
 	getUptimeDetailsById.mockResolvedValue(UPTIME_DETAILS);
 	getMonitorById.mockResolvedValue(MONITORS[0]);
+	createMonitor.mockResolvedValue(MONITORS[0]);
+	editMonitor.mockResolvedValue(MONITORS[0]);
+	bulkPauseMonitors.mockResolvedValue(PAUSE_RESULT);
+	deleteMonitor.mockResolvedValue(MONITORS[0]);
+	pauseMonitor.mockResolvedValue(MONITORS[0]);
 	getIncidentsByTeam.mockResolvedValue(INCIDENT_PAGE);
 	getIncidentById.mockResolvedValue(INCIDENT);
 	resolveIncident.mockResolvedValue(RESOLVED_INCIDENT);
@@ -209,7 +231,8 @@ describe("MCP tool listing", () => {
 		["checks:read", CHECK_TOOLS],
 		["maintenance-window:read", WINDOW_TOOLS],
 		["incidents:write", INCIDENT_WRITE_TOOLS],
-		["*:write", INCIDENT_WRITE_TOOLS],
+		["monitors:write", MONITOR_WRITE_TOOLS],
+		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS]],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -242,6 +265,20 @@ describe("MCP tool listing", () => {
 		expect(result?.tools?.map((tool) => tool.annotations)).toEqual([{ readOnlyHint: false, destructiveHint: false }]);
 	});
 
+	it("marks only the delete tool destructive among the monitor write tools", async () => {
+		const key = await createKey(["monitors:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			pause_monitors: { readOnlyHint: false, destructiveHint: false },
+			create_monitor: { readOnlyHint: false, destructiveHint: false },
+			edit_monitor: { readOnlyHint: false, destructiveHint: false },
+			delete_monitor: { readOnlyHint: false, destructiveHint: true },
+		});
+	});
+
 	it("marks every read tool read-only", async () => {
 		const key = await createKey(["*:read"]);
 
@@ -261,7 +298,7 @@ describe("MCP tool listing", () => {
 		expect(tool?.description).toContain("monitors");
 	});
 
-	it.each([["tags:read"], ["monitors:write"], ["tags:write"]])("lists no tools for a key with only %s", async (scope) => {
+	it.each([["tags:read"], ["tags:write"]])("lists no tools for a key with only %s", async (scope) => {
 		const key = await createKey([scope]);
 
 		const { result } = await rpc(key, "tools/list");
@@ -480,6 +517,265 @@ describe("MCP monitor tools and scopes", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP create_monitor", () => {
+	const scopes = ["monitors:write"];
+	const http = { name: "API", type: "http", url: "https://example.com" };
+
+	it("returns the created monitor as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_monitor", http);
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(MONITORS[0]);
+	});
+
+	it("passes the key's team, the key's creator and the monitor with its defaults to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_monitor", { ...http, interval: 300000 });
+
+		expect(createMonitor).toHaveBeenCalledWith(
+			teamId,
+			userId,
+			expect.objectContaining({ ...http, interval: 300000, statusWindowSize: 5, statusWindowThreshold: 60, proxyMode: "inherit" })
+		);
+	});
+
+	it("does not toggle a monitor's pause state", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_monitor", http);
+
+		expect(pauseMonitor).not.toHaveBeenCalled();
+	});
+
+	it("requires only name and type, and takes no monitorId", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "create_monitor");
+
+		expect(inputSchema?.required).toEqual(["name", "type"]);
+		expect(inputSchema?.properties).not.toHaveProperty("monitorId");
+		expect(inputSchema?.properties).toHaveProperty("url");
+	});
+
+	it("ignores a teamId argument", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_monitor", { ...http, teamId: "another-team" });
+
+		expect(createMonitor).toHaveBeenCalledWith(teamId, userId, expect.not.objectContaining({ teamId: "another-team" }));
+	});
+
+	it.each([
+		["no name", { type: "http", url: "https://example.com" }, "name"],
+		["no type", { name: "API", url: "https://example.com" }, "type"],
+		["an http monitor with no url", { name: "API", type: "http" }, "URL is required"],
+		["a heartbeat monitor with no slug", { name: "Backup", type: "heartbeat" }, "A slug is required for heartbeat monitors"],
+		["a dns monitor whose url is not a domain", { name: "DNS", type: "dns", url: "https://example.com/path" }, "Enter a valid domain"],
+	])("rejects %s without calling the service", async (_label, args, message) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_monitor", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(JSON.stringify(response)).toContain(message);
+		expect(createMonitor).not.toHaveBeenCalled();
+	});
+
+	it("creates a heartbeat monitor with a slug and no url", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_monitor", { name: "Backup", type: "heartbeat", heartbeatSlug: "nightly-backup" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(createMonitor).toHaveBeenCalledWith(teamId, userId, expect.objectContaining({ type: "heartbeat", heartbeatSlug: "nightly-backup" }));
+	});
+
+	it("reports a heartbeat slug that is taken", async () => {
+		const key = await createKey(scopes);
+		const error = new AppError(monitorErrors.heartbeatSlugTaken);
+		createMonitor.mockRejectedValue(error);
+
+		const { result } = await callTool(key, "create_monitor", { name: "Backup", type: "heartbeat", heartbeatSlug: "nightly-backup" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe(error.message);
+	});
+});
+
+describe("MCP edit_monitor", () => {
+	const scopes = ["monitors:write"];
+
+	it("returns the edited monitor as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_monitor", { monitorId: "m1", name: "Renamed" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(MONITORS[0]);
+	});
+
+	it("passes the key's team, the monitor and only the fields sent to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_monitor", { monitorId: "m1", name: "Renamed", interval: 120000 });
+
+		expect(editMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1", body: { name: "Renamed", interval: 120000 } });
+	});
+
+	it("does not reset the status window when the edit leaves it out", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_monitor", { monitorId: "m1", name: "Renamed" });
+
+		const [{ body }] = editMonitor.mock.calls[0] as [{ body: Record<string, unknown> }];
+		expect(body).not.toHaveProperty("statusWindowSize");
+		expect(body).not.toHaveProperty("statusWindowThreshold");
+	});
+
+	it("requires only monitorId", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "edit_monitor");
+
+		expect(inputSchema?.required).toEqual(["monitorId"]);
+	});
+
+	it.each([
+		["no monitorId", { name: "Renamed" }],
+		["a statusWindowSize of 21", { monitorId: "m1", statusWindowSize: 21 }],
+		["a dns url that is not a domain", { monitorId: "m1", type: "dns", url: "https://example.com/path" }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_monitor", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(editMonitor).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor the team does not have", async () => {
+		const key = await createKey(scopes);
+		editMonitor.mockRejectedValue(new AppError(monitorErrors.notFound));
+
+		const { result } = await callTool(key, "edit_monitor", { monitorId: "another-teams-monitor", name: "Renamed" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Monitor not found");
+	});
+});
+
+describe("MCP pause_monitors", () => {
+	const scopes = ["monitors:write"];
+
+	it("returns the monitors and the failed count as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "pause_monitors", { monitorIds: ["m1"], pause: true });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(PAUSE_RESULT);
+	});
+
+	it.each([[true], [false]])("passes the key's team, the monitors and pause %s to the service", async (pause) => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "pause_monitors", { monitorIds: ["m1", "m2"], pause });
+
+		expect(bulkPauseMonitors).toHaveBeenCalledWith({ teamId, monitorIds: ["m1", "m2"], pause });
+	});
+
+	it("requires monitorIds and pause", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "pause_monitors");
+
+		expect(inputSchema?.required).toEqual(["monitorIds", "pause"]);
+	});
+
+	it.each([
+		["no pause", { monitorIds: ["m1"] }],
+		["no monitors", { monitorIds: [], pause: true }],
+		["101 monitors", { monitorIds: Array.from({ length: 101 }, (_value, index) => `m${index}`), pause: true }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "pause_monitors", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(bulkPauseMonitors).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP delete_monitor", () => {
+	const scopes = ["monitors:write"];
+
+	it("returns the deleted monitor as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "delete_monitor", { monitorId: "m1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(MONITORS[0]);
+	});
+
+	it("passes the key's team and the monitor to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "delete_monitor", { monitorId: "m1" });
+
+		expect(deleteMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1" });
+	});
+
+	it("rejects a call with no monitorId without calling the service", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "delete_monitor");
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteMonitor).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor the team does not have", async () => {
+		const key = await createKey(scopes);
+		deleteMonitor.mockRejectedValue(new AppError(monitorErrors.notFound));
+
+		const { result } = await callTool(key, "delete_monitor", { monitorId: "another-teams-monitor" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Monitor not found");
+	});
+});
+
+describe("MCP monitor write tools and scopes", () => {
+	const calls = [
+		["create_monitor", { name: "API", type: "http", url: "https://example.com" }, createMonitor],
+		["edit_monitor", { monitorId: "m1", name: "Renamed" }, editMonitor],
+		["pause_monitors", { monitorIds: ["m1"], pause: true }, bulkPauseMonitors],
+		["delete_monitor", { monitorId: "m1" }, deleteMonitor],
+	] as const;
+
+	it.each(calls)("does not run %s for a key with only monitors:read", async (name, args, serviceMethod) => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+
+	it.each(calls)("logs a %s call with the tool and the key's id", async (name, args) => {
+		const key = await createKey(["monitors:write"]);
+		const stored = await ApiKeyModel.findOne({});
+
+		await callTool(key, name, args);
+
+		expect(logger.info).toHaveBeenCalledWith({ tool: name, apiKeyId: stored?._id.toString() }, "MCP write tool called");
 	});
 });
 

@@ -213,7 +213,11 @@ describe("collectMcpTools", () => {
 			"list_monitors: get /monitors/team (monitors:read)",
 			"get_monitor_statuses: get /monitors/team/status (monitors:read)",
 			"get_uptime_details: get /monitors/uptime/details/:monitorId (monitors:read)",
+			"pause_monitors: post /monitors/bulk/pause (monitors:write)",
+			"create_monitor: post /monitors/ (monitors:write)",
 			"get_monitor: get /monitors/:monitorId (monitors:read)",
+			"edit_monitor: patch /monitors/:monitorId (monitors:write)",
+			"delete_monitor: delete /monitors/:monitorId (monitors:write)",
 		]);
 	});
 

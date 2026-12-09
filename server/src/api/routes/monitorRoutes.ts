@@ -190,6 +190,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: bulkPauseMonitorBodyValidation,
 			response: bulkPauseResponseSchema,
+			mcp: {
+				name: "pause_monitors",
+				description:
+					"Pause or resume one or more monitors. monitorIds takes up to 100 ids from list_monitors. Set pause to true to stop checking them or false to start again. A paused monitor raises no incidents.",
+			},
 		},
 		{
 			method: "get",
@@ -228,6 +233,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: createMonitorBodyValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "create_monitor",
+				description:
+					"Create a monitor. name and type are required. Every type except heartbeat needs url; heartbeat needs heartbeatSlug instead. port monitors also need port, dns monitors take a plain domain as url, and game monitors need gameId. interval is in milliseconds and defaults to 60000. Leave _id out. Fields for other monitor types are ignored or rejected, so send only the ones for the chosen type. notifications takes notification channel ids. Checking starts as soon as the monitor is created.",
+			},
 			spec: (d) => ({ ...d, responses: { ...d.responses, "200": okJson(monitorResponseSchema, "Monitor created") } }),
 		},
 		{
@@ -302,6 +312,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			params: getMonitorByIdParamValidation,
 			body: editMonitorBodyValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "edit_monitor",
+				description:
+					"Change a monitor's settings. Needs a monitorId from list_monitors. Send only the fields to change; the rest keep their values. A monitor's type cannot be changed. interval is in milliseconds. To pause or resume a monitor use pause_monitors.",
+			},
 		},
 		{
 			method: "delete",
@@ -312,6 +327,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			params: getMonitorByIdParamValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "delete_monitor",
+				description:
+					"Delete a monitor for good, with its check history and incidents. This cannot be undone. Needs a monitorId from list_monitors. To stop checking a monitor without losing its history use pause_monitors.",
+			},
 		},
 	],
 };

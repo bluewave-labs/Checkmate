@@ -13610,14 +13610,12 @@
 									"statusWindowSize": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 20,
-										"default": 5
+										"maximum": 20
 									},
 									"statusWindowThreshold": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 100,
-										"default": 60
+										"maximum": 100
 									},
 									"description": {
 										"anyOf": [
