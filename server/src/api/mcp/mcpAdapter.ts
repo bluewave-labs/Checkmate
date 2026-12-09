@@ -31,10 +31,10 @@ export const mcpAdapter = async (handler: Handler, parts: McpRequestParts, user:
 		if (error instanceof ZodError) return textResult(error.message, true);
 		if (error instanceof AppError && error.status < 500) return textResult(error.message, true);
 		logger.error({ err: error }, "MCP tool failed");
-		const envelope = captured.envelope;
-		if (envelope && envelope.data === undefined) return textResult(envelope.msg);
-		return textResult(JSON.stringify(envelope?.data ?? null));
+		return textResult(INTERNAL_ERROR_MESSAGE, true);
 	}
 
-	return textResult(JSON.stringify(captured.envelope?.data ?? null));
+	const envelope = captured.envelope;
+	if (envelope && envelope.data === undefined) return textResult(envelope.msg);
+	return textResult(JSON.stringify(envelope?.data ?? null));
 };
