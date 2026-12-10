@@ -22,6 +22,7 @@ import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
 import { incidentErrors } from "../../src/domain/incidents/incident.errors.ts";
+import { maintenanceWindowErrors } from "../../src/domain/maintenance-windows/maintenance-window.errors.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
@@ -56,6 +57,8 @@ const CHECK_TOOLS = ["list_checks"];
 const WINDOW_TOOLS = ["list_maintenance_windows"];
 const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
+const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
+const WINDOW = { id: "w1", name: "Deploy", active: true };
 const MONITOR_WRITE_TOOLS = ["pause_monitors", "create_monitor", "edit_monitor", "delete_monitor"];
 const PAUSE_RESULT = { monitors: [{ id: "m1", isActive: false }], failedCount: 0 };
 
@@ -92,6 +95,10 @@ const getIncidentById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const resolveIncident = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getChecksByMonitor = jest.fn<ServiceMethod>();
 const getMaintenanceWindowsByTeamId = jest.fn<ServiceMethod>();
+const createMaintenanceWindow = jest.fn<ServiceMethod>();
+const editMaintenanceWindow = jest.fn<ServiceMethod>();
+const deleteMaintenanceWindow = jest.fn<ServiceMethod>();
+const maintenanceWindowService = { getMaintenanceWindowsByTeamId, createMaintenanceWindow, editMaintenanceWindow, deleteMaintenanceWindow };
 const logger = createMockLogger();
 
 beforeAll(async () => {
@@ -104,7 +111,7 @@ beforeAll(async () => {
 		...collectMcpTools(monitorRoutes, new MonitorController(monitorService as never, {} as never)),
 		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById, resolveIncident } as never)),
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
-		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController({ getMaintenanceWindowsByTeamId } as never)),
+		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController(maintenanceWindowService as never)),
 	];
 
 	const app = express();
@@ -140,6 +147,9 @@ beforeEach(async () => {
 	resolveIncident.mockResolvedValue(RESOLVED_INCIDENT);
 	getChecksByMonitor.mockResolvedValue(CHECK_PAGE);
 	getMaintenanceWindowsByTeamId.mockResolvedValue(WINDOW_PAGE);
+	createMaintenanceWindow.mockResolvedValue(undefined);
+	editMaintenanceWindow.mockResolvedValue(WINDOW);
+	deleteMaintenanceWindow.mockResolvedValue(undefined);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -232,7 +242,8 @@ describe("MCP tool listing", () => {
 		["maintenance-window:read", WINDOW_TOOLS],
 		["incidents:write", INCIDENT_WRITE_TOOLS],
 		["monitors:write", MONITOR_WRITE_TOOLS],
-		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS]],
+		["maintenance-window:write", WINDOW_WRITE_TOOLS],
+		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS]],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -276,6 +287,19 @@ describe("MCP tool listing", () => {
 			create_monitor: { readOnlyHint: false, destructiveHint: false },
 			edit_monitor: { readOnlyHint: false, destructiveHint: false },
 			delete_monitor: { readOnlyHint: false, destructiveHint: true },
+		});
+	});
+
+	it("marks only the delete tool destructive among the maintenance window write tools", async () => {
+		const key = await createKey(["maintenance-window:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			create_maintenance_window: { readOnlyHint: false, destructiveHint: false },
+			edit_maintenance_window: { readOnlyHint: false, destructiveHint: false },
+			delete_maintenance_window: { readOnlyHint: false, destructiveHint: true },
 		});
 	});
 
@@ -1064,6 +1088,242 @@ describe("MCP list_maintenance_windows", () => {
 		const inputSchema = await inputSchemaOf(key, "list_maintenance_windows");
 
 		expect(inputSchema?.required ?? []).toEqual([]);
+	});
+});
+
+describe("MCP create_maintenance_window", () => {
+	const scopes = ["maintenance-window:write"];
+	const window = {
+		monitors: ["m1", "m2"],
+		name: "Deploy",
+		duration: 2,
+		durationUnit: "hours",
+		start: "2099-01-01T02:00:00Z",
+		end: "2099-01-01T04:00:00Z",
+		repeat: 0,
+	};
+
+	it("returns the response's message, as the route sends no data", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "create_maintenance_window", window);
+
+		expect(result?.isError).toBe(false);
+		expect(result?.content?.[0]?.text).toBe("Maintenance window created successfully");
+	});
+
+	it("passes the key's team and the window to the service, with the dates as ISO strings", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_maintenance_window", { ...window, start: "2099-01-01T03:00:00+01:00" });
+
+		expect(createMaintenanceWindow).toHaveBeenCalledWith({
+			teamId,
+			monitorIDs: ["m1", "m2"],
+			name: "Deploy",
+			active: true,
+			duration: 2,
+			durationUnit: "hours",
+			repeat: 0,
+			start: "2099-01-01T02:00:00.000Z",
+			end: "2099-01-01T04:00:00.000Z",
+		});
+	});
+
+	it("ignores a teamId argument", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "create_maintenance_window", { ...window, teamId: "another-team" });
+
+		expect(result?.isError).toBe(false);
+		expect(createMaintenanceWindow).toHaveBeenCalledWith(expect.objectContaining({ teamId }));
+	});
+
+	it("passes active false to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_maintenance_window", { ...window, active: false });
+
+		expect(createMaintenanceWindow).toHaveBeenCalledWith(expect.objectContaining({ active: false }));
+	});
+
+	it("describes the dates as text and requires everything but active and expiry", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "create_maintenance_window");
+
+		expect(inputSchema?.properties).toMatchObject({ start: { type: "string" }, end: { type: "string" }, expiry: { type: "string" } });
+		expect(inputSchema?.required).toEqual(["monitors", "name", "duration", "durationUnit", "start", "end", "repeat"]);
+	});
+
+	it.each([
+		["an end before the start", { end: "2098-12-31T00:00:00Z" }, "End must be after start"],
+		["a one-time window that ends in the past", { start: "2020-01-01T02:00:00Z", end: "2020-01-01T04:00:00Z" }, "End must be in the future"],
+		["a start that is not a date", { start: "tomorrow morning" }, "start"],
+		["a start given as a number", { start: 4070916000000 }, "start"],
+		["no monitors", { monitors: [] }, "At least one monitor is required"],
+	])("rejects %s without calling the service", async (_label, overrides, message) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_maintenance_window", { ...window, ...overrides });
+
+		expect(isRejected(response)).toBe(true);
+		expect(JSON.stringify(response)).toContain(message);
+		expect(createMaintenanceWindow).not.toHaveBeenCalled();
+	});
+
+	it("reports a monitor that is not on the team", async () => {
+		const key = await createKey(scopes);
+		const error = new AppError(maintenanceWindowErrors.monitorNotOnTeam);
+		createMaintenanceWindow.mockRejectedValue(error);
+
+		const { result } = await callTool(key, "create_maintenance_window", window);
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe(error.message);
+	});
+});
+
+describe("MCP edit_maintenance_window", () => {
+	const scopes = ["maintenance-window:write"];
+
+	it("returns the edited window as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_maintenance_window", { id: "w1", active: false });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(WINDOW);
+	});
+
+	it("passes the window, the key's team and only the fields sent to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_maintenance_window", { id: "w1", name: "Database upgrade", end: "2099-01-01T05:00:00Z" });
+
+		expect(editMaintenanceWindow).toHaveBeenCalledWith({ id: "w1", teamId, body: { name: "Database upgrade", end: "2099-01-01T05:00:00.000Z" } });
+	});
+
+	it("keeps the id and an unknown argument out of the body", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "edit_maintenance_window", { id: "w1", active: false, teamId: "another-team" });
+
+		expect(result?.isError).toBe(false);
+		expect(editMaintenanceWindow).toHaveBeenCalledWith({ id: "w1", teamId, body: { active: false } });
+	});
+
+	it("requires only id", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "edit_maintenance_window");
+
+		expect(inputSchema?.required).toEqual(["id"]);
+		expect(inputSchema?.properties).toMatchObject({ start: { type: "string" }, end: { type: "string" } });
+	});
+
+	it.each([
+		["no id", { active: false }],
+		["an end before the start", { id: "w1", start: "2099-01-01T04:00:00Z", end: "2099-01-01T02:00:00Z" }],
+		["no monitors", { id: "w1", monitors: [] }],
+	])("rejects a call with %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_maintenance_window", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(editMaintenanceWindow).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["a window the team does not have", maintenanceWindowErrors.notFound],
+		["an end that is no longer after the stored start", maintenanceWindowErrors.endNotAfterStart],
+		["a one-time window moved into the past", maintenanceWindowErrors.endInPast],
+	])("reports %s", async (_label, definition) => {
+		const key = await createKey(scopes);
+		const error = new AppError(definition);
+		editMaintenanceWindow.mockRejectedValue(error);
+
+		const { result } = await callTool(key, "edit_maintenance_window", { id: "w1", end: "2099-01-01T05:00:00Z" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe(error.message);
+	});
+});
+
+describe("MCP delete_maintenance_window", () => {
+	const scopes = ["maintenance-window:write"];
+
+	it("returns the response's message, as the route sends no data", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "delete_maintenance_window", { id: "w1" });
+
+		expect(result?.isError).toBe(false);
+		expect(result?.content?.[0]?.text).toBe("Maintenance window deleted successfully");
+	});
+
+	it("passes the window and the key's team to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "delete_maintenance_window", { id: "w1" });
+
+		expect(deleteMaintenanceWindow).toHaveBeenCalledWith({ id: "w1", teamId });
+	});
+
+	it("rejects a call with no id without calling the service", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "delete_maintenance_window");
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteMaintenanceWindow).not.toHaveBeenCalled();
+	});
+
+	it("reports a window the team does not have", async () => {
+		const key = await createKey(scopes);
+		const error = new AppError(maintenanceWindowErrors.notFound);
+		deleteMaintenanceWindow.mockRejectedValue(error);
+
+		const { result } = await callTool(key, "delete_maintenance_window", { id: "another-teams-window" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe(error.message);
+	});
+});
+
+describe("MCP maintenance window write tools and scopes", () => {
+	const window = {
+		monitors: ["m1"],
+		name: "Deploy",
+		duration: 2,
+		durationUnit: "hours",
+		start: "2099-01-01T02:00:00Z",
+		end: "2099-01-01T04:00:00Z",
+		repeat: 0,
+	};
+	const calls = [
+		["create_maintenance_window", window, createMaintenanceWindow],
+		["edit_maintenance_window", { id: "w1", active: false }, editMaintenanceWindow],
+		["delete_maintenance_window", { id: "w1" }, deleteMaintenanceWindow],
+	] as const;
+
+	it.each(calls)("does not run %s for a key with only maintenance-window:read", async (name, args, serviceMethod) => {
+		const key = await createKey(["maintenance-window:read"]);
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+
+	it.each(calls)("logs a %s call with the tool and the key's id", async (name, args) => {
+		const key = await createKey(["maintenance-window:write"]);
+		const stored = await ApiKeyModel.findOne({});
+
+		await callTool(key, name, args);
+
+		expect(logger.info).toHaveBeenCalledWith({ tool: name, apiKeyId: stored?._id.toString() }, "MCP write tool called");
 	});
 });
 
