@@ -45,27 +45,18 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("email"),
 		address: z.email("Please enter a valid e-mail address"),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
 	}),
 	// Webhook notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("webhook"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Rocket.Chat notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("rocket_chat"),
-		address: z.url({
-			protocol: /^https?$/,
-			message: "Please enter a valid Rocket.Chat webhook URL",
-		}),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Mattermost notification
 	z.object({
@@ -98,10 +89,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("pager_duty"),
-		address: z.string().min(1, "PagerDuty integration key is required"),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		accessToken: z.string().min(1, "PagerDuty integration key is required"),
 	}),
 	// Matrix notification
 	z.object({
@@ -116,7 +104,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("teams"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Telegram notification
 	z.object({
