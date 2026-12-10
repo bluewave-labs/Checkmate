@@ -189,3 +189,47 @@ describe("editMaintenanceByIdWindowBodyValidation", () => {
 		}
 	});
 });
+
+describe("maintenance window dates", () => {
+	it("returns start and end as ISO strings", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		const parsed = createMaintenanceWindowBodyValidation.parse(baseCreateBody({ start: "2026-05-07T13:00:00+02:00", end: "2026-05-07T15:00:00Z" }));
+
+		expect(parsed.start).toBe("2026-05-07T11:00:00.000Z");
+		expect(parsed.end).toBe("2026-05-07T15:00:00.000Z");
+	});
+
+	it("returns an expiry as an ISO string", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		const parsed = createMaintenanceWindowBodyValidation.parse(baseCreateBody({ expiry: "2026-06-01T00:00:00Z" }));
+
+		expect(parsed.expiry).toBe("2026-06-01T00:00:00.000Z");
+	});
+
+	it.each([
+		["a number of milliseconds", FROZEN_NOW + 60 * 60 * 1000],
+		["null", null],
+		["a boolean", true],
+		["text that is not a date", "tomorrow morning"],
+	])("rejects %s as a start on create", (_label, start) => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ start })).success).toBe(false);
+	});
+
+	it.each([
+		["a number of milliseconds", FROZEN_NOW],
+		["null", null],
+		["text that is not a date", "next week"],
+	])("rejects %s as an end on edit", (_label, end) => {
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ end }).success).toBe(false);
+	});
+
+	it("returns an edited start as an ISO string", () => {
+		const parsed = editMaintenanceByIdWindowBodyValidation.parse({ start: "2026-05-08T09:30:00Z" });
+
+		expect(parsed.start).toBe("2026-05-08T09:30:00.000Z");
+	});
+});
