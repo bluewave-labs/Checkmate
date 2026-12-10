@@ -49,6 +49,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 			required: true,
 		},
 		address: { type: String },
+		webhookUrl: { type: String },
 		phone: { type: String },
 		homeserverUrl: { type: String },
 		roomId: { type: String },

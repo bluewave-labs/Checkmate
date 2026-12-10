@@ -24,6 +24,7 @@ class MongoNotificationsRepository extends MongoRepository implements INotificat
 			type: doc.type,
 			notificationName: doc.notificationName,
 			address: doc.address ?? undefined,
+			webhookUrl: doc.webhookUrl ?? undefined,
 			phone: doc.phone ?? undefined,
 			homeserverUrl: doc.homeserverUrl ?? undefined,
 			roomId: doc.roomId ?? undefined,
