@@ -169,7 +169,7 @@ The image is configured entirely through environment variables on the server con
 | `QUEUE_MODE` | No | `primary` (default) runs the API, the web client and the job scheduler; `worker` runs a job-processing worker only, with no API |
 | `QUEUE_PRIMARY_PROCESSES` | No | `true` (default) or `false`. Whether a `primary` node also processes monitoring jobs itself; set `false` when dedicated `worker` nodes handle all checks. Ignored in `worker` mode |
 | `STATUS_PAGE_THEMES_ENABLED` | No | `true` (default) or `false`. When `false`, status pages ignore theme settings and always render the default theme |
-| `MCP_ENABLED` | No | `true` or `false` (default). When `true`, the server exposes an MCP endpoint at `/api/v1/mcp` so AI agents can read monitors, authenticated with an API key; see [MCP server](docs/mcp.md) |
+| `MCP_ENABLED` | No | `true` or `false` (default). When `true`, the server exposes an MCP endpoint at `/api/v1/mcp` so AI agents can read and manage monitors, incidents and maintenance windows, authenticated with an API key; see [MCP server](docs/mcp.md) |
 | `TELEMETRY_ENABLED` | No | `true` (default) or `false`. Set `false` to stop sending the daily anonymous usage heartbeat; see [Telemetry](#telemetry) |
 | `TELEMETRY_URL` | No | Where the heartbeat is sent. Only needed to point it at your own collector |
 | `CONNECT_ALLOWED_HOSTS` | No | Comma-separated hostnames this server may enroll with Checkmate Connect against; an entry starting with `.` matches its subdomains (`.example.com` matches `connect.example.com`). Defaults to the official Checkmate Connect hosts; only needed if you run your own Connect service |
