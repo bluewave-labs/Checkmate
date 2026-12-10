@@ -9,6 +9,7 @@ export const notificationSchema = z
 		type: z.enum(NotificationChannels),
 		notificationName: z.string(),
 		address: z.string().optional(),
+		webhookUrl: z.string().optional(),
 		phone: z.string().optional(),
 		homeserverUrl: z.string().optional(),
 		roomId: z.string().optional(),

@@ -19,6 +19,16 @@ export const NotificationChannels = [
 ] as const;
 export type NotificationChannel = (typeof NotificationChannels)[number];
 
+export const WebhookUrlChannels = [
+	"webhook",
+	"slack",
+	"discord",
+	"teams",
+	"rocket_chat",
+	"mattermost",
+] as const satisfies readonly NotificationChannel[];
+export type WebhookUrlChannel = (typeof WebhookUrlChannels)[number];
+
 // ntfy servers accept either a bearer access token or HTTP basic credentials.
 // Both store their secret in `accessToken`; basic auth pairs it with `ntfyUsername`.
 export const NtfyAuthTypes = ["none", "token", "basic"] as const;

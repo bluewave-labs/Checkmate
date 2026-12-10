@@ -51,6 +51,7 @@ const SECRET_KEYS = [
 	"password",
 	"newPassword",
 	"accessToken",
+	"webhookUrl",
 	"secret",
 	"jwtSecret",
 	"systemEmailPassword",

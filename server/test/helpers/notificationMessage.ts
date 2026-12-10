@@ -4,6 +4,7 @@ import type { NotificationMessage } from "../../src/domain/notifications/notific
 export const makeNotification = (overrides?: Partial<Notification>): Notification =>
 	({
 		address: "https://hooks.example.com/webhook",
+		webhookUrl: "https://hooks.example.com/services/T000/B000",
 		accessToken: "token-abc",
 		homeserverUrl: "https://matrix.example.com",
 		roomId: "!room:example.com",

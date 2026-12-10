@@ -3,7 +3,7 @@ import { Button } from "@/Components/inputs";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
@@ -13,7 +13,7 @@ import { useNotificationForm } from "@/Hooks/useNotificationForm";
 import type { NotificationFormData } from "@/Validation/notifications";
 import type { Notification } from "@/Types/Notification";
 import { useTranslation } from "react-i18next";
-import { NotificationChannels } from "@/Types/Notification";
+import { NotificationChannels, WebhookUrlChannels } from "@/Types/Notification";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
 import { LAYOUT } from "@/Utils/Theme/constants";
@@ -52,30 +52,7 @@ const NotificationsCreatePage = () => {
 		clearErrors();
 	}, [watchedType, clearErrors]);
 
-	const addressConfig = useMemo(() => {
-		if (watchedType === "pager_duty") {
-			return {
-				title: t("pages.notifications.form.pagerDuty.title"),
-				description: t("pages.notifications.form.pagerDuty.description"),
-				fieldLabel: t("pages.notifications.form.pagerDuty.optionIntegrationKey"),
-				placeholder: t("pages.notifications.form.pagerDuty.placeholder"),
-			};
-		}
-		if (watchedType === "email") {
-			return {
-				title: t("pages.notifications.form.address.title"),
-				description: t("pages.notifications.form.address.description"),
-				fieldLabel: t("pages.notifications.form.address.optionAddress"),
-				placeholder: t("pages.notifications.form.address.placeholderEmail"),
-			};
-		}
-		return {
-			title: t("pages.notifications.form.address.title"),
-			description: t("pages.notifications.form.address.description"),
-			fieldLabel: t("pages.notifications.form.address.optionAddress"),
-			placeholder: t("pages.notifications.form.address.placeholderWebhook"),
-		};
-	}, [watchedType, t]);
+	const usesWebhookUrl = (WebhookUrlChannels as readonly string[]).includes(watchedType);
 
 	const onSubmit = async (data: NotificationFormData) => {
 		const result = isEditMode
@@ -124,24 +101,45 @@ const NotificationsCreatePage = () => {
 						/>
 					}
 				/>
-				{watchedType !== "matrix" &&
-					watchedType !== "telegram" &&
-					watchedType !== "pushover" &&
-					watchedType !== "signalgrid" &&
-					watchedType !== "twilio" &&
-					watchedType !== "ntfy" && (
-						<ConfigBox
-							title={addressConfig.title}
-							subtitle={addressConfig.description}
-							rightContent={
-								<FormTextField
-									name="address"
-									fieldLabel={addressConfig.fieldLabel}
-									placeholder={addressConfig.placeholder}
-								/>
-							}
-						/>
-					)}
+				{watchedType === "email" && (
+					<ConfigBox
+						title={t("pages.notifications.form.address.title")}
+						subtitle={t("pages.notifications.form.address.description")}
+						rightContent={
+							<FormTextField
+								name="address"
+								fieldLabel={t("pages.notifications.form.address.optionAddress")}
+								placeholder={t("pages.notifications.form.address.placeholderEmail")}
+							/>
+						}
+					/>
+				)}
+				{usesWebhookUrl && (
+					<ConfigBox
+						title={t("pages.notifications.form.address.title")}
+						subtitle={t("pages.notifications.form.address.description")}
+						rightContent={
+							<FormTextField
+								name="webhookUrl"
+								fieldLabel={t("pages.notifications.form.address.optionAddress")}
+								placeholder={t("pages.notifications.form.address.placeholderWebhook")}
+							/>
+						}
+					/>
+				)}
+				{watchedType === "pager_duty" && (
+					<ConfigBox
+						title={t("pages.notifications.form.pagerDuty.title")}
+						subtitle={t("pages.notifications.form.pagerDuty.description")}
+						rightContent={
+							<FormTextField
+								name="accessToken"
+								fieldLabel={t("pages.notifications.form.pagerDuty.optionIntegrationKey")}
+								placeholder={t("pages.notifications.form.pagerDuty.placeholder")}
+							/>
+						}
+					/>
+				)}
 				{watchedType === "ntfy" && (
 					<ConfigBox
 						title={t("pages.notifications.form.ntfy.title")}

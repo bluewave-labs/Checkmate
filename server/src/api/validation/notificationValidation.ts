@@ -45,24 +45,18 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("email"),
 		address: z.email("Please enter a valid e-mail address"),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
 	}),
 	// Webhook notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("webhook"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Rocket.Chat notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("rocket_chat"),
-		address: z.url({
+		webhookUrl: z.url({
 			protocol: /^https?$/,
 			message: "Please enter a valid Rocket.Chat webhook URL",
 		}),
@@ -71,7 +65,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("mattermost"),
-		address: z.url({
+		webhookUrl: z.url({
 			protocol: /^https?$/,
 			message: "Please enter a valid Mattermost webhook URL",
 		}),
@@ -80,28 +74,19 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("slack"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Discord notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("discord"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// PagerDuty notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("pager_duty"),
-		address: z.string().min(1, "PagerDuty integration key is required"),
-		homeserverUrl: z.union([z.string(), z.literal("")]).optional(),
-		roomId: z.union([z.string(), z.literal("")]).optional(),
-		accessToken: z.union([z.string(), z.literal("")]).optional(),
+		accessToken: z.string().min(1, "PagerDuty integration key is required"),
 	}),
 	// Matrix notification
 	z.object({
@@ -116,7 +101,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("teams"),
-		address: z.url({ message: "Please enter a valid Webhook URL" }),
+		webhookUrl: z.url({ message: "Please enter a valid Webhook URL" }),
 	}),
 	// Telegram notification
 	z.object({
@@ -171,14 +156,14 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 	},
 	webhook: {
 		component: "WebhookNotification",
-		example: { notificationName: "Custom webhook", type: "webhook", address: "https://example.com/hooks/checkmate" },
+		example: { notificationName: "Custom webhook", type: "webhook", webhookUrl: "https://example.com/hooks/checkmate" },
 	},
 	rocket_chat: {
 		component: "RocketChatNotification",
 		example: {
 			notificationName: "Rocket.Chat alerts",
 			type: "rocket_chat",
-			address: "https://chat.example.com/hooks/integration-id/token",
+			webhookUrl: "https://chat.example.com/hooks/integration-id/token",
 		},
 	},
 	mattermost: {
@@ -186,20 +171,20 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 		example: {
 			notificationName: "Mattermost alerts",
 			type: "mattermost",
-			address: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
+			webhookUrl: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
 		},
 	},
 	slack: {
 		component: "SlackNotification",
-		example: { notificationName: "#alerts", type: "slack", address: "https://hooks.slack.com/services/T000/B000/XXXX" },
+		example: { notificationName: "#alerts", type: "slack", webhookUrl: "https://hooks.slack.com/services/T000/B000/XXXX" },
 	},
 	discord: {
 		component: "DiscordNotification",
-		example: { notificationName: "#status", type: "discord", address: "https://discord.com/api/webhooks/123/abc" },
+		example: { notificationName: "#status", type: "discord", webhookUrl: "https://discord.com/api/webhooks/123/abc" },
 	},
 	pager_duty: {
 		component: "PagerDutyNotification",
-		example: { notificationName: "PagerDuty primary", type: "pager_duty", address: "R01XXXXXXXXXXXXXXXXXXXXXXX" },
+		example: { notificationName: "PagerDuty primary", type: "pager_duty", accessToken: "R01XXXXXXXXXXXXXXXXXXXXXXX" },
 	},
 	matrix: {
 		component: "MatrixNotification",
@@ -213,7 +198,7 @@ const notificationVariantMeta: Record<NotificationChannel, { component: string; 
 	},
 	teams: {
 		component: "TeamsNotification",
-		example: { notificationName: "Teams ops channel", type: "teams", address: "https://outlook.office.com/webhook/..." },
+		example: { notificationName: "Teams ops channel", type: "teams", webhookUrl: "https://outlook.office.com/webhook/..." },
 	},
 	telegram: {
 		component: "TelegramNotification",

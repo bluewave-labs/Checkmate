@@ -12,6 +12,7 @@ function buildDefaults(data: Notification | null): NotificationFormData {
 		type: data?.type ?? "email",
 		notificationName: data?.notificationName || "",
 		address: data?.address || "",
+		webhookUrl: data?.webhookUrl || "",
 		accessToken: data?.accessToken || "",
 		accountSid: data?.accountSid || "",
 		phone: data?.phone || "",

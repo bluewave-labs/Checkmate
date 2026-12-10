@@ -3044,6 +3044,9 @@
 					"address": {
 						"type": "string"
 					},
+					"webhookUrl": {
+						"type": "string"
+					},
 					"phone": {
 						"type": "string"
 					},
@@ -3163,39 +3166,6 @@
 					"address": {
 						"type": "string",
 						"format": "email"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
 					}
 				},
 				"required": ["notificationName", "type", "address"],
@@ -3216,49 +3186,16 @@
 						"type": "string",
 						"enum": ["webhook"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "Custom webhook",
 					"type": "webhook",
-					"address": "https://example.com/hooks/checkmate"
+					"webhookUrl": "https://example.com/hooks/checkmate"
 				}
 			},
 			"RocketChatNotification": {
@@ -3272,16 +3209,16 @@
 						"type": "string",
 						"enum": ["rocket_chat"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "Rocket.Chat alerts",
 					"type": "rocket_chat",
-					"address": "https://chat.example.com/hooks/integration-id/token"
+					"webhookUrl": "https://chat.example.com/hooks/integration-id/token"
 				}
 			},
 			"MattermostNotification": {
@@ -3295,16 +3232,16 @@
 						"type": "string",
 						"enum": ["mattermost"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "Mattermost alerts",
 					"type": "mattermost",
-					"address": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
+					"webhookUrl": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
 				}
 			},
 			"SlackNotification": {
@@ -3318,49 +3255,16 @@
 						"type": "string",
 						"enum": ["slack"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "#alerts",
 					"type": "slack",
-					"address": "https://hooks.slack.com/services/T000/B000/XXXX"
+					"webhookUrl": "https://hooks.slack.com/services/T000/B000/XXXX"
 				}
 			},
 			"DiscordNotification": {
@@ -3374,49 +3278,16 @@
 						"type": "string",
 						"enum": ["discord"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "#status",
 					"type": "discord",
-					"address": "https://discord.com/api/webhooks/123/abc"
+					"webhookUrl": "https://discord.com/api/webhooks/123/abc"
 				}
 			},
 			"PagerDutyNotification": {
@@ -3430,49 +3301,16 @@
 						"type": "string",
 						"enum": ["pager_duty"]
 					},
-					"address": {
+					"accessToken": {
 						"type": "string",
 						"minLength": 1
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "accessToken"],
 				"example": {
 					"notificationName": "PagerDuty primary",
 					"type": "pager_duty",
-					"address": "R01XXXXXXXXXXXXXXXXXXXXXXX"
+					"accessToken": "R01XXXXXXXXXXXXXXXXXXXXXXX"
 				}
 			},
 			"MatrixNotification": {
@@ -3530,16 +3368,16 @@
 						"type": "string",
 						"enum": ["teams"]
 					},
-					"address": {
+					"webhookUrl": {
 						"type": "string",
 						"format": "uri"
 					}
 				},
-				"required": ["notificationName", "type", "address"],
+				"required": ["notificationName", "type", "webhookUrl"],
 				"example": {
 					"notificationName": "Teams ops channel",
 					"type": "teams",
-					"address": "https://outlook.office.com/webhook/..."
+					"webhookUrl": "https://outlook.office.com/webhook/..."
 				}
 			},
 			"TelegramNotification": {
@@ -9354,23 +9192,17 @@
 										"enum": ["seconds", "minutes", "hours", "days"]
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"repeat": {
 										"type": "number",
 										"minimum": 0
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									}
 								},
 								"required": ["monitors", "name", "duration", "durationUnit", "start", "end", "repeat"],
@@ -9845,19 +9677,13 @@
 										"type": "number"
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"monitors": {
 										"type": "array",

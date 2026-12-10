@@ -17,22 +17,31 @@ const emailSchema = baseSchema.extend({
 
 const slackSchema = baseSchema.extend({
 	type: z.literal("slack"),
-	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
+	webhookUrl: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url("Please enter a valid URL"),
 });
 
 const discordSchema = baseSchema.extend({
 	type: z.literal("discord"),
-	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
+	webhookUrl: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url("Please enter a valid URL"),
 });
 
 const webhookSchema = baseSchema.extend({
 	type: z.literal("webhook"),
-	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
+	webhookUrl: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url("Please enter a valid URL"),
 });
 
 const rocketChatSchema = baseSchema.extend({
 	type: z.literal("rocket_chat"),
-	address: z
+	webhookUrl: z
 		.string()
 		.min(1, "Webhook URL is required")
 		.url({ protocol: /^https?$/, message: "Please enter a valid URL" }),
@@ -40,7 +49,7 @@ const rocketChatSchema = baseSchema.extend({
 
 const mattermostSchema = baseSchema.extend({
 	type: z.literal("mattermost"),
-	address: z
+	webhookUrl: z
 		.string()
 		.min(1, "Webhook URL is required")
 		.url({ protocol: /^https?$/, message: "Please enter a valid URL" }),
@@ -48,7 +57,7 @@ const mattermostSchema = baseSchema.extend({
 
 const pagerDutySchema = baseSchema.extend({
 	type: z.literal("pager_duty"),
-	address: z.string().min(1, "Integration key is required"),
+	accessToken: z.string().min(1, "Integration key is required"),
 });
 
 const matrixSchema = baseSchema.extend({
@@ -63,7 +72,10 @@ const matrixSchema = baseSchema.extend({
 
 const teamsSchema = baseSchema.extend({
 	type: z.literal("teams"),
-	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
+	webhookUrl: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url("Please enter a valid URL"),
 });
 
 const telegramSchema = baseSchema.extend({

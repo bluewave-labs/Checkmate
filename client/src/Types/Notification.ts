@@ -16,6 +16,16 @@ export const NotificationChannels = [
 ] as const;
 export type NotificationChannel = (typeof NotificationChannels)[number];
 
+export const WebhookUrlChannels = [
+	"webhook",
+	"slack",
+	"discord",
+	"teams",
+	"rocket_chat",
+	"mattermost",
+] as const satisfies readonly NotificationChannel[];
+export type WebhookUrlChannel = (typeof WebhookUrlChannels)[number];
+
 export interface Notification {
 	id: string;
 	userId: string;
@@ -23,6 +33,7 @@ export interface Notification {
 	type: NotificationChannel;
 	notificationName: string;
 	address?: string;
+	webhookUrl?: string;
 	phone?: string;
 	homeserverUrl?: string;
 	roomId?: string;
