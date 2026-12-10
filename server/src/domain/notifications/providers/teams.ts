@@ -61,7 +61,7 @@ export class TeamsProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	async sendTestAlert(notification: Partial<Notification>): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
@@ -80,7 +80,7 @@ export class TeamsProvider extends NotificationProvider {
 				],
 			});
 
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: payload,
 				headers: {
 					"Content-Type": "application/json",
@@ -95,14 +95,14 @@ export class TeamsProvider extends NotificationProvider {
 	}
 
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
 		const payload = this.wrapAdaptiveCard(this.buildAdaptiveCard(message));
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: payload,
 				headers: {
 					"Content-Type": "application/json",
