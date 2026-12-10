@@ -28,6 +28,11 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 			errors: [maintenanceWindowErrors.monitorNotOnTeam],
 			roles: ["admin", "superadmin"],
 			body: createMaintenanceWindowBodyValidation,
+			mcp: {
+				name: "create_maintenance_window",
+				description:
+					"Schedule a maintenance window: a period when the given monitors raise no incidents. monitors takes ids from list_monitors. start and end are ISO 8601 date-times, and end must be after start. duration and durationUnit must describe the same length as start to end. repeat is in milliseconds: 0 for a one-time window, 86400000 for daily, 604800000 for weekly. A one-time window must end in the future.",
+			},
 		},
 		{
 			method: "get",
@@ -74,6 +79,11 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 			params: editMaintenanceWindowByIdParamValidation,
 			body: editMaintenanceByIdWindowBodyValidation,
 			response: maintenanceWindowSchema,
+			mcp: {
+				name: "edit_maintenance_window",
+				description:
+					"Change a maintenance window. Needs an id from list_maintenance_windows. Send only the fields to change. Set active to false to switch a window off without deleting it. start and end are ISO 8601 date-times; repeat is in milliseconds, 0 for one-time.",
+			},
 		},
 		{
 			method: "delete",
@@ -83,6 +93,11 @@ export const maintenanceWindowRoutes: RouteTable<IMaintenanceWindowController> =
 			errors: [maintenanceWindowErrors.notFound],
 			roles: ["admin", "superadmin"],
 			params: deleteMaintenanceWindowByIdParamValidation,
+			mcp: {
+				name: "delete_maintenance_window",
+				description:
+					"Delete a maintenance window for good. Needs an id from list_maintenance_windows. To switch one off and keep it, use edit_maintenance_window with active set to false.",
+			},
 		},
 	],
 };
