@@ -34,7 +34,7 @@ describe("MattermostProvider", () => {
 
 		expect(result).toBe(true);
 		expect(mockGotPost).toHaveBeenCalledWith(
-			"https://hooks.example.com/webhook",
+			"https://hooks.example.com/services/T000/B000",
 			expect.objectContaining({
 				json: {
 					text: "This is a test notification from Checkmate",
@@ -66,7 +66,7 @@ describe("MattermostProvider", () => {
 	it("returns false when the test webhook URL is missing", async () => {
 		const { provider } = createProvider();
 
-		const result = await provider.sendTestAlert(makeNotification({ type: "mattermost", address: "" }));
+		const result = await provider.sendTestAlert(makeNotification({ type: "mattermost", webhookUrl: "" }));
 
 		expect(result).toBe(false);
 		expect(mockGotPost).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe("MattermostProvider", () => {
 
 		expect(result).toBe(true);
 		expect(mockGotPost).toHaveBeenCalledWith(
-			"https://hooks.example.com/webhook",
+			"https://hooks.example.com/services/T000/B000",
 			expect.objectContaining({
 				timeout: { request: 30000 },
 				retry: { limit: 0 },
@@ -261,7 +261,7 @@ describe("MattermostProvider", () => {
 	it("returns false when the message webhook URL is missing", async () => {
 		const { provider } = createProvider();
 
-		const result = await provider.sendMessage(makeNotification({ type: "mattermost", address: "" }), makeMessage());
+		const result = await provider.sendMessage(makeNotification({ type: "mattermost", webhookUrl: "" }), makeMessage());
 
 		expect(result).toBe(false);
 		expect(mockGotPost).not.toHaveBeenCalled();

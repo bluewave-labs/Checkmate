@@ -125,6 +125,14 @@ describe("Logger", () => {
 		expect(logs[999]?.details).toEqual({ index: 1004 });
 	});
 
+	it("redacts a notification channel's webhook URL by name", () => {
+		const { logger, parsed } = setup();
+
+		logger.info({ webhookUrl: "https://hooks.example.com/x", notification: { webhookUrl: "https://hooks.example.com/x", type: "slack" } }, "channel");
+
+		expect(parsed()[0]).toMatchObject({ webhookUrl: "[Redacted]", notification: { webhookUrl: "[Redacted]", type: "slack" } });
+	});
+
 	it("redacts secrets at the top level, one level down and two levels down", () => {
 		const { logger, parsed } = setup();
 
