@@ -670,8 +670,7 @@ export class MonitorService implements IMonitorService {
 		this.encryptDockerTls(body, "edit");
 		if (body.type === "docker" && isDockerTlsUrl(body.url) && body.dockerTlsKey === undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
-			const tlsEnabled = body.dockerTlsEnabled ?? stored.dockerTlsEnabled;
-			if (usesDockerTls(body.url, tlsEnabled) && !stored.dockerTlsKeySet) {
+			if (usesDockerTls(body.url, body.dockerTlsEnabled) && !stored.dockerTlsKeySet) {
 				throw new AppError(monitorErrors.dockerTlsKeyRequired, {
 					service: SERVICE_NAME,
 				});

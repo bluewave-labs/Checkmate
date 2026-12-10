@@ -834,6 +834,15 @@ describe("monitorValidation — Docker TLS credentials", () => {
 			expect(editMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsEnabled: false }).success).toBe(true);
 		});
 
+		it.each([true, false])("requires type and url when dockerTlsEnabled is %s", (dockerTlsEnabled) => {
+			const issues = issuesFor(editMonitorBodyValidation.safeParse({ dockerTlsEnabled }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
+		});
+
+		it("does not require type and url when dockerTlsEnabled is not sent", () => {
+			expect(editMonitorBodyValidation.safeParse({ name: "renamed" }).success).toBe(true);
+		});
+
 		it("still requires the client certificate and CA", () => {
 			const issues = issuesFor(editMonitorBodyValidation.safeParse(baseTlsBody));
 			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["dockerTlsCert", "dockerTlsCa"]));

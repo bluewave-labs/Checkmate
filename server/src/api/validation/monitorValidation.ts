@@ -18,7 +18,7 @@ import {
 } from "@/domain/monitors/monitor.type.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
 import { DOCKER_LOG_PAGE_DEFAULT, DOCKER_LOG_PAGE_MAX } from "@/domain/docker/docker-log.type.js";
-import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerPlainTcpUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
 import { X509Certificate } from "node:crypto";
 import { keyMatchesCertificate, parseCertificates, parsePrivateKey } from "@/utils/pem.js";
 import { monitorHeaderSchema, monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
@@ -241,7 +241,7 @@ const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx
 	if (data.type !== "docker" || !isDockerTlsUrl(data.url)) return;
 	const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
 
-	if (!usesDockerTls(data.url, data.dockerTlsEnabled)) return;
+	if (isDockerPlainTcpUrl(data.url, data.dockerTlsEnabled)) return;
 	if (data.dockerTlsEnabled === false) {
 		issue("dockerTlsEnabled", "TLS can only be turned off for a tcp:// Docker host");
 		return;
@@ -275,6 +275,13 @@ const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx
 	} catch (error: unknown) {
 		issue("dockerTlsKey", error instanceof Error ? error.message : "Docker TLS key error");
 	}
+};
+
+// The TLS switch is read against the host it applies to, so an edit that sends it must also send the type and url.
+const refineDockerTlsSwitch = (data: DockerTlsFields, ctx: z.RefinementCtx) => {
+	if (data.dockerTlsEnabled === undefined) return;
+	if (data.type === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Type is required when dockerTlsEnabled is sent" });
+	if (data.url === undefined) ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required when dockerTlsEnabled is sent" });
 };
 
 export const createMonitorBodyValidation = z
@@ -398,6 +405,7 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineRegexPattern)
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
+	.superRefine(refineDockerTlsSwitch)
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
 	.superRefine(refineHeartbeat)
