@@ -10,7 +10,7 @@ You need to be an admin.
 2. Select **Create**.
 3. Give the key a name you will recognise later, such as the tool that uses it.
 4. Choose what the key may do:
-   - **Read-only** can view monitors, checks, incidents, maintenance windows, status pages and tags.
+   - **Read-only** can view monitors, checks, incidents, maintenance windows, notification channels, status pages and tags.
    - **Read and write** can also create, change and delete them.
 5. Save. Checkmate shows the key once. Copy it then: Checkmate stores a hash of the key and cannot show it again.
 
@@ -40,24 +40,27 @@ The full list of endpoints is at `/api-docs` on your Checkmate. Each endpoint th
 
 ## What a key can reach
 
-| Area                | Read-only | Read and write                      |
-| ------------------- | --------- | ----------------------------------- |
-| Monitors            | View      | View, create, change, pause, delete |
-| Checks              | View      | View, delete                        |
-| Geo checks          | View      | View                                |
-| Incidents           | View      | View, resolve                       |
-| Maintenance windows | View      | View, create, change, delete        |
-| Status pages        | View      | View, create, change, delete        |
-| Tags                | View      | View, create, change, delete        |
+| Area                  | Read-only | Read and write                      |
+| --------------------- | --------- | ----------------------------------- |
+| Monitors              | View      | View, create, change, pause, delete |
+| Checks                | View      | View, delete                        |
+| Geo checks            | View      | View                                |
+| Incidents             | View      | View, resolve                       |
+| Maintenance windows   | View      | View, create, change, delete        |
+| Notification channels | View      | View, create, change, test, delete  |
+| Status pages          | View      | View, create, change, delete        |
+| Tags                  | View      | View, create, change, delete        |
 
 A key acts as an admin of its team. A few things are closed to every key:
 
-- User accounts, invitations, team settings, notification channels, proxies and server settings.
+- User accounts, invitations, team settings, proxies and server settings.
 - Creating or deleting API keys.
 - Deleting every monitor at once, which needs a superadmin.
 - For a read-only key: exporting monitors, reading Docker container logs, and fetching one tag by its id. Listing tags works.
 
 An incident resolved with a key is recorded as resolved by `API key: <name>`.
+
+A notification channel's credentials (a bot token, a webhook URL, an ntfy topic) are never returned, to a key or to anyone else. The response says whether one is stored: `accessTokenSet`, `webhookUrlSet` and `topicSet`. Testing a channel with a key sends a real message.
 
 ### Scopes
 
