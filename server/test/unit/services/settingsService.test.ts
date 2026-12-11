@@ -37,6 +37,8 @@ const makeSettings = (overrides?: Partial<Settings>): Settings =>
 		systemEmailRequireTLS: false,
 		systemEmailRejectUnauthorized: false,
 		showURL: true,
+		pagespeedKeySet: false,
+		emailPasswordSet: false,
 		singleton: true,
 		version: 1,
 		createdAt: "2026-01-01T00:00:00Z",
@@ -49,6 +51,8 @@ const createSettingsRepo = () =>
 		create: jest.fn().mockResolvedValue(makeSettings()),
 		findSingleton: jest.fn().mockResolvedValue(makeSettings()),
 		update: jest.fn().mockResolvedValue(makeSettings()),
+		findPagespeedApiKey: jest.fn().mockResolvedValue(null),
+		findSystemEmailPassword: jest.fn().mockResolvedValue(null),
 		deleteLegacy: jest.fn().mockResolvedValue(true),
 	}) as unknown as jest.Mocked<ISettingsRepository>;
 
@@ -314,6 +318,128 @@ describe("SettingsService", () => {
 
 			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 366 });
 			expect(settingsRepository.findSingleton).not.toHaveBeenCalled();
+		});
+	});
+
+	// ── secrets ─────────────────────────────────────────────────────────────
+
+	const SECRETS = [
+		["pagespeedApiKey", "pagespeedKeySet", "clearPagespeedApiKey"],
+		["systemEmailPassword", "emailPasswordSet", "clearSystemEmailPassword"],
+	] as const;
+
+	describe.each(SECRETS)("updateDbSettings %s", (field, flag, clearField) => {
+		const updateArg = (settingsRepository: jest.Mocked<ISettingsRepository>) => (settingsRepository.update as jest.Mock).mock.calls[0][0];
+
+		it.each([
+			["left out", {}],
+			["empty", { [field]: "" }],
+			["only spaces", { [field]: "   " }],
+			["empty with the clear flag false", { [field]: "", [clearField]: false }],
+		])("keeps the stored secret when it is %s", async (_label, fields) => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ checkTTL: 60, ...fields });
+
+			expect(updateArg(settingsRepository)).toEqual({ checkTTL: 60 });
+		});
+
+		it("writes a new secret with its flag true", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ [field]: "next-secret" });
+
+			expect(updateArg(settingsRepository)).toEqual({ [field]: "next-secret", [flag]: true });
+		});
+
+		it("writes a new secret sent with the clear flag false", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ [field]: "next-secret", [clearField]: false });
+
+			expect(updateArg(settingsRepository)).toEqual({ [field]: "next-secret", [flag]: true });
+		});
+
+		it("clears the secret with null and its flag false", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ [clearField]: true });
+
+			expect(updateArg(settingsRepository)).toEqual({ [field]: null, [flag]: false });
+		});
+
+		it("passes other fields through beside the secret", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ checkTTL: 60, systemEmailHost: null, [field]: "next-secret" });
+
+			expect(updateArg(settingsRepository)).toEqual({ checkTTL: 60, systemEmailHost: null, [field]: "next-secret", [flag]: true });
+		});
+
+		it("does not change the object it was given", async () => {
+			const { service } = createService();
+			const input = { [field]: "", [clearField]: false };
+
+			await service.updateDbSettings(input);
+
+			expect(input).toEqual({ [field]: "", [clearField]: false });
+		});
+	});
+
+	describe("updateDbSettings both secrets", () => {
+		it("replaces one and clears the other in the same update", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ pagespeedApiKey: "next-key", clearSystemEmailPassword: true });
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({
+				pagespeedApiKey: "next-key",
+				pagespeedKeySet: true,
+				systemEmailPassword: null,
+				emailPasswordSet: false,
+			});
+		});
+	});
+
+	describe("getPagespeedApiKey", () => {
+		it("returns the repository's key", async () => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.findPagespeedApiKey as jest.Mock).mockResolvedValue("stored-key");
+
+			expect(await service.getPagespeedApiKey()).toBe("stored-key");
+		});
+
+		it("returns null when none is stored", async () => {
+			const { service } = createService();
+
+			expect(await service.getPagespeedApiKey()).toBeNull();
+		});
+
+		it("throws when repository is not set", async () => {
+			const service = new SettingsService(makeEnv());
+
+			await expect(service.getPagespeedApiKey()).rejects.toThrow("Settings repository not initialized");
+		});
+	});
+
+	describe("getSystemEmailPassword", () => {
+		it("returns the repository's password", async () => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.findSystemEmailPassword as jest.Mock).mockResolvedValue("stored-pass");
+
+			expect(await service.getSystemEmailPassword()).toBe("stored-pass");
+		});
+
+		it("returns null when none is stored", async () => {
+			const { service } = createService();
+
+			expect(await service.getSystemEmailPassword()).toBeNull();
+		});
+
+		it("throws when repository is not set", async () => {
+			const service = new SettingsService(makeEnv());
+
+			await expect(service.getSystemEmailPassword()).rejects.toThrow("Settings repository not initialized");
 		});
 	});
 });

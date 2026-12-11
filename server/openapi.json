@@ -3824,12 +3824,6 @@
 			"AppSettings": {
 				"type": "object",
 				"properties": {
-					"pagespeedKeySet": {
-						"type": "boolean"
-					},
-					"emailPasswordSet": {
-						"type": "boolean"
-					},
 					"mcpEnabled": {
 						"type": "boolean"
 					},
@@ -3867,6 +3861,9 @@
 							"language": {
 								"type": "string"
 							},
+							"pagespeedKeySet": {
+								"type": "boolean"
+							},
 							"systemEmailHost": {
 								"type": "string"
 							},
@@ -3878,6 +3875,9 @@
 							},
 							"systemEmailDisplayName": {
 								"type": "string"
+							},
+							"emailPasswordSet": {
+								"type": "boolean"
 							},
 							"systemEmailUser": {
 								"type": "string"
@@ -3954,6 +3954,8 @@
 							"checkTTL",
 							"rollupTTL",
 							"language",
+							"pagespeedKeySet",
+							"emailPasswordSet",
 							"systemEmailSecure",
 							"systemEmailPool",
 							"systemEmailIgnoreTLS",
@@ -3969,7 +3971,7 @@
 						]
 					}
 				},
-				"required": ["pagespeedKeySet", "emailPasswordSet", "mcpEnabled", "globalProxy", "settings"]
+				"required": ["mcpEnabled", "globalProxy", "settings"]
 			},
 			"AppVersion": {
 				"type": "object",
@@ -15809,8 +15811,10 @@
 										"nullable": true
 									},
 									"pagespeedApiKey": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearPagespeedApiKey": {
+										"type": "boolean"
 									},
 									"language": {
 										"type": "string"
@@ -15832,8 +15836,10 @@
 										"maxLength": 100
 									},
 									"systemEmailPassword": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearSystemEmailPassword": {
+										"type": "boolean"
 									},
 									"systemEmailUser": {
 										"type": "string",

@@ -4,6 +4,7 @@ import { MAX_EGRESS_TARGETS } from "@/domain/egress/egress.type.js";
 import { proxySummarySchema } from "@/domain/proxies/proxy.schema.js";
 import { parseEgressTarget } from "@/utils/egressTarget.js";
 import { z } from "zod";
+import { refineSecretClear } from "./shared.js";
 
 // A reliability target is a bare host/IP (ICMP ping), host:port (TCP connect) or an http(s) URL.
 // Parsed with the same function the probe uses, so nothing the validator accepts can fail to probe.
@@ -25,7 +26,8 @@ export const updateAppSettingsBodyValidation = z
 		checkTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
 		rollupTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
 		systemEmailPort: z.number().nullable().optional(),
-		pagespeedApiKey: z.string().nullable().optional(),
+		pagespeedApiKey: z.string().optional(),
+		clearPagespeedApiKey: z.boolean().optional(),
 		language: z.string().optional(),
 		timezone: z.string().optional(),
 		systemEmailHost: z.string().nullable().optional(),
@@ -36,7 +38,8 @@ export const updateAppSettingsBodyValidation = z
 			.transform((val) => (val.trim() === "" ? null : val.trim()))
 			.nullable()
 			.optional(),
-		systemEmailPassword: z.string().nullable().optional(),
+		systemEmailPassword: z.string().optional(),
+		clearSystemEmailPassword: z.boolean().optional(),
 		systemEmailUser: z.string().nullable().optional(),
 		systemEmailConnectionHost: z.string().nullable().optional(),
 		systemEmailTLSServername: z.string().nullable().optional(),
@@ -71,14 +74,14 @@ export const updateAppSettingsBodyValidation = z
 				message: "A proxy must be selected to enable the global proxy",
 			});
 		}
-	});
+	})
+	.superRefine(refineSecretClear("pagespeedApiKey", "clearPagespeedApiKey"))
+	.superRefine(refineSecretClear("systemEmailPassword", "clearSystemEmailPassword"));
 
 export const testEmailResponseSchema = z.object({ messageId: z.string() });
 
 export const appSettingsResponseSchema = z
 	.object({
-		pagespeedKeySet: z.boolean(),
-		emailPasswordSet: z.boolean(),
 		mcpEnabled: z.boolean(),
 		globalProxy: proxySummarySchema.nullable(),
 		settings: settingsSchema.omit({
