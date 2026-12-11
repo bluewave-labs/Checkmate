@@ -279,6 +279,58 @@
 			"toggle": {
 				"collapse": "Kenar çubuğunu daralt",
 				"expand": "Kenar çubuğunu genişlet"
+			},
+			"cards": {
+				"forExample": "Örneğin",
+				"readDocs": "Belgeleri okuyun",
+				"dashboard": {
+					"description": "Ana sayfanız. Kartlar monitör durumunu, şu anda hangi monitörlerin çalışmadığını ve monitörlerinizin çalışma süresini gösterir.",
+					"example": "Sabah ilk iş açın ve çalışmayan bir şey olup olmadığını görün."
+				},
+				"uptime": {
+					"description": "Bir hizmetin erişilebilir olup olmadığını belirli aralıklarla kontrol eden monitörler. Türler arasında HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC ve oyun sunucuları bulunur.",
+					"example": "Web sitenizi her dakika kontrol eden ve yanıt vermeyi bıraktığında sizi uyaran bir HTTP monitörü."
+				},
+				"docker": {
+					"description": "Her Docker ana makinesi için bir monitör. Checkmate üzerindeki her konteyneri, kendi kaynak grafikleri ve günlükleriyle izler.",
+					"example": "Ev sunucunuzun Docker daemon'unu bağlayın ve herhangi bir konteynerin CPU, bellek ve günlüklerini görmek için açın."
+				},
+				"infrastructure": {
+					"description": "Sunucularınızın CPU, bellek, disk ve ağ metrikleri; her birine kurduğunuz Capture ajanı tarafından toplanır.",
+					"example": "Bir sunucunun diski %90'dan fazla dolduğunda uyarı alın."
+				},
+				"pagespeed": {
+					"description": "Bir sayfada belirli aralıklarla Google Lighthouse çalıştırır ve Performans, Erişilebilirlik, En iyi uygulamalar ve SEO puanlarını kaydeder.",
+					"example": "Ana sayfanızın Performans puanını takip ederek onu yavaşlatan sürümü bulun."
+				},
+				"incidents": {
+					"description": "Bir monitörün çalışmadığı dönemler. Olay, monitör çöktüğünde açılır ve monitör düzeldiğinde ya da biri çözdüğünde kapanır.",
+					"example": "API'nizin dün gece ne zaman çöktüğünü, ne kadar sürdüğünü ve ne zaman düzeldiğini görün."
+				},
+				"notifications": {
+					"description": "Uyarıların gittiği yerler: e-posta, Slack, Discord, Telegram, PagerDuty, webhook'lar ve daha fazlası. Bir kanalı bir kez kurun ve istediğiniz kadar monitöre bağlayın.",
+					"example": "Bir Slack bildirimi kurun ve her üretim monitörüne bağlayın."
+				},
+				"maintenance": {
+					"description": "Seçtiğiniz monitörlerin kontrol edilmediği planlı zaman; böylece planlı kesintiler olay veya uyarı oluşturmaz. Pencereler bir kez çalışır ya da her gün veya her hafta tekrarlanır.",
+					"example": "Veritabanınız yedeklenirken her pazar saat 02:00'de çalışan haftalık bir pencere."
+				},
+				"status": {
+					"description": "Seçtiğiniz monitörlerin durumunu gösteren herkese açık sayfalar. Eklemediğiniz monitörler gizli kalır.",
+					"example": "Müşterilerinizin bir kesinti sırasında desteğe yazmak yerine bakabileceği bir sayfa."
+				},
+				"checks": {
+					"description": "Monitörlerinizin kaydettiği her sonuç: kontrolün başarılı olup olmadığı, ne kadar sürdüğü ve varsa hata. Kontroller çalışma süresi rakamlarını, grafikleri ve olayları besler.",
+					"example": "Bir monitörün kontrollerini geçen haftaki başarısız olanlara göre filtreleyin ve her birinin döndürdüğü hatayı görün."
+				},
+				"logs": {
+					"description": "Checkmate'in kendi durumu: uygulama günlükleri, iş kuyruğu ve sunucu tanılamaları. Yalnızca yöneticiler için.",
+					"example": "Monitörler güncellenmeyi bıraktığında iş kuyruğunun hâlâ kontrolleri işleyip işlemediğine bakın."
+				},
+				"settings": {
+					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin varsayılan uyarı eşikleri, kontrol saklama süresi, e-posta ve entegrasyonlar.",
+					"example": "Kontrol geçmişinin ne kadar süre saklanacağını değiştirin ya da denetimlerin sınırlanmaması için bir Google PageSpeed API anahtarı ekleyin."
+				}
 			}
 		},
 		"starPrompt": {

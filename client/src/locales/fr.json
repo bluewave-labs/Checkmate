@@ -279,6 +279,58 @@
 			"toggle": {
 				"collapse": "Réduire la barre latérale",
 				"expand": "Développer la barre latérale"
+			},
+			"cards": {
+				"forExample": "Par exemple",
+				"readDocs": "Lire la documentation",
+				"dashboard": {
+					"description": "Votre page d'accueil. Des cartes affichent l'état des moniteurs, ceux qui sont en panne en ce moment et la disponibilité de vos moniteurs.",
+					"example": "Ouvrez-la dès le matin pour voir si quelque chose est en panne."
+				},
+				"uptime": {
+					"description": "Des moniteurs qui vérifient régulièrement qu'un service est joignable. Types disponibles : HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC et serveurs de jeu.",
+					"example": "Un moniteur HTTP qui vérifie votre site chaque minute et vous alerte s'il ne répond plus."
+				},
+				"docker": {
+					"description": "Un moniteur par hôte Docker. Checkmate suit chaque conteneur de l'hôte, avec ses propres graphiques de ressources et ses logs.",
+					"example": "Connectez le démon Docker de votre serveur personnel et ouvrez n'importe quel conteneur pour voir son CPU, sa mémoire et ses logs."
+				},
+				"infrastructure": {
+					"description": "Les métriques CPU, mémoire, disque et réseau de vos serveurs, collectées par l'agent Capture que vous installez sur chacun d'eux.",
+					"example": "Recevez une alerte quand le disque d'un serveur est rempli à plus de 90 %."
+				},
+				"pagespeed": {
+					"description": "Exécute Google Lighthouse sur une page selon un planning et enregistre ses scores Performance, Accessibilité, Bonnes pratiques et SEO.",
+					"example": "Suivez le score Performance de votre page d'accueil pour repérer la version qui l'a ralentie."
+				},
+				"incidents": {
+					"description": "Les périodes où un moniteur était en panne. Un incident s'ouvre quand un moniteur tombe en panne et se ferme quand il se rétablit ou que quelqu'un le résout.",
+					"example": "Voyez quand votre API est tombée cette nuit, combien de temps la panne a duré et quand elle s'est rétablie."
+				},
+				"notifications": {
+					"description": "Où partent les alertes : e-mail, Slack, Discord, Telegram, PagerDuty, webhooks et plus encore. Configurez un canal une fois et associez-le à autant de moniteurs que vous voulez.",
+					"example": "Configurez une notification Slack et associez-la à tous vos moniteurs de production."
+				},
+				"maintenance": {
+					"description": "Des créneaux planifiés pendant lesquels les moniteurs choisis ne sont pas vérifiés, pour que les interruptions prévues ne déclenchent ni incident ni alerte. Ponctuels ou répétés chaque jour ou chaque semaine.",
+					"example": "Un créneau hebdomadaire chaque dimanche à 2 h pendant la sauvegarde de votre base de données."
+				},
+				"status": {
+					"description": "Des pages publiques qui affichent l'état des moniteurs que vous choisissez. Ceux que vous n'ajoutez pas restent privés.",
+					"example": "Une page que vos clients peuvent consulter pendant une panne au lieu d'écrire au support."
+				},
+				"checks": {
+					"description": "Chaque résultat enregistré par vos moniteurs : si la vérification a réussi, sa durée et l'éventuelle erreur. Les vérifications alimentent la disponibilité, les graphiques et les incidents.",
+					"example": "Filtrez les vérifications d'un moniteur sur les échecs de la semaine passée pour voir l'erreur renvoyée à chaque fois."
+				},
+				"logs": {
+					"description": "L'état de Checkmate lui-même : logs de l'application, file de tâches et diagnostics du serveur. Réservé aux administrateurs.",
+					"example": "Quand les moniteurs ne se mettent plus à jour, vérifiez si la file de tâches traite encore les vérifications."
+				},
+				"settings": {
+					"description": "Vos préférences personnelles et la configuration de toute l'instance, comme les seuils d'alerte par défaut, la conservation des vérifications, l'e-mail et les intégrations.",
+					"example": "Modifiez la durée de conservation de l'historique des vérifications, ou ajoutez une clé API Google PageSpeed pour éviter la limitation des audits."
+				}
 			}
 		},
 		"starPrompt": {

@@ -279,6 +279,58 @@
 			"toggle": {
 				"collapse": "Contraer la barra lateral",
 				"expand": "Expandir la barra lateral"
+			},
+			"cards": {
+				"forExample": "Por ejemplo",
+				"readDocs": "Leer la documentación",
+				"dashboard": {
+					"description": "Tu página de inicio. Las tarjetas muestran el estado de los monitores, cuáles están caídos ahora mismo y la disponibilidad de tus monitores.",
+					"example": "Ábrela a primera hora para ver si algo está caído."
+				},
+				"uptime": {
+					"description": "Monitores que comprueban de forma programada si un servicio está accesible. Los tipos incluyen HTTP, ping, puerto, DNS, heartbeat, WebSocket, gRPC y servidores de juegos.",
+					"example": "Un monitor HTTP que revisa tu sitio web cada minuto y te avisa cuando deja de responder."
+				},
+				"docker": {
+					"description": "Un monitor por host de Docker. Checkmate sigue cada contenedor del host, cada uno con sus propios gráficos de recursos y registros.",
+					"example": "Conecta el daemon de Docker de tu servidor doméstico y abre cualquier contenedor para ver su CPU, memoria y registros."
+				},
+				"infrastructure": {
+					"description": "Métricas de CPU, memoria, disco y red de tus servidores, recogidas por el agente Capture que instalas en cada uno.",
+					"example": "Recibe una alerta cuando el disco de un servidor supere el 90 % de ocupación."
+				},
+				"pagespeed": {
+					"description": "Ejecuta Google Lighthouse sobre una página de forma programada y guarda sus puntuaciones de Rendimiento, Accesibilidad, Prácticas recomendadas y SEO.",
+					"example": "Sigue la puntuación de Rendimiento de tu página principal para detectar la versión que la hizo más lenta."
+				},
+				"incidents": {
+					"description": "Periodos en los que un monitor estuvo caído. Un incidente se abre cuando un monitor cae y se cierra cuando se recupera o alguien lo resuelve.",
+					"example": "Consulta cuándo se cayó tu API anoche, cuánto duró y cuándo se recuperó."
+				},
+				"notifications": {
+					"description": "Adónde van las alertas: correo, Slack, Discord, Telegram, PagerDuty, webhooks y más. Configura un canal una vez y asígnalo a tantos monitores como quieras.",
+					"example": "Configura una notificación de Slack y asígnala a todos los monitores de producción."
+				},
+				"maintenance": {
+					"description": "Periodos planificados en los que los monitores elegidos no se comprueban, para que las paradas previstas no generen incidentes ni alertas. Se ejecutan una vez o se repiten a diario o cada semana.",
+					"example": "Una ventana semanal cada domingo a las 2:00 mientras se hace la copia de seguridad de tu base de datos."
+				},
+				"status": {
+					"description": "Páginas públicas que muestran el estado de los monitores que elijas. Los que no añadas siguen siendo privados.",
+					"example": "Una página que tus clientes pueden consultar durante una caída en lugar de escribir a soporte."
+				},
+				"checks": {
+					"description": "Cada resultado registrado por tus monitores: si la verificación pasó, cuánto tardó y cualquier error. Las verificaciones alimentan las cifras de disponibilidad, los gráficos y los incidentes.",
+					"example": "Filtra las verificaciones de un monitor por fallos de la última semana para ver el error de cada una."
+				},
+				"logs": {
+					"description": "El estado del propio Checkmate: registros de la aplicación, la cola de trabajos y diagnósticos del servidor. Solo para administradores.",
+					"example": "Cuando los monitores dejan de actualizarse, comprueba si la cola de trabajos sigue procesando verificaciones."
+				},
+				"settings": {
+					"description": "Tus preferencias y la configuración de toda la instancia, como los umbrales de alerta predeterminados, la retención de verificaciones, el correo y las integraciones.",
+					"example": "Cambia cuánto tiempo se guarda el historial de verificaciones o añade una clave de API de Google PageSpeed para que las auditorías no se limiten."
+				}
 			}
 		},
 		"starPrompt": {

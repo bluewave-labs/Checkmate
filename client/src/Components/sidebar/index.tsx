@@ -146,6 +146,7 @@ export const Sidebar = () => {
 									<NavItem
 										key={item.path}
 										item={item}
+										path={item.path}
 										selected={selected}
 										groupKey={group.groupKey}
 										onClick={() => handleNavClick(item.path)}

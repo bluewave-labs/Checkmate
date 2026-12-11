@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Tooltip } from "@/Components/design-elements";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -7,6 +8,13 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { LAYOUT, SPACING } from "@/Utils/Theme/constants";
 import useSidebar from "@/Hooks/useSidebar";
 import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
+import { NavHoverCard } from "@/Components/sidebar/NavHoverCard";
+import {
+	NAV_CARD_COLLAPSED_OPEN_DELAY_MS,
+	NAV_CARD_MAX_WIDTH,
+	NAV_CARD_OPEN_DELAY_MS,
+} from "@/Components/sidebar/navCards";
+import type { NavCardPath } from "@/Components/sidebar/navCards";
 
 const NAV_HOVER_ALPHA = 0.08;
 const NAV_SELECTED_ALPHA = 0.16;
@@ -18,17 +26,21 @@ export interface NavData {
 
 export const NavItem = ({
 	item,
+	path,
 	selected,
 	onClick,
 	groupKey,
 }: {
 	item: NavData;
+	path: NavCardPath;
 	selected: boolean;
 	onClick: (event: React.MouseEvent) => void;
 	groupKey?: SidebarGroupKey;
 }) => {
 	const { collapsed, itemInset } = useSidebar();
 	const theme = useTheme();
+	const [cardOpen, setCardOpen] = useState(false);
+	const openDelay = collapsed ? NAV_CARD_COLLAPSED_OPEN_DELAY_MS : NAV_CARD_OPEN_DELAY_MS;
 	const tone = groupKey ? theme.palette.sidebar.groups[groupKey] : null;
 
 	const iconStroke = tone
@@ -55,8 +67,26 @@ export const NavItem = ({
 	return (
 		<Tooltip
 			placement="right"
-			title={collapsed ? item.name : ""}
+			title={
+				<NavHoverCard
+					path={path}
+					name={item.name}
+				/>
+			}
+			open={cardOpen}
+			onOpen={() => setCardOpen(true)}
+			onClose={() => setCardOpen(false)}
+			enterDelay={openDelay}
+			enterNextDelay={openDelay}
+			describeChild
 			slotProps={{
+				tooltip: {
+					sx: {
+						maxWidth: NAV_CARD_MAX_WIDTH,
+						px: theme.spacing(LAYOUT.MD),
+						py: theme.spacing(LAYOUT.SM),
+					},
+				},
 				popper: {
 					modifiers: [
 						{
@@ -68,7 +98,6 @@ export const NavItem = ({
 					],
 				},
 			}}
-			disableInteractive
 		>
 			<ListItemButton
 				sx={{
@@ -86,7 +115,10 @@ export const NavItem = ({
 					px: theme.spacing(SPACING.MD),
 					pl: theme.spacing(itemInset),
 				}}
-				onClick={onClick}
+				onClick={(event) => {
+					setCardOpen(false);
+					onClick(event);
+				}}
 			>
 				<ListItemIcon
 					sx={{

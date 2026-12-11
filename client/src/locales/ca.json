@@ -291,6 +291,58 @@
 			"toggle": {
 				"collapse": "Replega la barra lateral",
 				"expand": "Desplega la barra lateral"
+			},
+			"cards": {
+				"forExample": "Per exemple",
+				"readDocs": "Llegeix la documentació",
+				"dashboard": {
+					"description": "La teva pàgina d'inici. Les targetes mostren l'estat dels monitors, quins estan caiguts ara mateix i el temps en línia dels teus monitors.",
+					"example": "Obre-la a primera hora per veure si hi ha res caigut."
+				},
+				"uptime": {
+					"description": "Monitors que comproven periòdicament si un servei és accessible. Els tipus inclouen HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC i servidors de jocs.",
+					"example": "Un monitor HTTP que comprova el teu lloc web cada minut i t'avisa quan deixa de respondre."
+				},
+				"docker": {
+					"description": "Un monitor per amfitrió Docker. Checkmate segueix cada contenidor de l'amfitrió, cadascun amb els seus gràfics de recursos i registres.",
+					"example": "Connecta el dimoni Docker del teu servidor domèstic i obre qualsevol contenidor per veure'n la CPU, la memòria i els registres."
+				},
+				"infrastructure": {
+					"description": "Mètriques de CPU, memòria, disc i xarxa dels teus servidors, recollides per l'agent Capture que instal·les a cadascun.",
+					"example": "Rep una alerta quan el disc d'un servidor superi el 90 % d'ocupació."
+				},
+				"pagespeed": {
+					"description": "Executa Google Lighthouse sobre una pàgina de manera programada i desa les puntuacions de Rendiment, Accessibilitat, Pràctiques recomanades i SEO.",
+					"example": "Segueix la puntuació de Rendiment de la teva pàgina principal per detectar la versió que la va alentir."
+				},
+				"incidents": {
+					"description": "Períodes en què un monitor estava caigut. Un incident s'obre quan un monitor cau i es tanca quan es recupera o algú el resol.",
+					"example": "Consulta quan va caure la teva API ahir a la nit, quant va durar i quan es va recuperar."
+				},
+				"notifications": {
+					"description": "On van les alertes: correu, Slack, Discord, Telegram, PagerDuty, webhooks i més. Configura un canal un cop i assigna'l a tants monitors com vulguis.",
+					"example": "Configura una notificació de Slack i assigna-la a tots els monitors de producció."
+				},
+				"maintenance": {
+					"description": "Períodes planificats en què els monitors triats no es comproven, perquè les aturades previstes no generin incidents ni alertes. S'executen un cop o es repeteixen cada dia o cada setmana.",
+					"example": "Una finestra setmanal cada diumenge a les 2:00 mentre es fa la còpia de seguretat de la base de dades."
+				},
+				"status": {
+					"description": "Pàgines públiques que mostren l'estat dels monitors que triïs. Els que no hi afegeixis continuen sent privats.",
+					"example": "Una pàgina que els teus clients poden consultar durant una caiguda en lloc d'escriure al suport."
+				},
+				"checks": {
+					"description": "Cada resultat registrat pels teus monitors: si la comprovació ha passat, quant ha trigat i qualsevol error. Les comprovacions alimenten el temps en línia, els gràfics i els incidents.",
+					"example": "Filtra les comprovacions d'un monitor per errors de l'última setmana per veure l'error de cadascuna."
+				},
+				"logs": {
+					"description": "L'estat del mateix Checkmate: registres de l'aplicació, la cua de tasques i diagnòstics del servidor. Només per a administradors.",
+					"example": "Quan els monitors deixen d'actualitzar-se, comprova si la cua de tasques encara processa comprovacions."
+				},
+				"settings": {
+					"description": "Les teves preferències i la configuració de tota la instància, com els llindars d'alerta per defecte, la retenció de comprovacions, el correu i les integracions.",
+					"example": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin."
+				}
 			}
 		},
 		"starPrompt": {

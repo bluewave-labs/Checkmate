@@ -281,6 +281,58 @@
 			"toggle": {
 				"collapse": "Sbalit postranní panel",
 				"expand": "Rozbalit postranní panel"
+			},
+			"cards": {
+				"forExample": "Například",
+				"readDocs": "Přečíst dokumentaci",
+				"dashboard": {
+					"description": "Vaše domovská stránka. Karty ukazují stav monitorů, které jsou právě nedostupné, a dostupnost vašich monitorů.",
+					"example": "Otevřete ji ráno jako první a hned uvidíte, jestli něco nefunguje."
+				},
+				"uptime": {
+					"description": "Monitory, které podle plánu kontrolují, zda je služba dostupná. Typy zahrnují HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC a herní servery.",
+					"example": "HTTP monitor, který každou minutu kontroluje váš web a upozorní vás, když přestane odpovídat."
+				},
+				"docker": {
+					"description": "Jeden monitor na Docker hostitele. Checkmate sleduje každý kontejner na něm, každý s vlastními grafy prostředků a logy.",
+					"example": "Připojte Docker démona svého domácího serveru a otevřete libovolný kontejner, abyste viděli jeho CPU, paměť a logy."
+				},
+				"infrastructure": {
+					"description": "Metriky CPU, paměti, disku a sítě z vašich serverů, které sbírá agent Capture nainstalovaný na každém z nich.",
+					"example": "Dostaňte upozornění, když je disk serveru zaplněný z více než 90 %."
+				},
+				"pagespeed": {
+					"description": "Podle plánu spouští Google Lighthouse na stránce a zaznamenává skóre Výkon, Přístupnost, Doporučené postupy a SEO.",
+					"example": "Sledujte skóre Výkon své domovské stránky a najděte vydání, které ji zpomalilo."
+				},
+				"incidents": {
+					"description": "Období, kdy byl monitor nedostupný. Incident se otevře, když monitor vypadne, a uzavře se, když se obnoví nebo ho někdo vyřeší.",
+					"example": "Podívejte se, kdy vaše API v noci vypadlo, jak dlouho výpadek trval a kdy se obnovilo."
+				},
+				"notifications": {
+					"description": "Kam chodí upozornění: e-mail, Slack, Discord, Telegram, PagerDuty, webhooky a další. Kanál nastavíte jednou a připojíte ho k libovolnému počtu monitorů.",
+					"example": "Nastavte jedno oznámení do Slacku a připojte ho ke všem produkčním monitorům."
+				},
+				"maintenance": {
+					"description": "Plánované období, kdy se vybrané monitory nekontrolují, takže plánovaný výpadek nevyvolá incidenty ani upozornění. Okna proběhnou jednou nebo se opakují denně či týdně.",
+					"example": "Týdenní okno každou neděli ve 2:00, kdy se zálohuje vaše databáze."
+				},
+				"status": {
+					"description": "Veřejné stránky se stavem monitorů, které vyberete. Monitory, které nepřidáte, zůstanou soukromé.",
+					"example": "Stránka, kterou si zákazníci během výpadku otevřou místo psaní na podporu."
+				},
+				"checks": {
+					"description": "Každý výsledek, který vaše monitory zaznamenaly: zda kontrola prošla, jak dlouho trvala a případnou chybu. Kontroly jsou podkladem pro dostupnost, grafy a incidenty.",
+					"example": "Vyfiltrujte kontroly monitoru na selhání za poslední týden a uvidíte chybu u každé z nich."
+				},
+				"logs": {
+					"description": "Stav samotného Checkmate: logy aplikace, fronta úloh a diagnostika serveru. Pouze pro administrátory.",
+					"example": "Když se monitory přestanou aktualizovat, zjistěte, zda fronta úloh stále zpracovává kontroly."
+				},
+				"settings": {
+					"description": "Vaše vlastní předvolby a nastavení celé instance, například výchozí prahy upozornění, uchovávání kontrol, e-mail a integrace.",
+					"example": "Změňte, jak dlouho se uchovává historie kontrol, nebo přidejte API klíč Google PageSpeed, aby audity nebyly omezovány."
+				}
 			}
 		},
 		"starPrompt": {

@@ -279,6 +279,58 @@
 			"toggle": {
 				"collapse": "Kutista sivupalkki",
 				"expand": "Laajenna sivupalkki"
+			},
+			"cards": {
+				"forExample": "Esimerkiksi",
+				"readDocs": "Lue dokumentaatio",
+				"dashboard": {
+					"description": "Aloitussivusi. Kortit näyttävät monitorien tilan, mitkä monitorit ovat juuri nyt alhaalla ja monitoriesi käytettävyyden.",
+					"example": "Avaa se aamulla ensimmäisenä ja näet heti, onko jokin alhaalla."
+				},
+				"uptime": {
+					"description": "Monitorit, jotka tarkistavat aikataulun mukaan, onko palvelu tavoitettavissa. Tyyppejä ovat HTTP, ping, portti, DNS, heartbeat, WebSocket, gRPC ja pelipalvelimet.",
+					"example": "HTTP-monitori, joka tarkistaa verkkosivusi minuutin välein ja hälyttää, kun se lakkaa vastaamasta."
+				},
+				"docker": {
+					"description": "Yksi monitori Docker-isäntää kohden. Checkmate seuraa jokaista isännän konttia, ja jokaisella on omat resurssikaaviot ja lokit.",
+					"example": "Yhdistä kotipalvelimesi Docker-daemon ja avaa mikä tahansa kontti nähdäksesi sen suorittimen, muistin ja lokit."
+				},
+				"infrastructure": {
+					"description": "Palvelimiesi suoritin-, muisti-, levy- ja verkkomittarit, jotka kerää jokaiselle palvelimelle asennettava Capture-agentti.",
+					"example": "Saat hälytyksen, kun palvelimen levy on yli 90-prosenttisesti täynnä."
+				},
+				"pagespeed": {
+					"description": "Ajaa Google Lighthousen sivulle aikataulun mukaan ja tallentaa sen Suorituskyky-, Saavutettavuus-, Parhaat käytännöt- ja SEO-pisteet.",
+					"example": "Seuraa etusivusi Suorituskyky-pisteitä ja löydä julkaisu, joka hidasti sitä."
+				},
+				"incidents": {
+					"description": "Ajanjaksot, jolloin monitori oli alhaalla. Häiriö alkaa, kun monitori menee alas, ja päättyy, kun se palautuu tai joku ratkaisee sen.",
+					"example": "Näe, milloin API:si meni alas viime yönä, kauanko häiriö kesti ja milloin se palautui."
+				},
+				"notifications": {
+					"description": "Minne hälytykset menevät: sähköposti, Slack, Discord, Telegram, PagerDuty, webhookit ja muut. Määritä kanava kerran ja liitä se mihin tahansa määrään monitoreja.",
+					"example": "Määritä yksi Slack-ilmoitus ja liitä se jokaiseen tuotantomonitoriin."
+				},
+				"maintenance": {
+					"description": "Suunniteltu aika, jolloin valitsemiasi monitoreja ei tarkisteta, joten suunniteltu katko ei aiheuta häiriöitä tai hälytyksiä. Ikkunat ovat kertaluonteisia tai toistuvat päivittäin tai viikoittain.",
+					"example": "Viikoittainen ikkuna joka sunnuntai klo 2, kun tietokantasi varmuuskopioidaan."
+				},
+				"status": {
+					"description": "Julkiset sivut, jotka näyttävät valitsemiesi monitorien tilan. Monitorit, joita et lisää, pysyvät yksityisinä.",
+					"example": "Sivu, jolta asiakkaasi voivat tarkistaa tilanteen katkon aikana sen sijaan, että lähettäisivät viestiä tukeen."
+				},
+				"checks": {
+					"description": "Jokainen monitoriesi tallentama tulos: menikö tarkistus läpi, kauanko se kesti ja mahdollinen virhe. Tarkistuksista lasketaan käytettävyys, kaaviot ja häiriöt.",
+					"example": "Suodata monitorin tarkistukset viime viikon epäonnistumisiin ja näe kunkin palauttama virhe."
+				},
+				"logs": {
+					"description": "Itse Checkmaten tila: sovelluslokit, työjono ja palvelimen diagnostiikka. Vain ylläpitäjille.",
+					"example": "Kun monitorit lakkaavat päivittymästä, tarkista, käsitteleekö työjono yhä tarkistuksia."
+				},
+				"settings": {
+					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten oletushälytysrajat, tarkistusten säilytys, sähköposti ja integraatiot.",
+					"example": "Muuta, kuinka kauan tarkistushistoriaa säilytetään, tai lisää Google PageSpeed -API-avain, jotta auditointeja ei rajoiteta."
+				}
 			}
 		},
 		"starPrompt": {
