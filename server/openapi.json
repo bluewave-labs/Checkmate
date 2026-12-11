@@ -3605,11 +3605,11 @@
 					"updatedAt": {
 						"type": "string"
 					},
-					"hasPassword": {
+					"passwordSet": {
 						"type": "boolean"
 					}
 				},
-				"required": ["id", "teamId", "name", "protocol", "host", "port", "createdAt", "updatedAt", "hasPassword"]
+				"required": ["id", "teamId", "name", "protocol", "host", "port", "createdAt", "updatedAt", "passwordSet"]
 			},
 			"WorkerJobsPage": {
 				"type": "object",
