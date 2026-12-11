@@ -3,6 +3,7 @@ import { RouteTable } from "@/api/routes/defineRoutes.js";
 import { json } from "@/api/routes/openapiHelpers.js";
 import {
 	createNotificationBodyValidation,
+	editNotificationBodyValidation,
 	deleteNotificationParamValidation,
 	editNotificationParamValidation,
 	getNotificationByIdParamValidation,
@@ -11,7 +12,7 @@ import {
 	testNotificationBodyValidation,
 	testNotificationResponseEnvelope,
 } from "@/api/validation/notificationValidation.js";
-import { notificationSchema } from "@/domain/notifications/notification.schema.js";
+import { notificationResponseSchema } from "@/domain/notifications/notification.schema.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
 import { notificationErrors } from "@/domain/notifications/notification.errors.js";
 
@@ -27,7 +28,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			summary: "Create a notification channel (admin/superadmin)",
 			roles: ["admin", "superadmin"],
 			body: createNotificationBodyValidation,
-			response: notificationSchema,
+			response: notificationResponseSchema,
 		},
 		{
 			method: "post",
@@ -42,6 +43,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			method: "post",
 			path: "/test",
 			handler: "testNotification",
+			errors: [notificationErrors.notFound],
 			summary: "Send a test alert through a single notification channel (admin/superadmin)",
 			roles: ["admin", "superadmin"],
 			body: testNotificationBodyValidation,
@@ -70,7 +72,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			summary: "Get a notification channel by id",
 			errors: [notificationErrors.notFound],
 			params: getNotificationByIdParamValidation,
-			response: notificationSchema,
+			response: notificationResponseSchema,
 		},
 		{
 			method: "delete",
@@ -89,8 +91,8 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			errors: [notificationErrors.notFound],
 			roles: ["admin", "superadmin"],
 			params: editNotificationParamValidation,
-			body: createNotificationBodyValidation,
-			response: notificationSchema,
+			body: editNotificationBodyValidation,
+			response: notificationResponseSchema,
 		},
 	],
 };

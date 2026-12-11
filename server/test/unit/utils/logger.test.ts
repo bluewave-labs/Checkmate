@@ -133,6 +133,14 @@ describe("Logger", () => {
 		expect(parsed()[0]).toMatchObject({ webhookUrl: "[Redacted]", notification: { webhookUrl: "[Redacted]", type: "slack" } });
 	});
 
+	it("redacts an ntfy channel's topic by name", () => {
+		const { logger, parsed } = setup();
+
+		logger.info({ topic: "alerts-topic", notification: { topic: "alerts-topic", type: "ntfy" } }, "channel");
+
+		expect(parsed()[0]).toMatchObject({ topic: "[Redacted]", notification: { topic: "[Redacted]", type: "ntfy" } });
+	});
+
 	it("redacts secrets at the top level, one level down and two levels down", () => {
 		const { logger, parsed } = setup();
 

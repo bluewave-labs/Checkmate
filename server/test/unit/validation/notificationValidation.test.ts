@@ -1,5 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
-import { createNotificationBodyValidation } from "@/api/validation/notificationValidation.js";
+import {
+	createNotificationBodyValidation,
+	editNotificationBodyValidation,
+	testNotificationBodyValidation,
+} from "@/api/validation/notificationValidation.js";
 import { WebhookUrlChannels } from "@/domain/notifications/notification.type.js";
 
 describe("notification validation", () => {
@@ -260,6 +264,91 @@ describe("notification validation", () => {
 			});
 
 			expect(result.data).toEqual({ notificationName: "Alerts", type: "email", address: "alerts@example.com" });
+		});
+	});
+
+	describe.each([
+		["editNotificationBodyValidation", editNotificationBodyValidation],
+		["testNotificationBodyValidation", testNotificationBodyValidation],
+	])("%s", (_name, schema) => {
+		it("accepts type alone", () => {
+			expect(schema.parse({ type: "slack" })).toEqual({ type: "slack" });
+		});
+
+		it("rejects a body with no type", () => {
+			const result = schema.safeParse({ notificationName: "Renamed" });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual(["type"]);
+		});
+
+		it("rejects a type that is not a channel", () => {
+			expect(schema.safeParse({ type: "carrier_pigeon" }).success).toBe(false);
+		});
+
+		it("accepts an empty string for each secret", () => {
+			const body = { type: "ntfy", accessToken: "", webhookUrl: "", topic: "" };
+
+			expect(schema.parse(body)).toEqual(body);
+		});
+
+		it("accepts a channel's fields without the ones its type requires", () => {
+			expect(schema.safeParse({ type: "telegram", notificationName: "Renamed" }).success).toBe(true);
+			expect(schema.safeParse({ type: "telegram", address: "-100", telegramThreadId: "" }).success).toBe(true);
+		});
+
+		it("accepts clearAccessToken alone, and with an empty token", () => {
+			expect(schema.safeParse({ type: "ntfy", clearAccessToken: true }).success).toBe(true);
+			expect(schema.safeParse({ type: "ntfy", accessToken: "  ", clearAccessToken: true }).success).toBe(true);
+		});
+
+		it("rejects accessToken sent with clearAccessToken", () => {
+			const result = schema.safeParse({ type: "ntfy", accessToken: "next-token", clearAccessToken: true });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues).toEqual([
+				expect.objectContaining({ path: ["clearAccessToken"], message: "Send accessToken or clearAccessToken, not both" }),
+			]);
+		});
+
+		it("rejects an ntfyAuthType outside the tuple", () => {
+			expect(schema.safeParse({ type: "ntfy", ntfyAuthType: "oauth" }).success).toBe(false);
+		});
+
+		it("drops a field it does not know, and the stored flags", () => {
+			const parsed = schema.parse({ type: "slack", teamId: "other-team", userId: "u", webhookUrlSet: true, accessTokenSet: true, topicSet: true });
+
+			expect(parsed).toEqual({ type: "slack" });
+		});
+
+		it("is one object schema, not a union", () => {
+			expect(Object.keys(schema.shape)).toEqual(expect.arrayContaining(["type", "notificationName", "accessToken", "webhookUrl", "topic"]));
+			expect(Object.keys(schema.shape)).toContain("clearAccessToken");
+		});
+	});
+
+	describe("editNotificationBodyValidation id", () => {
+		it("does not take an id", () => {
+			expect(editNotificationBodyValidation.parse({ type: "slack", id: "abc" })).toEqual({ type: "slack" });
+		});
+	});
+
+	describe("testNotificationBodyValidation id", () => {
+		it("accepts an id", () => {
+			expect(testNotificationBodyValidation.parse({ type: "slack", id: "abc" })).toEqual({ type: "slack", id: "abc" });
+		});
+
+		it("rejects an empty id", () => {
+			const result = testNotificationBodyValidation.safeParse({ type: "slack", id: "" });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual(["id"]);
+		});
+
+		it("accepts a whole channel with no id", () => {
+			const body = { type: "telegram", notificationName: "Telegram", address: "-100", accessToken: "bot-token" };
+
+			expect(testNotificationBodyValidation.parse(body)).toEqual(body);
 		});
 	});
 });

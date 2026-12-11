@@ -18,6 +18,8 @@ const createNotificationsRepo = () => ({
 	findById: jest.fn(),
 	findNotificationsByIds: jest.fn(),
 	findByTeamId: jest.fn(),
+	findCredentialsById: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
+	findCredentialsByIds: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
 	updateById: jest.fn(),
 	deleteById: jest.fn(),
 });
@@ -334,7 +336,83 @@ describe("NotificationsService", () => {
 		});
 	});
 
+	describe("credentials when sending", () => {
+		const channels = [
+			makeNotification({ id: "slack-1", type: "slack", address: undefined }),
+			makeNotification({ id: "telegram-1", type: "telegram", address: "-100" }),
+			makeNotification({ id: "ntfy-1", type: "ntfy", address: "https://ntfy.example.com" }),
+		];
+		const credentials = [
+			{ id: "slack-1", webhookUrl: "https://hooks.example.com/slack" },
+			{ id: "telegram-1", accessToken: "bot-token" },
+			{ id: "ntfy-1", topic: "alerts-topic", accessToken: "ntfy-token" },
+		];
+		const ids = channels.map((channel) => channel.id);
+
+		it("gives each provider its channel with the stored credentials for an alert", async () => {
+			const { service, notificationsRepository, slackProvider, telegramProvider, ntfyProvider } = createService();
+			(notificationsRepository.findNotificationsByIds as jest.Mock).mockResolvedValue(channels);
+			(notificationsRepository.findCredentialsByIds as jest.Mock).mockResolvedValue(credentials);
+
+			await service.handleNotifications(makeMonitor({ notifications: ids }), makeCheck(), makeDecision());
+
+			expect(notificationsRepository.findCredentialsByIds).toHaveBeenCalledWith(ids);
+			expect((slackProvider.sendMessage as jest.Mock).mock.calls[0][0]).toMatchObject({
+				id: "slack-1",
+				webhookUrl: "https://hooks.example.com/slack",
+			});
+			expect((telegramProvider.sendMessage as jest.Mock).mock.calls[0][0]).toMatchObject({
+				id: "telegram-1",
+				address: "-100",
+				accessToken: "bot-token",
+			});
+			expect((ntfyProvider.sendMessage as jest.Mock).mock.calls[0][0]).toMatchObject({
+				id: "ntfy-1",
+				topic: "alerts-topic",
+				accessToken: "ntfy-token",
+			});
+		});
+
+		it("does not give one channel another channel's credentials", async () => {
+			const { service, notificationsRepository, slackProvider } = createService();
+			(notificationsRepository.findNotificationsByIds as jest.Mock).mockResolvedValue(channels);
+			(notificationsRepository.findCredentialsByIds as jest.Mock).mockResolvedValue(credentials);
+
+			await service.handleNotifications(makeMonitor({ notifications: ids }), makeCheck(), makeDecision());
+
+			const sent = (slackProvider.sendMessage as jest.Mock).mock.calls[0][0] as Notification;
+			expect(sent.accessToken).toBeUndefined();
+			expect(sent.topic).toBeUndefined();
+		});
+
+		it("still sends a channel the credential finder returns nothing for", async () => {
+			const { service, notificationsRepository, slackProvider } = createService();
+			(notificationsRepository.findNotificationsByIds as jest.Mock).mockResolvedValue([channels[0]]);
+
+			await service.handleNotifications(makeMonitor({ notifications: ["slack-1"] }), makeCheck(), makeDecision());
+
+			const sent = (slackProvider.sendMessage as jest.Mock).mock.calls[0][0] as Notification;
+			expect(sent.id).toBe("slack-1");
+			expect(sent.webhookUrl).toBeUndefined();
+		});
+
+		it("gives each provider the stored credentials for a test of all channels", async () => {
+			const { service, notificationsRepository, slackProvider, telegramProvider, ntfyProvider } = createService();
+			(notificationsRepository.findNotificationsByIds as jest.Mock).mockResolvedValue(channels);
+			(notificationsRepository.findCredentialsByIds as jest.Mock).mockResolvedValue(credentials);
+
+			await service.testAllNotifications(ids);
+
+			expect((slackProvider.sendTestAlert as jest.Mock).mock.calls[0][0]).toMatchObject({ webhookUrl: "https://hooks.example.com/slack" });
+			expect((telegramProvider.sendTestAlert as jest.Mock).mock.calls[0][0]).toMatchObject({ accessToken: "bot-token" });
+			expect((ntfyProvider.sendTestAlert as jest.Mock).mock.calls[0][0]).toMatchObject({ topic: "alerts-topic" });
+		});
+	});
+
 	describe("createNotification", () => {
+		const createdWith = (notificationsRepository: ReturnType<typeof createNotificationsRepo>) =>
+			(notificationsRepository.create as jest.Mock).mock.calls[0][0] as Partial<Notification>;
+
 		it("sets userId and teamId and delegates to repository", async () => {
 			const created = makeNotification();
 			const { service, notificationsRepository } = createService();
@@ -344,6 +422,178 @@ describe("NotificationsService", () => {
 
 			expect(result).toBe(created);
 			expect(notificationsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ userId: "user-1", teamId: "team-1", type: "email" }));
+		});
+
+		it.each([
+			["telegram", { type: "telegram", address: "-100", accessToken: "bot-token" }, { accessTokenSet: true, webhookUrlSet: false, topicSet: false }],
+			["slack", { type: "slack", webhookUrl: "https://hooks.example.com/slack" }, { accessTokenSet: false, webhookUrlSet: true, topicSet: false }],
+			["ntfy without a token", { type: "ntfy", topic: "alerts-topic" }, { accessTokenSet: false, webhookUrlSet: false, topicSet: true }],
+			[
+				"ntfy with a token",
+				{ type: "ntfy", topic: "alerts-topic", accessToken: "t" },
+				{ accessTokenSet: true, webhookUrlSet: false, topicSet: true },
+			],
+			["email", { type: "email", address: "a@b.com" }, { accessTokenSet: false, webhookUrlSet: false, topicSet: false }],
+		] as const)("writes the secret flags for a %s channel", async (_label, channel, flags) => {
+			const { service, notificationsRepository } = createService();
+
+			await service.createNotification({ ...channel }, "user-1", "team-1");
+
+			expect(createdWith(notificationsRepository)).toMatchObject(flags);
+		});
+
+		it("writes accessTokenSet false for a token of only spaces", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.createNotification({ type: "ntfy", topic: "alerts-topic", accessToken: "   " }, "user-1", "team-1");
+
+			expect(createdWith(notificationsRepository).accessTokenSet).toBe(false);
+		});
+
+		it("does not let a caller's flag stand without the secret", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.createNotification({ type: "email", address: "a@b.com", accessTokenSet: true, webhookUrlSet: true }, "user-1", "team-1");
+
+			expect(createdWith(notificationsRepository)).toMatchObject({ accessTokenSet: false, webhookUrlSet: false, topicSet: false });
+		});
+	});
+
+	describe("mergeWithStored", () => {
+		const telegram = makeNotification({
+			type: "telegram",
+			notificationName: "Telegram",
+			address: "-100",
+			telegramThreadId: "42",
+			accessTokenSet: true,
+			webhookUrlSet: false,
+			topicSet: false,
+		});
+		const slack = makeNotification({ type: "slack", notificationName: "Slack", address: undefined, webhookUrlSet: true });
+		const ntfy = makeNotification({ type: "ntfy", notificationName: "ntfy", address: "https://ntfy.example.com", topicSet: true });
+
+		const setup = (stored: Notification, credentials: Record<string, string> | null) => {
+			const deps = createService();
+			(deps.notificationsRepository.findById as jest.Mock).mockResolvedValue(stored);
+			(deps.notificationsRepository.findCredentialsById as jest.Mock).mockResolvedValue(credentials);
+			return deps;
+		};
+
+		it("fills in the stored fields and token when only the name is sent", async () => {
+			const { service, notificationsRepository } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram", notificationName: "Renamed" });
+
+			expect(notificationsRepository.findById).toHaveBeenCalledWith("notif-1", "team-1");
+			expect(notificationsRepository.findCredentialsById).toHaveBeenCalledWith("notif-1", "team-1");
+			expect(merged).toMatchObject({ type: "telegram", notificationName: "Renamed", address: "-100", accessToken: "stored-token" });
+		});
+
+		it.each([
+			["an empty token", ""],
+			["a token of only spaces", "   "],
+		])("keeps the stored token when %s is sent", async (_label, accessToken) => {
+			const { service } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram", accessToken });
+
+			expect(merged.accessToken).toBe("stored-token");
+		});
+
+		it("uses a new token", async () => {
+			const { service } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram", accessToken: "next-token" });
+
+			expect(merged.accessToken).toBe("next-token");
+		});
+
+		it("keeps the stored webhook URL when an empty one is sent, and uses a new one", async () => {
+			const { service } = setup(slack, { webhookUrl: "https://hooks.example.com/stored" });
+
+			const kept = await service.mergeWithStored("notif-1", "team-1", { type: "slack", webhookUrl: "" });
+			const replaced = await service.mergeWithStored("notif-1", "team-1", { type: "slack", webhookUrl: "https://hooks.example.com/next" });
+
+			expect(kept.webhookUrl).toBe("https://hooks.example.com/stored");
+			expect(replaced.webhookUrl).toBe("https://hooks.example.com/next");
+		});
+
+		it("keeps the stored topic when an empty one is sent, and uses a new one", async () => {
+			const { service } = setup(ntfy, { topic: "stored-topic" });
+
+			const kept = await service.mergeWithStored("notif-1", "team-1", { type: "ntfy", topic: "" });
+			const replaced = await service.mergeWithStored("notif-1", "team-1", { type: "ntfy", topic: "next-topic" });
+
+			expect(kept.topic).toBe("stored-topic");
+			expect(replaced.topic).toBe("next-topic");
+		});
+
+		it("drops the stored token when clearAccessToken is sent", async () => {
+			const { service } = setup(ntfy, { topic: "stored-topic", accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "ntfy", clearAccessToken: true });
+
+			expect(merged.accessToken).toBeUndefined();
+			expect(merged.topic).toBe("stored-topic");
+			expect(merged).not.toHaveProperty("clearAccessToken");
+		});
+
+		it("lets an empty field that is not a secret replace the stored value", async () => {
+			const { service } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram", telegramThreadId: "" });
+
+			expect(merged.telegramThreadId).toBe("");
+		});
+
+		it("has no credentials when none are stored", async () => {
+			const { service } = setup(telegram, null);
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram" });
+
+			expect(merged.accessToken).toBeUndefined();
+			expect(merged.webhookUrl).toBeUndefined();
+			expect(merged.topic).toBeUndefined();
+		});
+
+		it("keeps only the stored name when the type changes", async () => {
+			const { service, notificationsRepository } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "slack", webhookUrl: "https://hooks.example.com/next" });
+
+			expect(merged).toEqual({
+				type: "slack",
+				notificationName: "Telegram",
+				webhookUrl: "https://hooks.example.com/next",
+				accessToken: undefined,
+				topic: undefined,
+			});
+			expect(notificationsRepository.findCredentialsById).not.toHaveBeenCalled();
+		});
+
+		it("uses a sent name when the type changes", async () => {
+			const { service } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "slack", notificationName: "Renamed" });
+
+			expect(merged.notificationName).toBe("Renamed");
+		});
+
+		it("leaves an empty secret out when the type changes", async () => {
+			const { service } = setup(telegram, { accessToken: "stored-token" });
+
+			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "slack", webhookUrl: "", accessToken: "  " });
+
+			expect(merged.webhookUrl).toBeUndefined();
+			expect(merged.accessToken).toBeUndefined();
+		});
+
+		it("passes the repository's not-found error through", async () => {
+			const { service, notificationsRepository } = createService();
+			const notFound = new Error("Notification not found");
+			(notificationsRepository.findById as jest.Mock).mockRejectedValue(notFound);
+
+			await expect(service.mergeWithStored("missing", "team-1", { type: "slack" })).rejects.toBe(notFound);
 		});
 	});
 
@@ -370,13 +620,65 @@ describe("NotificationsService", () => {
 	});
 
 	describe("updateById", () => {
+		const updateArgs = (notificationsRepository: ReturnType<typeof createNotificationsRepo>) =>
+			(notificationsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Partial<Notification>, string[]];
+
 		it("delegates to repository", async () => {
 			const updated = makeNotification({ address: "new@example.com" });
 			const { service, notificationsRepository } = createService();
 			(notificationsRepository.updateById as jest.Mock).mockResolvedValue(updated);
 
-			const result = await service.updateById("notif-1", "team-1", { address: "new@example.com" });
+			const result = await service.updateById("notif-1", "team-1", { type: "email", notificationName: "Ops", address: "new@example.com" });
+
 			expect(result).toBe(updated);
+			const [id, teamId, patch] = updateArgs(notificationsRepository);
+			expect([id, teamId]).toEqual(["notif-1", "team-1"]);
+			expect(patch).toMatchObject({ type: "email", notificationName: "Ops", address: "new@example.com" });
+		});
+
+		it("writes the secret flags worked out from the channel", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.updateById("notif-1", "team-1", { type: "ntfy", notificationName: "ntfy", address: "https://ntfy.example.com", topic: "t" });
+
+			const [, , patch] = updateArgs(notificationsRepository);
+			expect(patch).toMatchObject({ accessTokenSet: false, webhookUrlSet: false, topicSet: true });
+		});
+
+		it("unsets the access token when the channel has none", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.updateById("notif-1", "team-1", { type: "ntfy", notificationName: "ntfy", address: "https://ntfy.example.com", topic: "t" });
+
+			const [, , , unsetFields] = updateArgs(notificationsRepository);
+			expect(unsetFields).toContain("accessToken");
+			expect(unsetFields).not.toContain("topic");
+		});
+
+		it("unsets every field a slack channel does not use, and never its type or name", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.updateById("notif-1", "team-1", { type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/x" });
+
+			const [, , patch, unsetFields] = updateArgs(notificationsRepository);
+			expect(unsetFields).toEqual(
+				expect.arrayContaining(["address", "accessToken", "topic", "phone", "homeserverUrl", "roomId", "telegramThreadId", "ntfyUsername"])
+			);
+			expect(unsetFields).not.toContain("type");
+			expect(unsetFields).not.toContain("notificationName");
+			expect(unsetFields).not.toContain("webhookUrl");
+			expect(patch).toMatchObject({ webhookUrlSet: true, accessTokenSet: false, topicSet: false });
+		});
+
+		it("never unsets the ids, the flags or the timestamps", async () => {
+			const { service, notificationsRepository } = createService();
+
+			await service.updateById("notif-1", "team-1", { type: "email", notificationName: "Ops", address: "a@b.com" });
+
+			const [, , , unsetFields] = updateArgs(notificationsRepository);
+			for (const field of ["id", "userId", "teamId", "accessTokenSet", "webhookUrlSet", "topicSet", "createdAt", "updatedAt"]) {
+				expect(unsetFields).not.toContain(field);
+			}
 		});
 	});
 
