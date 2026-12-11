@@ -24,31 +24,25 @@ export class ProxiesService implements IProxiesService {
 		private settingsService: ISettingsService
 	) {}
 
-	private toResponse = ({ password, ...rest }: Proxy): ProxyResponse => ({ ...rest, passwordSet: Boolean(password) });
-
 	createProxy = async (proxyData: Partial<Proxy>, teamId: string): Promise<ProxyResponse> => {
 		proxyData.teamId = teamId;
-		if (!proxyData.password) {
+		const hasPassword = toSecretAction(proxyData.password, undefined) === "replace";
+		if (!hasPassword) {
 			delete proxyData.password;
 		}
 		if (!proxyData.username) {
 			delete proxyData.username;
 		}
-		const raw = await this.proxiesRepository.create(proxyData);
-		return this.toResponse(raw);
+		proxyData.passwordSet = hasPassword;
+		return await this.proxiesRepository.create(proxyData);
 	};
 
 	getProxy = async (proxyId: string, teamId: string): Promise<ProxyResponse> => {
-		const raw = await this.proxiesRepository.findById(proxyId, teamId);
-		return this.toResponse(raw);
+		return await this.proxiesRepository.findById(proxyId, teamId);
 	};
 
 	getProxies = async (): Promise<ProxyResponse[]> => {
-		const raw = await this.proxiesRepository.findAll();
-		const clean = raw.map((r) => {
-			return this.toResponse(r);
-		});
-		return clean;
+		return await this.proxiesRepository.findAll();
 	};
 
 	getProxySummary = async (proxyId: string): Promise<ProxySummary | null> => {
@@ -61,11 +55,7 @@ export class ProxiesService implements IProxiesService {
 	};
 
 	getProxiesByTeamId = async (teamId: string): Promise<ProxyResponse[]> => {
-		const raw = await this.proxiesRepository.findByTeamId(teamId);
-		const clean = raw.map((r) => {
-			return this.toResponse(r);
-		});
-		return clean;
+		return await this.proxiesRepository.findByTeamId(teamId);
 	};
 
 	updateProxy = async (
@@ -76,17 +66,22 @@ export class ProxiesService implements IProxiesService {
 		// Empty/absent password and username don't delete, clearPassword / clearUsername does
 		const { clearPassword, clearUsername, ...proxyPatch } = patch;
 		const passwordAction = toSecretAction(proxyPatch.password, clearPassword);
+		if (passwordAction === "replace") {
+			proxyPatch.passwordSet = true;
+		}
+		if (passwordAction === "clear") {
+			proxyPatch.passwordSet = false;
+		}
 		if (passwordAction !== "replace") {
 			delete proxyPatch.password;
 		}
 		if (!proxyPatch.username) {
 			delete proxyPatch.username;
 		}
-		const raw = await this.proxiesRepository.updateById(proxyId, teamId, proxyPatch, {
+		return await this.proxiesRepository.updateById(proxyId, teamId, proxyPatch, {
 			unsetPassword: passwordAction === "clear",
 			unsetUsername: clearUsername === true,
 		});
-		return this.toResponse(raw);
 	};
 	deleteProxy = async (proxyId: string, teamId: string): Promise<ProxyResponse> => {
 		// Make sure proxy is not in use
@@ -105,7 +100,6 @@ export class ProxiesService implements IProxiesService {
 				service: SERVICE_NAME,
 			});
 		}
-		const raw = await this.proxiesRepository.deleteById(proxyId, teamId);
-		return this.toResponse(raw);
+		return await this.proxiesRepository.deleteById(proxyId, teamId);
 	};
 }

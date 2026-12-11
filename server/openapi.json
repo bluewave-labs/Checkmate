@@ -3599,17 +3599,17 @@
 					"username": {
 						"type": "string"
 					},
+					"passwordSet": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string"
 					},
 					"updatedAt": {
 						"type": "string"
-					},
-					"passwordSet": {
-						"type": "boolean"
 					}
 				},
-				"required": ["id", "teamId", "name", "protocol", "host", "port", "createdAt", "updatedAt", "passwordSet"]
+				"required": ["id", "teamId", "name", "protocol", "host", "port", "passwordSet", "createdAt", "updatedAt"]
 			},
 			"WorkerJobsPage": {
 				"type": "object",

@@ -11,8 +11,8 @@ export interface IProxyResolver {
 
 const SERVICE_NAME = "ProxyResolver";
 
-export const buildProxyUrl = (proxy: Proxy): string => {
-	const { protocol, host, port, username, password } = proxy;
+export const buildProxyUrl = (proxy: Proxy, password: string | null): string => {
+	const { protocol, host, port, username } = proxy;
 	let credentials = "";
 	if (username) {
 		credentials = password ? `${encodeURIComponent(username)}:${encodeURIComponent(password)}@` : `${encodeURIComponent(username)}@`;
@@ -52,6 +52,17 @@ export class ProxyResolver implements IProxyResolver {
 		this.logger.warn({ err: error, monitorId: monitor.id, proxyMode: monitor.proxyMode, proxyId: monitor.proxyId }, message);
 	}
 
+	private toProxyUrl = async (proxy: Proxy | null): Promise<string | null> => {
+		if (!proxy) {
+			return null;
+		}
+		if (!proxy.passwordSet) {
+			return buildProxyUrl(proxy, null);
+		}
+		const password = await this.proxiesRepository.findPasswordById(proxy.id);
+		return buildProxyUrl(proxy, password);
+	};
+
 	private resolveCustom = async (monitor: Monitor): Promise<string | undefined> => {
 		const { proxyId, teamId } = monitor;
 		if (!proxyId) {
@@ -59,12 +70,14 @@ export class ProxyResolver implements IProxyResolver {
 			return undefined;
 		}
 
-		const proxy = await this.getCached(`proxy:${proxyId}:${teamId}`, () => this.proxiesRepository.findByIdOrNull(proxyId, teamId));
-		if (!proxy) {
+		const proxyUrl = await this.getCached(`proxy:${proxyId}:${teamId}`, async () =>
+			this.toProxyUrl(await this.proxiesRepository.findByIdOrNull(proxyId, teamId))
+		);
+		if (!proxyUrl) {
 			this.warn("Proxy not found, connecting direct", monitor);
 			return undefined;
 		}
-		return buildProxyUrl(proxy);
+		return proxyUrl;
 	};
 
 	private resolveInherit = async (monitor: Monitor): Promise<string | undefined> => {
@@ -76,12 +89,14 @@ export class ProxyResolver implements IProxyResolver {
 		if (!globalProxyId) {
 			return undefined;
 		}
-		const proxy = await this.getCached(`proxy:${globalProxyId}`, () => this.proxiesRepository.findByIdOrNull(globalProxyId));
-		if (!proxy) {
+		const proxyUrl = await this.getCached(`proxy:${globalProxyId}`, async () =>
+			this.toProxyUrl(await this.proxiesRepository.findByIdOrNull(globalProxyId))
+		);
+		if (!proxyUrl) {
 			this.warn("Global proxy references a proxy that no longer exists, connecting direct", monitor);
 			return undefined;
 		}
-		return buildProxyUrl(proxy);
+		return proxyUrl;
 	};
 
 	async resolve(monitor: Monitor): Promise<string | undefined> {

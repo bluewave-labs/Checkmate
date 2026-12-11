@@ -17,6 +17,7 @@ import { rebuildCheckRollups } from "./0015_rebuildCheckRollups.js";
 import { backfillMonitorSecretSet } from "./0016_backfillMonitorSecretSet.js";
 import { backfillUserNotificationsSeenAt } from "./0017_backfillUserNotificationsSeenAt.js";
 import { splitNotificationAddress } from "./0018_splitNotificationAddress.js";
+import { backfillSecretFlags } from "@/db/migration/0019_backfillSecretFlags.js";
 
 import type { ILogger } from "@/utils/logger/logger.js";
 
@@ -44,6 +45,7 @@ const migrations: MigrationEntry[] = [
 	{ name: "0016_backfillMonitorSecretSet", execute: backfillMonitorSecretSet },
 	{ name: "0017_backfillUserNotificationsSeenAt", execute: backfillUserNotificationsSeenAt },
 	{ name: "0018_splitNotificationAddress", execute: splitNotificationAddress },
+	{ name: "0019_backfillSecretFlags", execute: backfillSecretFlags },
 ];
 
 const runMigrations = async (logger: ILogger) => {

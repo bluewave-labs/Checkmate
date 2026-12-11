@@ -10,10 +10,11 @@ export const proxySchema = z.object({
 	port: z.number(),
 	username: z.string().optional(),
 	password: z.string().optional(),
+	passwordSet: z.boolean(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });
 
-export const proxyResponseSchema = proxySchema.omit({ password: true }).extend({ passwordSet: z.boolean() }).meta({ id: "Proxy" });
+export const proxyResponseSchema = proxySchema.omit({ password: true }).meta({ id: "Proxy" });
 
 export const proxySummarySchema = proxySchema.pick({ id: true, name: true, host: true, port: true });
