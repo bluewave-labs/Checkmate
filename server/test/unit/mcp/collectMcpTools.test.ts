@@ -221,6 +221,8 @@ describe("collectMcpTools", () => {
 			"get_monitor: get /monitors/:monitorId (monitors:read)",
 			"edit_monitor: patch /monitors/:monitorId (monitors:write)",
 			"delete_monitor: delete /monitors/:monitorId (monitors:write)",
+			"list_notification_channels: get /notifications/team (notifications:read)",
+			"get_notification_channel: get /notifications/:id (notifications:read)",
 		]);
 	});
 

@@ -9,6 +9,7 @@ import CheckController from "../../src/api/controllers/checkController.ts";
 import IncidentController from "../../src/api/controllers/incidentController.ts";
 import MaintenanceWindowController from "../../src/api/controllers/maintenanceWindowController.ts";
 import MonitorController from "../../src/api/controllers/monitorController.ts";
+import NotificationController from "../../src/api/controllers/notificationController.ts";
 import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpHandler.ts";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { middlewareErrors } from "../../src/api/middleware/middleware.errors.ts";
@@ -18,12 +19,14 @@ import { checkRoutes } from "../../src/api/routes/checkRoutes.ts";
 import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
 import { maintenanceWindowRoutes } from "../../src/api/routes/maintenanceWindowRoutes.ts";
 import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
+import { notificationRoutes } from "../../src/api/routes/notificationRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
 import { incidentErrors } from "../../src/domain/incidents/incident.errors.ts";
 import { maintenanceWindowErrors } from "../../src/domain/maintenance-windows/maintenance-window.errors.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
+import { notificationErrors } from "../../src/domain/notifications/notification.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
@@ -55,7 +58,8 @@ const MONITOR_TOOLS = ["list_monitors", "get_monitor_statuses", "get_uptime_deta
 const INCIDENT_TOOLS = ["list_incidents", "get_incident"];
 const CHECK_TOOLS = ["list_checks"];
 const WINDOW_TOOLS = ["list_maintenance_windows"];
-const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS];
+const NOTIFICATION_TOOLS = ["list_notification_channels", "get_notification_channel"];
+const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
 const WINDOW = { id: "w1", name: "Deploy", active: true };
@@ -99,6 +103,22 @@ const createMaintenanceWindow = jest.fn<ServiceMethod>();
 const editMaintenanceWindow = jest.fn<ServiceMethod>();
 const deleteMaintenanceWindow = jest.fn<ServiceMethod>();
 const maintenanceWindowService = { getMaintenanceWindowsByTeamId, createMaintenanceWindow, editMaintenanceWindow, deleteMaintenanceWindow };
+const findNotificationsByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const findNotificationById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const notificationsService = { findNotificationsByTeamId, findById: findNotificationById };
+const CHANNELS = [
+	{ id: "n1", teamId: "t1", type: "slack", notificationName: "#alerts", webhookUrlSet: true, accessTokenSet: false, topicSet: false },
+	{
+		id: "n2",
+		teamId: "t1",
+		type: "email",
+		notificationName: "Ops",
+		address: "ops@example.com",
+		webhookUrlSet: false,
+		accessTokenSet: false,
+		topicSet: false,
+	},
+];
 const logger = createMockLogger();
 
 beforeAll(async () => {
@@ -112,6 +132,7 @@ beforeAll(async () => {
 		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById, resolveIncident } as never)),
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
 		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController(maintenanceWindowService as never)),
+		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, {} as never)),
 	];
 
 	const app = express();
@@ -150,6 +171,8 @@ beforeEach(async () => {
 	createMaintenanceWindow.mockResolvedValue(undefined);
 	editMaintenanceWindow.mockResolvedValue(WINDOW);
 	deleteMaintenanceWindow.mockResolvedValue(undefined);
+	findNotificationsByTeamId.mockResolvedValue(CHANNELS);
+	findNotificationById.mockResolvedValue(CHANNELS[0]);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -240,6 +263,7 @@ describe("MCP tool listing", () => {
 		["incidents:read", INCIDENT_TOOLS],
 		["checks:read", CHECK_TOOLS],
 		["maintenance-window:read", WINDOW_TOOLS],
+		["notifications:read", NOTIFICATION_TOOLS],
 		["incidents:write", INCIDENT_WRITE_TOOLS],
 		["monitors:write", MONITOR_WRITE_TOOLS],
 		["maintenance-window:write", WINDOW_WRITE_TOOLS],
@@ -1365,5 +1389,82 @@ describe("MCP incident, check and maintenance window tools and scopes", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP notification channel read tools", () => {
+	const scopes = ["notifications:read"];
+
+	it("offers a key with notifications:write no tool from this table", async () => {
+		const key = await createKey(["notifications:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect((result?.tools ?? []).map((tool) => tool.name)).toEqual([]);
+	});
+
+	it("marks both tools read-only", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.annotations)).toEqual([{ readOnlyHint: true }, { readOnlyHint: true }]);
+	});
+
+	it("lists the team's channels as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "list_notification_channels");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(CHANNELS);
+		expect(findNotificationsByTeamId).toHaveBeenCalledWith(teamId);
+	});
+
+	it("takes no input to list channels", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "list_notification_channels");
+
+		expect(inputSchema?.properties).toEqual({});
+	});
+
+	it("gets one channel by id for the key's team", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "get_notification_channel", { id: "n1" });
+
+		expect(jsonOf(response)).toEqual(CHANNELS[0]);
+		expect(findNotificationById).toHaveBeenCalledWith("n1", teamId);
+	});
+
+	it("requires id to get a channel", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "get_notification_channel");
+		const response = await callTool(key, "get_notification_channel", {});
+
+		expect(inputSchema?.required).toEqual(["id"]);
+		expect(isRejected(response)).toBe(true);
+		expect(findNotificationById).not.toHaveBeenCalled();
+	});
+
+	it("reports a channel the team does not have", async () => {
+		const key = await createKey(scopes);
+		findNotificationById.mockRejectedValue(new AppError(notificationErrors.notFound));
+
+		const { result } = await callTool(key, "get_notification_channel", { id: "another-teams-channel" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Notification not found");
+	});
+
+	it("refuses to call a read tool with a key that lacks the scope", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "list_notification_channels");
+
+		expect(isRejected(response)).toBe(true);
+		expect(findNotificationsByTeamId).not.toHaveBeenCalled();
 	});
 });

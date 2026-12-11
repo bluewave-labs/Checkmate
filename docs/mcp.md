@@ -87,16 +87,18 @@ Hosted apps connect from their provider's servers, so they cannot reach a Checkm
 
 Tools that read:
 
-| Tool                       | What it returns                                                         | Scope                     |
-| -------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| `list_monitors`            | The team's monitors with their configuration and status                 | `monitors:read`           |
-| `get_monitor`              | One monitor's configuration and status                                  | `monitors:read`           |
-| `get_monitor_statuses`     | Status, uptime and response time of every monitor                       | `monitors:read`           |
-| `get_uptime_details`       | Uptime history and response-time statistics for one uptime monitor      | `monitors:read`           |
-| `list_incidents`           | The team's incidents, a page at a time, filtered by status or monitor   | `incidents:read`          |
-| `get_incident`             | One incident with its monitor and, if resolved by hand, who resolved it | `incidents:read`          |
-| `list_checks`              | The individual check results for one monitor over a date range          | `checks:read`             |
-| `list_maintenance_windows` | The team's maintenance windows                                          | `maintenance-window:read` |
+| Tool                         | What it returns                                                         | Scope                     |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------- |
+| `list_monitors`              | The team's monitors with their configuration and status                 | `monitors:read`           |
+| `get_monitor`                | One monitor's configuration and status                                  | `monitors:read`           |
+| `get_monitor_statuses`       | Status, uptime and response time of every monitor                       | `monitors:read`           |
+| `get_uptime_details`         | Uptime history and response-time statistics for one uptime monitor      | `monitors:read`           |
+| `list_incidents`             | The team's incidents, a page at a time, filtered by status or monitor   | `incidents:read`          |
+| `get_incident`               | One incident with its monitor and, if resolved by hand, who resolved it | `incidents:read`          |
+| `list_checks`                | The individual check results for one monitor over a date range          | `checks:read`             |
+| `list_maintenance_windows`   | The team's maintenance windows                                          | `maintenance-window:read` |
+| `list_notification_channels` | The team's notification channels, without their credentials             | `notifications:read`      |
+| `get_notification_channel`   | One notification channel, without its credentials                       | `notifications:read`      |
 
 Tools that change something:
 
@@ -126,8 +128,8 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 
 An agent sees only the tools its key's scopes allow.
 
-- A **Read-only** key from Settings holds `*:read` and sees the eight tools that read.
-- A **Read and write** key holds `*:read` and `*:write` and sees all sixteen.
+- A **Read-only** key from Settings holds `*:read` and sees the ten tools that read.
+- A **Read and write** key holds `*:read` and `*:write` and sees all eighteen.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
 A `write` scope does not include `read`. An agent that should change monitors needs both `monitors:read` and `monitors:write`: without the first it cannot look up the monitor it is asked to change.

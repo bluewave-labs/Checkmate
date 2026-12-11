@@ -76,6 +76,7 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 		...collectMcpTools(incidentRoutes, controllers.incidentController),
 		...collectMcpTools(checkRoutes, controllers.checkController),
 		...collectMcpTools(maintenanceWindowRoutes, controllers.maintenanceWindowController),
+		...collectMcpTools(notificationRoutes, controllers.notificationController),
 	];
 	app.all("/api/v1/mcp", createVerifyMcpApiKey(apiServices.apiKeysService), apiKeyLimiter, createMcpRequestHandler(mcpTools, apiServices.logger));
 };
