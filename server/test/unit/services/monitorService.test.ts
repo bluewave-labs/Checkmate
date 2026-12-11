@@ -2619,6 +2619,22 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(created.dockerTlsKey).toBeUndefined();
 		});
 
+		it("drops TLS fields for a tcp url with TLS turned off", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const encryptionService = createEncryptionServiceMock();
+			const { service } = createService({ monitorsRepository, encryptionService });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ ...tlsBody, dockerTlsEnabled: false }) as any);
+
+			expect(encryptionService.encrypt).not.toHaveBeenCalled();
+			const [created] = (monitorsRepository.create as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+			expect(created).toMatchObject({ dockerTlsEnabled: false, dockerTlsKeySet: false });
+			expect(created.dockerTlsCa).toBeUndefined();
+			expect(created.dockerTlsCert).toBeUndefined();
+			expect(created.dockerTlsKey).toBeUndefined();
+		});
+
 		it("ignores TLS fields on non-docker monitors", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
@@ -2666,6 +2682,33 @@ describe("MonitorService — Docker TLS credentials", () => {
 
 			await expectAppError(
 				() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { ...tlsBody, dockerTlsKey: "" } }),
+				422,
+				monitorErrors.dockerTlsKeyRequired.description
+			);
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("turns TLS off without a stored key and drops the TLS fields", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", dockerTlsKeySet: false }));
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { ...tlsBody, dockerTlsKey: "", dockerTlsEnabled: false } });
+
+			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
+			expect(patch).toMatchObject({ dockerTlsEnabled: false, dockerTlsKeySet: false });
+			expect(patch.dockerTlsCa).toBeUndefined();
+			expect(patch.dockerTlsCert).toBeUndefined();
+		});
+
+		it("rejects turning TLS back on with a 422 when no key is stored", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", dockerTlsEnabled: false, dockerTlsKeySet: false }));
+			const { service } = createService({ monitorsRepository });
+
+			await expectAppError(
+				() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { ...tlsBody, dockerTlsKey: "", dockerTlsEnabled: true } }),
 				422,
 				monitorErrors.dockerTlsKeyRequired.description
 			);

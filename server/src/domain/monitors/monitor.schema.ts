@@ -73,6 +73,8 @@ export const monitorSchema = z.object({
 	dockerLogsEnabled: z.boolean().optional(),
 	dockerAlertOnStopped: z.boolean().optional(),
 	dockerAlertOnUnhealthy: z.boolean().optional(),
+	// Only a tcp:// host can turn TLS off. Missing on monitors saved before the switch existed, which use TLS.
+	dockerTlsEnabled: z.boolean().optional(),
 	dockerTlsCa: z.string().optional(),
 	dockerTlsCert: z.string().optional(),
 	// EncryptionService ciphertext. Never copied by toEntity; omitted from the response schema.

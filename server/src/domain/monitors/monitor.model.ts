@@ -345,6 +345,10 @@ const MonitorSchema = new Schema<MonitorDocument>(
 			type: Boolean,
 			default: false,
 		},
+		dockerTlsEnabled: {
+			type: Boolean,
+			default: true,
+		},
 		dockerTlsCa: {
 			type: String,
 		},

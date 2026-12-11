@@ -1446,6 +1446,9 @@
 					"dockerAlertOnUnhealthy": {
 						"type": "boolean"
 					},
+					"dockerTlsEnabled": {
+						"type": "boolean"
+					},
 					"dockerTlsCa": {
 						"type": "string"
 					},
@@ -12263,6 +12266,9 @@
 									"dockerAlertOnUnhealthy": {
 										"type": "boolean"
 									},
+									"dockerTlsEnabled": {
+										"type": "boolean"
+									},
 									"dockerTlsCa": {
 										"anyOf": [
 											{
@@ -13007,6 +13013,9 @@
 													"type": "boolean",
 													"default": false
 												},
+												"dockerTlsEnabled": {
+													"type": "boolean"
+												},
 												"dockerTlsCa": {
 													"anyOf": [
 														{
@@ -13643,6 +13652,9 @@
 										"type": "boolean"
 									},
 									"dockerAlertOnUnhealthy": {
+										"type": "boolean"
+									},
+									"dockerTlsEnabled": {
 										"type": "boolean"
 									},
 									"dockerTlsCa": {

@@ -459,6 +459,52 @@ describe("DockerProvider", () => {
 		});
 	});
 
+	// ── Plain TCP host urls ──────────────────────────────────────────────
+
+	describe("plain tcp host urls", () => {
+		const optionsPassedTo = (DockerLib: jest.Mock) => DockerLib.mock.calls[0]?.[0] as Record<string, unknown>;
+		const makePlainMonitor = (overrides?: Partial<Monitor>) => makeMonitor({ url: "tcp://host", dockerTlsEnabled: false, ...overrides });
+
+		it("parses tcp:// into an http connection on the default plain port when TLS is off", async () => {
+			const { provider, DockerLib, encryptionService } = setup();
+
+			await provider.handle(makePlainMonitor());
+
+			expect(encryptionService.decrypt).not.toHaveBeenCalled();
+			const options = optionsPassedTo(DockerLib);
+			expect(options).toMatchObject({ host: "host", port: 2375, protocol: "http", ...TIMEOUTS });
+			expect(options.agent).toBeUndefined();
+		});
+
+		it("keeps an explicit port", async () => {
+			const { provider, DockerLib } = setup();
+
+			await provider.handle(makePlainMonitor({ url: "tcp://host:2380/" }));
+
+			expect(optionsPassedTo(DockerLib)).toMatchObject({ host: "host", port: 2380, protocol: "http" });
+		});
+
+		it("passes explicit undefined for every field docker-modem would otherwise fill from the environment", async () => {
+			const { provider, DockerLib } = setup();
+
+			await provider.handle(makePlainMonitor());
+
+			const options = optionsPassedTo(DockerLib);
+			for (const field of ["ca", "cert", "key", "socketPath", "username", "sshOptions"]) {
+				expect(options).toHaveProperty(field, undefined);
+			}
+		});
+
+		it("still uses TLS for an https:// url even when TLS is off", async () => {
+			const { provider, DockerLib } = setup();
+
+			const result = await provider.handle(makePlainMonitor({ url: "https://host" }));
+
+			expect(result).toMatchObject({ status: false, message: "Docker TLS key is missing" });
+			expect(DockerLib).not.toHaveBeenCalled();
+		});
+	});
+
 	// ── Fail-loudly url validation ───────────────────────────────────────
 
 	describe("invalid host urls", () => {

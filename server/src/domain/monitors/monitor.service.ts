@@ -32,7 +32,7 @@ import { IJobScheduler } from "@/worker/worker.interface.js";
 import { DateRange, type SortOrder } from "@/types/query.js";
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
 import { IEncryptionService } from "@/service/encryption/encryptionService.js";
-import { isCaptureDockerUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/dockerHost.js";
 import { toHeartbeatSlug } from "@/utils/heartbeatSlug.js";
 import { usesRollups } from "@/utils/dataUtils.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
@@ -670,7 +670,7 @@ export class MonitorService implements IMonitorService {
 		this.encryptDockerTls(body, "edit");
 		if (body.type === "docker" && isDockerTlsUrl(body.url) && body.dockerTlsKey === undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
-			if (!stored.dockerTlsKeySet) {
+			if (usesDockerTls(body.url, body.dockerTlsEnabled) && !stored.dockerTlsKeySet) {
 				throw new AppError(monitorErrors.dockerTlsKeyRequired, {
 					service: SERVICE_NAME,
 				});
@@ -909,7 +909,7 @@ export class MonitorService implements IMonitorService {
 	private encryptDockerTls = (body: Partial<Monitor>, mode: "create" | "edit") => {
 		if (body.type !== "docker" && mode === "create") return;
 
-		if (body.url !== undefined && !isDockerTlsUrl(body.url)) {
+		if (body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled)) {
 			body.dockerTlsCa = undefined;
 			body.dockerTlsCert = undefined;
 			body.dockerTlsKey = undefined;

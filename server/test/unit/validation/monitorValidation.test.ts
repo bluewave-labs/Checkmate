@@ -746,6 +746,21 @@ describe("monitorValidation — Docker TLS credentials", () => {
 			expect(createMonitorBodyValidation.safeParse({ ...baseTlsBody, url: "unix:///var/run/docker.sock" }).success).toBe(true);
 		});
 
+		it("does not require TLS fields for a tcp url with TLS turned off", () => {
+			const parsed = createMonitorBodyValidation.parse({ ...baseTlsBody, url: "tcp://host:2375", dockerTlsEnabled: false });
+			expect(parsed.dockerTlsEnabled).toBe(false);
+		});
+
+		it("still requires TLS fields for a tcp url with TLS turned on", () => {
+			const issues = issuesFor(createMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsEnabled: true }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["dockerTlsCert", "dockerTlsKey", "dockerTlsCa"]));
+		});
+
+		it("rejects turning TLS off for an https url", () => {
+			const issues = issuesFor(createMonitorBodyValidation.safeParse({ ...fullTlsBody, url: "https://host:2376", dockerTlsEnabled: false }));
+			expect(issues).toEqual([{ path: "dockerTlsEnabled", message: "TLS can only be turned off for a tcp:// Docker host" }]);
+		});
+
 		it("requires the client certificate, key, and CA for a TLS url", () => {
 			const issues = issuesFor(createMonitorBodyValidation.safeParse(baseTlsBody));
 			expect(issues).toEqual(
@@ -813,6 +828,19 @@ describe("monitorValidation — Docker TLS credentials", () => {
 		it("accepts a blank key so a stored key is kept", () => {
 			const result = editMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT, dockerTlsKey: "" });
 			expect(result.success).toBe(true);
+		});
+
+		it("does not require TLS fields when TLS is turned off", () => {
+			expect(editMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsEnabled: false }).success).toBe(true);
+		});
+
+		it.each([true, false])("requires type and url when dockerTlsEnabled is %s", (dockerTlsEnabled) => {
+			const issues = issuesFor(editMonitorBodyValidation.safeParse({ dockerTlsEnabled }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
+		});
+
+		it("does not require type and url when dockerTlsEnabled is not sent", () => {
+			expect(editMonitorBodyValidation.safeParse({ name: "renamed" }).success).toBe(true);
 		});
 
 		it("still requires the client certificate and CA", () => {

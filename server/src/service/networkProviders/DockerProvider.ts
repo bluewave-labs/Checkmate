@@ -27,7 +27,7 @@ import Dockerode from "dockerode";
 import { timeRequest, peerAnsweredFromError } from "@/service/networkProviders/utils.js";
 import { NETWORK_ERROR } from "@/types/network.js";
 import { IEncryptionService } from "@/service/encryption/encryptionService.js";
-import { DOCKER_TLS_URL, isCaptureDockerUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { DOCKER_TLS_URL, isCaptureDockerUrl, isDockerPlainTcpUrl, usesDockerTls } from "@/utils/dockerHost.js";
 import { splitCertificateBundle } from "@/utils/pem.js";
 
 type DockerodeType = typeof Dockerode;
@@ -41,6 +41,7 @@ const DOCKER_LOG_MAX_LINE_BYTES = 4096;
 const DOCKER_LOG_TRUNCATION_MARKER = " …[truncated]";
 const DOCKER_LOG_TS_REGEX = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z /;
 const DOCKER_TLS_DEFAULT_PORT = 2376;
+const DOCKER_PLAIN_DEFAULT_PORT = 2375;
 const CAPTURE_FATAL_ERROR_METRICS = new Set(["docker.client", "docker.container.list"]);
 const EXITED_STATUS = /^Exited \((\d+)\)/;
 const HEALTH_STATUS = /\((healthy|unhealthy|health: starting)\)$/;
@@ -70,7 +71,7 @@ export class DockerProvider implements IStatusProvider<DockerStatusPayload> {
 	}
 
 	private resolveTlsCredentials = (monitor: Monitor, ctx?: CheckContext): TlsCredentials | undefined => {
-		if (!isDockerTlsUrl(monitor.url)) return undefined;
+		if (!usesDockerTls(monitor.url, monitor.dockerTlsEnabled)) return undefined;
 		if (!ctx?.dockerTlsKey) return { ok: false, message: "Docker TLS key is missing" };
 		try {
 			return { ok: true, key: this.encryptionService.decrypt(ctx.dockerTlsKey) };
@@ -106,11 +107,29 @@ export class DockerProvider implements IStatusProvider<DockerStatusPayload> {
 		}
 		if (url.startsWith("/")) return { socketPath: url, timeout: TIMEOUT_MS, connectionTimeout: TIMEOUT_MS };
 
-		// Docker TLS
 		const match = DOCKER_TLS_URL.exec(url);
 		if (!match) throw this.invalidUrl(`Invalid Docker host URL: ${url}`);
-		if (!credentials?.ok) throw this.invalidUrl(credentials?.message ?? "Docker TLS key is missing");
 		const [, , host, port] = match;
+
+		// Plain TCP, unencrypted and unauthenticated
+		if (isDockerPlainTcpUrl(url, monitor.dockerTlsEnabled)) {
+			return {
+				host,
+				port: port ? Number(port) : DOCKER_PLAIN_DEFAULT_PORT,
+				protocol: "http",
+				ca: undefined,
+				cert: undefined,
+				key: undefined,
+				socketPath: undefined,
+				username: undefined,
+				sshOptions: undefined,
+				timeout: TIMEOUT_MS,
+				connectionTimeout: TIMEOUT_MS,
+			};
+		}
+
+		// Docker TLS
+		if (!credentials?.ok) throw this.invalidUrl(credentials?.message ?? "Docker TLS key is missing");
 		const ca = monitor.ignoreTlsErrors ? undefined : this.splitCaBundle(monitor.dockerTlsCa);
 		const cert = monitor.dockerTlsCert;
 		const key = credentials.key;

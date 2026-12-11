@@ -18,7 +18,7 @@ import {
 } from "@/domain/monitors/monitor.type.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
 import { DOCKER_LOG_PAGE_DEFAULT, DOCKER_LOG_PAGE_MAX } from "@/domain/docker/docker-log.type.js";
-import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerPlainTcpUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
 import { X509Certificate } from "node:crypto";
 import { keyMatchesCertificate, parseCertificates, parsePrivateKey } from "@/utils/pem.js";
 import { monitorHeaderSchema, monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
@@ -231,6 +231,7 @@ type DockerTlsFields = {
 	type?: string;
 	url?: string;
 	ignoreTlsErrors?: boolean;
+	dockerTlsEnabled?: boolean;
 	dockerTlsCa?: string;
 	dockerTlsCert?: string;
 	dockerTlsKey?: string;
@@ -239,6 +240,12 @@ type DockerTlsFields = {
 const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx: z.RefinementCtx) => {
 	if (data.type !== "docker" || !isDockerTlsUrl(data.url)) return;
 	const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+
+	if (isDockerPlainTcpUrl(data.url, data.dockerTlsEnabled)) return;
+	if (data.dockerTlsEnabled === false) {
+		issue("dockerTlsEnabled", "TLS can only be turned off for a tcp:// Docker host");
+		return;
+	}
 
 	if (!data.dockerTlsCert) issue("dockerTlsCert", "TLS certificate is required for a TLS Docker host");
 
@@ -268,6 +275,13 @@ const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx
 	} catch (error: unknown) {
 		issue("dockerTlsKey", error instanceof Error ? error.message : "Docker TLS key error");
 	}
+};
+
+// The TLS switch is read against the host it applies to, so an edit that sends it must also send the type and url.
+const refineDockerTlsSwitch = (data: DockerTlsFields, ctx: z.RefinementCtx) => {
+	if (data.dockerTlsEnabled === undefined) return;
+	if (data.type === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Type is required when dockerTlsEnabled is sent" });
+	if (data.url === undefined) ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required when dockerTlsEnabled is sent" });
 };
 
 export const createMonitorBodyValidation = z
@@ -310,6 +324,7 @@ export const createMonitorBodyValidation = z
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -372,6 +387,7 @@ export const editMonitorBodyValidation = z
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -389,6 +405,7 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineRegexPattern)
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
+	.superRefine(refineDockerTlsSwitch)
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
 	.superRefine(refineHeartbeat)
@@ -463,6 +480,7 @@ const importedMonitorSchema = z
 		dockerLogsEnabled: z.boolean().default(false),
 		dockerAlertOnStopped: z.boolean().default(false),
 		dockerAlertOnUnhealthy: z.boolean().default(false),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),

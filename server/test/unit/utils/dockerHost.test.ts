@@ -1,5 +1,12 @@
 import { describe, expect, it } from "@jest/globals";
-import { DOCKER_TLS_URL, isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl } from "../../../src/utils/dockerHost.ts";
+import {
+	DOCKER_TLS_URL,
+	isCaptureDockerUrl,
+	isDockerPlainTcpUrl,
+	isDockerSocketUrl,
+	isDockerTlsUrl,
+	usesDockerTls,
+} from "../../../src/utils/dockerHost.ts";
 
 describe("isDockerTlsUrl", () => {
 	it.each(["tcp://host", "tcp://host:2376", "https://host", "https://host:2377", "tcp://host/", "tcp://10.0.0.1:2376", "  tcp://host  "])(
@@ -55,5 +62,41 @@ describe("isDockerSocketUrl", () => {
 
 	it.each(["unix://", "unix://relative/path", "tcp://host", "my-container", "", undefined])("rejects %s", (url) => {
 		expect(isDockerSocketUrl(url)).toBe(false);
+	});
+});
+
+describe("isDockerPlainTcpUrl", () => {
+	it.each(["tcp://host", "tcp://host:2375", "  tcp://host:2375/  "])("accepts %s with TLS turned off", (url) => {
+		expect(isDockerPlainTcpUrl(url, false)).toBe(true);
+	});
+
+	it.each([
+		["tcp://host", true],
+		["tcp://host", undefined],
+		["https://host", false],
+		["tcp://host/x", false],
+		["unix:///var/run/docker.sock", false],
+		[undefined, false],
+	] as const)("rejects %s with dockerTlsEnabled %s", (url, dockerTlsEnabled) => {
+		expect(isDockerPlainTcpUrl(url, dockerTlsEnabled)).toBe(false);
+	});
+});
+
+describe("usesDockerTls", () => {
+	it.each([
+		["tcp://host", true],
+		["tcp://host", undefined],
+		["https://host", true],
+		["https://host", false],
+	] as const)("is true for %s with dockerTlsEnabled %s", (url, dockerTlsEnabled) => {
+		expect(usesDockerTls(url, dockerTlsEnabled)).toBe(true);
+	});
+
+	it.each([
+		["tcp://host", false],
+		["unix:///var/run/docker.sock", true],
+		["http://host:59232/api/v1/metrics/docker", true],
+	] as const)("is false for %s with dockerTlsEnabled %s", (url, dockerTlsEnabled) => {
+		expect(usesDockerTls(url, dockerTlsEnabled)).toBe(false);
 	});
 });
