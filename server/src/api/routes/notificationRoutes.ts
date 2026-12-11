@@ -39,6 +39,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			errors: [notificationErrors.noneConfigured, monitorErrors.notFound],
 			roles: ["admin", "superadmin"],
 			body: testAllNotificationsBodyValidation,
+			mcp: {
+				name: "test_monitor_notifications",
+				description:
+					"Send a test alert through every notification channel attached to a monitor. This sends real messages. Needs a monitorId from list_monitors.",
+			},
 		},
 		{
 			method: "post",
@@ -58,6 +63,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 					},
 				},
 			}),
+			mcp: {
+				name: "test_notification_channel",
+				description:
+					"Send a test alert through one notification channel. This sends a real message. To test a saved channel send its id and type; anything left out, credentials included, comes from the saved channel. To test settings that are not saved, leave id out and send the whole channel as for create_notification_channel.",
+			},
 		},
 		{
 			method: "get",
@@ -92,6 +102,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			errors: [notificationErrors.notFound],
 			roles: ["admin", "superadmin"],
 			params: deleteNotificationParamValidation,
+			mcp: {
+				name: "delete_notification_channel",
+				description:
+					"Delete a notification channel and detach it from every monitor that uses it. This cannot be undone. Needs an id from list_notification_channels.",
+			},
 		},
 		{
 			method: "patch",
@@ -103,6 +118,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			params: editNotificationParamValidation,
 			body: editNotificationBodyValidation,
 			response: notificationResponseSchema,
+			mcp: {
+				name: "edit_notification_channel",
+				description:
+					"Change a notification channel. Needs its id and its type from list_notification_channels. Send only the fields to change; the rest keep their values, and a credential that is left out or empty is kept. Sending a different type replaces the channel: its old settings are removed and the new type's fields must all be sent. clearAccessToken removes an ntfy channel's access token.",
+			},
 		},
 	],
 };

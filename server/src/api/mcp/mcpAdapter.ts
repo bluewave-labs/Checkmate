@@ -35,6 +35,7 @@ export const mcpAdapter = async (handler: Handler, parts: McpRequestParts, user:
 	}
 
 	const envelope = captured.envelope;
+	if (envelope && envelope.success === false) return textResult(envelope.msg, true);
 	if (envelope && envelope.data === undefined) return textResult(envelope.msg);
 	return textResult(JSON.stringify(envelope?.data ?? null));
 };
