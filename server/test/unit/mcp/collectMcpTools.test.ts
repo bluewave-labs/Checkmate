@@ -217,12 +217,18 @@ describe("collectMcpTools", () => {
 			"get_monitor_statuses: get /monitors/team/status (monitors:read)",
 			"get_uptime_details: get /monitors/uptime/details/:monitorId (monitors:read)",
 			"pause_monitors: post /monitors/bulk/pause (monitors:write)",
+			"update_monitor_notifications: patch /monitors/notifications (monitors:write)",
 			"create_monitor: post /monitors/ (monitors:write)",
 			"get_monitor: get /monitors/:monitorId (monitors:read)",
 			"edit_monitor: patch /monitors/:monitorId (monitors:write)",
 			"delete_monitor: delete /monitors/:monitorId (monitors:write)",
+			"create_notification_channel: post /notifications/ (notifications:write)",
+			"test_monitor_notifications: post /notifications/test/all (notifications:write)",
+			"test_notification_channel: post /notifications/test (notifications:write)",
 			"list_notification_channels: get /notifications/team (notifications:read)",
 			"get_notification_channel: get /notifications/:id (notifications:read)",
+			"delete_notification_channel: delete /notifications/:id (notifications:write)",
+			"edit_notification_channel: patch /notifications/:id (notifications:write)",
 		]);
 	});
 

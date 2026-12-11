@@ -59,11 +59,18 @@ const INCIDENT_TOOLS = ["list_incidents", "get_incident"];
 const CHECK_TOOLS = ["list_checks"];
 const WINDOW_TOOLS = ["list_maintenance_windows"];
 const NOTIFICATION_TOOLS = ["list_notification_channels", "get_notification_channel"];
+const NOTIFICATION_WRITE_TOOLS = [
+	"create_notification_channel",
+	"test_monitor_notifications",
+	"test_notification_channel",
+	"delete_notification_channel",
+	"edit_notification_channel",
+];
 const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
 const WINDOW = { id: "w1", name: "Deploy", active: true };
-const MONITOR_WRITE_TOOLS = ["pause_monitors", "create_monitor", "edit_monitor", "delete_monitor"];
+const MONITOR_WRITE_TOOLS = ["pause_monitors", "update_monitor_notifications", "create_monitor", "edit_monitor", "delete_monitor"];
 const PAUSE_RESULT = { monitors: [{ id: "m1", isActive: false }], failedCount: 0 };
 
 let mongod: MongoMemoryServer;
@@ -83,6 +90,7 @@ const editMonitor = jest.fn<ServiceMethod>();
 const bulkPauseMonitors = jest.fn<ServiceMethod>();
 const deleteMonitor = jest.fn<ServiceMethod>();
 const pauseMonitor = jest.fn<ServiceMethod>();
+const updateMonitorNotifications = jest.fn<ServiceMethod>();
 const monitorService = {
 	getMonitorsByTeamId,
 	getStatusSummariesByTeamId,
@@ -93,6 +101,7 @@ const monitorService = {
 	bulkPauseMonitors,
 	deleteMonitor,
 	pauseMonitor,
+	updateNotifications: updateMonitorNotifications,
 };
 const getIncidentsByTeam = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getIncidentById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -105,7 +114,23 @@ const deleteMaintenanceWindow = jest.fn<ServiceMethod>();
 const maintenanceWindowService = { getMaintenanceWindowsByTeamId, createMaintenanceWindow, editMaintenanceWindow, deleteMaintenanceWindow };
 const findNotificationsByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const findNotificationById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
-const notificationsService = { findNotificationsByTeamId, findById: findNotificationById };
+const createNotification = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const mergeWithStored = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const updateNotificationById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const deleteNotificationById = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const sendTestNotification = jest.fn<(...args: unknown[]) => Promise<boolean>>();
+const testAllNotifications = jest.fn<(...args: unknown[]) => Promise<boolean>>();
+const findMonitorForTest = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const notificationsService = {
+	findNotificationsByTeamId,
+	findById: findNotificationById,
+	createNotification,
+	mergeWithStored,
+	updateById: updateNotificationById,
+	deleteById: deleteNotificationById,
+	sendTestNotification,
+	testAllNotifications,
+};
 const CHANNELS = [
 	{ id: "n1", teamId: "t1", type: "slack", notificationName: "#alerts", webhookUrlSet: true, accessTokenSet: false, topicSet: false },
 	{
@@ -128,11 +153,11 @@ beforeAll(async () => {
 
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
 	const tools = [
-		...collectMcpTools(monitorRoutes, new MonitorController(monitorService as never, {} as never)),
+		...collectMcpTools(monitorRoutes, new MonitorController(monitorService as never, notificationsService as never)),
 		...collectMcpTools(incidentRoutes, new IncidentController({ getIncidentsByTeam, getIncidentById, resolveIncident } as never)),
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
 		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController(maintenanceWindowService as never)),
-		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, {} as never)),
+		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, { findById: findMonitorForTest } as never)),
 	];
 
 	const app = express();
@@ -173,6 +198,14 @@ beforeEach(async () => {
 	deleteMaintenanceWindow.mockResolvedValue(undefined);
 	findNotificationsByTeamId.mockResolvedValue(CHANNELS);
 	findNotificationById.mockResolvedValue(CHANNELS[0]);
+	mergeWithStored.mockResolvedValue({ type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/stored" });
+	updateNotificationById.mockResolvedValue(CHANNELS[0]);
+	deleteNotificationById.mockResolvedValue(CHANNELS[0]);
+	createNotification.mockResolvedValue(CHANNELS[0]);
+	updateMonitorNotifications.mockResolvedValue(2);
+	sendTestNotification.mockResolvedValue(true);
+	testAllNotifications.mockResolvedValue(true);
+	findMonitorForTest.mockResolvedValue({ id: "m1", notifications: ["n1", "n2"] });
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -267,7 +300,8 @@ describe("MCP tool listing", () => {
 		["incidents:write", INCIDENT_WRITE_TOOLS],
 		["monitors:write", MONITOR_WRITE_TOOLS],
 		["maintenance-window:write", WINDOW_WRITE_TOOLS],
-		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS]],
+		["notifications:write", NOTIFICATION_WRITE_TOOLS],
+		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS, ...NOTIFICATION_WRITE_TOOLS]],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -308,6 +342,7 @@ describe("MCP tool listing", () => {
 		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
 		expect(hints).toEqual({
 			pause_monitors: { readOnlyHint: false, destructiveHint: false },
+			update_monitor_notifications: { readOnlyHint: false, destructiveHint: false },
 			create_monitor: { readOnlyHint: false, destructiveHint: false },
 			edit_monitor: { readOnlyHint: false, destructiveHint: false },
 			delete_monitor: { readOnlyHint: false, destructiveHint: true },
@@ -1395,12 +1430,12 @@ describe("MCP incident, check and maintenance window tools and scopes", () => {
 describe("MCP notification channel read tools", () => {
 	const scopes = ["notifications:read"];
 
-	it("offers a key with notifications:write no tool from this table", async () => {
+	it("offers a key with notifications:write none of the read tools", async () => {
 		const key = await createKey(["notifications:write"]);
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect((result?.tools ?? []).map((tool) => tool.name)).toEqual([]);
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(NOTIFICATION_WRITE_TOOLS);
 	});
 
 	it("marks both tools read-only", async () => {
@@ -1466,5 +1501,376 @@ describe("MCP notification channel read tools", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(findNotificationsByTeamId).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP notification channel write tools", () => {
+	const scopes = ["notifications:write"];
+
+	it("offers none of them to a key with only notifications:read", async () => {
+		const key = await createKey(["notifications:read"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(NOTIFICATION_TOOLS);
+	});
+
+	it("marks only the delete tool destructive", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			create_notification_channel: { readOnlyHint: false, destructiveHint: false },
+			test_monitor_notifications: { readOnlyHint: false, destructiveHint: false },
+			test_notification_channel: { readOnlyHint: false, destructiveHint: false },
+			delete_notification_channel: { readOnlyHint: false, destructiveHint: true },
+			edit_notification_channel: { readOnlyHint: false, destructiveHint: false },
+		});
+	});
+
+	it("edits a channel with the id as the path parameter and the rest as the body", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_notification_channel", { id: "n1", type: "slack", notificationName: "Renamed" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(CHANNELS[0]);
+		expect(mergeWithStored).toHaveBeenCalledWith("n1", teamId, { type: "slack", notificationName: "Renamed" });
+		expect(updateNotificationById).toHaveBeenCalledWith("n1", teamId, expect.objectContaining({ type: "slack" }));
+	});
+
+	it("requires id and type to edit a channel", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "edit_notification_channel");
+
+		expect(inputSchema?.required).toEqual(["id", "type"]);
+		expect(Object.keys(inputSchema?.properties ?? {})).toEqual(expect.arrayContaining(["notificationName", "webhookUrl", "clearAccessToken"]));
+	});
+
+	it.each([
+		["no id", { type: "slack" }],
+		["no type", { id: "n1", notificationName: "Renamed" }],
+		["an access token with clearAccessToken", { id: "n1", type: "ntfy", accessToken: "next-token", clearAccessToken: true }],
+	])("rejects an edit with %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_notification_channel", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(mergeWithStored).not.toHaveBeenCalled();
+		expect(updateNotificationById).not.toHaveBeenCalled();
+	});
+
+	it("reports an edit the channel type's rules refuse, and writes nothing", async () => {
+		const key = await createKey(scopes);
+		mergeWithStored.mockResolvedValue({ type: "telegram", notificationName: "Telegram", address: "-100" });
+
+		const { result } = await callTool(key, "edit_notification_channel", { id: "n1", type: "telegram" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toContain("accessToken");
+		expect(updateNotificationById).not.toHaveBeenCalled();
+	});
+
+	it("deletes a channel for the key's team and returns the message", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "delete_notification_channel", { id: "n1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("Notification deleted successfully");
+		expect(deleteNotificationById).toHaveBeenCalledWith("n1", teamId);
+	});
+
+	it("reports a delete of a channel the team does not have", async () => {
+		const key = await createKey(scopes);
+		deleteNotificationById.mockRejectedValue(new AppError(notificationErrors.notFound));
+
+		const { result } = await callTool(key, "delete_notification_channel", { id: "another-teams-channel" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Notification not found");
+	});
+
+	it("tests a saved channel by id, with the id in the body", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "test_notification_channel", { id: "n1", type: "slack" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("Notification sent successfully");
+		expect(mergeWithStored).toHaveBeenCalledWith("n1", teamId, { type: "slack" });
+		expect(sendTestNotification).toHaveBeenCalledWith(expect.objectContaining({ webhookUrl: "https://hooks.example.com/stored" }));
+	});
+
+	it("tests unsaved settings without reading a stored channel", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "test_notification_channel", { type: "slack", notificationName: "Trial", webhookUrl: "https://hooks.example.com/trial" });
+
+		expect(mergeWithStored).not.toHaveBeenCalled();
+		expect(sendTestNotification).toHaveBeenCalledWith(expect.objectContaining({ webhookUrl: "https://hooks.example.com/trial" }));
+	});
+
+	it("requires only type to test a channel", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "test_notification_channel");
+
+		expect(inputSchema?.required).toEqual(["type"]);
+		expect(Object.keys(inputSchema?.properties ?? {})).toContain("id");
+	});
+
+	it("reports a test whose send fails as an error with the reason", async () => {
+		const key = await createKey(scopes);
+		sendTestNotification.mockResolvedValue(false);
+
+		const { result } = await callTool(key, "test_notification_channel", { id: "n1", type: "slack" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Notification could not be sent — check the destination details.");
+	});
+
+	it("reports a provider's own reason when the test send throws one", async () => {
+		const key = await createKey(scopes);
+		sendTestNotification.mockRejectedValue(new AppError(notificationErrors.noneConfigured, { message: "Email is not configured" }));
+
+		const { result } = await callTool(key, "test_notification_channel", { id: "n1", type: "slack" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Email is not configured");
+	});
+
+	it("tests every channel on a monitor of the key's team", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "test_monitor_notifications", { monitorId: "m1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("All notifications sent successfully");
+		expect(findMonitorForTest).toHaveBeenCalledWith("m1", teamId);
+		expect(testAllNotifications).toHaveBeenCalledWith(["n1", "n2"]);
+	});
+
+	it("reports a monitor with no channels, and sends nothing", async () => {
+		const key = await createKey(scopes);
+		findMonitorForTest.mockResolvedValue({ id: "m1", notifications: [] });
+
+		const { result } = await callTool(key, "test_monitor_notifications", { monitorId: "m1" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("The monitor has no notifications");
+		expect(testAllNotifications).not.toHaveBeenCalled();
+	});
+
+	it("reports a failed test of every channel as an error", async () => {
+		const key = await createKey(scopes);
+		testAllNotifications.mockResolvedValue(false);
+
+		const { result } = await callTool(key, "test_monitor_notifications", { monitorId: "m1" });
+
+		expect(result?.isError).toBe(true);
+	});
+
+	it.each([
+		["edit_notification_channel", { id: "n1", type: "slack" }],
+		["delete_notification_channel", { id: "n1" }],
+		["test_notification_channel", { id: "n1", type: "slack" }],
+		["test_monitor_notifications", { monitorId: "m1" }],
+	])("writes a call to %s to the audit log", async (name, args) => {
+		const key = await createKey(scopes);
+
+		await callTool(key, name, args);
+
+		expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ tool: name }), "MCP write tool called");
+	});
+
+	it("refuses to call a write tool with a key that has only the read scope", async () => {
+		const key = await createKey(["notifications:read"]);
+
+		const response = await callTool(key, "delete_notification_channel", { id: "n1" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteNotificationById).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP create_notification_channel", () => {
+	const scopes = ["notifications:write"];
+
+	it("takes one object with no union at the top level", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "create_notification_channel");
+
+		expect(inputSchema?.type).toBe("object");
+		expect(inputSchema).not.toHaveProperty("oneOf");
+		expect(inputSchema).not.toHaveProperty("anyOf");
+		expect(inputSchema?.required).toEqual(["type", "notificationName"]);
+	});
+
+	it("says on its type input what each channel type needs", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "create_notification_channel");
+		const type = inputSchema?.properties?.type as { description?: string; enum?: string[] };
+
+		expect(type.enum).toEqual(expect.arrayContaining(["slack", "telegram", "ntfy"]));
+		expect(type.description).toContain("telegram needs address (the chat id), accessToken (the bot token)");
+		for (const channel of type.enum ?? []) {
+			expect(type.description).toContain(`${channel} needs `);
+		}
+	});
+
+	it("carries the same description on the edit and test tools", async () => {
+		const key = await createKey(scopes);
+
+		const create = await inputSchemaOf(key, "create_notification_channel");
+		const edit = await inputSchemaOf(key, "edit_notification_channel");
+		const test = await inputSchemaOf(key, "test_notification_channel");
+
+		const describe = (schema: typeof create) => (schema?.properties?.type as { description?: string }).description;
+		expect(describe(edit)).toBe(describe(create));
+		expect(describe(test)).toBe(describe(create));
+	});
+
+	it("creates a slack channel for the key's team from the fields sent", async () => {
+		const key = await createKey(scopes);
+		const stored = await ApiKeyModel.findOne({});
+
+		const response = await callTool(key, "create_notification_channel", {
+			type: "slack",
+			notificationName: "#alerts",
+			webhookUrl: "https://hooks.example.com/x",
+		});
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(CHANNELS[0]);
+		expect(createNotification).toHaveBeenCalledWith(
+			{ type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/x" },
+			stored?.createdBy.toString(),
+			teamId
+		);
+	});
+
+	it("drops a field the chosen type does not use", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_notification_channel", {
+			type: "slack",
+			notificationName: "#alerts",
+			webhookUrl: "https://hooks.example.com/x",
+			address: "stray",
+			topic: "stray",
+		});
+
+		const [body] = createNotification.mock.calls[0] as [Record<string, unknown>];
+		expect(body).toEqual({ type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/x" });
+	});
+
+	it.each([
+		["no type", { notificationName: "x" }],
+		["no notificationName", { type: "slack", webhookUrl: "https://hooks.example.com/x" }],
+		["a type that is not a channel", { type: "carrier_pigeon", notificationName: "x" }],
+		["a telegram channel with no bot token", { type: "telegram", notificationName: "Telegram", address: "-100" }],
+		["a telegram channel with an empty bot token", { type: "telegram", notificationName: "Telegram", address: "-100", accessToken: "" }],
+		["a slack channel whose webhookUrl is not a URL", { type: "slack", notificationName: "#alerts", webhookUrl: "not-a-url" }],
+	])("rejects %s without creating anything", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_notification_channel", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(createNotification).not.toHaveBeenCalled();
+	});
+
+	it("tells the agent which field the chosen type is missing", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "create_notification_channel", {
+			type: "telegram",
+			notificationName: "Telegram",
+			address: "-100",
+			accessToken: "",
+		});
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toContain("Bot token is required");
+	});
+
+	it("writes the call to the audit log", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_notification_channel", { type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/x" });
+
+		expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ tool: "create_notification_channel" }), "MCP write tool called");
+	});
+});
+
+describe("MCP update_monitor_notifications", () => {
+	const scopes = ["monitors:write"];
+
+	it("is offered to a key with monitors:write and not to one with notifications:write", async () => {
+		const monitorKey = await createKey(scopes);
+		const notificationKey = await createKey(["notifications:write"]);
+
+		const forMonitors = await rpc(monitorKey, "tools/list");
+		const forNotifications = await rpc(notificationKey, "tools/list");
+
+		expect(forMonitors.result?.tools?.map((tool) => tool.name)).toContain("update_monitor_notifications");
+		expect(forNotifications.result?.tools?.map((tool) => tool.name)).not.toContain("update_monitor_notifications");
+	});
+
+	it("requires monitorIds, notificationIds and action", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "update_monitor_notifications");
+
+		expect(inputSchema?.required).toEqual(["monitorIds", "notificationIds", "action"]);
+	});
+
+	it("attaches the team's channels to the monitors and reports how many changed", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "update_monitor_notifications", { monitorIds: ["m1", "m2"], notificationIds: ["n1"], action: "add" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual({ modifiedCount: 2 });
+		expect(updateMonitorNotifications).toHaveBeenCalledWith({ teamId, monitorIds: ["m1", "m2"], notificationIds: ["n1"], action: "add" });
+	});
+
+	it("refuses a channel id that is not the team's, and changes nothing", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await callTool(key, "update_monitor_notifications", { monitorIds: ["m1"], notificationIds: ["another-teams"], action: "add" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toContain("another-teams");
+		expect(updateMonitorNotifications).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["an action outside add, remove and set", { monitorIds: ["m1"], notificationIds: ["n1"], action: "replace" }],
+		["no monitors", { monitorIds: [], notificationIds: ["n1"], action: "add" }],
+		["no channels to add", { monitorIds: ["m1"], notificationIds: [], action: "add" }],
+	])("rejects %s without calling the service", async (_label, args) => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "update_monitor_notifications", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(updateMonitorNotifications).not.toHaveBeenCalled();
+	});
+
+	it("accepts an empty channel list with set, which detaches every channel", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "update_monitor_notifications", { monitorIds: ["m1"], notificationIds: [], action: "set" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(updateMonitorNotifications).toHaveBeenCalledWith({ teamId, monitorIds: ["m1"], notificationIds: [], action: "set" });
 	});
 });

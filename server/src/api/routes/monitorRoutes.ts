@@ -223,6 +223,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: updateNotificationsValidation,
 			response: updateNotificationsResponseSchema,
+			mcp: {
+				name: "update_monitor_notifications",
+				description:
+					"Attach or detach notification channels on several monitors at once. monitorIds come from list_monitors and notificationIds from list_notification_channels. action is add, remove or set; set replaces each monitor's channels with the ones given.",
+			},
 		},
 		{
 			method: "post",

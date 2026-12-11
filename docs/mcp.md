@@ -102,16 +102,22 @@ Tools that read:
 
 Tools that change something:
 
-| Tool                        | What it does                                                    | Scope                      |
-| --------------------------- | --------------------------------------------------------------- | -------------------------- |
-| `create_monitor`            | Creates a monitor, which starts checking at once                | `monitors:write`           |
-| `edit_monitor`              | Changes a monitor's settings                                    | `monitors:write`           |
-| `pause_monitors`            | Pauses or resumes one or more monitors                          | `monitors:write`           |
-| `delete_monitor`            | Deletes a monitor with its check history and incidents          | `monitors:write`           |
-| `resolve_incident`          | Marks an ongoing incident as resolved, with an optional comment | `incidents:write`          |
-| `create_maintenance_window` | Schedules a maintenance window for one or more monitors         | `maintenance-window:write` |
-| `edit_maintenance_window`   | Changes a maintenance window, or switches it off                | `maintenance-window:write` |
-| `delete_maintenance_window` | Deletes a maintenance window                                    | `maintenance-window:write` |
+| Tool                           | What it does                                                           | Scope                      |
+| ------------------------------ | ---------------------------------------------------------------------- | -------------------------- |
+| `create_monitor`               | Creates a monitor, which starts checking at once                       | `monitors:write`           |
+| `edit_monitor`                 | Changes a monitor's settings                                           | `monitors:write`           |
+| `pause_monitors`               | Pauses or resumes one or more monitors                                 | `monitors:write`           |
+| `delete_monitor`               | Deletes a monitor with its check history and incidents                 | `monitors:write`           |
+| `update_monitor_notifications` | Attaches or detaches notification channels on several monitors at once | `monitors:write`           |
+| `resolve_incident`             | Marks an ongoing incident as resolved, with an optional comment        | `incidents:write`          |
+| `create_maintenance_window`    | Schedules a maintenance window for one or more monitors                | `maintenance-window:write` |
+| `edit_maintenance_window`      | Changes a maintenance window, or switches it off                       | `maintenance-window:write` |
+| `delete_maintenance_window`    | Deletes a maintenance window                                           | `maintenance-window:write` |
+| `create_notification_channel`  | Creates a notification channel of any type                             | `notifications:write`      |
+| `edit_notification_channel`    | Changes a notification channel; credentials it is not sent are kept    | `notifications:write`      |
+| `delete_notification_channel`  | Deletes a notification channel and detaches it from its monitors       | `notifications:write`      |
+| `test_notification_channel`    | Sends a real test alert through one channel, saved or not              | `notifications:write`      |
+| `test_monitor_notifications`   | Sends a real test alert through every channel on a monitor             | `notifications:write`      |
 
 Each tool does what the matching REST endpoint does for the same key, and returns the same data as JSON.
 
@@ -123,13 +129,15 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 - "Add an HTTP monitor for https://example.com that checks every five minutes."
 - "Pause the staging monitors."
 - "Schedule maintenance for the API tomorrow from 2am to 3am."
+- "Which monitors have no notification channel?"
+- "Send a test alert through the on-call Slack channel."
 
 ## What a key allows
 
 An agent sees only the tools its key's scopes allow.
 
 - A **Read-only** key from Settings holds `*:read` and sees the ten tools that read.
-- A **Read and write** key holds `*:read` and `*:write` and sees all eighteen.
+- A **Read and write** key holds `*:read` and `*:write` and sees all twenty-four.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
 A `write` scope does not include `read`. An agent that should change monitors needs both `monitors:read` and `monitors:write`: without the first it cannot look up the monitor it is asked to change.
@@ -172,4 +180,6 @@ A 401 means the MCP server is on and waiting for a key. A 404 means it is off.
 - Each call of a tool that changes something is written to the server log with the tool's name and the key's id.
 - An agent can read everything its key can, including monitor addresses and the details of whoever resolved an incident. Connect only agents you trust with that.
 - What the agent reads and what you tell it are sent to the AI provider behind it. That includes any secret you give it for a monitor, such as a request header value. Check that this fits your organisation's rules before you connect one.
+- A notification channel's credentials (a bot token, a webhook URL, an ntfy topic) cannot be read back by an agent or anyone else. An agent can replace one, and any credential you give it to do so is sent to the AI provider behind it.
+- The two test tools send real messages to real channels. An agent with `notifications:write` can also make the server send a test alert to a webhook URL of its choosing.
 - Deleting the key disconnects the agent at once.
