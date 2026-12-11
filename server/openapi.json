@@ -3091,488 +3091,70 @@
 				"required": ["id", "userId", "teamId", "type", "notificationName", "webhookUrlSet", "accessTokenSet", "topicSet", "createdAt", "updatedAt"]
 			},
 			"NotificationChannelBody": {
-				"oneOf": [
-					{
-						"$ref": "#/components/schemas/EmailNotification"
-					},
-					{
-						"$ref": "#/components/schemas/WebhookNotification"
-					},
-					{
-						"$ref": "#/components/schemas/RocketChatNotification"
-					},
-					{
-						"$ref": "#/components/schemas/MattermostNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SlackNotification"
-					},
-					{
-						"$ref": "#/components/schemas/DiscordNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PagerDutyNotification"
-					},
-					{
-						"$ref": "#/components/schemas/MatrixNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TeamsNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TelegramNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PushoverNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SignalgridNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TwilioNotification"
-					},
-					{
-						"$ref": "#/components/schemas/NtfyNotification"
-					}
-				],
-				"discriminator": {
-					"propertyName": "type",
-					"mapping": {
-						"email": "#/components/schemas/EmailNotification",
-						"webhook": "#/components/schemas/WebhookNotification",
-						"rocket_chat": "#/components/schemas/RocketChatNotification",
-						"mattermost": "#/components/schemas/MattermostNotification",
-						"slack": "#/components/schemas/SlackNotification",
-						"discord": "#/components/schemas/DiscordNotification",
-						"pager_duty": "#/components/schemas/PagerDutyNotification",
-						"matrix": "#/components/schemas/MatrixNotification",
-						"teams": "#/components/schemas/TeamsNotification",
-						"telegram": "#/components/schemas/TelegramNotification",
-						"pushover": "#/components/schemas/PushoverNotification",
-						"signalgrid": "#/components/schemas/SignalgridNotification",
-						"twilio": "#/components/schemas/TwilioNotification",
-						"ntfy": "#/components/schemas/NtfyNotification"
-					}
-				}
-			},
-			"EmailNotification": {
 				"type": "object",
 				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
 					"type": {
 						"type": "string",
-						"enum": ["email"]
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
 					},
 					"address": {
-						"type": "string",
-						"format": "email"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Ops on-call email",
-					"type": "email",
-					"address": "alerts@example.com"
-				}
-			},
-			"WebhookNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["webhook"]
+						"type": "string"
 					},
 					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "Custom webhook",
-					"type": "webhook",
-					"webhookUrl": "https://example.com/hooks/checkmate"
-				}
-			},
-			"RocketChatNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["rocket_chat"]
-					},
-					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "Rocket.Chat alerts",
-					"type": "rocket_chat",
-					"webhookUrl": "https://chat.example.com/hooks/integration-id/token"
-				}
-			},
-			"MattermostNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["mattermost"]
-					},
-					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "Mattermost alerts",
-					"type": "mattermost",
-					"webhookUrl": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
-				}
-			},
-			"SlackNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["slack"]
-					},
-					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "#alerts",
-					"type": "slack",
-					"webhookUrl": "https://hooks.slack.com/services/T000/B000/XXXX"
-				}
-			},
-			"DiscordNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["discord"]
-					},
-					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "#status",
-					"type": "discord",
-					"webhookUrl": "https://discord.com/api/webhooks/123/abc"
-				}
-			},
-			"PagerDutyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pager_duty"]
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "accessToken"],
-				"example": {
-					"notificationName": "PagerDuty primary",
-					"type": "pager_duty",
-					"accessToken": "R01XXXXXXXXXXXXXXXXXXXXXXX"
-				}
-			},
-			"MatrixNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["matrix"]
-					},
-					"address": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"homeserverUrl": {
-						"type": "string",
-						"format": "uri"
-					},
-					"roomId": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "homeserverUrl", "roomId", "accessToken"],
-				"example": {
-					"notificationName": "Matrix room",
-					"type": "matrix",
-					"homeserverUrl": "https://matrix.example.com",
-					"roomId": "!abc123:example.com",
-					"accessToken": "syt_xxx"
-				}
-			},
-			"TeamsNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["teams"]
-					},
-					"webhookUrl": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "webhookUrl"],
-				"example": {
-					"notificationName": "Teams ops channel",
-					"type": "teams",
-					"webhookUrl": "https://outlook.office.com/webhook/..."
-				}
-			},
-			"TelegramNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["telegram"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					},
-					"telegramThreadId": {
-						"anyOf": [
-							{
-								"type": "string",
-								"pattern": "^\\d+$"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Telegram bot",
-					"type": "telegram",
-					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF",
-					"telegramThreadId": "42"
-				}
-			},
-			"PushoverNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pushover"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Pushover personal",
-					"type": "pushover",
-					"address": "u1234567890abcdef",
-					"accessToken": "a1234567890abcdef"
-				}
-			},
-			"SignalgridNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["signalgrid"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Signalgrid",
-					"type": "signalgrid",
-					"address": "your-channel",
-					"accessToken": "your-client-key"
-				}
-			},
-			"TwilioNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["twilio"]
-					},
-					"accountSid": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
 					},
 					"phone": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
 					},
 					"twilioPhoneNumber": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "accountSid", "accessToken", "phone", "twilioPhoneNumber"],
-				"example": {
-					"notificationName": "Twilio SMS",
-					"type": "twilio",
-					"accountSid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-					"accessToken": "your-auth-token",
-					"phone": "+15551234567",
-					"twilioPhoneNumber": "+15557654321"
-				}
-			},
-			"NtfyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["ntfy"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
+						"type": "string"
 					},
 					"topic": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
 					},
 					"ntfyAuthType": {
 						"type": "string",
 						"enum": ["none", "token", "basic"]
 					},
 					"ntfyUsername": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+						"type": "string"
 					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+					"telegramThreadId": {
+						"type": "string"
 					}
 				},
-				"required": ["notificationName", "type", "address", "topic"],
-				"example": {
-					"notificationName": "ntfy topic",
-					"type": "ntfy",
-					"address": "https://ntfy.sh",
-					"topic": "checkmate-alerts",
-					"ntfyAuthType": "token",
-					"accessToken": "tk_your-ntfy-access-token"
-				}
+				"required": ["type", "notificationName"]
 			},
 			"NotificationChannelTestBody": {
 				"type": "object",
@@ -3594,7 +3176,8 @@
 							"signalgrid",
 							"twilio",
 							"ntfy"
-						]
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -3666,7 +3249,8 @@
 							"signalgrid",
 							"twilio",
 							"ntfy"
-						]
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"

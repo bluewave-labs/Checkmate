@@ -147,6 +147,36 @@ describe("notification secrets — reading", () => {
 	});
 });
 
+describe("notification secrets — create", () => {
+	it("still refuses a channel that is missing what its type needs, and stores nothing", async () => {
+		const { create } = setup();
+
+		await expect(create({ type: "telegram", notificationName: "Telegram", address: "-100", accessToken: "" })).rejects.toThrow(ZodError);
+		await expect(create({ type: "telegram", notificationName: "Telegram", address: "-100" })).rejects.toThrow(ZodError);
+
+		expect(await NotificationModel.countDocuments({})).toBe(0);
+	});
+
+	it("still refuses a body with no type or no name", async () => {
+		const { create } = setup();
+
+		await expect(create({ notificationName: "x", webhookUrl: "https://hooks.example.com/x" })).rejects.toThrow(ZodError);
+		await expect(create({ type: "slack", webhookUrl: "https://hooks.example.com/x" })).rejects.toThrow(ZodError);
+	});
+
+	it("still drops a field the type does not use", async () => {
+		const { create, storedDoc } = setup();
+
+		const created = await create({ ...SLACK, address: "stray", topic: "stray", accessToken: "stray" });
+
+		const doc = await storedDoc(created.id);
+		expect(doc).not.toHaveProperty("address");
+		expect(doc).not.toHaveProperty("topic");
+		expect(doc).not.toHaveProperty("accessToken");
+		expect(doc).toMatchObject({ webhookUrlSet: true, topicSet: false, accessTokenSet: false });
+	});
+});
+
 describe("notification secrets — finders", () => {
 	it("finds a channel's three credentials", async () => {
 		const { create, repository, teamId } = setup();

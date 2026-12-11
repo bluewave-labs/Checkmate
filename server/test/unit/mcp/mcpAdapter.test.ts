@@ -53,6 +53,39 @@ describe("mcpAdapter", () => {
 		expect(textOf(result)).toBe("Thing deleted successfully");
 	});
 
+	it("turns an envelope with success false into an error result with its message", async () => {
+		const handler: Handler = async (_req, res) => {
+			res.json({ success: false, msg: "Notification could not be sent" });
+		};
+
+		const result = await mcpAdapter(handler, emptyParts, user, setup().logger as never);
+
+		expect(result.isError).toBe(true);
+		expect(textOf(result)).toBe("Notification could not be sent");
+	});
+
+	it("turns an envelope with success false into an error result even when it carries data", async () => {
+		const handler: Handler = async (_req, res) => {
+			res.json({ success: false, msg: "Partly failed", data: { failed: 2 } });
+		};
+
+		const result = await mcpAdapter(handler, emptyParts, user, setup().logger as never);
+
+		expect(result.isError).toBe(true);
+		expect(textOf(result)).toBe("Partly failed");
+	});
+
+	it("does not log an envelope with success false", async () => {
+		const { logger } = setup();
+		const handler: Handler = async (_req, res) => {
+			res.json({ success: false, msg: "Notification could not be sent" });
+		};
+
+		await mcpAdapter(handler, emptyParts, user, logger as never);
+
+		expect(logger.error).not.toHaveBeenCalled();
+	});
+
 	it("returns null as JSON text when the handler sends null data", async () => {
 		const handler: Handler = async (_req, res) => {
 			res.json({ success: true, msg: "ok", data: null });

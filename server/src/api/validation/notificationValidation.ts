@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NtfyAuthTypes, type NotificationChannel } from "@/domain/notifications/notification.type.js";
+import { NtfyAuthTypes } from "@/domain/notifications/notification.type.js";
 import { notificationFieldsSchema, notificationResponseSchema } from "@/domain/notifications/notification.schema.js";
 import { refineSecretClear } from "./shared.js";
 //****************************************
@@ -40,12 +40,12 @@ const refineNtfyAuth = (body: { ntfyAuthType?: string; ntfyUsername?: string; ac
 	}
 };
 
-const notificationChannelVariants = z.discriminatedUnion("type", [
+export const notificationChannelValidation = z.discriminatedUnion("type", [
 	// Email notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("email"),
-		address: z.email("Please enter a valid e-mail address"),
+		address: z.email("Please enter a valid e-mail address").describe("the email address to send to"),
 	}),
 	// Webhook notification
 	z.object({
@@ -87,7 +87,7 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("pager_duty"),
-		accessToken: z.string().min(1, "PagerDuty integration key is required"),
+		accessToken: z.string().min(1, "PagerDuty integration key is required").describe("the integration key"),
 	}),
 	// Matrix notification
 	z.object({
@@ -95,8 +95,8 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 		type: z.literal("matrix"),
 		address: z.union([z.string(), z.literal("")]).optional(),
 		homeserverUrl: z.url({ message: "Please enter a valid Homeserver URL" }),
-		roomId: z.string().min(1, "Room ID is required"),
-		accessToken: z.string().min(1, "Access Token is required"),
+		roomId: z.string().min(1, "Room ID is required").describe("a room id, or a room alias starting with #"),
+		accessToken: z.string().min(1, "Access Token is required").describe("the access token of the account that posts"),
 	}),
 	// Teams notification
 	z.object({
@@ -108,151 +108,80 @@ const notificationChannelVariants = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("telegram"),
-		address: z.string().min(1, "Chat ID is required"),
-		accessToken: z.string().min(1, "Bot token is required"),
+		address: z.string().min(1, "Chat ID is required").describe("the chat id"),
+		accessToken: z.string().min(1, "Bot token is required").describe("the bot token"),
 		telegramThreadId: z.union([z.string().regex(/^\d+$/, "Topic ID must be a positive number"), z.literal("")]).optional(),
 	}),
 	// Pushover notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("pushover"),
-		address: z.string().min(1, "User key is required"),
-		accessToken: z.string().min(1, "App token is required"),
+		address: z.string().min(1, "User key is required").describe("the user key"),
+		accessToken: z.string().min(1, "App token is required").describe("the app token"),
 	}),
 	// Signalgrid notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("signalgrid"),
-		address: z.string().min(1, "Channel is required"),
-		accessToken: z.string().min(1, "Client key is required"),
+		address: z.string().min(1, "Channel is required").describe("the channel"),
+		accessToken: z.string().min(1, "Client key is required").describe("the client key"),
 	}),
 	// Twilio SMS notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("twilio"),
 		accountSid: z.string().min(1, "Account SID is required"),
-		accessToken: z.string().min(1, "Auth token is required"),
-		phone: z.string().min(1, "Recipient phone number is required"),
-		twilioPhoneNumber: z.string().min(1, "Twilio phone number is required"),
+		accessToken: z.string().min(1, "Auth token is required").describe("the auth token"),
+		phone: z.string().min(1, "Recipient phone number is required").describe("the number to send to"),
+		twilioPhoneNumber: z.string().min(1, "Twilio phone number is required").describe("the Twilio number to send from"),
 	}),
 	// ntfy notification
 	z
 		.object({
 			notificationName: z.string().min(1, "Notification name is required"),
 			type: z.literal("ntfy"),
-			address: z.url({ message: "Please enter a valid ntfy server URL" }),
+			address: z.url({ message: "Please enter a valid ntfy server URL" }).describe("the server URL"),
 			topic: z.string().min(1, "Topic is required"),
 			ntfyAuthType: z.enum(NtfyAuthTypes).optional(),
-			ntfyUsername: z.union([z.string(), z.literal("")]).optional(),
-			accessToken: z.union([z.string(), z.literal("")]).optional(),
+			ntfyUsername: z
+				.union([z.string(), z.literal("")])
+				.optional()
+				.describe("for basic authentication"),
+			accessToken: z
+				.union([z.string(), z.literal("")])
+				.optional()
+				.describe("the token for token authentication, or the password for basic authentication"),
 		})
 		.superRefine(refineNtfyAuth),
 ]);
 
-// OpenAPI component name and example per notification channel.
-const notificationVariantMeta: Record<NotificationChannel, { component: string; example: Record<string, unknown> }> = {
-	email: {
-		component: "EmailNotification",
-		example: { notificationName: "Ops on-call email", type: "email", address: "alerts@example.com" },
-	},
-	webhook: {
-		component: "WebhookNotification",
-		example: { notificationName: "Custom webhook", type: "webhook", webhookUrl: "https://example.com/hooks/checkmate" },
-	},
-	rocket_chat: {
-		component: "RocketChatNotification",
-		example: {
-			notificationName: "Rocket.Chat alerts",
-			type: "rocket_chat",
-			webhookUrl: "https://chat.example.com/hooks/integration-id/token",
-		},
-	},
-	mattermost: {
-		component: "MattermostNotification",
-		example: {
-			notificationName: "Mattermost alerts",
-			type: "mattermost",
-			webhookUrl: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
-		},
-	},
-	slack: {
-		component: "SlackNotification",
-		example: { notificationName: "#alerts", type: "slack", webhookUrl: "https://hooks.slack.com/services/T000/B000/XXXX" },
-	},
-	discord: {
-		component: "DiscordNotification",
-		example: { notificationName: "#status", type: "discord", webhookUrl: "https://discord.com/api/webhooks/123/abc" },
-	},
-	pager_duty: {
-		component: "PagerDutyNotification",
-		example: { notificationName: "PagerDuty primary", type: "pager_duty", accessToken: "R01XXXXXXXXXXXXXXXXXXXXXXX" },
-	},
-	matrix: {
-		component: "MatrixNotification",
-		example: {
-			notificationName: "Matrix room",
-			type: "matrix",
-			homeserverUrl: "https://matrix.example.com",
-			roomId: "!abc123:example.com",
-			accessToken: "syt_xxx",
-		},
-	},
-	teams: {
-		component: "TeamsNotification",
-		example: { notificationName: "Teams ops channel", type: "teams", webhookUrl: "https://outlook.office.com/webhook/..." },
-	},
-	telegram: {
-		component: "TelegramNotification",
-		example: {
-			notificationName: "Telegram bot",
-			type: "telegram",
-			address: "-1001234567890",
-			accessToken: "123456:ABC-DEF",
-			telegramThreadId: "42",
-		},
-	},
-	pushover: {
-		component: "PushoverNotification",
-		example: { notificationName: "Pushover personal", type: "pushover", address: "u1234567890abcdef", accessToken: "a1234567890abcdef" },
-	},
-	signalgrid: {
-		component: "SignalgridNotification",
-		example: { notificationName: "Signalgrid", type: "signalgrid", address: "your-channel", accessToken: "your-client-key" },
-	},
-	twilio: {
-		component: "TwilioNotification",
-		example: {
-			notificationName: "Twilio SMS",
-			type: "twilio",
-			accountSid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-			accessToken: "your-auth-token",
-			phone: "+15551234567",
-			twilioPhoneNumber: "+15557654321",
-		},
-	},
-	ntfy: {
-		component: "NtfyNotification",
-		example: {
-			notificationName: "ntfy topic",
-			type: "ntfy",
-			address: "https://ntfy.sh",
-			topic: "checkmate-alerts",
-			ntfyAuthType: "token",
-			accessToken: "tk_your-ntfy-access-token",
-		},
-	},
+const isRequired = (field: z.ZodType): boolean => !field.safeParse(undefined).success;
+
+const describeField = ([name, field]: [string, z.ZodType]): string => {
+	if (!field.description) return name;
+	return `${name} (${field.description})`;
 };
 
-const decoratedVariants = notificationChannelVariants.options.map((variant) => {
-	const meta = notificationVariantMeta[(variant.shape.type as z.ZodLiteral<NotificationChannel>).value];
-	return variant.meta({ id: meta.component, example: meta.example });
-});
+const describeVariant = (variant: z.ZodObject): string => {
+	const fields = Object.entries(variant.shape).filter(([name]) => name !== "type" && name !== "notificationName");
+	const required = fields.filter(([, field]) => isRequired(field)).map(describeField);
+	const optional = fields.filter(([, field]) => !isRequired(field)).map(describeField);
+	const type = (variant.shape.type as z.ZodLiteral<string>).value;
+	if (optional.length === 0) return `${type} needs ${required.join(", ")}`;
+	return `${type} needs ${required.join(", ")} and may take ${optional.join(", ")}`;
+};
 
-export const createNotificationBodyValidation = z
-	.discriminatedUnion("type", decoratedVariants as typeof notificationChannelVariants.options)
+const channelTypeDescription = `The channel type. Each type has its own fields: ${notificationChannelValidation.options.map(describeVariant).join("; ")}.`;
+
+const channelType = notificationFieldsSchema.shape.type.describe(channelTypeDescription);
+
+export const createNotificationBodyValidation = notificationFieldsSchema
+	.partial()
+	.required({ type: true, notificationName: true })
+	.extend({ type: channelType })
 	.meta({ id: "NotificationChannelBody" });
 
-const notificationEditFields = notificationFieldsSchema.partial().required({ type: true }).extend({ clearAccessToken: z.boolean().optional() });
+const notificationEditFields = notificationFieldsSchema.partial().extend({ type: channelType, clearAccessToken: z.boolean().optional() });
 
 export const editNotificationBodyValidation = notificationEditFields
 	.superRefine(refineSecretClear("accessToken", "clearAccessToken"))

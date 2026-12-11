@@ -30,6 +30,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			roles: ["admin", "superadmin"],
 			body: createNotificationBodyValidation,
 			response: notificationResponseSchema,
+			mcp: {
+				name: "create_notification_channel",
+				description:
+					"Create a notification channel. type and notificationName are required. The type field lists the fields each type needs; send only those. Credentials cannot be read back afterwards.",
+			},
 		},
 		{
 			method: "post",

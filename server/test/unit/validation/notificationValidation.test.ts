@@ -2,13 +2,14 @@ import { describe, expect, it } from "@jest/globals";
 import {
 	createNotificationBodyValidation,
 	editNotificationBodyValidation,
+	notificationChannelValidation,
 	testNotificationBodyValidation,
 } from "@/api/validation/notificationValidation.js";
-import { WebhookUrlChannels } from "@/domain/notifications/notification.type.js";
+import { NotificationChannels, WebhookUrlChannels } from "@/domain/notifications/notification.type.js";
 
 describe("notification validation", () => {
 	it("accepts a Rocket.Chat incoming webhook", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Rocket.Chat alerts",
 			type: "rocket_chat",
 			webhookUrl: "https://chat.example.com/hooks/integration-id/token",
@@ -18,7 +19,7 @@ describe("notification validation", () => {
 	});
 
 	it("accepts a self-hosted Rocket.Chat webhook over HTTP", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Local Rocket.Chat alerts",
 			type: "rocket_chat",
 			webhookUrl: "http://localhost:3000/hooks/integration-id/token",
@@ -28,7 +29,7 @@ describe("notification validation", () => {
 	});
 
 	it("rejects an invalid Rocket.Chat incoming webhook URL", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Rocket.Chat alerts",
 			type: "rocket_chat",
 			webhookUrl: "not-a-url",
@@ -40,7 +41,7 @@ describe("notification validation", () => {
 	it.each(["ftp://chat.example.com/hooks/integration-id/token", "mailto:admin@example.com", "data:text/plain,hello", "javascript:alert(1)"])(
 		"rejects a Rocket.Chat webhook using an unsupported protocol: %s",
 		(webhookUrl) => {
-			const result = createNotificationBodyValidation.safeParse({
+			const result = notificationChannelValidation.safeParse({
 				notificationName: "Rocket.Chat alerts",
 				type: "rocket_chat",
 				webhookUrl,
@@ -51,7 +52,7 @@ describe("notification validation", () => {
 	);
 
 	it("accepts a Mattermost incoming webhook", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Mattermost alerts",
 			type: "mattermost",
 			webhookUrl: "https://mattermost.example.com/hooks/xxx-generatedkey-xxx",
@@ -61,7 +62,7 @@ describe("notification validation", () => {
 	});
 
 	it("accepts a self-hosted Mattermost webhook over HTTP", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Local Mattermost alerts",
 			type: "mattermost",
 			webhookUrl: "http://localhost:8065/hooks/xxx-generatedkey-xxx",
@@ -71,7 +72,7 @@ describe("notification validation", () => {
 	});
 
 	it("rejects an invalid Mattermost incoming webhook URL", () => {
-		const result = createNotificationBodyValidation.safeParse({
+		const result = notificationChannelValidation.safeParse({
 			notificationName: "Mattermost alerts",
 			type: "mattermost",
 			webhookUrl: "not-a-url",
@@ -83,7 +84,7 @@ describe("notification validation", () => {
 	it.each(["ftp://mattermost.example.com/hooks/xxx", "mailto:admin@example.com", "data:text/plain,hello", "javascript:alert(1)"])(
 		"rejects a Mattermost webhook using an unsupported protocol: %s",
 		(webhookUrl) => {
-			const result = createNotificationBodyValidation.safeParse({
+			const result = notificationChannelValidation.safeParse({
 				notificationName: "Mattermost alerts",
 				type: "mattermost",
 				webhookUrl,
@@ -95,7 +96,7 @@ describe("notification validation", () => {
 
 	describe("Telegram forum topic", () => {
 		const parseTelegram = (overrides: Record<string, unknown>) =>
-			createNotificationBodyValidation.safeParse({
+			notificationChannelValidation.safeParse({
 				notificationName: "Telegram alerts",
 				type: "telegram",
 				address: "-1001234567890",
@@ -123,7 +124,7 @@ describe("notification validation", () => {
 
 	describe("ntfy authentication", () => {
 		const parseNtfy = (overrides: Record<string, unknown>) =>
-			createNotificationBodyValidation.safeParse({
+			notificationChannelValidation.safeParse({
 				notificationName: "ntfy alerts",
 				type: "ntfy",
 				address: "https://ntfy.example.com",
@@ -190,26 +191,26 @@ describe("notification validation", () => {
 		const url = "https://hooks.example.com/services/T000/B000";
 
 		it.each(WebhookUrlChannels)("accepts a %s channel with a webhookUrl", (type) => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "Alerts", type, webhookUrl: url });
+			const result = notificationChannelValidation.safeParse({ notificationName: "Alerts", type, webhookUrl: url });
 
 			expect(result.success).toBe(true);
 			expect(result.data).toEqual({ notificationName: "Alerts", type, webhookUrl: url });
 		});
 
 		it.each(WebhookUrlChannels)("rejects a %s channel that sends its URL as address", (type) => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "Alerts", type, address: url });
+			const result = notificationChannelValidation.safeParse({ notificationName: "Alerts", type, address: url });
 
 			expect(result.success).toBe(false);
 		});
 
 		it.each(WebhookUrlChannels)("rejects a %s channel whose webhookUrl is not a URL", (type) => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "Alerts", type, webhookUrl: "not-a-url" });
+			const result = notificationChannelValidation.safeParse({ notificationName: "Alerts", type, webhookUrl: "not-a-url" });
 
 			expect(result.success).toBe(false);
 		});
 
 		it.each(WebhookUrlChannels)("drops fields a %s channel does not use", (type) => {
-			const result = createNotificationBodyValidation.safeParse({
+			const result = notificationChannelValidation.safeParse({
 				notificationName: "Alerts",
 				type,
 				webhookUrl: url,
@@ -225,7 +226,7 @@ describe("notification validation", () => {
 
 	describe("PagerDuty", () => {
 		it("takes the integration key as accessToken", () => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "On call", type: "pager_duty", accessToken: "R01KEY" });
+			const result = notificationChannelValidation.safeParse({ notificationName: "On call", type: "pager_duty", accessToken: "R01KEY" });
 
 			expect(result.data).toEqual({ notificationName: "On call", type: "pager_duty", accessToken: "R01KEY" });
 		});
@@ -235,7 +236,7 @@ describe("notification validation", () => {
 			["missing", {}],
 			["empty", { accessToken: "" }],
 		])("rejects an integration key that is %s", (_label, fields) => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "On call", type: "pager_duty", ...fields });
+			const result = notificationChannelValidation.safeParse({ notificationName: "On call", type: "pager_duty", ...fields });
 
 			expect(result.success).toBe(false);
 		});
@@ -249,14 +250,14 @@ describe("notification validation", () => {
 			["signalgrid", { address: "ops-channel", accessToken: "client-key" }],
 			["ntfy", { address: "https://ntfy.example.com", topic: "alerts" }],
 		])("accepts a %s channel with its address", (type, fields) => {
-			const result = createNotificationBodyValidation.safeParse({ notificationName: "Alerts", type, ...fields });
+			const result = notificationChannelValidation.safeParse({ notificationName: "Alerts", type, ...fields });
 
 			expect(result.success).toBe(true);
 			expect(result.data).toMatchObject({ address: fields.address });
 		});
 
 		it("drops an access token sent with an email channel", () => {
-			const result = createNotificationBodyValidation.safeParse({
+			const result = notificationChannelValidation.safeParse({
 				notificationName: "Alerts",
 				type: "email",
 				address: "alerts@example.com",
@@ -349,6 +350,110 @@ describe("notification validation", () => {
 			const body = { type: "telegram", notificationName: "Telegram", address: "-100", accessToken: "bot-token" };
 
 			expect(testNotificationBodyValidation.parse(body)).toEqual(body);
+		});
+	});
+
+	describe("createNotificationBodyValidation", () => {
+		it("requires type and notificationName and nothing else", () => {
+			expect(createNotificationBodyValidation.parse({ type: "telegram", notificationName: "Telegram" })).toEqual({
+				type: "telegram",
+				notificationName: "Telegram",
+			});
+		});
+
+		it.each([
+			["type", { notificationName: "Telegram" }],
+			["notificationName", { type: "telegram" }],
+		])("rejects a body with no %s", (field, body) => {
+			const result = createNotificationBodyValidation.safeParse(body);
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual([field]);
+		});
+
+		it("rejects a type that is not a channel", () => {
+			expect(createNotificationBodyValidation.safeParse({ type: "carrier_pigeon", notificationName: "x" }).success).toBe(false);
+		});
+
+		it("accepts any channel field, whatever the type", () => {
+			const body = { type: "slack", notificationName: "#alerts", webhookUrl: "https://hooks.example.com/x", address: "stray", topic: "stray" };
+
+			expect(createNotificationBodyValidation.parse(body)).toEqual(body);
+		});
+
+		it("drops a field it does not know, and the stored flags", () => {
+			const parsed = createNotificationBodyValidation.parse({ type: "slack", notificationName: "x", teamId: "t", webhookUrlSet: true });
+
+			expect(parsed).toEqual({ type: "slack", notificationName: "x" });
+		});
+
+		it("is one object schema, not a union", () => {
+			expect(Object.keys(createNotificationBodyValidation.shape)).toEqual(
+				expect.arrayContaining(["type", "notificationName", "address", "webhookUrl", "accessToken", "topic"])
+			);
+			expect(Object.keys(createNotificationBodyValidation.shape)).not.toContain("clearAccessToken");
+		});
+
+		it("leaves the per-type rules to the channel validation", () => {
+			const body = createNotificationBodyValidation.parse({ type: "telegram", notificationName: "Telegram", address: "-100" });
+
+			expect(notificationChannelValidation.safeParse(body).success).toBe(false);
+			expect(notificationChannelValidation.safeParse({ ...body, accessToken: "bot-token" }).success).toBe(true);
+		});
+	});
+
+	describe("the generated description of what each type needs", () => {
+		const description = createNotificationBodyValidation.shape.type.description ?? "";
+
+		it("names every channel type", () => {
+			for (const type of NotificationChannels) {
+				expect(description).toContain(`${type} needs `);
+			}
+		});
+
+		it("has a variant in the channel validation for every channel type", () => {
+			const variants = notificationChannelValidation.options.map((option) => option.shape.type.value);
+
+			expect([...variants].sort()).toEqual([...NotificationChannels].sort());
+		});
+
+		it("lists a type's required fields, with a field's own description in brackets", () => {
+			expect(description).toContain("telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId");
+		});
+
+		it("lists a field with no description by name alone", () => {
+			expect(description).toContain("slack needs webhookUrl;");
+		});
+
+		it("lists optional fields after the required ones", () => {
+			expect(description).toMatch(/ntfy needs address \(the server URL\), topic and may take ntfyAuthType, ntfyUsername/);
+		});
+
+		it("never lists type or notificationName as a field", () => {
+			expect(description).not.toMatch(/needs [^;]*\bnotificationName\b/);
+			expect(description).not.toMatch(/needs type\b/);
+		});
+
+		it("is on type in the create, edit and test bodies", () => {
+			expect(editNotificationBodyValidation.shape.type.description).toBe(description);
+			expect(testNotificationBodyValidation.shape.type.description).toBe(description);
+			expect(description.length).toBeGreaterThan(0);
+		});
+
+		it("follows the rules: every field it says a type needs is refused when missing", () => {
+			for (const option of notificationChannelValidation.options) {
+				const type = option.shape.type.value;
+				const clause = description.split("; ").find((part) => part.includes(`${type} needs `)) ?? "";
+				const needed = (clause.split(" needs ")[1] ?? "").split(" and may take ")[0] ?? "";
+				const fields = needed
+					.replace(/ \([^)]*\)/g, "")
+					.replace(/\.$/, "")
+					.split(", ");
+				for (const field of fields) {
+					expect(Object.keys(option.shape)).toContain(field);
+					expect(option.shape[field as keyof typeof option.shape].safeParse(undefined).success).toBe(false);
+				}
+			}
 		});
 	});
 });

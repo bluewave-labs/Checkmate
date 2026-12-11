@@ -2,6 +2,7 @@ import { RequestHandler } from "express";
 
 import {
 	createNotificationBodyValidation,
+	notificationChannelValidation,
 	deleteNotificationParamValidation,
 	getNotificationByIdParamValidation,
 	testNotificationBodyValidation,
@@ -45,7 +46,7 @@ class NotificationController implements INotificationController {
 		const { id, ...body } = testNotificationBodyValidation.parse(req.body);
 		const teamId = requireTeamId(req.user?.teamId);
 		const channel = await this.toChannel(id, teamId, body);
-		const notification = createNotificationBodyValidation.parse(channel);
+		const notification = notificationChannelValidation.parse(channel);
 		let success = false;
 		let reason: string | undefined;
 		try {
@@ -59,7 +60,8 @@ class NotificationController implements INotificationController {
 	};
 
 	createNotification: Handler = async (req, res) => {
-		const validatedBody = createNotificationBodyValidation.parse(req.body);
+		const body = createNotificationBodyValidation.parse(req.body);
+		const validatedBody = notificationChannelValidation.parse(body);
 		const teamId = requireTeamId(req.user?.teamId);
 		const userId = requireUserId(req.user?.id);
 		const data = await this.notificationsService.createNotification(validatedBody, userId, teamId);
@@ -93,7 +95,7 @@ class NotificationController implements INotificationController {
 		const { id } = editNotificationParamValidation.parse(req.params);
 		const teamId = requireTeamId(req.user?.teamId);
 		const merged = await this.notificationsService.mergeWithStored(id, teamId, edit);
-		const validatedBody = createNotificationBodyValidation.parse(merged);
+		const validatedBody = notificationChannelValidation.parse(merged);
 		const data = await this.notificationsService.updateById(id, teamId, validatedBody);
 		res.json({ success: true, msg: "Notification updated successfully", data });
 	};
