@@ -15,6 +15,7 @@ import type { Notification } from "@/Types/Notification";
 import { useTranslation } from "react-i18next";
 import { NotificationChannels, WebhookUrlChannels } from "@/Types/Notification";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
@@ -31,7 +32,10 @@ const NotificationsCreatePage = () => {
 
 	const { post, loading: isSubmitting } = usePost<NotificationFormData, Notification>();
 	const { patch, loading: isPatching } = usePatch<NotificationFormData, Notification>();
-	const { post: testPost, loading: isTesting } = usePost<NotificationFormData, void>();
+	const { post: testPost, loading: isTesting } = usePost<
+		NotificationFormData & { id?: string },
+		void
+	>();
 
 	const { schema, defaults } = useNotificationForm({ data: existingNotification });
 
@@ -40,7 +44,7 @@ const NotificationsCreatePage = () => {
 		defaultValues: defaults,
 	});
 
-	const { watch, reset, handleSubmit, clearErrors, trigger, getValues } = form;
+	const { watch, reset, handleSubmit, clearErrors, trigger, getValues, setValue } = form;
 
 	useEffect(() => {
 		reset(defaults);
@@ -50,7 +54,15 @@ const NotificationsCreatePage = () => {
 
 	useEffect(() => {
 		clearErrors();
-	}, [watchedType, clearErrors]);
+		setValue("accessToken", "");
+		setValue("webhookUrl", "");
+		setValue("topic", "");
+	}, [watchedType, clearErrors, setValue]);
+
+	const isStoredType = existingNotification?.type === watchedType;
+	const isAccessTokenSet = Boolean(isStoredType && existingNotification?.accessTokenSet);
+	const isWebhookUrlSet = Boolean(isStoredType && existingNotification?.webhookUrlSet);
+	const isTopicSet = Boolean(isStoredType && existingNotification?.topicSet);
 
 	const usesWebhookUrl = (WebhookUrlChannels as readonly string[]).includes(watchedType);
 
@@ -66,8 +78,7 @@ const NotificationsCreatePage = () => {
 	const handleTest = async () => {
 		const isValid = await trigger();
 		if (!isValid) return;
-		const data = getValues();
-		await testPost("/notifications/test", data);
+		await testPost("/notifications/test", { ...getValues(), id: notificationId });
 	};
 
 	return (
@@ -119,8 +130,9 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.address.title")}
 						subtitle={t("pages.notifications.form.address.description")}
 						rightContent={
-							<FormTextField
+							<FormSecretField
 								name="webhookUrl"
+								isSet={isWebhookUrlSet}
 								fieldLabel={t("pages.notifications.form.address.optionAddress")}
 								placeholder={t("pages.notifications.form.address.placeholderWebhook")}
 							/>
@@ -132,8 +144,9 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.pagerDuty.title")}
 						subtitle={t("pages.notifications.form.pagerDuty.description")}
 						rightContent={
-							<FormTextField
+							<FormSecretField
 								name="accessToken"
+								isSet={isAccessTokenSet}
 								fieldLabel={t("pages.notifications.form.pagerDuty.optionIntegrationKey")}
 								placeholder={t("pages.notifications.form.pagerDuty.placeholder")}
 							/>
@@ -151,8 +164,9 @@ const NotificationsCreatePage = () => {
 									fieldLabel={t("pages.notifications.form.ntfy.optionServerUrl")}
 									placeholder={t("pages.notifications.form.ntfy.placeholderServerUrl")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="topic"
+									isSet={isTopicSet}
 									fieldLabel={t("pages.notifications.form.ntfy.optionTopic")}
 									placeholder={t("pages.notifications.form.ntfy.placeholderTopic")}
 								/>
@@ -166,8 +180,9 @@ const NotificationsCreatePage = () => {
 						subtitle={t("pages.notifications.form.telegram.description")}
 						rightContent={
 							<Stack spacing={theme.spacing(LAYOUT.MD)}>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.telegram.optionBotToken")}
 									placeholder={t("pages.notifications.form.telegram.placeholderBotToken")}
 								/>
@@ -191,8 +206,9 @@ const NotificationsCreatePage = () => {
 						subtitle={t("pages.notifications.form.pushover.description")}
 						rightContent={
 							<Stack spacing={theme.spacing(LAYOUT.MD)}>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.pushover.optionAppToken")}
 									placeholder={t("pages.notifications.form.pushover.placeholderAppToken")}
 								/>
@@ -212,8 +228,9 @@ const NotificationsCreatePage = () => {
 						subtitle={t("pages.notifications.form.signalgrid.description")}
 						rightContent={
 							<Stack spacing={theme.spacing(LAYOUT.MD)}>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.signalgrid.optionClientKey")}
 									placeholder={t(
 										"pages.notifications.form.signalgrid.placeholderClientKey"
@@ -242,8 +259,9 @@ const NotificationsCreatePage = () => {
 									fieldLabel={t("pages.notifications.form.twilio.optionAccountSid")}
 									placeholder={t("pages.notifications.form.twilio.placeholderAccountSid")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.twilio.optionAuthToken")}
 									placeholder={t("pages.notifications.form.twilio.placeholderAuthToken")}
 								/>
@@ -279,8 +297,9 @@ const NotificationsCreatePage = () => {
 									fieldLabel={t("pages.notifications.form.roomId.optionRoomId")}
 									placeholder={t("pages.notifications.form.roomId.placeholder")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.accessToken.optionAccessToken")}
 									placeholder={t("pages.notifications.form.accessToken.placeholder")}
 								/>

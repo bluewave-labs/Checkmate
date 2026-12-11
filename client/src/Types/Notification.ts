@@ -33,14 +33,14 @@ export interface Notification {
 	type: NotificationChannel;
 	notificationName: string;
 	address?: string;
-	webhookUrl?: string;
+	webhookUrlSet: boolean;
 	phone?: string;
 	homeserverUrl?: string;
 	roomId?: string;
-	accessToken?: string;
+	accessTokenSet: boolean;
 	accountSid?: string;
 	twilioPhoneNumber?: string;
-	topic?: string;
+	topicSet: boolean;
 	telegramThreadId?: string;
 	createdAt: string;
 	updatedAt: string;

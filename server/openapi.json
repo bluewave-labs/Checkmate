@@ -3047,8 +3047,8 @@
 					"address": {
 						"type": "string"
 					},
-					"webhookUrl": {
-						"type": "string"
+					"webhookUrlSet": {
+						"type": "boolean"
 					},
 					"phone": {
 						"type": "string"
@@ -3059,8 +3059,8 @@
 					"roomId": {
 						"type": "string"
 					},
-					"accessToken": {
-						"type": "string"
+					"accessTokenSet": {
+						"type": "boolean"
 					},
 					"accountSid": {
 						"type": "string"
@@ -3068,8 +3068,8 @@
 					"twilioPhoneNumber": {
 						"type": "string"
 					},
-					"topic": {
-						"type": "string"
+					"topicSet": {
+						"type": "boolean"
 					},
 					"ntfyAuthType": {
 						"type": "string",
@@ -3088,7 +3088,7 @@
 						"type": "string"
 					}
 				},
-				"required": ["id", "userId", "teamId", "type", "notificationName", "createdAt", "updatedAt"]
+				"required": ["id", "userId", "teamId", "type", "notificationName", "webhookUrlSet", "accessTokenSet", "topicSet", "createdAt", "updatedAt"]
 			},
 			"NotificationChannelBody": {
 				"oneOf": [
@@ -3573,6 +3573,146 @@
 					"ntfyAuthType": "token",
 					"accessToken": "tk_your-ntfy-access-token"
 				}
+			},
+			"NotificationChannelTestBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						]
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"required": ["type"]
+			},
+			"NotificationChannelEditBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						]
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					}
+				},
+				"required": ["type"]
 			},
 			"Proxy": {
 				"type": "object",
@@ -14147,7 +14287,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelTestBody"
 							}
 						}
 					}
@@ -14198,6 +14338,16 @@
 					},
 					"403": {
 						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Notification not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14523,7 +14673,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelEditBody"
 							}
 						}
 					}

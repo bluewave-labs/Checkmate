@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { NtfyAuthTypes, type NotificationChannel } from "@/domain/notifications/notification.type.js";
-import { notificationSchema } from "@/domain/notifications/notification.schema.js";
+import { notificationFieldsSchema, notificationResponseSchema } from "@/domain/notifications/notification.schema.js";
+import { refineSecretClear } from "./shared.js";
 //****************************************
 // Notification Validations
 //****************************************
@@ -251,7 +252,16 @@ export const createNotificationBodyValidation = z
 	.discriminatedUnion("type", decoratedVariants as typeof notificationChannelVariants.options)
 	.meta({ id: "NotificationChannelBody" });
 
-export const testNotificationBodyValidation = createNotificationBodyValidation;
+const notificationEditFields = notificationFieldsSchema.partial().required({ type: true }).extend({ clearAccessToken: z.boolean().optional() });
+
+export const editNotificationBodyValidation = notificationEditFields
+	.superRefine(refineSecretClear("accessToken", "clearAccessToken"))
+	.meta({ id: "NotificationChannelEditBody" });
+
+export const testNotificationBodyValidation = notificationEditFields
+	.extend({ id: z.string().min(1).optional() })
+	.superRefine(refineSecretClear("accessToken", "clearAccessToken"))
+	.meta({ id: "NotificationChannelTestBody" });
 
 // The send result is the envelope's own success flag: a valid request whose delivery fails is a 200 with success false.
 export const testNotificationResponseEnvelope = z.object({
@@ -307,4 +317,4 @@ export const updateNotificationsValidation = z
 		}
 	);
 
-export const notificationListResponseSchema = z.array(notificationSchema);
+export const notificationListResponseSchema = z.array(notificationResponseSchema);

@@ -5,6 +5,7 @@ import {
 	deleteNotificationParamValidation,
 	getNotificationByIdParamValidation,
 	testNotificationBodyValidation,
+	editNotificationBodyValidation,
 	editNotificationParamValidation,
 	testAllNotificationsBodyValidation,
 } from "@/api/validation/notificationValidation.js";
@@ -13,6 +14,7 @@ import { INotificationsService } from "@/domain/notifications/notification.servi
 import { Handler, requireTeamId, requireUserId } from "./controllerUtils.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import { notificationErrors } from "@/domain/notifications/notification.errors.js";
+import type { Notification, NotificationEdit } from "@/domain/notifications/notification.type.js";
 
 const SERVICE_NAME = "notificationController";
 
@@ -34,8 +36,16 @@ class NotificationController implements INotificationController {
 		this.monitorsRepository = monitorsRepository;
 	}
 
+	private toChannel = async (id: string | undefined, teamId: string, body: NotificationEdit): Promise<Partial<Notification>> => {
+		if (!id) return body;
+		return await this.notificationsService.mergeWithStored(id, teamId, body);
+	};
+
 	testNotification: Handler = async (req, res) => {
-		const notification = testNotificationBodyValidation.parse(req.body);
+		const { id, ...body } = testNotificationBodyValidation.parse(req.body);
+		const teamId = requireTeamId(req.user?.teamId);
+		const channel = await this.toChannel(id, teamId, body);
+		const notification = createNotificationBodyValidation.parse(channel);
 		let success = false;
 		let reason: string | undefined;
 		try {
@@ -79,9 +89,11 @@ class NotificationController implements INotificationController {
 	};
 
 	editNotification: Handler = async (req, res) => {
-		const validatedBody = createNotificationBodyValidation.parse(req.body);
+		const edit = editNotificationBodyValidation.parse(req.body);
 		const { id } = editNotificationParamValidation.parse(req.params);
 		const teamId = requireTeamId(req.user?.teamId);
+		const merged = await this.notificationsService.mergeWithStored(id, teamId, edit);
+		const validatedBody = createNotificationBodyValidation.parse(merged);
 		const data = await this.notificationsService.updateById(id, teamId, validatedBody);
 		res.json({ success: true, msg: "Notification updated successfully", data });
 	};
