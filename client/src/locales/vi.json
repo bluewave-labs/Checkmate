@@ -41,7 +41,6 @@
 			"flushQueue": "Xóa hàng đợi",
 			"notFound": "Về bảng điều khiển chính",
 			"resetPassword": "Đặt lại mật khẩu",
-			"reset": "Đặt lại",
 			"clear": "Xóa",
 			"addDemo": "Thêm trình giám sát mẫu",
 			"removeMonitors": "Xóa trình giám sát",
@@ -1799,11 +1798,10 @@
 				},
 				"pagespeed": {
 					"title": "Khóa API Google PageSpeed",
-					"description": "Nhập khóa API Google PageSpeed để bật giám sát PageSpeed. Nhấn Đặt lại để cập nhật khóa.",
+					"description": "Nhập khóa API Google PageSpeed để bật giám sát PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Khóa API PageSpeed",
-							"labelSet": "Khóa API đã được đặt. Nhấn Đặt lại để thay đổi.",
 							"placeholder": "Nhập khóa API Google PageSpeed của bạn"
 						}
 					}
@@ -1892,7 +1890,6 @@
 						},
 						"password": {
 							"label": "Mật khẩu email - Mật khẩu để xác thực",
-							"labelSet": "Mật khẩu đã được đặt. Nhấn Đặt lại để thay đổi.",
 							"placeholder": "Nhập mật khẩu của bạn"
 						},
 						"tlsServername": {

@@ -52,7 +52,6 @@
 			"flushQueue": "Limpar fila",
 			"notFound": "Ir para o painel principal",
 			"resetPassword": "Redefinir senha",
-			"reset": "Redefinir",
 			"clear": "Limpar",
 			"addDemo": "Adicionar monitores demo",
 			"removeMonitors": "Remover monitores",
@@ -1870,11 +1869,10 @@
 				},
 				"pagespeed": {
 					"title": "Chave de API do Google PageSpeed",
-					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed. Clique em Redefinir para atualizar a chave.",
+					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Chave de API PageSpeed",
-							"labelSet": "Chave de API definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua chave de API do Google PageSpeed"
 						}
 					}
@@ -1967,7 +1965,6 @@
 						},
 						"password": {
 							"label": "Senha de e-mail - Senha para autenticação",
-							"labelSet": "Senha definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua senha"
 						},
 						"tlsServername": {

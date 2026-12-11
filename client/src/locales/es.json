@@ -41,7 +41,6 @@
 			"flushQueue": "Vaciar cola",
 			"notFound": "Ir al panel principal",
 			"resetPassword": "Restablecer contraseña",
-			"reset": "Restablecer",
 			"clear": "Limpiar",
 			"addDemo": "Agregar monitores de demostración",
 			"removeMonitors": "Eliminar monitores",
@@ -1802,11 +1801,10 @@
 				},
 				"pagespeed": {
 					"title": "Clave de API de Google PageSpeed",
-					"description": "Ingrese su clave de API de Google PageSpeed para habilitar el monitoreo de Google PageSpeed. Haga clic en Restablecer para actualizar la clave.",
+					"description": "Ingrese su clave de API de Google PageSpeed para habilitar el monitoreo de Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Clave de API de PageSpeed",
-							"labelSet": "La clave de API está configurada. Haga clic en Restablecer para cambiarla.",
 							"placeholder": "Ingrese su clave de API de Google PageSpeed"
 						}
 					}
@@ -1895,7 +1893,6 @@
 						},
 						"password": {
 							"label": "Contraseña de correo - Contraseña para autenticación",
-							"labelSet": "La contraseña está configurada. Haga clic en Restablecer para cambiarla.",
 							"placeholder": "Ingrese su contraseña"
 						},
 						"tlsServername": {

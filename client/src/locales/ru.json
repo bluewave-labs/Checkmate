@@ -41,7 +41,6 @@
 			"flushQueue": "Очистить очередь",
 			"notFound": "Перейти на главную панель",
 			"resetPassword": "Сбросить пароль",
-			"reset": "Сброс",
 			"clear": "Очистить",
 			"addDemo": "Добавить демо-мониторы",
 			"removeMonitors": "Удалить мониторы",
@@ -1805,11 +1804,10 @@
 				},
 				"pagespeed": {
 					"title": "Ключ API Google PageSpeed",
-					"description": "Введите ключ API Google PageSpeed для включения мониторинга Google PageSpeed. Нажмите «Сброс», чтобы обновить ключ.",
+					"description": "Введите ключ API Google PageSpeed для включения мониторинга Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Ключ API PageSpeed",
-							"labelSet": "Ключ API установлен. Нажмите «Сброс», чтобы изменить его.",
 							"placeholder": "Введите Ваш ключ API Google PageSpeed"
 						}
 					}
@@ -1898,7 +1896,6 @@
 						},
 						"password": {
 							"label": "Пароль эл. почты — пароль для аутентификации",
-							"labelSet": "Пароль установлен. Нажмите «Сброс», чтобы изменить его.",
 							"placeholder": "Введите пароль"
 						},
 						"tlsServername": {

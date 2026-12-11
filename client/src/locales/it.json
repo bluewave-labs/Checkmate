@@ -52,7 +52,6 @@
 			"flushQueue": "Svuota coda",
 			"notFound": "Vai alla dashboard principale",
 			"resetPassword": "Reimposta password",
-			"reset": "Reimposta",
 			"clear": "Cancella",
 			"addDemo": "Aggiungi monitor demo",
 			"removeMonitors": "Rimuovi monitor",
@@ -1802,11 +1801,10 @@
 				},
 				"pagespeed": {
 					"title": "Chiave API di Google PageSpeed",
-					"description": "Inserisci la tua chiave API di Google PageSpeed per abilitare il monitoraggio Google PageSpeed. Clicca su Reimposta per aggiornare la chiave.",
+					"description": "Inserisci la tua chiave API di Google PageSpeed per abilitare il monitoraggio Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Chiave API PageSpeed",
-							"labelSet": "La chiave API è impostata. Clicca su Reimposta per modificarla.",
 							"placeholder": "Inserisci la tua chiave API di Google PageSpeed"
 						}
 					}
@@ -1899,7 +1897,6 @@
 						},
 						"password": {
 							"label": "Password email - Password per l'autenticazione",
-							"labelSet": "La password è impostata. Clicca su Reimposta per modificarla.",
 							"placeholder": "Inserisci la tua password"
 						},
 						"tlsServername": {

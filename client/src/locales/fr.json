@@ -41,7 +41,6 @@
 			"flushQueue": "Vider la file d'attente",
 			"notFound": "Aller au tableau de bord",
 			"resetPassword": "Réinitialiser le mot de passe",
-			"reset": "Réinitialiser",
 			"clear": "Effacer",
 			"addDemo": "Ajouter des moniteurs de démo",
 			"removeMonitors": "Supprimer les moniteurs",
@@ -1802,11 +1801,10 @@
 				},
 				"pagespeed": {
 					"title": "Clé API Google PageSpeed",
-					"description": "Saisissez votre clé API Google PageSpeed pour activer la surveillance PageSpeed. Cliquez sur Réinitialiser pour mettre à jour la clé.",
+					"description": "Saisissez votre clé API Google PageSpeed pour activer la surveillance PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Clé API PageSpeed",
-							"labelSet": "La clé API est définie. Cliquez sur Réinitialiser pour la modifier.",
 							"placeholder": "Saisissez votre clé API Google PageSpeed"
 						}
 					}
@@ -1895,7 +1893,6 @@
 						},
 						"password": {
 							"label": "Mot de passe email - Mot de passe pour l'authentification",
-							"labelSet": "Le mot de passe est défini. Cliquez sur Réinitialiser pour le modifier.",
 							"placeholder": "Saisissez votre mot de passe"
 						},
 						"tlsServername": {

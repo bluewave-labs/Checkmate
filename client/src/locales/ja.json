@@ -41,7 +41,6 @@
 			"flushQueue": "キューをフラッシュ",
 			"notFound": "メインダッシュボードへ移動",
 			"resetPassword": "パスワードをリセット",
-			"reset": "リセット",
 			"clear": "クリア",
 			"addDemo": "デモモニターを追加",
 			"removeMonitors": "モニターを削除",
@@ -1799,11 +1798,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed APIキー",
-					"description": "Google PageSpeed監視を有効にするにはGoogle PageSpeed APIキーを入力してください。キーを更新するにはリセットをクリックしてください。",
+					"description": "Google PageSpeed監視を有効にするにはGoogle PageSpeed APIキーを入力してください。",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed APIキー",
-							"labelSet": "APIキーが設定されています。変更するにはリセットをクリックしてください。",
 							"placeholder": "Google PageSpeed APIキーを入力"
 						}
 					}
@@ -1892,7 +1890,6 @@
 						},
 						"password": {
 							"label": "メールパスワード - 認証用のパスワード",
-							"labelSet": "パスワードが設定されています。変更するにはリセットをクリックしてください。",
 							"placeholder": "パスワードを入力"
 						},
 						"tlsServername": {
