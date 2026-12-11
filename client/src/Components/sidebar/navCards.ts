@@ -17,6 +17,9 @@ export const NAV_CARD_DOCS = {
 
 export type NavCardPath = keyof typeof NAV_CARD_DOCS;
 
+export const NAV_CARD_EXAMPLES = ["first", "second"] as const;
+export type NavCardExample = (typeof NAV_CARD_EXAMPLES)[number];
+
 export const NAV_CARD_MAX_WIDTH = 280;
 export const NAV_CARD_OPEN_DELAY_MS = 500;
 export const NAV_CARD_COLLAPSED_OPEN_DELAY_MS = 100;

@@ -8,7 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Icon } from "@/Components/design-elements";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { fontWeights, typographyLevels } from "@/Utils/Theme/Palette";
-import { NAV_CARD_DOCS } from "@/Components/sidebar/navCards";
+import { NAV_CARD_DOCS, NAV_CARD_EXAMPLES } from "@/Components/sidebar/navCards";
 import type { NavCardPath } from "@/Components/sidebar/navCards";
 
 export const NavHoverCard = ({ path, name }: { path: NavCardPath; name: string }) => {
@@ -41,12 +41,15 @@ export const NavHoverCard = ({ path, name }: { path: NavCardPath; name: string }
 			>
 				{t("components.sidebar.cards.forExample")}
 			</Typography>
-			<Typography
-				fontSize={typographyLevels.sm}
-				color={theme.palette.neutral.tooltipMuted}
-			>
-				{t(`components.sidebar.cards.${path}.example`)}
-			</Typography>
+			{NAV_CARD_EXAMPLES.map((example) => (
+				<Typography
+					key={example}
+					fontSize={typographyLevels.sm}
+					color={theme.palette.neutral.tooltipMuted}
+				>
+					{t(`components.sidebar.cards.${path}.examples.${example}`)}
+				</Typography>
+			))}
 			<Link
 				href={NAV_CARD_DOCS[path]}
 				target="_blank"

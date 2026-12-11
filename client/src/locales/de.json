@@ -285,51 +285,87 @@
 				"readDocs": "Dokumentation lesen",
 				"dashboard": {
 					"description": "Ihre Startseite. Karten zeigen den Monitorstatus, welche Monitore gerade ausgefallen sind und die Verfügbarkeit Ihrer Monitore.",
-					"example": "Öffnen Sie sie morgens als Erstes, um zu sehen, ob etwas ausgefallen ist."
+					"examples": {
+						"first": "Öffnen Sie sie morgens als Erstes, um zu sehen, ob etwas ausgefallen ist.",
+						"second": "Ziehen Sie die Karten in die gewünschte Reihenfolge und blenden Sie die aus, die Sie nicht brauchen."
+					}
 				},
 				"uptime": {
 					"description": "Monitore, die nach Zeitplan prüfen, ob ein Dienst erreichbar ist. Zu den Typen gehören HTTP, Ping, Port, DNS, Heartbeat, WebSocket, gRPC und Gameserver.",
-					"example": "Ein HTTP-Monitor, der Ihre Website jede Minute prüft und Sie benachrichtigt, wenn sie nicht mehr antwortet."
+					"examples": {
+						"first": "Ein HTTP-Monitor, der Ihre Website jede Minute prüft und Sie benachrichtigt, wenn sie nicht mehr antwortet.",
+						"second": "Ein Heartbeat-Monitor, den Ihr nächtliches Backup nach Abschluss anpingt, sodass Sie es erfahren, wenn der Job nicht läuft."
+					}
 				},
 				"docker": {
 					"description": "Ein Monitor pro Docker-Host. Checkmate verfolgt jeden Container darauf, jeweils mit eigenen Ressourcendiagrammen und Logs.",
-					"example": "Verbinden Sie den Docker-Daemon Ihres Heimservers und öffnen Sie einen beliebigen Container, um CPU, Arbeitsspeicher und Logs zu sehen."
+					"examples": {
+						"first": "Verbinden Sie den Docker-Daemon Ihres Heimservers und öffnen Sie einen beliebigen Container, um CPU, Arbeitsspeicher und Logs zu sehen.",
+						"second": "Sehen Sie auf einen Blick, welche Container auf einem Host gestoppt sind."
+					}
 				},
 				"infrastructure": {
 					"description": "CPU-, Arbeitsspeicher-, Festplatten- und Netzwerkmetriken Ihrer Server, erfasst vom Capture-Agenten, den Sie auf jedem Server installieren.",
-					"example": "Erhalten Sie eine Warnung, wenn die Festplatte eines Servers zu mehr als 90 % voll ist."
+					"examples": {
+						"first": "Erhalten Sie eine Warnung, wenn die Festplatte eines Servers zu mehr als 90 % voll ist.",
+						"second": "Zeigen Sie die CPU-Temperatur eines kleinen Heimservers als Diagramm an."
+					}
 				},
 				"pagespeed": {
 					"description": "Führt Google Lighthouse nach Zeitplan für eine Seite aus und speichert die Werte für Performance, Barrierefreiheit, Best Practices und SEO.",
-					"example": "Verfolgen Sie den Performance-Wert Ihrer Startseite, um das Release zu finden, das sie verlangsamt hat."
+					"examples": {
+						"first": "Verfolgen Sie den Performance-Wert Ihrer Startseite, um das Release zu finden, das sie verlangsamt hat.",
+						"second": "Prüfen Sie Ihre Landingpage als mobiler Besucher, um zu sehen, wie sie auf Smartphones abschneidet."
+					}
 				},
 				"incidents": {
 					"description": "Zeiträume, in denen ein Monitor ausgefallen war. Ein Vorfall beginnt, wenn ein Monitor ausfällt, und endet, wenn er sich erholt oder jemand ihn auflöst.",
-					"example": "Sehen Sie, wann Ihre API letzte Nacht ausgefallen ist, wie lange es dauerte und wann sie wieder lief."
+					"examples": {
+						"first": "Sehen Sie, wann Ihre API letzte Nacht ausgefallen ist, wie lange es dauerte und wann sie wieder lief.",
+						"second": "Lösen Sie einen Vorfall manuell auf und hinterlassen Sie einen Kommentar, was geholfen hat."
+					}
 				},
 				"notifications": {
 					"description": "Wohin Warnungen gehen: E-Mail, Slack, Discord, Telegram, PagerDuty, Webhooks und mehr. Richten Sie einen Kanal einmal ein und verknüpfen Sie ihn mit beliebig vielen Monitoren.",
-					"example": "Richten Sie eine Slack-Benachrichtigung ein und verknüpfen Sie sie mit jedem Produktionsmonitor."
+					"examples": {
+						"first": "Richten Sie eine Slack-Benachrichtigung ein und verknüpfen Sie sie mit jedem Produktionsmonitor.",
+						"second": "Senden Sie eine Testnachricht, um ein Telegram-Bot-Token zu prüfen, bevor Sie es mit einem Monitor verknüpfen."
+					}
 				},
 				"maintenance": {
 					"description": "Geplante Zeiten, in denen die gewählten Monitore nicht geprüft werden, sodass geplante Ausfälle keine Vorfälle oder Warnungen auslösen. Fenster laufen einmalig oder wiederholen sich täglich oder wöchentlich.",
-					"example": "Ein wöchentliches Fenster jeden Sonntag um 2 Uhr, während Ihre Datenbank gesichert wird."
+					"examples": {
+						"first": "Ein wöchentliches Fenster jeden Sonntag um 2 Uhr, während Ihre Datenbank gesichert wird.",
+						"second": "Ein einmaliges zweistündiges Fenster am Samstagabend für eine Servermigration."
+					}
 				},
 				"status": {
 					"description": "Öffentliche Seiten, die den Status der von Ihnen gewählten Monitore zeigen. Monitore, die Sie nicht hinzufügen, bleiben privat.",
-					"example": "Eine Seite, die Ihre Kunden während eines Ausfalls aufrufen können, statt dem Support zu schreiben."
+					"examples": {
+						"first": "Eine Seite, die Ihre Kunden während eines Ausfalls aufrufen können, statt dem Support zu schreiben.",
+						"second": "Fügen Sie Ihr Logo und Ihre Markenfarbe hinzu, damit die Seite wie ein Teil Ihrer Website aussieht."
+					}
 				},
 				"checks": {
 					"description": "Jedes Ergebnis, das Ihre Monitore aufgezeichnet haben: ob ein Check bestanden wurde, wie lange er dauerte und etwaige Fehler. Checks liefern die Daten für Verfügbarkeitswerte, Diagramme und Vorfälle.",
-					"example": "Filtern Sie die Checks eines Monitors auf Fehlschläge der letzten Woche, um den jeweiligen Fehler zu sehen."
+					"examples": {
+						"first": "Filtern Sie die Checks eines Monitors auf Fehlschläge der letzten Woche, um den jeweiligen Fehler zu sehen.",
+						"second": "Grenzen Sie die Liste auf einen Monitor und den letzten Tag ein, um genau zu sehen, wann die Fehler begannen."
+					}
 				},
 				"logs": {
 					"description": "Der Zustand von Checkmate selbst: Anwendungslogs, die Job-Warteschlange und Serverdiagnose. Nur für Admins.",
-					"example": "Wenn Monitore nicht mehr aktualisiert werden, prüfen Sie, ob die Job-Warteschlange noch Checks verarbeitet."
+					"examples": {
+						"first": "Wenn Monitore nicht mehr aktualisiert werden, prüfen Sie, ob die Job-Warteschlange noch Checks verarbeitet.",
+						"second": "Filtern Sie die Anwendungslogs nach Fehlern, um herauszufinden, warum etwas fehlgeschlagen ist."
+					}
 				},
 				"settings": {
 					"description": "Ihre eigenen Einstellungen sowie instanzweite Konfiguration, etwa Standard-Warnschwellen, Aufbewahrung von Checks, E-Mail und Integrationen.",
-					"example": "Ändern Sie, wie lange der Check-Verlauf aufbewahrt wird, oder fügen Sie einen Google-PageSpeed-API-Schlüssel hinzu, damit Audits nicht gedrosselt werden."
+					"examples": {
+						"first": "Ändern Sie, wie lange der Check-Verlauf aufbewahrt wird, oder fügen Sie einen Google-PageSpeed-API-Schlüssel hinzu, damit Audits nicht gedrosselt werden.",
+						"second": "Geben Sie den SMTP-Server ein, über den Checkmate E-Mail-Warnungen versendet."
+					}
 				}
 			}
 		},

@@ -297,51 +297,87 @@
 				"readDocs": "Llegeix la documentació",
 				"dashboard": {
 					"description": "La teva pàgina d'inici. Les targetes mostren l'estat dels monitors, quins estan caiguts ara mateix i el temps en línia dels teus monitors.",
-					"example": "Obre-la a primera hora per veure si hi ha res caigut."
+					"examples": {
+						"first": "Obre-la a primera hora per veure si hi ha res caigut.",
+						"second": "Arrossega les targetes a l'ordre que vulguis i amaga les que no necessitis."
+					}
 				},
 				"uptime": {
 					"description": "Monitors que comproven periòdicament si un servei és accessible. Els tipus inclouen HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC i servidors de jocs.",
-					"example": "Un monitor HTTP que comprova el teu lloc web cada minut i t'avisa quan deixa de respondre."
+					"examples": {
+						"first": "Un monitor HTTP que comprova el teu lloc web cada minut i t'avisa quan deixa de respondre.",
+						"second": "Un monitor heartbeat al qual la teva còpia de seguretat nocturna fa ping en acabar, perquè sàpigues si la tasca no s'executa."
+					}
 				},
 				"docker": {
 					"description": "Un monitor per amfitrió Docker. Checkmate segueix cada contenidor de l'amfitrió, cadascun amb els seus gràfics de recursos i registres.",
-					"example": "Connecta el dimoni Docker del teu servidor domèstic i obre qualsevol contenidor per veure'n la CPU, la memòria i els registres."
+					"examples": {
+						"first": "Connecta el dimoni Docker del teu servidor domèstic i obre qualsevol contenidor per veure'n la CPU, la memòria i els registres.",
+						"second": "Veu d'un cop d'ull quins contenidors d'un amfitrió s'han aturat."
+					}
 				},
 				"infrastructure": {
 					"description": "Mètriques de CPU, memòria, disc i xarxa dels teus servidors, recollides per l'agent Capture que instal·les a cadascun.",
-					"example": "Rep una alerta quan el disc d'un servidor superi el 90 % d'ocupació."
+					"examples": {
+						"first": "Rep una alerta quan el disc d'un servidor superi el 90 % d'ocupació.",
+						"second": "Mostra en un gràfic la temperatura de la CPU d'un petit servidor domèstic."
+					}
 				},
 				"pagespeed": {
 					"description": "Executa Google Lighthouse sobre una pàgina de manera programada i desa les puntuacions de Rendiment, Accessibilitat, Pràctiques recomanades i SEO.",
-					"example": "Segueix la puntuació de Rendiment de la teva pàgina principal per detectar la versió que la va alentir."
+					"examples": {
+						"first": "Segueix la puntuació de Rendiment de la teva pàgina principal per detectar la versió que la va alentir.",
+						"second": "Audita la teva pàgina de destinació com a visitant mòbil per veure quina puntuació treu als telèfons."
+					}
 				},
 				"incidents": {
 					"description": "Períodes en què un monitor estava caigut. Un incident s'obre quan un monitor cau i es tanca quan es recupera o algú el resol.",
-					"example": "Consulta quan va caure la teva API ahir a la nit, quant va durar i quan es va recuperar."
+					"examples": {
+						"first": "Consulta quan va caure la teva API ahir a la nit, quant va durar i quan es va recuperar.",
+						"second": "Resol un incident a mà i deixa un comentari sobre què el va solucionar."
+					}
 				},
 				"notifications": {
 					"description": "On van les alertes: correu, Slack, Discord, Telegram, PagerDuty, webhooks i més. Configura un canal un cop i assigna'l a tants monitors com vulguis.",
-					"example": "Configura una notificació de Slack i assigna-la a tots els monitors de producció."
+					"examples": {
+						"first": "Configura una notificació de Slack i assigna-la a tots els monitors de producció.",
+						"second": "Envia un missatge de prova per comprovar el token d'un bot de Telegram abans d'assignar-lo a un monitor."
+					}
 				},
 				"maintenance": {
 					"description": "Períodes planificats en què els monitors triats no es comproven, perquè les aturades previstes no generin incidents ni alertes. S'executen un cop o es repeteixen cada dia o cada setmana.",
-					"example": "Una finestra setmanal cada diumenge a les 2:00 mentre es fa la còpia de seguretat de la base de dades."
+					"examples": {
+						"first": "Una finestra setmanal cada diumenge a les 2:00 mentre es fa la còpia de seguretat de la base de dades.",
+						"second": "Una finestra puntual de dues hores dissabte a la nit per migrar un servidor."
+					}
 				},
 				"status": {
 					"description": "Pàgines públiques que mostren l'estat dels monitors que triïs. Els que no hi afegeixis continuen sent privats.",
-					"example": "Una pàgina que els teus clients poden consultar durant una caiguda en lloc d'escriure al suport."
+					"examples": {
+						"first": "Una pàgina que els teus clients poden consultar durant una caiguda en lloc d'escriure al suport.",
+						"second": "Afegeix el teu logotip i el color de la marca perquè la pàgina sembli part del teu lloc."
+					}
 				},
 				"checks": {
 					"description": "Cada resultat registrat pels teus monitors: si la comprovació ha passat, quant ha trigat i qualsevol error. Les comprovacions alimenten el temps en línia, els gràfics i els incidents.",
-					"example": "Filtra les comprovacions d'un monitor per errors de l'última setmana per veure l'error de cadascuna."
+					"examples": {
+						"first": "Filtra les comprovacions d'un monitor per errors de l'última setmana per veure l'error de cadascuna.",
+						"second": "Limita la llista a un monitor i a l'últim dia per veure exactament quan va començar a fallar."
+					}
 				},
 				"logs": {
 					"description": "L'estat del mateix Checkmate: registres de l'aplicació, la cua de tasques i diagnòstics del servidor. Només per a administradors.",
-					"example": "Quan els monitors deixen d'actualitzar-se, comprova si la cua de tasques encara processa comprovacions."
+					"examples": {
+						"first": "Quan els monitors deixen d'actualitzar-se, comprova si la cua de tasques encara processa comprovacions.",
+						"second": "Filtra els registres de l'aplicació per errors per esbrinar per què ha fallat alguna cosa."
+					}
 				},
 				"settings": {
 					"description": "Les teves preferències i la configuració de tota la instància, com els llindars d'alerta per defecte, la retenció de comprovacions, el correu i les integracions.",
-					"example": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin."
+					"examples": {
+						"first": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin.",
+						"second": "Introdueix el servidor SMTP que Checkmate fa servir per enviar alertes per correu."
+					}
 				}
 			}
 		},
