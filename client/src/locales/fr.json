@@ -177,6 +177,14 @@
 				"title": "Une erreur s'est produite",
 				"description": "Veuillez réessayer plus tard"
 			}
+		},
+		"secret": {
+			"stored": "Une valeur est enregistrée.",
+			"replace": "Remplacer",
+			"remove": "Supprimer",
+			"keep": "Conserver la valeur enregistrée",
+			"willBeRemoved": "Sera supprimée lors de l'enregistrement.",
+			"undo": "Annuler"
 		}
 	},
 	"components": {
@@ -494,12 +502,10 @@
 					"option": {
 						"username": {
 							"label": "Nom d'utilisateur",
-							"placeholder": "Nom d'utilisateur du proxy",
-							"labelSet": "Le nom d'utilisateur est défini. Cliquez sur Réinitialiser pour le modifier."
+							"placeholder": "Nom d'utilisateur du proxy"
 						},
 						"password": {
-							"label": "Mot de passe",
-							"labelSet": "Le mot de passe est défini. Cliquez sur Réinitialiser pour le modifier."
+							"label": "Mot de passe"
 						}
 					}
 				}

@@ -177,6 +177,14 @@
 				"title": "Jokin meni vikaan",
 				"description": "Yritä myöhemmin uudelleen"
 			}
+		},
+		"secret": {
+			"stored": "Arvo on tallennettu.",
+			"replace": "Korvaa",
+			"remove": "Poista",
+			"keep": "Säilytä tallennettu arvo",
+			"willBeRemoved": "Poistetaan, kun tallennat.",
+			"undo": "Kumoa"
 		}
 	},
 	"components": {
@@ -493,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Käyttäjänimi",
-							"placeholder": "Välityspalvelimen käyttäjänimi",
-							"labelSet": "Käyttäjänimi on asetettu. Vaihda se napsauttamalla \"Palauta\"."
+							"placeholder": "Välityspalvelimen käyttäjänimi"
 						},
 						"password": {
-							"label": "Salasana",
-							"labelSet": "Salasana on asetettu. Vaihda se napsauttamalla \"Palauta\"."
+							"label": "Salasana"
 						}
 					}
 				}

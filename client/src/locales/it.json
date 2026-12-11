@@ -177,6 +177,14 @@
 				"title": "Qualcosa è andato storto",
 				"description": "Riprova più tardi"
 			}
+		},
+		"secret": {
+			"stored": "Un valore è salvato.",
+			"replace": "Sostituisci",
+			"remove": "Rimuovi",
+			"keep": "Mantieni il valore salvato",
+			"willBeRemoved": "Verrà rimosso al salvataggio.",
+			"undo": "Annulla"
 		}
 	},
 	"components": {
@@ -494,12 +502,10 @@
 					"option": {
 						"username": {
 							"label": "Nome utente",
-							"placeholder": "Nome utente del proxy",
-							"labelSet": "Il nome utente è impostato. Fai clic su Reimposta per modificarlo."
+							"placeholder": "Nome utente del proxy"
 						},
 						"password": {
-							"label": "Password",
-							"labelSet": "La password è impostata. Fai clic su Reimposta per modificarla."
+							"label": "Password"
 						}
 					}
 				}

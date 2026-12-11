@@ -177,6 +177,14 @@
 				"title": "Něco se pokazilo",
 				"description": "Zkuste to prosím později"
 			}
+		},
+		"secret": {
+			"stored": "Hodnota je uložena.",
+			"replace": "Nahradit",
+			"remove": "Odebrat",
+			"keep": "Ponechat uloženou hodnotu",
+			"willBeRemoved": "Po uložení bude odebráno.",
+			"undo": "Zpět"
 		}
 	},
 	"components": {
@@ -497,12 +505,10 @@
 					"option": {
 						"username": {
 							"label": "Uživatelské jméno",
-							"placeholder": "Uživatelské jméno proxy",
-							"labelSet": "Uživatelské jméno je nastaveno. Pro změnu klikněte na „Resetovat“."
+							"placeholder": "Uživatelské jméno proxy"
 						},
 						"password": {
-							"label": "Heslo",
-							"labelSet": "Heslo je nastaveno. Pro změnu klikněte na „Resetovat“."
+							"label": "Heslo"
 						}
 					}
 				}

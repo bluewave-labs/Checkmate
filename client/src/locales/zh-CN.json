@@ -177,6 +177,14 @@
 				"title": "出了点问题",
 				"description": "请稍后重试"
 			}
+		},
+		"secret": {
+			"stored": "已保存一个值。",
+			"replace": "替换",
+			"remove": "移除",
+			"keep": "保留已保存的值",
+			"willBeRemoved": "保存时将被移除。",
+			"undo": "撤销"
 		}
 	},
 	"components": {
@@ -491,12 +499,10 @@
 					"option": {
 						"username": {
 							"label": "用户名",
-							"placeholder": "代理用户名",
-							"labelSet": "用户名已设置。点击“重置”以更改。"
+							"placeholder": "代理用户名"
 						},
 						"password": {
-							"label": "密码",
-							"labelSet": "密码已设置。点击“重置”以更改。"
+							"label": "密码"
 						}
 					}
 				}

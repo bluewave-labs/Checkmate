@@ -177,6 +177,14 @@
 				"title": "Bir şeyler ters gitti",
 				"description": "Lütfen daha sonra tekrar deneyin"
 			}
+		},
+		"secret": {
+			"stored": "Bir değer kayıtlı.",
+			"replace": "Değiştir",
+			"remove": "Kaldır",
+			"keep": "Kayıtlı değeri koru",
+			"willBeRemoved": "Kaydettiğinizde kaldırılacak.",
+			"undo": "Geri al"
 		}
 	},
 	"components": {
@@ -493,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Kullanıcı adı",
-							"placeholder": "Proxy kullanıcı adı",
-							"labelSet": "Kullanıcı adı ayarlandı. Değiştirmek için \"Sıfırla\" düğmesine tıklayın."
+							"placeholder": "Proxy kullanıcı adı"
 						},
 						"password": {
-							"label": "Parola",
-							"labelSet": "Parola ayarlandı. Değiştirmek için \"Sıfırla\" düğmesine tıklayın."
+							"label": "Parola"
 						}
 					}
 				}
