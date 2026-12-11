@@ -291,6 +291,94 @@
 			"toggle": {
 				"collapse": "Collapse sidebar",
 				"expand": "Expand sidebar"
+			},
+			"cards": {
+				"forExample": "For example",
+				"readDocs": "Read the docs",
+				"dashboard": {
+					"description": "Your home page. Cards show monitor status, which monitors are down right now and uptime across your monitors.",
+					"examples": {
+						"first": "Open it first thing in the morning to see whether anything is down.",
+						"second": "Drag the cards into the order you want and hide the ones you don't need."
+					}
+				},
+				"uptime": {
+					"description": "Monitors that check whether a service is reachable, on a schedule. Types include HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC and game servers.",
+					"examples": {
+						"first": "An HTTP monitor that checks your website every minute and alerts you when it stops responding.",
+						"second": "A heartbeat monitor your nightly backup job pings when it finishes, so you hear about it if the job doesn't run."
+					}
+				},
+				"docker": {
+					"description": "One monitor per Docker host. Checkmate tracks every container on it, each with its own resource charts and logs.",
+					"examples": {
+						"first": "Connect your home server's Docker daemon and open any container to see its CPU, memory and logs.",
+						"second": "See at a glance which containers on a host have stopped."
+					}
+				},
+				"infrastructure": {
+					"description": "CPU, memory, disk and network metrics from your servers, collected by the Capture agent you install on each one.",
+					"examples": {
+						"first": "Get an alert when a server's disk is more than 90% full.",
+						"second": "Chart the CPU temperature of a small home server."
+					}
+				},
+				"pagespeed": {
+					"description": "Runs Google Lighthouse against a page on a schedule and records its Performance, Accessibility, Best practices and SEO scores.",
+					"examples": {
+						"first": "Track your homepage's Performance score over time to spot the release that slowed it down.",
+						"second": "Audit your landing page as a mobile visitor to see how it scores on phones."
+					}
+				},
+				"incidents": {
+					"description": "Periods when a monitor was down. An incident opens when a monitor goes down and closes when it recovers or someone resolves it.",
+					"examples": {
+						"first": "See when your API went down last night, how long it lasted and when it recovered.",
+						"second": "Resolve an incident by hand and leave a comment about what fixed it."
+					}
+				},
+				"notifications": {
+					"description": "Where alerts go: email, Slack, Discord, Telegram, PagerDuty, webhooks and more. Set up a channel once and attach it to any number of monitors.",
+					"examples": {
+						"first": "Set up one Slack notification and attach it to every production monitor.",
+						"second": "Send a test message to check a Telegram bot token before attaching it to any monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Planned time when the monitors you pick aren't checked, so planned downtime raises no incidents or alerts. Windows run once or repeat daily or weekly.",
+					"examples": {
+						"first": "A weekly window every Sunday at 2 AM while your database is backed up.",
+						"second": "A one-off two-hour window on Saturday night for a server migration."
+					}
+				},
+				"status": {
+					"description": "Public pages showing the status of the monitors you choose. Monitors you don't add stay private.",
+					"examples": {
+						"first": "A page your customers can check during an outage instead of emailing support.",
+						"second": "Add your logo and brand color so the page looks like part of your site."
+					}
+				},
+				"checks": {
+					"description": "Every result your monitors have recorded: whether each check passed, how long it took and any error. Checks feed uptime figures, charts and incidents.",
+					"examples": {
+						"first": "Filter a monitor's checks to failures from the past week to see the error each one returned.",
+						"second": "Narrow the list to one monitor and the last day to see exactly when it started failing."
+					}
+				},
+				"logs": {
+					"description": "The health of Checkmate itself: application logs, the job queue and server diagnostics. Admins only.",
+					"examples": {
+						"first": "When monitors stop updating, see whether the job queue is still processing checks.",
+						"second": "Filter application logs to errors to find out why something failed."
+					}
+				},
+				"settings": {
+					"description": "Your own preferences plus instance-wide configuration, such as default alert thresholds, check retention, email and integrations.",
+					"examples": {
+						"first": "Change how long check history is kept, or add a Google PageSpeed API key so audits aren't rate limited.",
+						"second": "Enter the SMTP server Checkmate uses to send email alerts."
+					}
+				}
 			}
 		},
 		"starPrompt": {

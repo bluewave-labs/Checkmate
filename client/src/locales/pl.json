@@ -293,6 +293,94 @@
 			"toggle": {
 				"collapse": "Zwiń panel boczny",
 				"expand": "Rozwiń panel boczny"
+			},
+			"cards": {
+				"forExample": "Na przykład",
+				"readDocs": "Przeczytaj dokumentację",
+				"dashboard": {
+					"description": "Twoja strona główna. Karty pokazują stan monitorów, które z nich właśnie nie działają, oraz czas działania Twoich monitorów.",
+					"examples": {
+						"first": "Otwórz ją rano jako pierwszą, żeby sprawdzić, czy coś nie działa.",
+						"second": "Przeciągnij karty w wybranej kolejności i ukryj te, których nie potrzebujesz."
+					}
+				},
+				"uptime": {
+					"description": "Monitory, które według harmonogramu sprawdzają, czy usługa jest osiągalna. Dostępne typy to HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC i serwery gier.",
+					"examples": {
+						"first": "Monitor HTTP, który co minutę sprawdza Twoją stronę i powiadamia Cię, gdy przestanie odpowiadać.",
+						"second": "Monitor heartbeat, do którego nocna kopia zapasowa wysyła ping po zakończeniu, więc dowiesz się, gdy zadanie się nie wykona."
+					}
+				},
+				"docker": {
+					"description": "Jeden monitor na hosta Docker. Checkmate śledzi każdy kontener na hoście, każdy z własnymi wykresami zasobów i logami.",
+					"examples": {
+						"first": "Podłącz demona Dockera z domowego serwera i otwórz dowolny kontener, aby zobaczyć jego CPU, pamięć i logi.",
+						"second": "Zobacz od razu, które kontenery na hoście są zatrzymane."
+					}
+				},
+				"infrastructure": {
+					"description": "Metryki CPU, pamięci, dysku i sieci z Twoich serwerów, zbierane przez agenta Capture instalowanego na każdym z nich.",
+					"examples": {
+						"first": "Otrzymaj alert, gdy dysk serwera będzie zapełniony w ponad 90%.",
+						"second": "Wyświetl na wykresie temperaturę CPU małego domowego serwera."
+					}
+				},
+				"pagespeed": {
+					"description": "Uruchamia Google Lighthouse dla strony według harmonogramu i zapisuje wyniki Wydajność, Dostępność, Sprawdzone metody i SEO.",
+					"examples": {
+						"first": "Śledź wynik Wydajność swojej strony głównej, aby znaleźć wydanie, które ją spowolniło.",
+						"second": "Przeprowadź audyt strony docelowej jako użytkownik mobilny, aby zobaczyć jej wynik na telefonach."
+					}
+				},
+				"incidents": {
+					"description": "Okresy, w których monitor nie działał. Incydent otwiera się, gdy monitor przestaje działać, i zamyka, gdy wraca do działania lub ktoś go rozwiąże.",
+					"examples": {
+						"first": "Zobacz, kiedy Twoje API przestało działać w nocy, jak długo to trwało i kiedy wróciło.",
+						"second": "Rozwiąż incydent ręcznie i zostaw komentarz, co pomogło."
+					}
+				},
+				"notifications": {
+					"description": "Dokąd trafiają alerty: e-mail, Slack, Discord, Telegram, PagerDuty, webhooki i inne. Skonfiguruj kanał raz i przypisz go do dowolnej liczby monitorów.",
+					"examples": {
+						"first": "Skonfiguruj jedno powiadomienie Slack i przypisz je do każdego monitora produkcyjnego.",
+						"second": "Wyślij wiadomość testową, aby sprawdzić token bota Telegram przed przypisaniem go do monitora."
+					}
+				},
+				"maintenance": {
+					"description": "Zaplanowany czas, w którym wybrane monitory nie są sprawdzane, więc planowane przestoje nie tworzą incydentów ani alertów. Okna odbywają się raz lub powtarzają codziennie albo co tydzień.",
+					"examples": {
+						"first": "Cotygodniowe okno w każdą niedzielę o 2:00, gdy wykonywana jest kopia zapasowa bazy danych.",
+						"second": "Jednorazowe dwugodzinne okno w sobotę wieczorem na migrację serwera."
+					}
+				},
+				"status": {
+					"description": "Publiczne strony pokazujące stan wybranych monitorów. Monitory, których nie dodasz, pozostają prywatne.",
+					"examples": {
+						"first": "Strona, którą klienci mogą sprawdzić podczas awarii zamiast pisać do pomocy technicznej.",
+						"second": "Dodaj logo i kolor marki, aby strona wyglądała jak część Twojej witryny."
+					}
+				},
+				"checks": {
+					"description": "Każdy wynik zapisany przez Twoje monitory: czy kontrola się powiodła, ile trwała i ewentualny błąd. Kontrole zasilają czas działania, wykresy i incydenty.",
+					"examples": {
+						"first": "Przefiltruj kontrole monitora do błędów z ostatniego tygodnia, aby zobaczyć błąd zwrócony przez każdą z nich.",
+						"second": "Zawęź listę do jednego monitora i ostatniego dnia, aby zobaczyć, kiedy dokładnie zaczęły się błędy."
+					}
+				},
+				"logs": {
+					"description": "Stan samego Checkmate: logi aplikacji, kolejka zadań i diagnostyka serwera. Tylko dla administratorów.",
+					"examples": {
+						"first": "Gdy monitory przestają się aktualizować, sprawdź, czy kolejka zadań nadal przetwarza kontrole.",
+						"second": "Przefiltruj logi aplikacji do błędów, aby dowiedzieć się, dlaczego coś się nie powiodło."
+					}
+				},
+				"settings": {
+					"description": "Twoje własne preferencje oraz konfiguracja całej instancji, np. domyślne progi alertów, przechowywanie kontroli, e-mail i integracje.",
+					"examples": {
+						"first": "Zmień, jak długo przechowywana jest historia kontroli, lub dodaj klucz API Google PageSpeed, aby audyty nie były ograniczane.",
+						"second": "Wpisz serwer SMTP, przez który Checkmate wysyła alerty e-mail."
+					}
+				}
 			}
 		},
 		"starPrompt": {

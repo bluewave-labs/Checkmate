@@ -291,6 +291,94 @@
 			"toggle": {
 				"collapse": "Comprimi la barra laterale",
 				"expand": "Espandi la barra laterale"
+			},
+			"cards": {
+				"forExample": "Per esempio",
+				"readDocs": "Leggi la documentazione",
+				"dashboard": {
+					"description": "La tua pagina iniziale. Le schede mostrano lo stato dei monitor, quali sono inattivi in questo momento e l'uptime dei tuoi monitor.",
+					"examples": {
+						"first": "Aprila per prima cosa al mattino per vedere se qualcosa non funziona.",
+						"second": "Trascina le schede nell'ordine che preferisci e nascondi quelle che non ti servono."
+					}
+				},
+				"uptime": {
+					"description": "Monitor che verificano periodicamente se un servizio è raggiungibile. I tipi includono HTTP, ping, porta, DNS, heartbeat, WebSocket, gRPC e server di gioco.",
+					"examples": {
+						"first": "Un monitor HTTP che controlla il tuo sito ogni minuto e ti avvisa quando smette di rispondere.",
+						"second": "Un monitor heartbeat che il tuo backup notturno contatta al termine, così vieni avvisato se il job non parte."
+					}
+				},
+				"docker": {
+					"description": "Un monitor per host Docker. Checkmate segue ogni container dell'host, ciascuno con i propri grafici delle risorse e log.",
+					"examples": {
+						"first": "Collega il daemon Docker del tuo server di casa e apri qualsiasi container per vederne CPU, memoria e log.",
+						"second": "Vedi a colpo d'occhio quali container di un host sono fermi."
+					}
+				},
+				"infrastructure": {
+					"description": "Metriche di CPU, memoria, disco e rete dei tuoi server, raccolte dall'agente Capture che installi su ciascuno.",
+					"examples": {
+						"first": "Ricevi un avviso quando il disco di un server è pieno oltre il 90%.",
+						"second": "Visualizza in un grafico la temperatura della CPU di un piccolo server di casa."
+					}
+				},
+				"pagespeed": {
+					"description": "Esegue Google Lighthouse su una pagina a intervalli regolari e registra i punteggi di Prestazioni, Accessibilità, Best practice e SEO.",
+					"examples": {
+						"first": "Segui il punteggio Prestazioni della tua homepage per individuare il rilascio che l'ha rallentata.",
+						"second": "Esegui l'audit della tua landing page come visitatore mobile per vedere che punteggio ottiene sui telefoni."
+					}
+				},
+				"incidents": {
+					"description": "Periodi in cui un monitor era inattivo. Un incidente si apre quando un monitor va giù e si chiude quando si riprende o qualcuno lo risolve.",
+					"examples": {
+						"first": "Scopri quando la tua API è andata giù stanotte, quanto è durato e quando si è ripresa.",
+						"second": "Risolvi un incidente manualmente e lascia un commento su cosa l'ha sistemato."
+					}
+				},
+				"notifications": {
+					"description": "Dove arrivano gli avvisi: email, Slack, Discord, Telegram, PagerDuty, webhook e altro. Configura un canale una volta e collegalo a quanti monitor vuoi.",
+					"examples": {
+						"first": "Configura una notifica Slack e collegala a tutti i monitor di produzione.",
+						"second": "Invia un messaggio di prova per verificare il token di un bot Telegram prima di collegarlo a un monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Periodi pianificati in cui i monitor scelti non vengono controllati, così i fermi previsti non generano incidenti né avvisi. Una tantum o ripetuti ogni giorno o ogni settimana.",
+					"examples": {
+						"first": "Una finestra settimanale ogni domenica alle 2:00 mentre viene eseguito il backup del database.",
+						"second": "Una finestra una tantum di due ore sabato sera per la migrazione di un server."
+					}
+				},
+				"status": {
+					"description": "Pagine pubbliche che mostrano lo stato dei monitor che scegli. Quelli che non aggiungi restano privati.",
+					"examples": {
+						"first": "Una pagina che i tuoi clienti possono consultare durante un disservizio invece di scrivere al supporto.",
+						"second": "Aggiungi il tuo logo e il colore del brand perché la pagina sembri parte del tuo sito."
+					}
+				},
+				"checks": {
+					"description": "Ogni risultato registrato dai tuoi monitor: se la verifica è riuscita, quanto è durata ed eventuali errori. Le verifiche alimentano uptime, grafici e incidenti.",
+					"examples": {
+						"first": "Filtra le verifiche di un monitor sugli errori dell'ultima settimana per vedere l'errore restituito da ciascuna.",
+						"second": "Restringi l'elenco a un monitor e all'ultimo giorno per vedere esattamente quando ha iniziato a fallire."
+					}
+				},
+				"logs": {
+					"description": "Lo stato di Checkmate stesso: log dell'applicazione, coda dei job e diagnostica del server. Solo per amministratori.",
+					"examples": {
+						"first": "Quando i monitor smettono di aggiornarsi, controlla se la coda dei job sta ancora elaborando le verifiche.",
+						"second": "Filtra i log dell'applicazione per errori per capire perché qualcosa non ha funzionato."
+					}
+				},
+				"settings": {
+					"description": "Le tue preferenze e la configurazione dell'intera istanza, come le soglie di avviso predefinite, la conservazione delle verifiche, l'email e le integrazioni.",
+					"examples": {
+						"first": "Cambia per quanto tempo viene conservato lo storico delle verifiche, oppure aggiungi una chiave API di Google PageSpeed per evitare limiti sugli audit.",
+						"second": "Inserisci il server SMTP che Checkmate usa per inviare gli avvisi via email."
+					}
+				}
 			}
 		},
 		"starPrompt": {

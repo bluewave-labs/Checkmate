@@ -278,6 +278,94 @@
 			"toggle": {
 				"collapse": "Thu gọn thanh bên",
 				"expand": "Mở rộng thanh bên"
+			},
+			"cards": {
+				"forExample": "Ví dụ",
+				"readDocs": "Đọc tài liệu",
+				"dashboard": {
+					"description": "Trang chủ của bạn. Các thẻ hiển thị trạng thái monitor, monitor nào đang ngừng hoạt động và thời gian hoạt động của các monitor.",
+					"examples": {
+						"first": "Mở trang này đầu tiên mỗi sáng để xem có gì đang ngừng hoạt động không.",
+						"second": "Kéo các thẻ theo thứ tự bạn muốn và ẩn những thẻ không cần."
+					}
+				},
+				"uptime": {
+					"description": "Các monitor kiểm tra theo lịch xem một dịch vụ có truy cập được không. Các loại gồm HTTP, ping, cổng, DNS, heartbeat, WebSocket, gRPC và máy chủ game.",
+					"examples": {
+						"first": "Một monitor HTTP kiểm tra trang web của bạn mỗi phút và cảnh báo khi nó ngừng phản hồi.",
+						"second": "Một monitor heartbeat mà tác vụ sao lưu ban đêm gửi ping khi hoàn tất, để bạn biết nếu tác vụ không chạy."
+					}
+				},
+				"docker": {
+					"description": "Mỗi máy chủ Docker một monitor. Checkmate theo dõi mọi container trên đó, mỗi container có biểu đồ tài nguyên và nhật ký riêng.",
+					"examples": {
+						"first": "Kết nối Docker daemon trên máy chủ tại nhà và mở bất kỳ container nào để xem CPU, bộ nhớ và nhật ký.",
+						"second": "Xem nhanh những container nào trên một máy chủ đã dừng."
+					}
+				},
+				"infrastructure": {
+					"description": "Chỉ số CPU, bộ nhớ, ổ đĩa và mạng của các máy chủ, do agent Capture mà bạn cài trên từng máy thu thập.",
+					"examples": {
+						"first": "Nhận cảnh báo khi ổ đĩa của máy chủ đầy hơn 90%.",
+						"second": "Xem biểu đồ nhiệt độ CPU của một máy chủ nhỏ tại nhà."
+					}
+				},
+				"pagespeed": {
+					"description": "Chạy Google Lighthouse trên một trang theo lịch và ghi lại điểm Hiệu suất, Hỗ trợ tiếp cận, Phương pháp hay nhất và SEO.",
+					"examples": {
+						"first": "Theo dõi điểm Hiệu suất của trang chủ để tìm bản phát hành đã làm nó chậm đi.",
+						"second": "Kiểm định trang đích dưới góc nhìn người dùng di động để xem điểm trên điện thoại."
+					}
+				},
+				"incidents": {
+					"description": "Những khoảng thời gian một monitor ngừng hoạt động. Sự cố mở khi monitor ngừng hoạt động và đóng khi nó phục hồi hoặc có người xử lý.",
+					"examples": {
+						"first": "Xem API của bạn ngừng hoạt động lúc nào đêm qua, kéo dài bao lâu và khi nào phục hồi.",
+						"second": "Xử lý một sự cố thủ công và để lại bình luận về cách đã khắc phục."
+					}
+				},
+				"notifications": {
+					"description": "Nơi nhận cảnh báo: email, Slack, Discord, Telegram, PagerDuty, webhook và nhiều hơn nữa. Thiết lập một kênh một lần và gắn nó cho bao nhiêu monitor tùy ý.",
+					"examples": {
+						"first": "Thiết lập một thông báo Slack và gắn nó cho mọi monitor production.",
+						"second": "Gửi tin nhắn thử để kiểm tra token bot Telegram trước khi gắn nó cho monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Khoảng thời gian đã lên kế hoạch mà các monitor bạn chọn không được kiểm tra, nên việc ngừng hoạt động theo kế hoạch không tạo sự cố hay cảnh báo. Có thể chạy một lần hoặc lặp lại hằng ngày hay hằng tuần.",
+					"examples": {
+						"first": "Một khung hằng tuần vào 2 giờ sáng Chủ nhật trong lúc sao lưu cơ sở dữ liệu.",
+						"second": "Một khung hai giờ chạy một lần vào tối thứ Bảy để di chuyển máy chủ."
+					}
+				},
+				"status": {
+					"description": "Các trang công khai hiển thị trạng thái của những monitor bạn chọn. Monitor bạn không thêm vẫn được giữ riêng tư.",
+					"examples": {
+						"first": "Một trang khách hàng có thể xem khi có sự cố thay vì gửi email cho bộ phận hỗ trợ.",
+						"second": "Thêm logo và màu thương hiệu để trang trông như một phần của trang web của bạn."
+					}
+				},
+				"checks": {
+					"description": "Mọi kết quả monitor đã ghi lại: lần kiểm tra có đạt không, mất bao lâu và lỗi nếu có. Dữ liệu kiểm tra là cơ sở cho thời gian hoạt động, biểu đồ và sự cố.",
+					"examples": {
+						"first": "Lọc các lần kiểm tra của một monitor theo lỗi trong tuần qua để xem lỗi mà mỗi lần trả về.",
+						"second": "Thu hẹp danh sách về một monitor và ngày gần nhất để thấy chính xác lúc nó bắt đầu lỗi."
+					}
+				},
+				"logs": {
+					"description": "Tình trạng của chính Checkmate: nhật ký ứng dụng, hàng đợi công việc và chẩn đoán máy chủ. Chỉ dành cho quản trị viên.",
+					"examples": {
+						"first": "Khi monitor ngừng cập nhật, hãy xem hàng đợi công việc có còn xử lý các lần kiểm tra không.",
+						"second": "Lọc nhật ký ứng dụng theo lỗi để tìm hiểu vì sao có thứ bị lỗi."
+					}
+				},
+				"settings": {
+					"description": "Tùy chọn của riêng bạn cùng cấu hình cho toàn bộ hệ thống, như ngưỡng cảnh báo mặc định, thời gian lưu kiểm tra, email và tích hợp.",
+					"examples": {
+						"first": "Thay đổi thời gian lưu lịch sử kiểm tra, hoặc thêm khóa API Google PageSpeed để các lần kiểm định không bị giới hạn.",
+						"second": "Nhập máy chủ SMTP mà Checkmate dùng để gửi cảnh báo qua email."
+					}
+				}
 			}
 		},
 		"starPrompt": {

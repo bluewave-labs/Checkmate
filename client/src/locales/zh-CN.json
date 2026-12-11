@@ -278,6 +278,94 @@
 			"toggle": {
 				"collapse": "收起侧边栏",
 				"expand": "展开侧边栏"
+			},
+			"cards": {
+				"forExample": "例如",
+				"readDocs": "阅读文档",
+				"dashboard": {
+					"description": "你的主页。卡片显示监控器状态、当前宕机的监控器以及所有监控器的上线时间。",
+					"examples": {
+						"first": "早上第一件事打开它，看看有没有服务宕机。",
+						"second": "将卡片拖动到你想要的顺序，并隐藏不需要的卡片。"
+					}
+				},
+				"uptime": {
+					"description": "按计划检查服务是否可访问的监控器。类型包括 HTTP、ping、端口、DNS、心跳、WebSocket、gRPC 和游戏服务器。",
+					"examples": {
+						"first": "一个每分钟检查你的网站、在其停止响应时提醒你的 HTTP 监控器。",
+						"second": "一个心跳监控器，夜间备份任务完成时会向它发送 ping；如果任务没有运行，你就会收到通知。"
+					}
+				},
+				"docker": {
+					"description": "每个 Docker 主机一个监控器。Checkmate 会跟踪主机上的每个容器，每个容器都有自己的资源图表和日志。",
+					"examples": {
+						"first": "连接家用服务器的 Docker 守护进程，打开任意容器查看其 CPU、内存和日志。",
+						"second": "一眼看出某个主机上哪些容器已停止。"
+					}
+				},
+				"infrastructure": {
+					"description": "服务器的 CPU、内存、磁盘和网络指标，由你在每台服务器上安装的 Capture 代理收集。",
+					"examples": {
+						"first": "当服务器磁盘使用率超过 90% 时收到告警。",
+						"second": "以图表查看一台小型家用服务器的 CPU 温度。"
+					}
+				},
+				"pagespeed": {
+					"description": "按计划对页面运行 Google Lighthouse，并记录性能、无障碍、最佳做法和 SEO 得分。",
+					"examples": {
+						"first": "跟踪首页的性能得分，找出让它变慢的那次发布。",
+						"second": "以移动端访客身份审核落地页，看看它在手机上的得分。"
+					}
+				},
+				"incidents": {
+					"description": "监控器宕机的时段。监控器宕机时开启事件，恢复或有人手动解决时关闭。",
+					"examples": {
+						"first": "查看你的 API 昨晚何时宕机、持续多久以及何时恢复。",
+						"second": "手动解决事件，并留下评论说明是什么修复了问题。"
+					}
+				},
+				"notifications": {
+					"description": "告警的发送位置：邮件、Slack、Discord、Telegram、PagerDuty、Webhook 等。渠道只需设置一次，即可关联到任意数量的监控器。",
+					"examples": {
+						"first": "设置一个 Slack 通知，并关联到所有生产环境监控器。",
+						"second": "在关联到任何监控器之前，先发送测试消息检查 Telegram 机器人令牌。"
+					}
+				},
+				"maintenance": {
+					"description": "计划内的时段，所选监控器在此期间不会被检查，因此计划停机不会产生事件或告警。可以只执行一次，也可以每天或每周重复。",
+					"examples": {
+						"first": "每周日凌晨 2 点在数据库备份期间生效的每周维护窗口。",
+						"second": "周六晚上为服务器迁移设置的一次性两小时维护窗口。"
+					}
+				},
+				"status": {
+					"description": "公开页面，显示你所选监控器的状态。未添加的监控器保持私密。",
+					"examples": {
+						"first": "一个让客户在故障期间自行查看、而不必联系支持的页面。",
+						"second": "添加你的徽标和品牌颜色，让页面看起来像你网站的一部分。"
+					}
+				},
+				"checks": {
+					"description": "监控器记录的每一条结果：检查是否通过、耗时多久以及任何错误。检查数据用于计算上线时间、绘制图表和生成事件。",
+					"examples": {
+						"first": "将某个监控器的检查筛选为过去一周的失败记录，查看每次返回的错误。",
+						"second": "将列表缩小到一个监控器和最近一天，准确查看它从何时开始失败。"
+					}
+				},
+				"logs": {
+					"description": "Checkmate 自身的运行状况：应用日志、任务队列和服务器诊断。仅限管理员。",
+					"examples": {
+						"first": "当监控器停止更新时，查看任务队列是否仍在处理检查。",
+						"second": "将应用日志筛选为错误，找出某项操作失败的原因。"
+					}
+				},
+				"settings": {
+					"description": "你的个人偏好以及整个实例的配置，例如默认告警阈值、检查数据保留期、邮件和集成。",
+					"examples": {
+						"first": "更改检查历史的保留时长，或添加 Google PageSpeed API 密钥以避免审核被限流。",
+						"second": "填写 Checkmate 用于发送邮件告警的 SMTP 服务器。"
+					}
+				}
 			}
 		},
 		"starPrompt": {
