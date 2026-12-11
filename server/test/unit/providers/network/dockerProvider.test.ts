@@ -236,6 +236,24 @@ describe("DockerProvider", () => {
 			expect(result.payload?.containers[0]?.exitCode).toBeUndefined();
 		});
 
+		it("maps exit_code from Capture containers when provided", async () => {
+			const response = makeCaptureResponse({
+				payload: {
+					data: [
+						makeCaptureContainer({ container_id: "c0", status: "exited", running: false, exit_code: 0, stats: undefined }),
+						makeCaptureContainer({ container_id: "c137", status: "exited", running: false, exit_code: 137, stats: undefined }),
+					],
+					errors: [],
+				},
+			});
+			const { provider } = setup({ httpHandle: jest.fn().mockResolvedValue(response) });
+
+			const result = await provider.handle(makeMonitor({ url: "http://capture:59232/api/v1/metrics/docker", secret: "secret" }));
+
+			expect(result.payload?.containers[0]?.exitCode).toBe(0);
+			expect(result.payload?.containers[1]?.exitCode).toBe(137);
+		});
+
 		it("keeps state-derived Capture health separate from Docker healthchecks", async () => {
 			const response = makeCaptureResponse({
 				payload: {
