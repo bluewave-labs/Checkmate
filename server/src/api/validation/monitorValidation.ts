@@ -277,11 +277,12 @@ const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx
 	}
 };
 
-// The TLS switch is read against the host it applies to, so an edit that sends it must also send the type and url.
-const refineDockerTlsSwitch = (data: DockerTlsFields, ctx: z.RefinementCtx) => {
-	if (data.dockerTlsEnabled === undefined) return;
-	if (data.type === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Type is required when dockerTlsEnabled is sent" });
-	if (data.url === undefined) ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required when dockerTlsEnabled is sent" });
+// The TLS fields are read against the host they apply to, so an edit that sends any of them must also send the type and url.
+const refineDockerTlsTarget = (data: DockerTlsFields, ctx: z.RefinementCtx) => {
+	const tlsFields = [data.dockerTlsEnabled, data.dockerTlsCa, data.dockerTlsCert, data.dockerTlsKey];
+	if (tlsFields.every((field) => field === undefined)) return;
+	if (data.type === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Type is required when Docker TLS fields are sent" });
+	if (data.url === undefined) ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required when Docker TLS fields are sent" });
 };
 
 export const createMonitorBodyValidation = z
@@ -405,7 +406,7 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineRegexPattern)
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
-	.superRefine(refineDockerTlsSwitch)
+	.superRefine(refineDockerTlsTarget)
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
 	.superRefine(refineHeartbeat)

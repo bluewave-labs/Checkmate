@@ -667,7 +667,9 @@ export class MonitorService implements IMonitorService {
 		}
 
 		// Handle Docker TLS
+		const unsetDockerTls = body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled);
 		this.encryptDockerTls(body, "edit");
+		if (body.type === "docker" && usesDockerTls(body.url, body.dockerTlsEnabled)) body.dockerTlsEnabled = true;
 		if (body.type === "docker" && isDockerTlsUrl(body.url) && body.dockerTlsKey === undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (usesDockerTls(body.url, body.dockerTlsEnabled) && !stored.dockerTlsKeySet) {
@@ -682,7 +684,7 @@ export class MonitorService implements IMonitorService {
 		await this.keepStoredHeaderValues(body, monitorId, teamId);
 		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
-		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId });
+		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId, unsetDockerTls });
 		await this.scheduler.updateJob(editedMonitor);
 		return editedMonitor;
 	};
