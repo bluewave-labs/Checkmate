@@ -21,12 +21,16 @@ const makeProxy = (overrides?: Partial<Proxy>): Proxy =>
 		protocol: "http",
 		host: "proxy.example.com",
 		port: 8080,
+		passwordSet: false,
 		...overrides,
 	}) as Proxy;
 
 const createResolver = (overrides?: Record<string, any>) => {
 	const defaults = {
-		proxiesRepository: { findByIdOrNull: jest.fn<() => Promise<Proxy | null>>().mockResolvedValue(makeProxy()) },
+		proxiesRepository: {
+			findByIdOrNull: jest.fn<() => Promise<Proxy | null>>().mockResolvedValue(makeProxy()),
+			findPasswordById: jest.fn<() => Promise<string | null>>().mockResolvedValue(null),
+		},
 		settingsService: { getCachedDBSettings: jest.fn<() => Promise<any>>().mockResolvedValue({ globalProxyEnabled: true, globalProxyId: "p1" }) },
 		logger: createMockLogger(),
 		ttlMs: 60_000,
@@ -167,6 +171,102 @@ describe("ProxyResolver", () => {
 		expect(defaults.logger.warn).toHaveBeenCalled();
 	});
 
+	// ── password ──────────────────────────────────────────────────────────────
+
+	const createResolverWithPassword = (proxy: Proxy, findPasswordById: jest.Mock<() => Promise<string | null>>) =>
+		createResolver({
+			proxiesRepository: { findByIdOrNull: jest.fn<() => Promise<Proxy | null>>().mockResolvedValue(proxy), findPasswordById },
+		});
+
+	it("reads the password by proxy id when passwordSet is true", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue("pass");
+		const { resolver } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: true }), findPasswordById);
+
+		const result = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(findPasswordById).toHaveBeenCalledWith("p1");
+		expect(result).toBe("http://user:pass@proxy.example.com:8080");
+	});
+
+	it("reads the password for the global proxy too", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue("pass");
+		const { resolver } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: true }), findPasswordById);
+
+		const result = await resolver.resolve(makeMonitor({ proxyMode: "inherit" }));
+
+		expect(findPasswordById).toHaveBeenCalledWith("p1");
+		expect(result).toBe("http://user:pass@proxy.example.com:8080");
+	});
+
+	it("does not read the password when passwordSet is false", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue("pass");
+		const { resolver } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: false }), findPasswordById);
+
+		const result = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(findPasswordById).not.toHaveBeenCalled();
+		expect(result).toBe("http://user@proxy.example.com:8080");
+	});
+
+	it("does not read the password when the proxy no longer exists", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue("pass");
+		const { resolver } = createResolver({
+			proxiesRepository: { findByIdOrNull: jest.fn<() => Promise<Proxy | null>>().mockResolvedValue(null), findPasswordById },
+		});
+
+		await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "gone" }));
+
+		expect(findPasswordById).not.toHaveBeenCalled();
+	});
+
+	it("uses the username alone when passwordSet is true but no password is stored", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue(null);
+		const { resolver } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: true }), findPasswordById);
+
+		const result = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(result).toBe("http://user@proxy.example.com:8080");
+	});
+
+	it("reads the password once for two resolves within the TTL", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValue("pass");
+		const { resolver } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: true }), findPasswordById);
+
+		await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+		const second = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(findPasswordById).toHaveBeenCalledTimes(1);
+		expect(second).toBe("http://user:pass@proxy.example.com:8080");
+	});
+
+	it("reads the password again after the TTL expires", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockResolvedValueOnce("old").mockResolvedValueOnce("new");
+		const { resolver } = createResolver({
+			proxiesRepository: {
+				findByIdOrNull: jest.fn<() => Promise<Proxy | null>>().mockResolvedValue(makeProxy({ username: "user", passwordSet: true })),
+				findPasswordById,
+			},
+			ttlMs: 0,
+		});
+
+		await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+		const second = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(second).toBe("http://user:new@proxy.example.com:8080");
+	});
+
+	it("returns undefined and warns when the password lookup throws, then retries", async () => {
+		const findPasswordById = jest.fn<() => Promise<string | null>>().mockRejectedValueOnce(new Error("db down")).mockResolvedValueOnce("pass");
+		const { resolver, defaults } = createResolverWithPassword(makeProxy({ username: "user", passwordSet: true }), findPasswordById);
+
+		const first = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+		const second = await resolver.resolve(makeMonitor({ proxyMode: "custom", proxyId: "p1" }));
+
+		expect(first).toBeUndefined();
+		expect(defaults.logger.warn).toHaveBeenCalled();
+		expect(second).toBe("http://user:pass@proxy.example.com:8080");
+	});
+
 	// ── caching ───────────────────────────────────────────────────────────────
 
 	it("serves a second resolve within the TTL from cache", async () => {
@@ -239,26 +339,30 @@ describe("ProxyResolver", () => {
 
 describe("buildProxyUrl", () => {
 	it("builds a URL without credentials when there is no username", () => {
-		expect(buildProxyUrl(makeProxy())).toBe("http://proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy(), null)).toBe("http://proxy.example.com:8080");
 	});
 
 	it("builds a URL with username and password", () => {
-		expect(buildProxyUrl(makeProxy({ username: "user", password: "pass" }))).toBe("http://user:pass@proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy({ username: "user" }), "pass")).toBe("http://user:pass@proxy.example.com:8080");
 	});
 
 	it("percent-encodes credentials", () => {
-		expect(buildProxyUrl(makeProxy({ username: "user@x", password: "p@ss" }))).toBe("http://user%40x:p%40ss@proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy({ username: "user@x" }), "p@ss")).toBe("http://user%40x:p%40ss@proxy.example.com:8080");
 	});
 
 	it("builds a URL with a username only, without a colon", () => {
-		expect(buildProxyUrl(makeProxy({ username: "user" }))).toBe("http://user@proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy({ username: "user" }), null)).toBe("http://user@proxy.example.com:8080");
 	});
 
 	it("emits no credentials for a password without a username", () => {
-		expect(buildProxyUrl(makeProxy({ password: "pass" }))).toBe("http://proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy(), "pass")).toBe("http://proxy.example.com:8080");
+	});
+
+	it("ignores a password left on the proxy itself", () => {
+		expect(buildProxyUrl(makeProxy({ username: "user", password: "stale" }), null)).toBe("http://user@proxy.example.com:8080");
 	});
 
 	it("uses the https scheme without a trailing slash", () => {
-		expect(buildProxyUrl(makeProxy({ protocol: "https" }))).toBe("https://proxy.example.com:8080");
+		expect(buildProxyUrl(makeProxy({ protocol: "https" }), null)).toBe("https://proxy.example.com:8080");
 	});
 });
