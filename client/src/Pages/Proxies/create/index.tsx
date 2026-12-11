@@ -1,11 +1,10 @@
 import { BasePage, ConfigBox } from "@/Components/design-elements";
 import { LAYOUT } from "@/Utils/Theme/constants";
-import { Button, FieldLabel } from "@/Components/inputs";
-import Box from "@mui/material/Box";
+import { Button } from "@/Components/inputs";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
@@ -20,6 +19,7 @@ import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
 import { useMemo } from "react";
 import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 const ProxiesCreatePage = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
@@ -43,22 +43,6 @@ const ProxiesCreatePage = () => {
 
 	const { reset, handleSubmit } = form;
 
-	const isPasswordSet = existingProxy?.hasPassword ?? false;
-	const [passwordHasBeenReset, setPasswordHasBeenReset] = useState(false);
-
-	const handleResetPassword = () => {
-		form.setValue("password", "");
-		setPasswordHasBeenReset(true);
-	};
-
-	const isUsernameSet = Boolean(existingProxy?.username);
-	const [usernameHasBeenReset, setUsernameHasBeenReset] = useState(false);
-
-	const handleResetUsername = () => {
-		form.setValue("username", "");
-		setUsernameHasBeenReset(true);
-	};
-
 	const protocolOptions = useMemo(
 		() =>
 			ProxyProtocols.map((protocol) => ({
@@ -73,21 +57,8 @@ const ProxiesCreatePage = () => {
 	}, [defaults, reset]);
 
 	const onSubmit = async (data: ProxyFormData) => {
-		const payload: ProxyFormData & { clearPassword?: boolean; clearUsername?: boolean } =
-			{
-				...data,
-			};
-		// Don't send password/username if one is set and the user hasn't clicked reset
-		if (isPasswordSet && !passwordHasBeenReset) {
-			delete payload.password;
-		} else if (passwordHasBeenReset && !payload.password) {
-			payload.clearPassword = true;
-		}
-		if (isUsernameSet && !usernameHasBeenReset) {
-			delete payload.username;
-		} else if (usernameHasBeenReset && !payload.username) {
-			payload.clearUsername = true;
-		}
+		const clearUsername = Boolean(existingProxy?.username) && !data.username;
+		const payload = { ...data, clearUsername };
 		const result = isEditMode
 			? await patch(`/proxies/${proxyId}`, payload)
 			: await post("/proxies", payload);
@@ -142,51 +113,17 @@ const ProxiesCreatePage = () => {
 					subtitle={t("pages.proxies.form.auth.description")}
 					rightContent={
 						<Stack gap={theme.spacing(LAYOUT.MD)}>
-							{(isUsernameSet === false || usernameHasBeenReset === true) && (
-								<FormTextField
-									name="username"
-									fieldLabel={t("pages.proxies.form.auth.option.username.label")}
-									placeholder={t("pages.proxies.form.auth.option.username.placeholder")}
-								/>
-							)}
-
-							{isUsernameSet === true && usernameHasBeenReset === false && (
-								<Box>
-									<FieldLabel>
-										{t("pages.proxies.form.auth.option.username.labelSet")}
-									</FieldLabel>
-									<Button
-										onClick={handleResetUsername}
-										variant="contained"
-										color="error"
-									>
-										{t("common.buttons.reset")}
-									</Button>
-								</Box>
-							)}
-
-							{(isPasswordSet === false || passwordHasBeenReset === true) && (
-								<FormTextField
-									name="password"
-									type="password"
-									fieldLabel={t("pages.proxies.form.auth.option.password.label")}
-								/>
-							)}
-
-							{isPasswordSet === true && passwordHasBeenReset === false && (
-								<Box>
-									<FieldLabel>
-										{t("pages.proxies.form.auth.option.password.labelSet")}
-									</FieldLabel>
-									<Button
-										onClick={handleResetPassword}
-										variant="contained"
-										color="error"
-									>
-										{t("common.buttons.reset")}
-									</Button>
-								</Box>
-							)}
+							<FormTextField
+								name="username"
+								fieldLabel={t("pages.proxies.form.auth.option.username.label")}
+								placeholder={t("pages.proxies.form.auth.option.username.placeholder")}
+							/>
+							<FormSecretField
+								name="password"
+								clearName="clearPassword"
+								isSet={existingProxy?.passwordSet ?? false}
+								fieldLabel={t("pages.proxies.form.auth.option.password.label")}
+							/>
 						</Stack>
 					}
 				/>

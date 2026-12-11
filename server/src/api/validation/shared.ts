@@ -57,3 +57,12 @@ export const roleValidator = (allowedRoles: UserRole[]) => {
 		message: `You do not have the required authorization. Required roles: ${allowedRoles.join(", ")}`,
 	});
 };
+
+export const refineSecretClear =
+	(field: string, clearField: string) =>
+	(body: Record<string, unknown>, ctx: z.RefinementCtx): void => {
+		if (body[clearField] !== true) return;
+		const value = body[field];
+		if (typeof value !== "string" || value.trim() === "") return;
+		ctx.addIssue({ code: "custom", path: [clearField], message: `Send ${field} or ${clearField}, not both` });
+	};

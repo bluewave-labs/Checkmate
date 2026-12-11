@@ -177,6 +177,14 @@
 				"title": "Something went wrong",
 				"description": "Please try again later"
 			}
+		},
+		"secret": {
+			"stored": "A value is stored.",
+			"replace": "Replace",
+			"remove": "Remove",
+			"keep": "Keep stored value",
+			"willBeRemoved": "Will be removed when you save.",
+			"undo": "Undo"
 		}
 	},
 	"components": {
@@ -493,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Username",
-							"placeholder": "Proxy username",
-							"labelSet": "Username is set. Click Reset to change it."
+							"placeholder": "Proxy username"
 						},
 						"password": {
-							"label": "Password",
-							"labelSet": "Password is set. Click Reset to change it."
+							"label": "Password"
 						}
 					}
 				}

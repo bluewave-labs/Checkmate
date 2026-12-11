@@ -177,6 +177,14 @@
 				"title": "Coś poszło nie tak",
 				"description": "Spróbuj ponownie później"
 			}
+		},
+		"secret": {
+			"stored": "Wartość jest zapisana.",
+			"replace": "Zastąp",
+			"remove": "Usuń",
+			"keep": "Zachowaj zapisaną wartość",
+			"willBeRemoved": "Zostanie usunięta po zapisaniu.",
+			"undo": "Cofnij"
 		}
 	},
 	"components": {
@@ -497,12 +505,10 @@
 					"option": {
 						"username": {
 							"label": "Nazwa użytkownika",
-							"placeholder": "Nazwa użytkownika proxy",
-							"labelSet": "Nazwa użytkownika jest ustawiona. Kliknij „Zresetuj”, aby ją zmienić."
+							"placeholder": "Nazwa użytkownika proxy"
 						},
 						"password": {
-							"label": "Hasło",
-							"labelSet": "Hasło jest ustawione. Kliknij „Zresetuj”, aby je zmienić."
+							"label": "Hasło"
 						}
 					}
 				}

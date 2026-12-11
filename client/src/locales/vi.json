@@ -177,6 +177,14 @@
 				"title": "Đã xảy ra lỗi",
 				"description": "Vui lòng thử lại sau"
 			}
+		},
+		"secret": {
+			"stored": "Đã lưu một giá trị.",
+			"replace": "Thay thế",
+			"remove": "Xóa",
+			"keep": "Giữ giá trị đã lưu",
+			"willBeRemoved": "Sẽ bị xóa khi bạn lưu.",
+			"undo": "Hoàn tác"
 		}
 	},
 	"components": {
@@ -491,12 +499,10 @@
 					"option": {
 						"username": {
 							"label": "Tên người dùng",
-							"placeholder": "Tên người dùng proxy",
-							"labelSet": "Tên người dùng đã được đặt. Nhấn \"Đặt lại\" để thay đổi."
+							"placeholder": "Tên người dùng proxy"
 						},
 						"password": {
-							"label": "Mật khẩu",
-							"labelSet": "Mật khẩu đã được đặt. Nhấn \"Đặt lại\" để thay đổi."
+							"label": "Mật khẩu"
 						}
 					}
 				}

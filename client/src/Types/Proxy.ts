@@ -14,4 +14,4 @@ export interface Proxy {
 	updatedAt: string;
 }
 
-export type ProxyResponse = Omit<Proxy, "password"> & { hasPassword: boolean };
+export type ProxyResponse = Omit<Proxy, "password"> & { passwordSet: boolean };

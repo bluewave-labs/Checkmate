@@ -4,6 +4,7 @@ import { IProxiesRepository } from "@/domain/proxies/proxy.repository.interface.
 import { AppError } from "@/utils/AppError.js";
 import { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { proxyErrors } from "@/domain/proxies/proxy.errors.js";
+import { toSecretAction } from "@/utils/secretField.js";
 
 export interface IProxiesService {
 	createProxy(proxy: Partial<Proxy>, teamId: string): Promise<ProxyResponse>;
@@ -23,7 +24,7 @@ export class ProxiesService implements IProxiesService {
 		private settingsService: ISettingsService
 	) {}
 
-	private toResponse = ({ password, ...rest }: Proxy): ProxyResponse => ({ ...rest, hasPassword: Boolean(password) });
+	private toResponse = ({ password, ...rest }: Proxy): ProxyResponse => ({ ...rest, passwordSet: Boolean(password) });
 
 	createProxy = async (proxyData: Partial<Proxy>, teamId: string): Promise<ProxyResponse> => {
 		proxyData.teamId = teamId;
@@ -74,14 +75,15 @@ export class ProxiesService implements IProxiesService {
 	): Promise<ProxyResponse> => {
 		// Empty/absent password and username don't delete, clearPassword / clearUsername does
 		const { clearPassword, clearUsername, ...proxyPatch } = patch;
-		if (!proxyPatch.password) {
+		const passwordAction = toSecretAction(proxyPatch.password, clearPassword);
+		if (passwordAction !== "replace") {
 			delete proxyPatch.password;
 		}
 		if (!proxyPatch.username) {
 			delete proxyPatch.username;
 		}
 		const raw = await this.proxiesRepository.updateById(proxyId, teamId, proxyPatch, {
-			unsetPassword: clearPassword === true,
+			unsetPassword: passwordAction === "clear",
 			unsetUsername: clearUsername === true,
 		});
 		return this.toResponse(raw);

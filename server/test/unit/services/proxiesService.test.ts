@@ -63,14 +63,14 @@ describe("ProxiesService", () => {
 			expect(proxiesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ teamId: "team-1", name: "Egress proxy" }));
 		});
 
-		it("omits password from the response and reports hasPassword", async () => {
+		it("omits password from the response and reports passwordSet", async () => {
 			const { service, proxiesRepository } = createService();
 			(proxiesRepository.create as jest.Mock).mockResolvedValue(makeProxy());
 
 			const result = await service.createProxy({ name: "Egress proxy" }, "team-1");
 
 			expect(result).not.toHaveProperty("password");
-			expect(result.hasPassword).toBe(true);
+			expect(result.passwordSet).toBe(true);
 		});
 
 		it("strips blank credentials before creating", async () => {
@@ -94,16 +94,16 @@ describe("ProxiesService", () => {
 
 			expect(proxiesRepository.findById).toHaveBeenCalledWith("proxy-1", "team-1");
 			expect(result).not.toHaveProperty("password");
-			expect(result.hasPassword).toBe(true);
+			expect(result.passwordSet).toBe(true);
 		});
 
-		it("reports hasPassword false when none is stored", async () => {
+		it("reports passwordSet false when none is stored", async () => {
 			const { service, proxiesRepository } = createService();
 			(proxiesRepository.findById as jest.Mock).mockResolvedValue(makeProxy({ password: undefined }));
 
 			const result = await service.getProxy("proxy-1", "team-1");
 
-			expect(result.hasPassword).toBe(false);
+			expect(result.passwordSet).toBe(false);
 		});
 	});
 
@@ -119,8 +119,8 @@ describe("ProxiesService", () => {
 			for (const proxy of result) {
 				expect(proxy).not.toHaveProperty("password");
 			}
-			expect(result[0].hasPassword).toBe(true);
-			expect(result[1].hasPassword).toBe(false);
+			expect(result[0].passwordSet).toBe(true);
+			expect(result[1].passwordSet).toBe(false);
 		});
 	});
 
@@ -157,8 +157,8 @@ describe("ProxiesService", () => {
 			for (const proxy of result) {
 				expect(proxy).not.toHaveProperty("password");
 			}
-			expect(result[0].hasPassword).toBe(true);
-			expect(result[1].hasPassword).toBe(false);
+			expect(result[0].passwordSet).toBe(true);
+			expect(result[1].passwordSet).toBe(false);
 		});
 	});
 
@@ -173,6 +173,27 @@ describe("ProxiesService", () => {
 			expect(patch).not.toHaveProperty("password");
 			expect(patch).not.toHaveProperty("username");
 			expect(patch.name).toBe("Renamed");
+		});
+
+		it("keeps the stored password when the patch has only spaces", async () => {
+			const { service, proxiesRepository } = createService();
+			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy());
+
+			await service.updateProxy("proxy-1", "team-1", { name: "Renamed", password: "   " });
+
+			const [, , patch, options] = (proxiesRepository.updateById as jest.Mock).mock.calls[0];
+			expect(patch).not.toHaveProperty("password");
+			expect(options).toEqual({ unsetPassword: false, unsetUsername: false });
+		});
+
+		it("keeps the stored password when the patch has none", async () => {
+			const { service, proxiesRepository } = createService();
+			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy());
+
+			await service.updateProxy("proxy-1", "team-1", { name: "Renamed" });
+
+			const patch = (proxiesRepository.updateById as jest.Mock).mock.calls[0][2] as Partial<Proxy>;
+			expect(patch).not.toHaveProperty("password");
 		});
 
 		it("passes a new password through", async () => {
@@ -197,6 +218,37 @@ describe("ProxiesService", () => {
 			expect(options).toEqual({ unsetPassword: true, unsetUsername: true });
 		});
 
+		it("unsets only the password when only clearPassword is sent", async () => {
+			const { service, proxiesRepository } = createService();
+			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy({ password: undefined }));
+
+			await service.updateProxy("proxy-1", "team-1", { clearPassword: true });
+
+			const [, , patch, options] = (proxiesRepository.updateById as jest.Mock).mock.calls[0];
+			expect(patch).not.toHaveProperty("password");
+			expect(options).toEqual({ unsetPassword: true, unsetUsername: false });
+		});
+
+		it("does not unset the password when a new one is sent with clearPassword false", async () => {
+			const { service, proxiesRepository } = createService();
+			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy({ password: "next" }));
+
+			await service.updateProxy("proxy-1", "team-1", { password: "next", clearPassword: false });
+
+			const [, , patch, options] = (proxiesRepository.updateById as jest.Mock).mock.calls[0];
+			expect(patch.password).toBe("next");
+			expect(options).toEqual({ unsetPassword: false, unsetUsername: false });
+		});
+
+		it("reports passwordSet false after the password is cleared", async () => {
+			const { service, proxiesRepository } = createService();
+			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy({ password: undefined }));
+
+			const result = await service.updateProxy("proxy-1", "team-1", { clearPassword: true });
+
+			expect(result.passwordSet).toBe(false);
+		});
+
 		it("does not unset when clear flags are absent", async () => {
 			const { service, proxiesRepository } = createService();
 			(proxiesRepository.updateById as jest.Mock).mockResolvedValue(makeProxy());
@@ -214,7 +266,7 @@ describe("ProxiesService", () => {
 			const result = await service.updateProxy("proxy-1", "team-1", { name: "Renamed" });
 
 			expect(result).not.toHaveProperty("password");
-			expect(result.hasPassword).toBe(true);
+			expect(result.passwordSet).toBe(true);
 		});
 	});
 

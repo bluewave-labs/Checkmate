@@ -177,6 +177,14 @@
 				"title": "發生錯誤",
 				"description": "請稍後再試"
 			}
+		},
+		"secret": {
+			"stored": "已儲存一個值。",
+			"replace": "取代",
+			"remove": "移除",
+			"keep": "保留已儲存的值",
+			"willBeRemoved": "儲存時將會移除。",
+			"undo": "復原"
 		}
 	},
 	"components": {
@@ -491,12 +499,10 @@
 					"option": {
 						"username": {
 							"label": "使用者名稱",
-							"placeholder": "代理伺服器使用者名稱",
-							"labelSet": "使用者名稱已設定。點選「重設」即可變更。"
+							"placeholder": "代理伺服器使用者名稱"
 						},
 						"password": {
-							"label": "密碼",
-							"labelSet": "密碼已設定。點選「重設」即可變更。"
+							"label": "密碼"
 						}
 					}
 				}

@@ -177,6 +177,14 @@
 				"title": "Etwas ist schiefgelaufen",
 				"description": "Bitte versuchen Sie es später erneut"
 			}
+		},
+		"secret": {
+			"stored": "Ein Wert ist gespeichert.",
+			"replace": "Ersetzen",
+			"remove": "Entfernen",
+			"keep": "Gespeicherten Wert behalten",
+			"willBeRemoved": "Wird beim Speichern entfernt.",
+			"undo": "Rückgängig"
 		}
 	},
 	"components": {
@@ -493,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Benutzername",
-							"placeholder": "Proxy-Benutzername",
-							"labelSet": "Benutzername ist festgelegt. Klicken Sie auf Zurücksetzen, um ihn zu ändern."
+							"placeholder": "Proxy-Benutzername"
 						},
 						"password": {
-							"label": "Passwort",
-							"labelSet": "Passwort ist festgelegt. Klicken Sie auf Zurücksetzen, um es zu ändern."
+							"label": "Passwort"
 						}
 					}
 				}

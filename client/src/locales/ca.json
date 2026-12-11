@@ -177,6 +177,14 @@
 				"title": "Alguna cosa ha anat malament",
 				"description": "Torna-ho a provar més tard"
 			}
+		},
+		"secret": {
+			"stored": "Hi ha un valor desat.",
+			"replace": "Substitueix",
+			"remove": "Elimina",
+			"keep": "Conserva el valor desat",
+			"willBeRemoved": "S'eliminarà quan desis.",
+			"undo": "Desfés"
 		}
 	},
 	"components": {
@@ -494,12 +502,10 @@
 					"option": {
 						"username": {
 							"label": "Nom d'usuari",
-							"placeholder": "Usuari del proxy",
-							"labelSet": "El nom d'usuari està definit. Fes clic a Restablir per canviar-lo."
+							"placeholder": "Usuari del proxy"
 						},
 						"password": {
-							"label": "Contrasenya",
-							"labelSet": "La contrasenya està definida. Fes clic a Restablir per canviar-la."
+							"label": "Contrasenya"
 						}
 					}
 				}
