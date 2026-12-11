@@ -14070,6 +14070,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Create a notification channel (admin/superadmin)",
+				"description": "Accepts an API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14165,6 +14166,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through every notification channel for the team (admin/superadmin)",
+				"description": "Accepts an API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14278,6 +14280,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through a single notification channel (admin/superadmin)",
+				"description": "Accepts an API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14383,6 +14386,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "List notification channels for the caller's team",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14425,6 +14429,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -14452,6 +14466,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "Get a notification channel by id",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14512,6 +14527,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Notification not found",
 						"content": {
@@ -14547,6 +14572,7 @@
 			"delete": {
 				"tags": ["notifications"],
 				"summary": "Delete a notification channel (admin/superadmin)",
+				"description": "Accepts an API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14653,6 +14679,7 @@
 			"patch": {
 				"tags": ["notifications"],
 				"summary": "Edit a notification channel (admin/superadmin)",
+				"description": "Accepts an API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []

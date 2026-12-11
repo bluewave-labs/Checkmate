@@ -69,12 +69,38 @@ describe("requiredScope", () => {
 });
 
 describe("route tables", () => {
+	it("ask a key for read on the notification GET routes and write on the rest", async () => {
+		const tables = await loadTables();
+		const table = tables.find((candidate) => candidate.tag === "notifications");
+		if (!table) throw new Error("No notifications table");
+
+		const scopes = table.routes.map((route) => `${route.method} ${route.path}: ${requiredScope(table, route)}`);
+
+		expect(scopes.sort()).toEqual([
+			"delete /:id: notifications:write",
+			"get /:id: notifications:read",
+			"get /team: notifications:read",
+			"patch /:id: notifications:write",
+			"post /: notifications:write",
+			"post /test/all: notifications:write",
+			"post /test: notifications:write",
+		]);
+	});
+
+	it("close no notification route to API keys", async () => {
+		const tables = await loadTables();
+		const table = tables.find((candidate) => candidate.tag === "notifications");
+
+		expect(table?.apiKey).toBe(true);
+		expect(table?.routes.filter((route) => route.apiKey === false)).toEqual([]);
+	});
+
 	it("open exactly these resources to API keys", async () => {
 		const tables = await loadTables();
 
 		const reachable = tables.filter((table) => table.apiKey).map((table) => table.tag);
 
-		expect(reachable.sort()).toEqual(["checks", "geo-checks", "incidents", "maintenance-window", "monitors", "status-page", "tags"]);
+		expect(reachable.sort()).toEqual(["checks", "geo-checks", "incidents", "maintenance-window", "monitors", "notifications", "status-page", "tags"]);
 	});
 
 	it("open exactly one route to API keys outside those tables", async () => {
