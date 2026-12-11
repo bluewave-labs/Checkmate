@@ -1409,7 +1409,12 @@ describe("MonitorService", () => {
 			const result = await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "Updated" } });
 
 			expect(result).toMatchObject({ name: "Updated" });
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "Updated" }, { unsetProxyId: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ name: "Updated" },
+				{ unsetProxyId: false, unsetDockerTls: false }
+			);
 			expect(jobQueue.updateJob).toHaveBeenCalledWith(updatedMonitor);
 		});
 
@@ -1559,7 +1564,7 @@ describe("MonitorService", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				{ proxyMode: "custom", proxyId: "64b7a1f2c9e77a001a2b3c4d" },
-				{ unsetProxyId: false }
+				{ unsetProxyId: false, unsetDockerTls: false }
 			);
 		});
 
@@ -1574,7 +1579,12 @@ describe("MonitorService", () => {
 				body: { proxyMode: "inherit", proxyId: "64b7a1f2c9e77a001a2b3c4d" } as any,
 			});
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { proxyMode: "inherit" }, { unsetProxyId: true });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ proxyMode: "inherit" },
+				{ unsetProxyId: true, unsetDockerTls: false }
+			);
 		});
 	});
 
@@ -2700,6 +2710,23 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(patch).toMatchObject({ dockerTlsEnabled: false, dockerTlsKeySet: false });
 			expect(patch.dockerTlsCa).toBeUndefined();
 			expect(patch.dockerTlsCert).toBeUndefined();
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.anything(), {
+				unsetProxyId: false,
+				unsetDockerTls: true,
+			});
+		});
+
+		it("turns TLS back on when credentials are sent without the switch", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { ...tlsBody } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.objectContaining({ dockerTlsEnabled: true }), {
+				unsetProxyId: false,
+				unsetDockerTls: false,
+			});
 		});
 
 		it("rejects turning TLS back on with a 422 when no key is stored", async () => {
@@ -2728,7 +2755,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				expect.objectContaining({ dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true }),
-				{ unsetProxyId: false }
+				{ unsetProxyId: false, unsetDockerTls: false }
 			);
 		});
 
@@ -2745,7 +2772,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				expect.objectContaining({ dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true }),
-				{ unsetProxyId: false }
+				{ unsetProxyId: false, unsetDockerTls: false }
 			);
 		});
 
@@ -2766,6 +2793,10 @@ describe("MonitorService — Docker TLS credentials", () => {
 			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
 			expect(patch.dockerTlsKeySet).toBe(false);
 			expect(patch.dockerTlsKey).toBeUndefined();
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.anything(), {
+				unsetProxyId: false,
+				unsetDockerTls: true,
+			});
 		});
 
 		it("rejects with a 422 naming ENCRYPTION_KEY when encryption is not configured", async () => {
@@ -3005,7 +3036,7 @@ describe("MonitorService — heartbeat monitors", () => {
 
 			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "heartbeat", name: "x" } });
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false, unsetDockerTls: false });
 		});
 
 		it("passes a slug through for a heartbeat monitor", async () => {
@@ -3016,7 +3047,12 @@ describe("MonitorService — heartbeat monitors", () => {
 
 			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { heartbeatSlug: "backup" } });
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { heartbeatSlug: "backup" }, { unsetProxyId: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ heartbeatSlug: "backup" },
+				{ unsetProxyId: false, unsetDockerTls: false }
+			);
 		});
 
 		it("strips a slug from other monitor types", async () => {
@@ -3027,7 +3063,7 @@ describe("MonitorService — heartbeat monitors", () => {
 
 			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "x", heartbeatSlug: "backup" } });
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false, unsetDockerTls: false });
 		});
 
 		it("doesn't load the stored monitor when no slug is sent", async () => {

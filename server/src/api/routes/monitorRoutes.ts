@@ -315,7 +315,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			mcp: {
 				name: "edit_monitor",
 				description:
-					"Change a monitor's settings. Needs a monitorId from list_monitors. Send only the fields to change; the rest keep their values. A monitor's type cannot be changed. interval is in milliseconds. To pause or resume a monitor use pause_monitors.",
+					"Change a monitor's settings. Needs a monitorId from list_monitors. Send only the fields to change; the rest keep their values. A monitor's type cannot be changed. Any of dockerTlsEnabled, dockerTlsCa, dockerTlsCert or dockerTlsKey must be sent together with type and url. interval is in milliseconds. To pause or resume a monitor use pause_monitors.",
 			},
 		},
 		{

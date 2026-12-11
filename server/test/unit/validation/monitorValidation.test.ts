@@ -839,7 +839,26 @@ describe("monitorValidation — Docker TLS credentials", () => {
 			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
 		});
 
-		it("does not require type and url when dockerTlsEnabled is not sent", () => {
+		it.each(["dockerTlsCa", "dockerTlsCert", "dockerTlsKey"])("requires type and url when %s is sent", (field) => {
+			const issues = issuesFor(editMonitorBodyValidation.safeParse({ [field]: "" }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
+		});
+
+		it("requires the url when credentials are sent with only the type", () => {
+			const issues = issuesFor(
+				editMonitorBodyValidation.safeParse({ type: "docker", dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT, dockerTlsKey: CLIENT_KEY })
+			);
+			expect(issues.map((issue) => issue.path)).toEqual(["url"]);
+		});
+
+		it("requires the type when credentials are sent with only the url", () => {
+			const issues = issuesFor(
+				editMonitorBodyValidation.safeParse({ url: "tcp://host:2376", dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT, dockerTlsKey: CLIENT_KEY })
+			);
+			expect(issues.map((issue) => issue.path)).toEqual(["type"]);
+		});
+
+		it("does not require type and url when no Docker TLS field is sent", () => {
 			expect(editMonitorBodyValidation.safeParse({ name: "renamed" }).success).toBe(true);
 		});
 

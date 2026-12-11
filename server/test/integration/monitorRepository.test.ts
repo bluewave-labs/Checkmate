@@ -379,6 +379,39 @@ describe("MongoMonitorsRepository", () => {
 			expect(after?.dockerTlsKeySet).toBe(true);
 			expect(after?.name).toBe("docker");
 		});
+
+		it("updateById removes the stored CA, certificate and key when asked to unset them", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedDockerMonitor({ dockerTlsCa: "ca", dockerTlsCert: "cert", dockerTlsKey: "v1.old.k", dockerTlsKeySet: true });
+
+			const monitor = await repo.updateById(
+				doc._id.toString(),
+				doc.teamId.toString(),
+				{ dockerTlsEnabled: false, dockerTlsCa: undefined, dockerTlsCert: undefined, dockerTlsKey: undefined, dockerTlsKeySet: false },
+				{ unsetDockerTls: true }
+			);
+
+			expect(monitor.dockerTlsCa).toBeUndefined();
+			expect(monitor.dockerTlsCert).toBeUndefined();
+			const after = await MonitorModel.findById(doc._id).select("+dockerTlsKey").lean();
+			expect(after).not.toHaveProperty("dockerTlsCa");
+			expect(after).not.toHaveProperty("dockerTlsCert");
+			expect(after).not.toHaveProperty("dockerTlsKey");
+			expect(after?.dockerTlsKeySet).toBe(false);
+			expect(after?.dockerTlsEnabled).toBe(false);
+		});
+
+		it("updateById keeps the stored CA, certificate and key otherwise", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedDockerMonitor({ dockerTlsCa: "ca", dockerTlsCert: "cert", dockerTlsKey: "v1.old.k", dockerTlsKeySet: true });
+
+			await repo.updateById(doc._id.toString(), doc.teamId.toString(), { name: "renamed" });
+
+			const after = await MonitorModel.findById(doc._id).select("+dockerTlsKey").lean();
+			expect(after?.dockerTlsCa).toBe("ca");
+			expect(after?.dockerTlsCert).toBe("cert");
+			expect(after?.dockerTlsKey).toBe("v1.old.k");
+		});
 	});
 
 	describe("heartbeat slugs", () => {

@@ -251,13 +251,22 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return MonitorTypes.map((type) => ({ type, count: countsByType.get(type) ?? 0 }));
 	};
 
-	updateById = async (monitorId: string, teamId: string, patch: Partial<Monitor>, options?: { unsetProxyId?: boolean }) => {
+	updateById = async (monitorId: string, teamId: string, patch: Partial<Monitor>, options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean }) => {
 		const fields: Partial<Monitor> = { ...patch };
-		const update: Record<string, unknown> = { $set: fields };
+		const unset: Record<string, ""> = {};
 		if (options?.unsetProxyId) {
 			delete fields.proxyId;
-			update.$unset = { proxyId: "" };
+			unset.proxyId = "";
 		}
+		if (options?.unsetDockerTls) {
+			delete fields.dockerTlsCa;
+			delete fields.dockerTlsCert;
+			delete fields.dockerTlsKey;
+			unset.dockerTlsCa = "";
+			unset.dockerTlsCert = "";
+			unset.dockerTlsKey = "";
+		}
+		const update = { $set: fields, $unset: unset };
 		let updatedMonitor;
 		try {
 			updatedMonitor = await MonitorModel.findOneAndUpdate({ _id: monitorId, teamId }, update, { new: true, runValidators: true });
