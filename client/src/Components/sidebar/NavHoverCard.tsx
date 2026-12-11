@@ -8,8 +8,27 @@ import { ArrowUpRight } from "lucide-react";
 import { Icon } from "@/Components/design-elements";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { fontWeights, typographyLevels } from "@/Utils/Theme/Palette";
-import { NAV_CARD_DOCS, NAV_CARD_EXAMPLES } from "@/Components/sidebar/navCards";
-import type { NavCardPath } from "@/Components/sidebar/navCards";
+
+const DOCS_URL = "https://checkmate.so/docs";
+
+const NAV_CARD_DOCS = {
+	dashboard: `${DOCS_URL}/getting-started/dashboard`,
+	uptime: `${DOCS_URL}/uptime-monitoring`,
+	docker: `${DOCS_URL}/docker`,
+	infrastructure: `${DOCS_URL}/infrastructure`,
+	pagespeed: `${DOCS_URL}/pagespeed`,
+	incidents: `${DOCS_URL}/incidents`,
+	notifications: `${DOCS_URL}/notifications`,
+	maintenance: `${DOCS_URL}/maintenance`,
+	status: `${DOCS_URL}/status-pages`,
+	checks: `${DOCS_URL}/checks`,
+	logs: `${DOCS_URL}/logs`,
+	settings: `${DOCS_URL}/settings`,
+} as const;
+
+export type NavCardPath = keyof typeof NAV_CARD_DOCS;
+
+const NAV_CARD_EXAMPLES = ["first", "second"] as const;
 
 export const NavHoverCard = ({ path, name }: { path: NavCardPath; name: string }) => {
 	const theme = useTheme();

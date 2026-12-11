@@ -21,7 +21,7 @@ import type { TFunction } from "i18next";
 import type { NavData } from "@/Components/sidebar/NavItem";
 import type { UserRole } from "@/Types/User";
 import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
-import type { NavCardPath } from "@/Components/sidebar/navCards";
+import type { NavCardPath } from "@/Components/sidebar/NavHoverCard";
 export interface SidebarMenuItem extends NavData {
 	path: string;
 	roles?: UserRole[];

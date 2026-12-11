@@ -9,15 +9,13 @@ import { LAYOUT, SPACING } from "@/Utils/Theme/constants";
 import useSidebar from "@/Hooks/useSidebar";
 import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
 import { NavHoverCard } from "@/Components/sidebar/NavHoverCard";
-import {
-	NAV_CARD_COLLAPSED_OPEN_DELAY_MS,
-	NAV_CARD_MAX_WIDTH,
-	NAV_CARD_OPEN_DELAY_MS,
-} from "@/Components/sidebar/navCards";
-import type { NavCardPath } from "@/Components/sidebar/navCards";
+import type { NavCardPath } from "@/Components/sidebar/NavHoverCard";
 
 const NAV_HOVER_ALPHA = 0.08;
 const NAV_SELECTED_ALPHA = 0.16;
+const NAV_CARD_MAX_WIDTH = 280;
+const NAV_CARD_OPEN_DELAY_MS = 500;
+const NAV_CARD_COLLAPSED_OPEN_DELAY_MS = 100;
 
 export interface NavData {
 	name: string;
