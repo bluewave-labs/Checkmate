@@ -1196,3 +1196,46 @@ describe("monitorValidation — status window", () => {
 		});
 	});
 });
+
+describe("monitorValidation — secret", () => {
+	describe("editMonitorBodyValidation", () => {
+		it("accepts clearSecret alone", () => {
+			expect(editMonitorBodyValidation.parse({ clearSecret: true })).toEqual({ clearSecret: true });
+		});
+
+		it("accepts a secret alone", () => {
+			expect(editMonitorBodyValidation.parse({ secret: "new-secret" })).toEqual({ secret: "new-secret" });
+		});
+
+		it.each(["", "   "])("accepts clearSecret with the blank secret %j", (secret) => {
+			expect(editMonitorBodyValidation.safeParse({ secret, clearSecret: true }).success).toBe(true);
+		});
+
+		it("accepts a secret with clearSecret false", () => {
+			expect(editMonitorBodyValidation.safeParse({ secret: "new-secret", clearSecret: false }).success).toBe(true);
+		});
+
+		it("rejects a secret sent with clearSecret", () => {
+			const result = editMonitorBodyValidation.safeParse({ secret: "new-secret", clearSecret: true });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["clearSecret"], message: "Send secret or clearSecret, not both" })]);
+		});
+
+		it("rejects a clearSecret that is not a boolean", () => {
+			expect(editMonitorBodyValidation.safeParse({ clearSecret: "yes" }).success).toBe(false);
+		});
+
+		it("still reads its fields as an object schema", () => {
+			expect(Object.keys(editMonitorBodyValidation.shape)).toEqual(expect.arrayContaining(["secret", "clearSecret"]));
+		});
+	});
+
+	describe("createMonitorBodyValidation", () => {
+		it("drops a clearSecret sent on create", () => {
+			const parsed = createMonitorBodyValidation.parse({ name: "x", type: "http", url: "https://example.com", clearSecret: true });
+
+			expect(parsed).not.toHaveProperty("clearSecret");
+		});
+	});
+});

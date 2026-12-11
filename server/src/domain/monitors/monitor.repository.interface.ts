@@ -53,7 +53,7 @@ export interface IMonitorsRepository {
 		monitorId: string,
 		teamId: string,
 		updates: Partial<Monitor>,
-		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean }
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
 	): Promise<Monitor>;
 	updateByIds(monitorIds: string[], teamId: string, updates: Partial<Monitor>, excludeStatuses?: MonitorStatus[]): Promise<number>;
 	updateStatusWindowAndChecks(
