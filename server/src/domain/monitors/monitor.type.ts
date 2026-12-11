@@ -171,6 +171,7 @@ export const MONITOR_HEADER_VALUE_MAX_LENGTH = 4096;
 export const DASHBOARD_DEFAULT_LIMIT = 5;
 
 export type Monitor = z.infer<typeof monitorSchema>;
+export type MonitorEdit = Partial<Monitor> & { clearSecret?: boolean };
 export type MonitorHeader = z.infer<typeof monitorHeaderSchema>;
 export type MonitorsSummary = z.infer<typeof monitorsSummarySchema>;
 export type MonitorTypeCount = z.infer<typeof monitorTypeCountSchema>[];

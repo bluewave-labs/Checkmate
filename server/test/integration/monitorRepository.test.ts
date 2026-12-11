@@ -205,6 +205,52 @@ describe("MongoMonitorsRepository", () => {
 			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("rotated");
 		});
 
+		it("removes the secret with unsetSecret and stores the cleared flag", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { secretSet: false }, { unsetSecret: true });
+
+			expect(updated.secretSet).toBe(false);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+			const stored = await MonitorModel.collection.findOne({ _id: doc._id });
+			expect(stored).not.toHaveProperty("secret");
+		});
+
+		it("does not write a secret passed beside unsetSecret", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			await repo.updateById(doc._id.toString(), teamId.toString(), { secret: "stale", secretSet: false }, { unsetSecret: true });
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+		});
+
+		it("removes the secret and the proxy id in the same update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true, proxyId: new mongoose.Types.ObjectId() });
+
+			await repo.updateById(doc._id.toString(), teamId.toString(), { secretSet: false }, { unsetSecret: true, unsetProxyId: true });
+
+			const stored = await MonitorModel.collection.findOne({ _id: doc._id });
+			expect(stored).not.toHaveProperty("secret");
+			expect(stored).not.toHaveProperty("proxyId");
+		});
+
+		it("keeps the secret through an update that does not ask to unset it", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { name: "renamed" }, { unsetSecret: false });
+
+			expect(updated.secretSet).toBe(true);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("capture-secret");
+		});
+
 		it("leaves the secret out of an ordinary model read", async () => {
 			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
 

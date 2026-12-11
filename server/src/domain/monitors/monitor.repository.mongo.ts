@@ -251,7 +251,12 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return MonitorTypes.map((type) => ({ type, count: countsByType.get(type) ?? 0 }));
 	};
 
-	updateById = async (monitorId: string, teamId: string, patch: Partial<Monitor>, options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean }) => {
+	updateById = async (
+		monitorId: string,
+		teamId: string,
+		patch: Partial<Monitor>,
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
+	) => {
 		const fields: Partial<Monitor> = { ...patch };
 		const unset: Record<string, ""> = {};
 		if (options?.unsetProxyId) {
@@ -266,6 +271,12 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			unset.dockerTlsCert = "";
 			unset.dockerTlsKey = "";
 		}
+
+		if (options?.unsetSecret) {
+			delete fields.secret;
+			unset.secret = "";
+		}
+
 		const update = { $set: fields, $unset: unset };
 		let updatedMonitor;
 		try {

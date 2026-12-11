@@ -862,8 +862,7 @@
 						},
 						"secret": {
 							"label": "Autorizační tajný klíč",
-							"placeholder": "Zadejte svůj tajný klíč",
-							"stored": "Tajný klíč je uložen. Ponechte prázdné, chcete-li jej zachovat."
+							"placeholder": "Zadejte svůj tajný klíč"
 						},
 						"url": {
 							"label": "URL",
@@ -1098,8 +1097,7 @@
 						},
 						"key": {
 							"label": "Klíč klienta",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Klíč je uložen. Ponechte prázdné, chcete-li jej zachovat."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorovat chyby TLS/SSL",

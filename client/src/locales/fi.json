@@ -858,8 +858,7 @@
 						},
 						"secret": {
 							"label": "Valtuutusavain",
-							"placeholder": "Syötä salausavaimesi",
-							"stored": "Valtuutusavain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
+							"placeholder": "Syötä salausavaimesi"
 						},
 						"url": {
 							"label": "URL",
@@ -1094,8 +1093,7 @@
 						},
 						"key": {
 							"label": "Asiakasavain",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Avain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ohita TLS/SSL-virheet",

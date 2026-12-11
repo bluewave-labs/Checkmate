@@ -13489,6 +13489,9 @@
 									"secret": {
 										"type": "string"
 									},
+									"clearSecret": {
+										"type": "boolean"
+									},
 									"headers": {
 										"type": "array",
 										"items": {

@@ -856,8 +856,7 @@
 						},
 						"secret": {
 							"label": "Khóa xác thực",
-							"placeholder": "Nhập khóa bí mật của bạn",
-							"stored": "Đã lưu một khóa xác thực. Để trống để giữ nguyên khóa đó."
+							"placeholder": "Nhập khóa bí mật của bạn"
 						},
 						"url": {
 							"label": "URL",
@@ -1092,8 +1091,7 @@
 						},
 						"key": {
 							"label": "Khóa máy khách",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Đã lưu một khóa. Để trống để giữ nguyên khóa đó."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Bỏ qua lỗi TLS/SSL",

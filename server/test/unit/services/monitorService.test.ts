@@ -1413,7 +1413,7 @@ describe("MonitorService", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				{ name: "Updated" },
-				{ unsetProxyId: false, unsetDockerTls: false }
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
 			);
 			expect(jobQueue.updateJob).toHaveBeenCalledWith(updatedMonitor);
 		});
@@ -1430,15 +1430,82 @@ describe("MonitorService", () => {
 			expect(patch.secretSet).toBe(true);
 		});
 
-		it("clears the flag when the edit sends a blank secret", async () => {
+		it.each([
+			["an empty secret", ""],
+			["a secret of only spaces", "   "],
+		])("keeps the stored secret when the edit sends %s", async (_label, secret) => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
 			const { service } = createService({ monitorsRepository });
 
-			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { secret: "" } });
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "x", secret } });
 
-			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
-			expect(patch.secretSet).toBe(false);
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ name: "x" },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
+			);
+		});
+
+		it("removes the stored secret when the edit sends clearSecret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { clearSecret: true } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ secretSet: false },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: true }
+			);
+		});
+
+		it("removes the stored secret when clearSecret comes with an empty secret", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { secret: "", clearSecret: true } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ secretSet: false },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: true }
+			);
+		});
+
+		it("keeps clearSecret out of the patch when it is false", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "x", clearSecret: false } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ name: "x" },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
+			);
+		});
+
+		it("writes a new secret sent with clearSecret false", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { secret: "new-secret", clearSecret: false } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ secret: "new-secret", secretSet: true },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
+			);
 		});
 
 		it("records the header names when the edit sends headers", async () => {
@@ -1564,7 +1631,7 @@ describe("MonitorService", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				{ proxyMode: "custom", proxyId: "64b7a1f2c9e77a001a2b3c4d" },
-				{ unsetProxyId: false, unsetDockerTls: false }
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
 			);
 		});
 
@@ -1583,7 +1650,7 @@ describe("MonitorService", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				{ proxyMode: "inherit" },
-				{ unsetProxyId: true, unsetDockerTls: false }
+				{ unsetProxyId: true, unsetDockerTls: false, unsetSecret: false }
 			);
 		});
 	});
@@ -2713,6 +2780,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.anything(), {
 				unsetProxyId: false,
 				unsetDockerTls: true,
+				unsetSecret: true,
 			});
 		});
 
@@ -2726,6 +2794,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.objectContaining({ dockerTlsEnabled: true }), {
 				unsetProxyId: false,
 				unsetDockerTls: false,
+				unsetSecret: true,
 			});
 		});
 
@@ -2755,7 +2824,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				expect.objectContaining({ dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true }),
-				{ unsetProxyId: false, unsetDockerTls: false }
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: true }
 			);
 		});
 
@@ -2772,7 +2841,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				expect.objectContaining({ dockerTlsKey: `enc:${KEY_PEM}`, dockerTlsKeySet: true }),
-				{ unsetProxyId: false, unsetDockerTls: false }
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
 			);
 		});
 
@@ -2796,6 +2865,7 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, expect.anything(), {
 				unsetProxyId: false,
 				unsetDockerTls: true,
+				unsetSecret: true,
 			});
 		});
 
@@ -2891,20 +2961,64 @@ describe("MonitorService — Docker TLS credentials", () => {
 			expect(patch.dockerLogsEnabled).toBe(false);
 		});
 
-		it("rejects a blank secret against a stored Capture url when the body omits the url", async () => {
+		it("keeps the stored secret when a blank one is sent against a stored Capture url", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secretSet: true }));
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", secret: " " } });
+
+			expect(monitorsRepository.findById).not.toHaveBeenCalled();
+			const [, , patch, options] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>, unknown];
+			expect(patch).not.toHaveProperty("secret");
+			expect(patch).not.toHaveProperty("secretSet");
+			expect(options).toEqual({ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false });
+		});
+
+		it("rejects clearSecret against a stored Capture url with a 422", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secretSet: true }));
 			const { service } = createService({ monitorsRepository });
 
 			await expectAppError(
-				() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", secret: " " } }),
+				() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", clearSecret: true } }),
 				422,
 				monitorErrors.captureSecretRequired.description
 			);
 			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
 		});
 
-		it("clears the secret without reading the stored monitor when the url changes to a socket", async () => {
+		it("rejects clearSecret sent with a Capture url with a 422", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: captureUrl, secretSet: true }));
+			const { service } = createService({ monitorsRepository });
+
+			await expectAppError(
+				() => service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", url: captureUrl, clearSecret: true } }),
+				422,
+				monitorErrors.captureSecretRequired.description
+			);
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("accepts clearSecret on a docker monitor whose stored host is a socket", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker", url: "unix:///var/run/docker.sock" }));
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
+			const { service } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "docker", clearSecret: true } });
+
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ secretSet: false },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: true }
+			);
+		});
+
+		it("removes the secret without reading the stored monitor when the url changes to a socket", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ type: "docker" }));
 			const { service } = createService({ monitorsRepository });
@@ -2916,9 +3030,16 @@ describe("MonitorService — Docker TLS credentials", () => {
 			});
 
 			expect(monitorsRepository.findById).not.toHaveBeenCalled();
-			const [, , patch] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [string, string, Record<string, unknown>];
-			expect(patch.secret).toBe("");
+			const [, , patch, options] = (monitorsRepository.updateById as jest.Mock).mock.calls[0] as [
+				string,
+				string,
+				Record<string, unknown>,
+				Record<string, unknown>,
+			];
+			expect(patch).not.toHaveProperty("secret");
+			expect(patch).not.toHaveProperty("clearSecret");
 			expect(patch.secretSet).toBe(false);
+			expect(options.unsetSecret).toBe(true);
 		});
 
 		it("accepts a new secret for a stored Capture url with none stored", async () => {
@@ -3036,7 +3157,12 @@ describe("MonitorService — heartbeat monitors", () => {
 
 			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { type: "heartbeat", name: "x" } });
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false, unsetDockerTls: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ name: "x" },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
+			);
 		});
 
 		it("passes a slug through for a heartbeat monitor", async () => {
@@ -3051,7 +3177,7 @@ describe("MonitorService — heartbeat monitors", () => {
 				MONITOR_ID,
 				TEAM_ID,
 				{ heartbeatSlug: "backup" },
-				{ unsetProxyId: false, unsetDockerTls: false }
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
 			);
 		});
 
@@ -3063,7 +3189,12 @@ describe("MonitorService — heartbeat monitors", () => {
 
 			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { name: "x", heartbeatSlug: "backup" } });
 
-			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { name: "x" }, { unsetProxyId: false, unsetDockerTls: false });
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(
+				MONITOR_ID,
+				TEAM_ID,
+				{ name: "x" },
+				{ unsetProxyId: false, unsetDockerTls: false, unsetSecret: false }
+			);
 		});
 
 		it("doesn't load the stored monitor when no slug is sent", async () => {

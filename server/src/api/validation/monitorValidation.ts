@@ -1,6 +1,6 @@
 import { z } from "zod";
 import RE2 from "re2";
-import { booleanCoercion, dnsHostnameRegex, dnsServerValidation } from "./shared.js";
+import { booleanCoercion, dnsHostnameRegex, dnsServerValidation, refineSecretClear } from "./shared.js";
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import {
 	DnsRecordTypes,
@@ -363,6 +363,7 @@ export const editMonitorBodyValidation = z
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).optional(),
 		secret: z.string().optional(),
+		clearSecret: z.boolean().optional(),
 		headers: editHeadersValidation.optional(),
 		ignoreTlsErrors: z.boolean().optional(),
 		proxyMode: z.enum(ProxyModes).optional(),
@@ -410,7 +411,8 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
 	.superRefine(refineHeartbeat)
-	.superRefine(refineHeadersType);
+	.superRefine(refineHeadersType)
+	.superRefine(refineSecretClear("secret", "clearSecret"));
 
 export const pauseMonitorParamValidation = z.object({
 	monitorId: z.string().min(1, "Monitor ID is required"),

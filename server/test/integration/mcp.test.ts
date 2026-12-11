@@ -683,6 +683,31 @@ describe("MCP edit_monitor", () => {
 		expect(editMonitor).not.toHaveBeenCalled();
 	});
 
+	it("offers clearSecret as a boolean input", async () => {
+		const key = await createKey(scopes);
+
+		const inputSchema = await inputSchemaOf(key, "edit_monitor");
+
+		expect(inputSchema?.properties?.clearSecret).toMatchObject({ type: "boolean" });
+	});
+
+	it("passes clearSecret to the service", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_monitor", { monitorId: "m1", clearSecret: true });
+
+		expect(editMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1", body: { clearSecret: true } });
+	});
+
+	it("rejects a secret sent with clearSecret without calling the service", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "edit_monitor", { monitorId: "m1", secret: "new-secret", clearSecret: true });
+
+		expect(isRejected(response)).toBe(true);
+		expect(editMonitor).not.toHaveBeenCalled();
+	});
+
 	it("reports a monitor the team does not have", async () => {
 		const key = await createKey(scopes);
 		editMonitor.mockRejectedValue(new AppError(monitorErrors.notFound));

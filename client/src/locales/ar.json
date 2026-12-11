@@ -866,8 +866,7 @@
 						},
 						"secret": {
 							"label": "مفتاح التفويض",
-							"placeholder": "أدخل مفتاحك السري",
-							"stored": "هناك مفتاح تفويض مخزَّن. اترك الحقل فارغًا للإبقاء عليه."
+							"placeholder": "أدخل مفتاحك السري"
 						},
 						"url": {
 							"label": "URL",
@@ -1102,8 +1101,7 @@
 						},
 						"key": {
 							"label": "مفتاح العميل",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "هناك مفتاح مخزَّن. اترك الحقل فارغًا للإبقاء عليه."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "تجاهل أخطاء TLS/SSL",

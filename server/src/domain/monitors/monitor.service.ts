@@ -1,4 +1,4 @@
-import { type Monitor } from "@/domain/monitors/monitor.type.js";
+import { type Monitor, type MonitorEdit } from "@/domain/monitors/monitor.type.js";
 import type {
 	MonitorType,
 	MonitorsWithChecksByTeamIdResult,
@@ -36,6 +36,7 @@ import { isCaptureDockerUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/docke
 import { toHeartbeatSlug } from "@/utils/heartbeatSlug.js";
 import { usesRollups } from "@/utils/dataUtils.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { toSecretAction, type SecretAction } from "@/utils/secretField.js";
 
 const SERVICE_NAME = "MonitorService";
 
@@ -119,7 +120,7 @@ export interface IMonitorService {
 	getAllGames(): GamesMap;
 
 	// update
-	editMonitor(args: { teamId: string; monitorId: string; body: Partial<Monitor> }): Promise<Monitor>;
+	editMonitor(args: { teamId: string; monitorId: string; body: MonitorEdit }): Promise<Monitor>;
 	pauseMonitor(args: { teamId: string; monitorId: string }): Promise<Monitor>;
 	bulkPauseMonitors(args: { teamId: string; monitorIds: string[]; pause: boolean }): Promise<{ monitors: Monitor[]; failedCount: number }>;
 
@@ -655,7 +656,7 @@ export class MonitorService implements IMonitorService {
 		return this.games;
 	};
 
-	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: Partial<Monitor> }) => {
+	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: MonitorEdit }) => {
 		if (body.heartbeatSlug !== undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (stored.type !== "heartbeat") delete body.heartbeatSlug;
@@ -679,12 +680,12 @@ export class MonitorService implements IMonitorService {
 			}
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
-		this.flagSecret(body);
+		const unsetSecret = this.applySecretEdit(body);
 		await this.rejectHeadersOnNonHttp(body, monitorId, teamId);
 		await this.keepStoredHeaderValues(body, monitorId, teamId);
 		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
-		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId, unsetDockerTls });
+		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId, unsetDockerTls, unsetSecret });
 		await this.scheduler.updateJob(editedMonitor);
 		return editedMonitor;
 	};
@@ -888,22 +889,30 @@ export class MonitorService implements IMonitorService {
 		return { imported: createdMonitors!.length, errors };
 	};
 
+	private willHaveSecret = (action: SecretAction, isStored: boolean): boolean => {
+		if (action === "replace") return true;
+		if (action === "clear") return false;
+		return isStored;
+	};
+
 	// Capture-backed Docker monitors authenticate with the API secret and never collect logs; socket and TLS hosts have no secret.
-	private normalizeCaptureDocker = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+	private normalizeCaptureDocker = async (body: MonitorEdit, monitorId: string, teamId: string) => {
 		if (body.type !== "docker") return;
 
 		if (body.url !== undefined && !isCaptureDockerUrl(body.url)) {
-			body.secret = "";
+			delete body.secret;
+			body.clearSecret = true;
 			return;
 		}
-		if (body.url === undefined && body.secret === undefined) return;
+
+		const action = toSecretAction(body.secret, body.clearSecret);
+		if (body.url === undefined && action === "keep") return;
 
 		const stored = await this.monitorsRepository.findById(monitorId, teamId);
 		if (body.url === undefined && !isCaptureDockerUrl(stored.url)) return;
 
 		body.dockerLogsEnabled = false;
-		const hasSecret = body.secret === undefined ? stored.secretSet : body.secret.trim() !== "";
-		if (!hasSecret) {
+		if (!this.willHaveSecret(action, stored.secretSet === true)) {
 			throw new AppError(monitorErrors.captureSecretRequired, { service: SERVICE_NAME });
 		}
 	};
@@ -966,5 +975,18 @@ export class MonitorService implements IMonitorService {
 	private flagSecret = (body: Partial<Monitor>) => {
 		if (body.secret === undefined) return;
 		body.secretSet = body.secret.trim() !== "";
+	};
+
+	private applySecretEdit = (body: MonitorEdit): boolean => {
+		const action = toSecretAction(body.secret, body.clearSecret);
+		delete body.clearSecret;
+		if (action === "replace") {
+			body.secretSet = true;
+			return false;
+		}
+		delete body.secret;
+		if (action === "keep") return false;
+		body.secretSet = false;
+		return true;
 	};
 }

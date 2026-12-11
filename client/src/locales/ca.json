@@ -859,8 +859,7 @@
 						},
 						"secret": {
 							"label": "Secret d'autorització",
-							"placeholder": "Introdueix la teva clau secreta",
-							"stored": "Hi ha un secret desat. Deixeu-ho en blanc per conservar-lo."
+							"placeholder": "Introdueix la teva clau secreta"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,8 +1094,7 @@
 						},
 						"key": {
 							"label": "Clau del client",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Hi ha una clau desada. Deixeu-ho en blanc per conservar-la."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignora els errors de TLS/SSL",
