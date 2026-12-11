@@ -83,10 +83,7 @@ export const NavHoverCard = ({ path, name }: { path: NavCardPath; name: string }
 				underline="always"
 			>
 				{t("components.sidebar.cards.readDocs")}
-				<Icon
-					icon={ArrowUpRight}
-					size={14}
-				/>
+				<Icon icon={ArrowUpRight} />
 			</Link>
 		</Stack>
 	);
