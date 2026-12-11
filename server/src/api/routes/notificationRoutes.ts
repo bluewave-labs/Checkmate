@@ -20,6 +20,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 	prefix: "/notifications",
 	tag: "notifications",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "post",
@@ -64,6 +65,11 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			handler: "getNotificationsByTeamId",
 			summary: "List notification channels for the caller's team",
 			response: notificationListResponseSchema,
+			mcp: {
+				name: "list_notification_channels",
+				description:
+					"List the team's notification channels: id, name, type and settings. Credentials are never returned; accessTokenSet, webhookUrlSet and topicSet say whether one is stored. Use the ids with create_monitor, edit_monitor or update_monitor_notifications.",
+			},
 		},
 		{
 			method: "get",
@@ -73,6 +79,10 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			errors: [notificationErrors.notFound],
 			params: getNotificationByIdParamValidation,
 			response: notificationResponseSchema,
+			mcp: {
+				name: "get_notification_channel",
+				description: "Get one notification channel. Needs an id from list_notification_channels. Credentials are never returned.",
+			},
 		},
 		{
 			method: "delete",
