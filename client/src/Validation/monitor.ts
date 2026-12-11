@@ -172,7 +172,6 @@ const dockerSocketUrlRegex = /^(?:unix:\/\/\/\S+|\/\S+)$/;
 export const isDockerTlsUrl = (url: string | undefined): boolean =>
 	dockerTlsUrlRegex.test(url?.trim() ?? "");
 
-// Only a tcp:// host can turn TLS off; https:// always uses it.
 export const isDockerTcpUrl = (url: string | undefined): boolean =>
 	dockerTlsUrlRegex.exec(url?.trim() ?? "")?.[1] === "tcp";
 

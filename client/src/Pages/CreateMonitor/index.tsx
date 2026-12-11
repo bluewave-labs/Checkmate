@@ -477,11 +477,8 @@ const CreateMonitorPage = () => {
 	};
 
 	const onSubmit = async (formData: MonitorFormData) => {
-		// The TLS switch is only shown for tcp:// hosts; https:// always uses TLS.
 		const data =
-			formData.type === "docker" &&
-			isDockerTlsUrl(formData.url) &&
-			!isDockerTcpUrl(formData.url)
+			formData.type === "docker" && !isDockerTcpUrl(formData.url)
 				? { ...formData, dockerTlsEnabled: true }
 				: formData;
 		let result;
@@ -910,7 +907,9 @@ const CreateMonitorPage = () => {
 										/>
 										<FormSecretField
 											name="dockerTlsKey"
-											fieldLabel={t("pages.createMonitor.form.dockerTls.option.key.label")}
+											fieldLabel={t(
+												"pages.createMonitor.form.dockerTls.option.key.label"
+											)}
 											placeholder={t(
 												"pages.createMonitor.form.dockerTls.option.key.placeholder"
 											)}
