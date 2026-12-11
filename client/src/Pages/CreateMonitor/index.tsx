@@ -63,6 +63,7 @@ import {
 } from "@/Validation/monitor";
 import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormRadioGroup } from "@/Components/inputs/forms/FormRadioGroupField";
 import { FormMultiSelectField } from "@/Components/inputs/forms/FormMultiSelectField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
@@ -83,20 +84,9 @@ const httpMethodOptions = HttpMethods.map((method) => ({
 
 const PEM_FIELD_ROWS = 6;
 
-const withoutBlankSecret = (data: MonitorFormData): Partial<MonitorFormData> => {
-	if (!("secret" in data) || data.secret.trim()) return data;
-	return { ...data, secret: undefined };
-};
-
 const withoutHeaderKeys = (data: MonitorFormData): MonitorFormData => {
 	if (!("headerKeys" in data)) return data;
 	return { ...data, headerKeys: undefined };
-};
-
-// Hides the pasted key while the field is not focused. Ignored by browsers
-// without -webkit-text-security, which then show the key as plain text.
-const maskedInputSx = {
-	"&:not(.Mui-focused) textarea": { WebkitTextSecurity: "disc" },
 };
 
 interface IntervalOption extends AutocompleteOption {
@@ -453,7 +443,7 @@ const CreateMonitorPage = () => {
 	const pemInputSx = { fontFamily: theme.typography.fontFamilyMonospace };
 
 	const { post, loading: isCreating } = usePost<MonitorFormData, Monitor>();
-	const { patch, loading: isUpdating } = usePatch<Partial<MonitorFormData>, Monitor>();
+	const { patch, loading: isUpdating } = usePatch<MonitorFormData, Monitor>();
 	const isSubmitting = isCreating || isUpdating;
 	// Delete functionality
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -484,10 +474,7 @@ const CreateMonitorPage = () => {
 	const onSubmit = async (data: MonitorFormData) => {
 		let result;
 		if (isEditMode && monitorId) {
-			result = await patch(
-				`/monitors/${monitorId}`,
-				withoutBlankSecret(withoutHeaderKeys(data))
-			);
+			result = await patch(`/monitors/${monitorId}`, withoutHeaderKeys(data));
 		} else {
 			result = await post("/monitors", withoutHeaderKeys(data));
 		}
@@ -826,17 +813,13 @@ const CreateMonitorPage = () => {
 
 								{/* Capture API secret - used by hardware and Capture-backed Docker monitors */}
 								{(generalSettingsConfig.showSecret || isCaptureDocker) && (
-									<FormTextField
+									<FormSecretField
 										name="secret"
+										isSet={existingMonitor?.secretSet ?? false}
 										fieldLabel={t("pages.createMonitor.form.general.option.secret.label")}
 										placeholder={t(
 											"pages.createMonitor.form.general.option.secret.placeholder"
 										)}
-										helperText={
-											existingMonitor?.secretSet
-												? t("pages.createMonitor.form.general.option.secret.stored")
-												: undefined
-										}
 									/>
 								)}
 								{isCaptureDocker && (
@@ -895,21 +878,15 @@ const CreateMonitorPage = () => {
 									)}
 									slotProps={{ input: { sx: pemInputSx } }}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="dockerTlsKey"
-									multiline
-									rows={PEM_FIELD_ROWS}
 									fieldLabel={t("pages.createMonitor.form.dockerTls.option.key.label")}
 									placeholder={t(
 										"pages.createMonitor.form.dockerTls.option.key.placeholder"
 									)}
-									helperText={
-										existingMonitor?.dockerTlsKeySet
-											? t("pages.createMonitor.form.dockerTls.option.key.stored")
-											: undefined
-									}
-									autoComplete="off"
-									slotProps={{ input: { sx: { ...pemInputSx, ...maskedInputSx } } }}
+									isSet={existingMonitor?.dockerTlsKeySet ?? false}
+									multiline
+									rows={PEM_FIELD_ROWS}
 								/>
 								<FormSwitchField
 									name="ignoreTlsErrors"

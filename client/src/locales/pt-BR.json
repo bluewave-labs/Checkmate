@@ -863,8 +863,7 @@
 						},
 						"secret": {
 							"label": "Chave de autorização",
-							"placeholder": "Digite sua chave secreta",
-							"stored": "Há uma chave de autorização armazenada. Deixe em branco para mantê-la."
+							"placeholder": "Digite sua chave secreta"
 						},
 						"url": {
 							"label": "URL",
@@ -1083,8 +1082,7 @@
 						},
 						"key": {
 							"label": "Chave do cliente",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Há uma chave armazenada. Deixe em branco para mantê-la."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorar erros de TLS/SSL",

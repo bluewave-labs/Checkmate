@@ -65,6 +65,10 @@ export const FormSecretField = <T extends FieldValues>({
 		setMode("clearing");
 	};
 
+	const inputSx = multiline
+		? { ...maskedMultilineSx, fontFamily: theme.typography.fontFamilyMonospace }
+		: undefined;
+
 	const input = (
 		<FormTextField<T>
 			name={name}
@@ -74,7 +78,7 @@ export const FormSecretField = <T extends FieldValues>({
 			multiline={multiline}
 			rows={rows}
 			autoComplete="off"
-			slotProps={multiline ? { input: { sx: maskedMultilineSx } } : undefined}
+			slotProps={{ input: { sx: inputSx } }}
 		/>
 	);
 

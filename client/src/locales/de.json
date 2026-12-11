@@ -858,8 +858,7 @@
 						},
 						"secret": {
 							"label": "Autorisierungsschlüssel",
-							"placeholder": "Geben Sie Ihren geheimen Schlüssel ein",
-							"stored": "Ein Autorisierungsschlüssel ist gespeichert. Leer lassen, um ihn zu behalten."
+							"placeholder": "Geben Sie Ihren geheimen Schlüssel ein"
 						},
 						"url": {
 							"label": "URL",
@@ -1094,8 +1093,7 @@
 						},
 						"key": {
 							"label": "Client-Schlüssel",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "TLS/SSL-Fehler ignorieren",

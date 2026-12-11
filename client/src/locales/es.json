@@ -859,8 +859,7 @@
 						},
 						"secret": {
 							"label": "Secreto de autorización",
-							"placeholder": "Ingrese su clave secreta",
-							"stored": "Hay un secreto guardado. Déjelo en blanco para conservarlo."
+							"placeholder": "Ingrese su clave secreta"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,8 +1094,7 @@
 						},
 						"key": {
 							"label": "Clave de cliente",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Hay una clave guardada. Déjelo en blanco para conservarla."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorar errores de TLS/SSL",

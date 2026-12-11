@@ -862,8 +862,7 @@
 						},
 						"secret": {
 							"label": "Authorization secret",
-							"placeholder": "Enter your secret key",
-							"stored": "A secret is stored. Leave blank to keep it."
+							"placeholder": "Enter your secret key"
 						},
 						"url": {
 							"label": "URL",
@@ -1094,8 +1093,7 @@
 						},
 						"key": {
 							"label": "Client key",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "A key is stored. Leave blank to keep it."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignore TLS/SSL errors",

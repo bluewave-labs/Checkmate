@@ -858,8 +858,7 @@
 						},
 						"secret": {
 							"label": "Yetkilendirme anahtarı",
-							"placeholder": "Gizli anahtarınızı girin",
-							"stored": "Kayıtlı bir yetkilendirme anahtarı var. Korumak için boş bırakın."
+							"placeholder": "Gizli anahtarınızı girin"
 						},
 						"url": {
 							"label": "URL",
@@ -1094,8 +1093,7 @@
 						},
 						"key": {
 							"label": "İstemci anahtarı",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Kayıtlı bir anahtar var. Korumak için boş bırakın."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "TLS/SSL hatalarını yoksay",

@@ -856,8 +856,7 @@
 						},
 						"secret": {
 							"label": "認証シークレット",
-							"placeholder": "シークレットキーを入力",
-							"stored": "シークレットは保存されています。そのまま保持するには空欄にしてください。"
+							"placeholder": "シークレットキーを入力"
 						},
 						"url": {
 							"label": "URL",
@@ -1092,8 +1091,7 @@
 						},
 						"key": {
 							"label": "クライアント鍵",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "鍵は保存されています。そのまま保持するには空欄にしてください。"
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "TLS/SSL エラーを無視する",

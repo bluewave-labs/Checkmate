@@ -856,8 +856,7 @@
 						},
 						"secret": {
 							"label": "授权密钥",
-							"placeholder": "输入您的密钥",
-							"stored": "已保存授权密钥。留空即保留原密钥。"
+							"placeholder": "输入您的密钥"
 						},
 						"url": {
 							"label": "URL",
@@ -1092,8 +1091,7 @@
 						},
 						"key": {
 							"label": "客户端密钥",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "已保存密钥。留空即保留原密钥。"
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "忽略 TLS/SSL 错误",

@@ -902,8 +902,7 @@
 						},
 						"secret": {
 							"label": "Klucz autoryzacyjny",
-							"placeholder": "Wprowadź swój klucz",
-							"stored": "Klucz autoryzacyjny jest zapisany. Pozostaw puste, aby go zachować."
+							"placeholder": "Wprowadź swój klucz"
 						},
 						"strategy": {
 							"desktop": "Desktop",
@@ -1094,8 +1093,7 @@
 						},
 						"key": {
 							"label": "Klucz klienta",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Klucz jest zapisany. Pozostaw puste, aby go zachować."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignoruj błędy TLS/SSL",

@@ -859,8 +859,7 @@
 						},
 						"secret": {
 							"label": "Segreto di autorizzazione",
-							"placeholder": "Inserisci la tua chiave segreta",
-							"stored": "Un segreto è memorizzato. Lascia vuoto per conservarlo."
+							"placeholder": "Inserisci la tua chiave segreta"
 						},
 						"url": {
 							"label": "URL",
@@ -1095,8 +1094,7 @@
 						},
 						"key": {
 							"label": "Chiave client",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Una chiave è memorizzata. Lascia vuoto per conservarla."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignora gli errori TLS/SSL",
