@@ -1096,6 +1096,10 @@
 						"ignoreTls": {
 							"label": "Bỏ qua lỗi TLS/SSL",
 							"description": "Bỏ qua việc xác minh chứng chỉ của daemon, nên chứng chỉ CA trở thành không bắt buộc. Chứng chỉ và khóa máy khách vẫn bắt buộc vì daemon xác minh chúng."
+						},
+						"useTls": {
+							"label": "Dùng TLS",
+							"plainWarning": "Khi không dùng TLS, Checkmate kết nối qua TCP thường (cổng mặc định 2375). Kết nối không được mã hóa và không được xác thực, vì vậy chỉ dùng trong mạng tin cậy."
 						}
 					}
 				},

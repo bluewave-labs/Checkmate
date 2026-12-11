@@ -1102,6 +1102,10 @@
 						"ignoreTls": {
 							"label": "Ignorovat chyby TLS/SSL",
 							"description": "Přeskočí ověření certifikátu daemonu, takže certifikát CA se stane volitelným. Klientský certifikát a klíč jsou i tak vyžadovány, protože je daemon ověřuje."
+						},
+						"useTls": {
+							"label": "Použít TLS",
+							"plainWarning": "Bez TLS se Checkmate připojuje přes prosté TCP (výchozí port 2375). Spojení není šifrované ani ověřené, proto ho používejte jen v důvěryhodné síti."
 						}
 					}
 				},

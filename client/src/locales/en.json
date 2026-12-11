@@ -1098,6 +1098,10 @@
 						"ignoreTls": {
 							"label": "Ignore TLS/SSL errors",
 							"description": "Skips verifying the daemon's certificate, so the CA certificate becomes optional. The client certificate and key are still required because the daemon verifies them."
+						},
+						"useTls": {
+							"label": "Use TLS",
+							"plainWarning": "Without TLS, Checkmate connects over plain TCP (default port 2375). The connection is unencrypted and unauthenticated, so only use it on a trusted network."
 						}
 					}
 				},

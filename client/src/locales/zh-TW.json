@@ -1096,6 +1096,10 @@
 						"ignoreTls": {
 							"label": "忽略 TLS/SSL 錯誤",
 							"description": "略過對守護程序憑證的驗證，因此 CA 憑證變為選填。用戶端憑證與金鑰仍為必填，因為守護程序會驗證它們。"
+						},
+						"useTls": {
+							"label": "使用 TLS",
+							"plainWarning": "不使用 TLS 時，Checkmate 會透過一般 TCP 連線（預設連接埠 2375）。此連線既未加密也未經驗證，請僅在受信任的網路中使用。"
 						}
 					}
 				},

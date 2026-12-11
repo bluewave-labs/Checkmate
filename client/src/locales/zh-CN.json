@@ -1096,6 +1096,10 @@
 						"ignoreTls": {
 							"label": "忽略 TLS/SSL 错误",
 							"description": "跳过对守护进程证书的验证，因此 CA 证书变为可选。客户端证书和密钥仍为必填，因为守护进程会验证它们。"
+						},
+						"useTls": {
+							"label": "使用 TLS",
+							"plainWarning": "不使用 TLS 时，Checkmate 通过普通 TCP 连接（默认端口 2375）。该连接既不加密也不认证，请仅在受信任的网络中使用。"
 						}
 					}
 				},

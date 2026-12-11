@@ -1098,6 +1098,10 @@
 						"ignoreTls": {
 							"label": "TLS/SSL hatalarını yoksay",
 							"description": "Daemon'un sertifikasının doğrulanmasını atlar, böylece CA sertifikası isteğe bağlı hale gelir. Daemon istemciyi doğruladığı için istemci sertifikası ve anahtarı yine de gereklidir."
+						},
+						"useTls": {
+							"label": "TLS kullan",
+							"plainWarning": "TLS olmadan Checkmate düz TCP üzerinden bağlanır (varsayılan bağlantı noktası 2375). Bağlantı şifrelenmez ve kimlik doğrulaması yapılmaz; yalnızca güvenilir bir ağda kullanın."
 						}
 					}
 				},

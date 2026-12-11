@@ -1099,6 +1099,10 @@
 						"ignoreTls": {
 							"label": "Ignorar errores de TLS/SSL",
 							"description": "Omite la verificación del certificado del demonio, por lo que el certificado de la CA pasa a ser opcional. El certificado y la clave de cliente siguen siendo obligatorios porque el demonio los verifica."
+						},
+						"useTls": {
+							"label": "Usar TLS",
+							"plainWarning": "Sin TLS, Checkmate se conecta por TCP sin cifrar (puerto predeterminado 2375). La conexión no está cifrada ni autenticada, así que úsala solo en una red de confianza."
 						}
 					}
 				},
