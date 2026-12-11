@@ -41,7 +41,6 @@
 			"flushQueue": "Kuyruğu temizle",
 			"notFound": "Ana panele git",
 			"resetPassword": "Parolayı sıfırla",
-			"reset": "Sıfırla",
 			"clear": "Temizle",
 			"addDemo": "Demo monitörler ekle",
 			"removeMonitors": "Monitörleri kaldır",
@@ -1801,11 +1800,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API anahtarı",
-					"description": "Google PageSpeed izlemesini etkinleştirmek için Google PageSpeed API anahtarınızı girin. Anahtarı güncellemek için Sıfırla'ya tıklayın.",
+					"description": "Google PageSpeed izlemesini etkinleştirmek için Google PageSpeed API anahtarınızı girin.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API anahtarı",
-							"labelSet": "API anahtarı ayarlandı. Değiştirmek için Sıfırla'ya tıklayın.",
 							"placeholder": "Google PageSpeed API anahtarınızı girin"
 						}
 					}
@@ -1894,7 +1892,6 @@
 						},
 						"password": {
 							"label": "E-posta parolası - Kimlik doğrulama için parola",
-							"labelSet": "Parola ayarlandı. Değiştirmek için Sıfırla'ya tıklayın.",
 							"placeholder": "Parolanızı girin"
 						},
 						"tlsServername": {

@@ -41,7 +41,6 @@
 			"flushQueue": "Warteschlange leeren",
 			"notFound": "Zum Hauptdashboard",
 			"resetPassword": "Passwort zurücksetzen",
-			"reset": "Zurücksetzen",
 			"clear": "Löschen",
 			"addDemo": "Demo-Monitore hinzufügen",
 			"removeMonitors": "Monitore entfernen",
@@ -1801,11 +1800,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API-Schlüssel",
-					"description": "Geben Sie Ihren Google PageSpeed API-Schlüssel ein, um die Google PageSpeed-Überwachung zu aktivieren. Klicken Sie auf Zurücksetzen, um den Schlüssel zu aktualisieren.",
+					"description": "Geben Sie Ihren Google PageSpeed API-Schlüssel ein, um die Google PageSpeed-Überwachung zu aktivieren.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API-Schlüssel",
-							"labelSet": "API-Schlüssel ist gesetzt. Klicken Sie auf Zurücksetzen, um ihn zu ändern.",
 							"placeholder": "Geben Sie Ihren Google PageSpeed API-Schlüssel ein"
 						}
 					}
@@ -1894,7 +1892,6 @@
 						},
 						"password": {
 							"label": "E-Mail-Passwort - Passwort für die Authentifizierung",
-							"labelSet": "Passwort ist gesetzt. Klicken Sie auf Zurücksetzen, um es zu ändern.",
 							"placeholder": "Geben Sie Ihr Passwort ein"
 						},
 						"tlsServername": {

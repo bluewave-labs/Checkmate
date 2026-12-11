@@ -41,7 +41,6 @@
 			"flushQueue": "Buidar cua",
 			"notFound": "Anar al tauler principal",
 			"resetPassword": "Restablir contrasenya",
-			"reset": "Restablir",
 			"clear": "Netejar",
 			"addDemo": "Afegir monitors de demostració",
 			"removeMonitors": "Eliminar monitors",
@@ -1802,11 +1801,10 @@
 				},
 				"pagespeed": {
 					"title": "Clau API de Google PageSpeed",
-					"description": "Introdueix la teva clau API de Google PageSpeed per activar el monitoratge de Google PageSpeed. Fes clic a Restablir per actualitzar la clau.",
+					"description": "Introdueix la teva clau API de Google PageSpeed per activar el monitoratge de Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Clau API de PageSpeed",
-							"labelSet": "La clau API està configurada. Fes clic a Restablir per canviar-la.",
 							"placeholder": "Introdueix la teva clau API de Google PageSpeed"
 						}
 					}
@@ -1899,7 +1897,6 @@
 						},
 						"password": {
 							"label": "Contrasenya de correu — Contrasenya per a l'autenticació",
-							"labelSet": "La contrasenya està configurada. Fes clic a Restablir per canviar-la.",
 							"placeholder": "Introdueix la teva contrasenya"
 						},
 						"tlsServername": {

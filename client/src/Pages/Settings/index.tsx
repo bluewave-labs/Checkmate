@@ -40,7 +40,7 @@ import { useSettingsForm } from "@/Hooks/useSettingsForm";
 import { useIsAdmin } from "@/Hooks/useIsAdmin.js";
 import type { SettingsFormData, SettingsFormInput } from "@/Validation/settings";
 import { useState } from "react";
-import { Button, FieldLabel } from "@/Components/inputs";
+import { Button } from "@/Components/inputs";
 import { languageNames } from "@/Components/inputs/LanguageSelector";
 import { Box, Typography } from "@mui/material";
 import { useDelete } from "@/Hooks/UseApi";
@@ -60,6 +60,7 @@ import type { RootState } from "@/Types/state";
 import { CHECK_TTL_SENTINEL } from "@/Types/Check";
 import { EGRESS_TARGETS_MAX } from "@/Validation/settings";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormSliderField } from "@/Components/inputs/forms/FormSliderField";
 import { FormSwitchField } from "@/Components/inputs/forms/FormSwitchField";
 import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
@@ -282,16 +283,11 @@ export const SettingsPage = () => {
 	// Form submission
 	const { patch, loading: isSaving } = usePatch<SettingsFormData, AppSettingsResponse>();
 
-	// Local state for API key reset
-	const [isApiKeySet, setIsApiKeySet] = useState(
-		fetchedSettings?.pagespeedKeySet ?? false
-	);
-	const [apiKeyHasBeenReset, setApiKeyHasBeenReset] = useState(false);
-	// Local state for email password reset
-	const [isEmailPasswordSet, setIsEmailPasswordSet] = useState(
-		fetchedSettings?.emailPasswordSet ?? false
-	);
-	const [emailPasswordHasBeenReset, setEmailPasswordHasBeenReset] = useState(false);
+	// Secrets
+	const isApiKeySet = fetchedSettings?.settings.pagespeedKeySet ?? false;
+	const isEmailPasswordSet = fetchedSettings?.settings.emailPasswordSet ?? false;
+	const settingsVersion = fetchedSettings?.settings.updatedAt;
+
 	// Test email functionality
 	const { post: sendTestEmail, loading: isSendingTestEmail } = usePost();
 	// Local state for clear stats dialog
@@ -335,14 +331,6 @@ export const SettingsPage = () => {
 	useEffect(() => {
 		form.reset(defaults);
 	}, [defaults, form]);
-
-	// Update isApiKeySet when fetchedSettings changes
-	useEffect(() => {
-		if (fetchedSettings) {
-			setIsApiKeySet(fetchedSettings.pagespeedKeySet);
-			setIsEmailPasswordSet(fetchedSettings.emailPasswordSet);
-		}
-	}, [fetchedSettings]);
 
 	const {
 		timezone: selectedTimezoneId,
@@ -391,15 +379,10 @@ export const SettingsPage = () => {
 		dispatch(setChartType(e.target.value));
 	};
 
-	const handleResetApiKey = () => {
-		form.setValue("pagespeedApiKey", "");
-		setApiKeyHasBeenReset(true);
-	};
-
-	const handleResetEmailPassword = () => {
-		form.setValue("systemEmailPassword", "");
-		setEmailPasswordHasBeenReset(true);
-	};
+	const typedEmailPassword = watch("systemEmailPassword");
+	const isClearingEmailPassword = watch("clearSystemEmailPassword");
+	const hasEmailPassword =
+		Boolean(typedEmailPassword) || (isEmailPasswordSet && !isClearingEmailPassword);
 
 	const handleSendTestEmail = async () => {
 		const formValues = form.getValues();
@@ -411,7 +394,7 @@ export const SettingsPage = () => {
 			!formValues.systemEmailHost ||
 			!formValues.systemEmailPort ||
 			!formValues.systemEmailAddress ||
-			!formValues.systemEmailPassword
+			!hasEmailPassword
 		) {
 			alert("Please fill in all required email fields before testing.");
 			return;
@@ -422,12 +405,14 @@ export const SettingsPage = () => {
 			systemEmailHost: formValues.systemEmailHost,
 			systemEmailPort: formValues.systemEmailPort,
 			systemEmailAddress: formValues.systemEmailAddress,
-			systemEmailPassword: formValues.systemEmailPassword,
 			systemEmailSecure: formValues.systemEmailSecure,
 			systemEmailPool: formValues.systemEmailPool,
 			systemEmailIgnoreTLS: formValues.systemEmailIgnoreTLS,
 			systemEmailRequireTLS: formValues.systemEmailRequireTLS,
 			systemEmailRejectUnauthorized: formValues.systemEmailRejectUnauthorized,
+			...(formValues.systemEmailPassword && {
+				systemEmailPassword: formValues.systemEmailPassword,
+			}),
 			...(formValues.systemEmailUser && { systemEmailUser: formValues.systemEmailUser }),
 			...(formValues.systemEmailDisplayName && {
 				systemEmailDisplayName: formValues.systemEmailDisplayName,
@@ -498,43 +483,24 @@ export const SettingsPage = () => {
 	};
 
 	const onSubmit = async (data: SettingsFormData) => {
-		// Don't send pagespeedApiKey if it's already set and user hasn't clicked reset
-		const dataToSend = { ...data };
-		if (isApiKeySet && !apiKeyHasBeenReset) {
-			delete (dataToSend as any).pagespeedApiKey;
-		}
-		if (isEmailPasswordSet && !emailPasswordHasBeenReset) {
-			delete (dataToSend as any).systemEmailPassword;
-		}
 		// The server is the one full parser of egress targets. Its validation message reads
 		// "egressCheckTargets.<index>: <message>", joined by "; " when there are several.
-		const result = await patch(
-			"/settings",
-			dataToSend as SettingsFormData,
-			undefined,
-			(message) => {
-				const targetError = message
-					.split("; ")
-					.find((part) => part.startsWith("egressCheckTargets"));
-				if (targetError) {
-					form.setError("egressCheckTargets", {
-						type: "server",
-						message: targetError.replace(/^egressCheckTargets(\.\d+)?: /, ""),
-					});
-				}
+		const result = await patch("/settings", data, undefined, (message) => {
+			const targetError = message
+				.split("; ")
+				.find((part) => part.startsWith("egressCheckTargets"));
+			if (targetError) {
+				form.setError("egressCheckTargets", {
+					type: "server",
+					message: targetError.replace(/^egressCheckTargets(\.\d+)?: /, ""),
+				});
 			}
-		);
+		});
 
 		if (result?.success) {
 			// The banner stops polling while the egress self-check is off; refetch so a change shows now.
 			void mutate("/egress");
-			// Update API key state from response
-			if (result.data) {
-				setIsApiKeySet(result.data.pagespeedKeySet);
-				setApiKeyHasBeenReset(false);
-				setIsEmailPasswordSet(result.data.emailPasswordSet);
-				setEmailPasswordHasBeenReset(false);
-			}
+			void mutate("/settings", result, { revalidate: false });
 		}
 	};
 
@@ -997,38 +963,18 @@ export const SettingsPage = () => {
 												/>
 
 												{/* Email Password with Reset Pattern */}
-												{isEmailPasswordSet && !emailPasswordHasBeenReset ? (
-													<Box>
-														<FieldLabel>
-															{t("pages.settings.form.email.option.password.labelSet")}
-														</FieldLabel>
-														<Stack
-															direction="row"
-															alignItems="center"
-															gap={theme.spacing(LAYOUT.XS)}
-														>
-															<Button
-																variant="contained"
-																color="error"
-																size="small"
-																onClick={handleResetEmailPassword}
-															>
-																{t("common.buttons.reset")}
-															</Button>
-														</Stack>
-													</Box>
-												) : (
-													<FormTextField
-														name="systemEmailPassword"
-														type="password"
-														fieldLabel={t(
-															"pages.settings.form.email.option.password.label"
-														)}
-														placeholder={t(
-															"pages.settings.form.email.option.password.placeholder"
-														)}
-													/>
-												)}
+												<FormSecretField
+													key={settingsVersion}
+													name="systemEmailPassword"
+													clearName="clearSystemEmailPassword"
+													isSet={isEmailPasswordSet}
+													fieldLabel={t(
+														"pages.settings.form.email.option.password.label"
+													)}
+													placeholder={t(
+														"pages.settings.form.email.option.password.placeholder"
+													)}
+												/>
 
 												{/* TLS Servername (Optional) */}
 												<FormTextField
@@ -1078,7 +1024,7 @@ export const SettingsPage = () => {
 															!form.watch("systemEmailHost") ||
 															!form.watch("systemEmailPort") ||
 															!form.watch("systemEmailAddress") ||
-															!form.watch("systemEmailPassword")
+															!hasEmailPassword
 														}
 													>
 														{t("common.buttons.sendTestEmail")}
@@ -1135,35 +1081,18 @@ export const SettingsPage = () => {
 										title={t("pages.settings.form.pagespeed.title")}
 										subtitle={t("pages.settings.form.pagespeed.description")}
 										rightContent={
-											<>
-												{(isApiKeySet === false || apiKeyHasBeenReset === true) && (
-													<FormTextField
-														name="pagespeedApiKey"
-														type="password"
-														fieldLabel={t(
-															"pages.settings.form.pagespeed.option.apiKey.label"
-														)}
-														placeholder={t(
-															"pages.settings.form.pagespeed.option.apiKey.placeholder"
-														)}
-													/>
+											<FormSecretField
+												key={settingsVersion}
+												name="pagespeedApiKey"
+												clearName="clearPagespeedApiKey"
+												isSet={isApiKeySet}
+												fieldLabel={t(
+													"pages.settings.form.pagespeed.option.apiKey.label"
 												)}
-
-												{isApiKeySet === true && apiKeyHasBeenReset === false && (
-													<Box>
-														<FieldLabel>
-															{t("pages.settings.form.pagespeed.option.apiKey.labelSet")}
-														</FieldLabel>
-														<Button
-															onClick={handleResetApiKey}
-															variant="contained"
-															color="error"
-														>
-															{t("common.buttons.reset")}
-														</Button>
-													</Box>
+												placeholder={t(
+													"pages.settings.form.pagespeed.option.apiKey.placeholder"
 												)}
-											</>
+											/>
 										}
 									/>
 								)}

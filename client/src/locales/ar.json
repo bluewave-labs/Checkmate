@@ -41,7 +41,6 @@
 			"flushQueue": "تفريغ قائمة الانتظار",
 			"notFound": "الانتقال إلى لوحة التحكم الرئيسية",
 			"resetPassword": "إعادة تعيين كلمة المرور",
-			"reset": "إعادة تعيين",
 			"clear": "مسح",
 			"addDemo": "إضافة مراقبات تجريبية",
 			"removeMonitors": "إزالة المراقبات",
@@ -1809,11 +1808,10 @@
 				},
 				"pagespeed": {
 					"title": "مفتاح Google PageSpeed API",
-					"description": "أدخل مفتاح Google PageSpeed API لتفعيل مراقبة Google PageSpeed. انقر على إعادة تعيين لتحديث المفتاح.",
+					"description": "أدخل مفتاح Google PageSpeed API لتفعيل مراقبة Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "مفتاح PageSpeed API",
-							"labelSet": "تم تعيين مفتاح API. انقر على إعادة تعيين لتغييره.",
 							"placeholder": "أدخل مفتاح Google PageSpeed API الخاص بك"
 						}
 					}
@@ -1902,7 +1900,6 @@
 						},
 						"password": {
 							"label": "كلمة مرور البريد - كلمة المرور للمصادقة",
-							"labelSet": "تم تعيين كلمة المرور. انقر على إعادة تعيين لتغييرها.",
 							"placeholder": "أدخل كلمة المرور"
 						},
 						"tlsServername": {

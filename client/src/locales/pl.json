@@ -42,7 +42,6 @@
 			"removeMonitors": "Usuń monitory",
 			"removeUser": "Usuń użytkownika",
 			"removeItem": "Usuń: {{item}}",
-			"reset": "Zresetuj",
 			"resetPassword": "Zresetuj hasło",
 			"resume": "Wznów",
 			"save": "Zapisz",
@@ -1700,7 +1699,6 @@
 						},
 						"password": {
 							"label": "Hasło e-mail – Hasło do uwierzytelniania",
-							"labelSet": "Hasło jest ustawione. Kliknij Resetuj, aby je zmienić.",
 							"placeholder": "Wprowadź swoje hasło"
 						},
 						"pool": {
@@ -1933,11 +1931,10 @@
 					}
 				},
 				"pagespeed": {
-					"description": "Wprowadź swój klucz API Google PageSpeed, aby włączyć monitorowanie Google PageSpeed. Kliknij Resetuj, aby zaktualizować klucz.",
+					"description": "Wprowadź swój klucz API Google PageSpeed, aby włączyć monitorowanie Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Klucz API PageSpeed",
-							"labelSet": "Klucz API jest ustawiony. Kliknij Resetuj, aby go zmienić.",
 							"placeholder": "Wprowadź swój klucz API Google PageSpeed"
 						}
 					},

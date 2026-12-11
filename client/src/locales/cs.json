@@ -41,7 +41,6 @@
 			"flushQueue": "Vyprázdnit frontu",
 			"notFound": "Přejít na hlavní přehled",
 			"resetPassword": "Obnovit heslo",
-			"reset": "Resetovat",
 			"clear": "Vymazat",
 			"addDemo": "Přidat ukázkové monitory",
 			"removeMonitors": "Odebrat monitory",
@@ -1805,11 +1804,10 @@
 				},
 				"pagespeed": {
 					"title": "Klíč Google PageSpeed API",
-					"description": "Zadejte klíč Google PageSpeed API pro aktivaci sledování Google PageSpeed. Klikněte na Obnovit pro aktualizaci klíče.",
+					"description": "Zadejte klíč Google PageSpeed API pro aktivaci sledování Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Klíč PageSpeed API",
-							"labelSet": "Klíč API je nastaven. Klikněte na Obnovit pro jeho změnu.",
 							"placeholder": "Zadejte klíč Google PageSpeed API"
 						}
 					}
@@ -1898,7 +1896,6 @@
 						},
 						"password": {
 							"label": "Emailové heslo - heslo pro ověření",
-							"labelSet": "Heslo je nastaveno. Klikněte na Obnovit pro jeho změnu.",
 							"placeholder": "Zadejte heslo"
 						},
 						"tlsServername": {

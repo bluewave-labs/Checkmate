@@ -41,7 +41,6 @@
 			"flushQueue": "清空队列",
 			"notFound": "前往主控制台",
 			"resetPassword": "重置密码",
-			"reset": "重置",
 			"clear": "清除",
 			"addDemo": "添加演示监控",
 			"removeMonitors": "移除监控",
@@ -1799,11 +1798,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API 密钥",
-					"description": "输入您的 Google PageSpeed API 密钥以启用 Google PageSpeed 监控。点击重置以更新密钥。",
+					"description": "输入您的 Google PageSpeed API 密钥以启用 Google PageSpeed 监控。",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API 密钥",
-							"labelSet": "API 密钥已设置。点击重置以更改。",
 							"placeholder": "输入您的 Google PageSpeed API 密钥"
 						}
 					}
@@ -1892,7 +1890,6 @@
 						},
 						"password": {
 							"label": "邮件密码 - 用于身份验证的密码",
-							"labelSet": "密码已设置。点击重置以更改。",
 							"placeholder": "输入您的密码"
 						},
 						"tlsServername": {

@@ -23,6 +23,8 @@ export interface Settings {
 	systemEmailRequireTLS: boolean;
 	systemEmailRejectUnauthorized: boolean;
 	showURL: boolean;
+	pagespeedKeySet: boolean;
+	emailPasswordSet: boolean;
 	singleton: boolean;
 	globalThresholds?: SettingsThresholds;
 	globalProxyEnabled: boolean;
@@ -34,8 +36,6 @@ export interface Settings {
 }
 
 export interface AppSettingsResponse {
-	pagespeedKeySet: boolean;
-	emailPasswordSet: boolean;
 	mcpEnabled: boolean;
 	globalProxy: {
 		id: string;

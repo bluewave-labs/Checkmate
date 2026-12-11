@@ -41,7 +41,6 @@
 			"flushQueue": "清除佇列",
 			"notFound": "前往主儀表板",
 			"resetPassword": "重設密碼",
-			"reset": "重設",
 			"clear": "清除",
 			"addDemo": "新增示範監控",
 			"removeMonitors": "移除監控",
@@ -1799,11 +1798,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API 金鑰",
-					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。點擊重設以更新金鑰。",
+					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API 金鑰",
-							"labelSet": "API 金鑰已設定。點擊重設以變更。",
 							"placeholder": "輸入您的 Google PageSpeed API 金鑰"
 						}
 					}
@@ -1892,7 +1890,6 @@
 						},
 						"password": {
 							"label": "電子郵件密碼 - 用於驗證的密碼",
-							"labelSet": "密碼已設定。點擊重設以變更。",
 							"placeholder": "輸入您的密碼"
 						},
 						"tlsServername": {

@@ -41,7 +41,6 @@
 			"flushQueue": "Tyhjennä jono",
 			"notFound": "Siirry pääsivulle",
 			"resetPassword": "Nollaa salasana",
-			"reset": "Palauta",
 			"clear": "Tyhjennä",
 			"addDemo": "Lisää demomonitorit",
 			"removeMonitors": "Poista monitorit",
@@ -1801,11 +1800,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API -avain",
-					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin. Napsauta Palauta päivittääksesi avaimen.",
+					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API -avain",
-							"labelSet": "API-avain on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä Google PageSpeed API -avaimesi"
 						}
 					}
@@ -1894,7 +1892,6 @@
 						},
 						"password": {
 							"label": "Sähköpostin salasana - tunnistautumisen salasana",
-							"labelSet": "Salasana on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä salasanasi"
 						},
 						"tlsServername": {

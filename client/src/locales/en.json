@@ -52,7 +52,6 @@
 			"flushQueue": "Flush queue",
 			"notFound": "Go to the main dashboard",
 			"resetPassword": "Reset password",
-			"reset": "Reset",
 			"clear": "Clear",
 			"addDemo": "Add demo monitors",
 			"removeMonitors": "Remove monitors",
@@ -1869,11 +1868,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API key",
-					"description": "Enter your Google PageSpeed API key to enable Google PageSpeed monitoring. Click Reset to update the key.",
+					"description": "Enter your Google PageSpeed API key to enable Google PageSpeed monitoring.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API key",
-							"labelSet": "API key is set. Click Reset to change it.",
 							"placeholder": "Enter your Google PageSpeed API key"
 						}
 					}
@@ -1966,7 +1964,6 @@
 						},
 						"password": {
 							"label": "Email password - password for authentication",
-							"labelSet": "Password is set. Click Reset to change it.",
 							"placeholder": "Enter your password"
 						},
 						"tlsServername": {

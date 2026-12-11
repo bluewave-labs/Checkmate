@@ -41,7 +41,6 @@
 			"flushQueue": "ล้างคิว",
 			"notFound": "ไปยังแดชบอร์ดหลัก",
 			"resetPassword": "รีเซ็ตรหัสผ่าน",
-			"reset": "รีเซ็ต",
 			"clear": "ล้าง",
 			"addDemo": "เพิ่มมอนิเตอร์สาธิต",
 			"removeMonitors": "ลบมอนิเตอร์",
@@ -1799,11 +1798,10 @@
 				},
 				"pagespeed": {
 					"title": "คีย์ API ของ Google PageSpeed",
-					"description": "กรอกคีย์ API ของ Google PageSpeed เพื่อเปิดใช้งานการตรวจสอบ Google PageSpeed คลิกรีเซ็ตเพื่ออัปเดตคีย์",
+					"description": "กรอกคีย์ API ของ Google PageSpeed เพื่อเปิดใช้งานการตรวจสอบ Google PageSpeed",
 					"option": {
 						"apiKey": {
 							"label": "คีย์ API ของ PageSpeed",
-							"labelSet": "ตั้งค่าคีย์ API แล้ว คลิกรีเซ็ตเพื่อเปลี่ยน",
 							"placeholder": "กรอกคีย์ API ของ Google PageSpeed"
 						}
 					}
@@ -1892,7 +1890,6 @@
 						},
 						"password": {
 							"label": "รหัสผ่านอีเมล - รหัสผ่านสำหรับยืนยันตัวตน",
-							"labelSet": "ตั้งค่ารหัสผ่านแล้ว คลิกรีเซ็ตเพื่อเปลี่ยน",
 							"placeholder": "กรอกรหัสผ่านของคุณ"
 						},
 						"tlsServername": {

@@ -39,10 +39,8 @@ export const settingsSchema = z
 			.int()
 			.min(1, "Please enter a value")
 			.max(CHECK_TTL_SENTINEL, `Maximum ${CHECK_TTL_SENTINEL}`),
-		pagespeedApiKey: z
-			.string()
-			.transform((val) => (val.trim() === "" ? null : val.trim()))
-			.optional(),
+		pagespeedApiKey: z.string().optional(),
+		clearPagespeedApiKey: z.boolean().optional(),
 		systemEmailHost: z
 			.string()
 			.regex(/^[a-zA-Z0-9.-]*$/, "Invalid hostname or IP address")
@@ -63,10 +61,8 @@ export const settingsSchema = z
 			.string()
 			.transform((val) => (val.trim() === "" ? null : val.trim()))
 			.optional(),
-		systemEmailPassword: z
-			.string()
-			.transform((val) => (val.trim() === "" ? null : val.trim()))
-			.optional(),
+		systemEmailPassword: z.string().optional(),
+		clearSystemEmailPassword: z.boolean().optional(),
 		systemEmailTLSServername: z
 			.string()
 			.transform((val) => (val.trim() === "" ? null : val.trim()))
