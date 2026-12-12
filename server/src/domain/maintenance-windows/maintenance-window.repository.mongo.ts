@@ -107,19 +107,23 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 	};
 
 	updateById = async (id: string, teamId: string, data: Partial<MaintenanceWindow>): Promise<MaintenanceWindow> => {
-		const updated = await MaintenanceWindowModel.findOneAndUpdate(
-			{
-				_id: this.toObjectId(id),
-				teamId: this.toObjectId(teamId),
-			},
-			{ $set: data },
-			{ new: true, runValidators: true }
-		);
-		if (!updated) {
+		const maintenanceWindow = await MaintenanceWindowModel.findOne({
+			_id: this.toObjectId(id),
+			teamId: this.toObjectId(teamId),
+		});
+		if (!maintenanceWindow) {
 			throw new AppError(maintenanceWindowErrors.notFound, { service: SERVICE_NAME });
 		}
 
-		return this.toEntity(updated);
+		maintenanceWindow.set(data);
+
+		// Keep expiry in step with the schedule: only one-time windows expire
+		if (data.end !== undefined || data.repeat !== undefined) {
+			maintenanceWindow.set("expiry", maintenanceWindow.repeat === 0 ? maintenanceWindow.end : undefined);
+		}
+
+		const result = await maintenanceWindow.save();
+		return this.toEntity(result);
 	};
 
 	deleteById = async (id: string, teamId: string): Promise<MaintenanceWindow> => {
