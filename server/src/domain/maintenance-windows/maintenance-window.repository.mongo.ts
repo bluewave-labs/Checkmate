@@ -117,10 +117,7 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 
 		maintenanceWindow.set(data);
 
-		// Keep expiry in step with the schedule: only one-time windows expire
-		if (data.end !== undefined || data.repeat !== undefined) {
-			maintenanceWindow.set("expiry", maintenanceWindow.repeat === 0 ? maintenanceWindow.end : undefined);
-		}
+		maintenanceWindow.set("expiry", maintenanceWindow.repeat === 0 ? maintenanceWindow.end : undefined);
 
 		const result = await maintenanceWindow.save();
 		return this.toEntity(result);
