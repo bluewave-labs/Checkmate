@@ -2154,14 +2154,15 @@ describe("MCP status page tools", () => {
 		expect(Object.keys(create?.properties ?? {})).toEqual(expect.arrayContaining(["companyName", "url", "monitors", "removeLogo"]));
 	});
 
-	it("requires type, companyName, url and monitors to create a page, and id as well to edit one", async () => {
+	it("requires the six fields the server needs to create a page, and id as well to edit one", async () => {
 		const key = await createKey(write);
 
 		const create = await inputSchemaOf(key, "create_status_page");
 		const edit = await inputSchemaOf(key, "edit_status_page");
 
-		expect(create?.required).toEqual(["type", "companyName", "url", "monitors"]);
-		expect(edit?.required).toEqual(["id", "type", "companyName", "url", "monitors"]);
+		const needed = ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage"];
+		expect(create?.required).toEqual(needed);
+		expect(edit?.required).toEqual(["id", ...needed]);
 	});
 
 	it("creates a page for the key's team and user, with no file", async () => {
@@ -2198,6 +2199,8 @@ describe("MCP status page tools", () => {
 		["a monitor id that is not an id", { ...STATUS_PAGE_BODY, monitors: ["m1"] }],
 		["no companyName", { ...STATUS_PAGE_BODY, companyName: "" }],
 		["no isPublished", { type: "uptime", companyName: "Acme", url: "acme", monitors: [MONITOR_OBJECT_ID], showUptimePercentage: true }],
+		["no showUptimePercentage", { type: "uptime", companyName: "Acme", url: "acme", monitors: [MONITOR_OBJECT_ID], isPublished: true }],
+		["an isPublished that is not true or false", { ...STATUS_PAGE_BODY, isPublished: "yes" }],
 		["custom CSS that loads an external file", { ...STATUS_PAGE_BODY, customCSS: "@import url(https://example.com/x.css);" }],
 	])("rejects a create with %s without calling the service", async (_label, args) => {
 		const key = await createKey(write);
@@ -2206,6 +2209,26 @@ describe("MCP status page tools", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(createStatusPage).not.toHaveBeenCalled();
+	});
+
+	it("accepts the two required booleans as text, as a form upload sends them", async () => {
+		const key = await createKey(write);
+
+		await callTool(key, "create_status_page", { ...STATUS_PAGE_BODY, isPublished: "false", showUptimePercentage: "true" });
+
+		const [, , , body] = createStatusPage.mock.calls[0] as [string, string, unknown, Record<string, unknown>];
+		expect(body).toMatchObject({ isPublished: false, showUptimePercentage: true });
+	});
+
+	it("does not require a status page's optional booleans", async () => {
+		const key = await createKey(write);
+
+		const create = await inputSchemaOf(key, "create_status_page");
+
+		for (const field of ["showCharts", "showAdminLoginLink", "showInfrastructure"]) {
+			expect(create?.required).not.toContain(field);
+			expect(Object.keys(create?.properties ?? {})).toContain(field);
+		}
 	});
 
 	it("edits a page with the id as the path parameter and the rest as the body, with no file", async () => {
@@ -2287,5 +2310,37 @@ describe("MCP status page tools", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(deleteStatusPage).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP optional boolean filters", () => {
+	const INCIDENT_LIST_ARGS = { sortOrder: "desc", page: 0, rowsPerPage: 25 };
+
+	it("does not require the status filter on list_incidents", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "list_incidents");
+
+		expect(Object.keys(inputSchema?.properties ?? {})).toContain("status");
+		expect(inputSchema?.required ?? []).not.toContain("status");
+	});
+
+	it.each([[true], ["true"]])("passes a status filter sent as %j to the service as a boolean", async (status) => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, "list_incidents", { ...INCIDENT_LIST_ARGS, status });
+
+		expect(isRejected(response)).toBe(false);
+		expect(getIncidentsByTeam.mock.calls[0]).toContain(true);
+		expect(getIncidentsByTeam.mock.calls[0]).not.toContain("true");
+	});
+
+	it("rejects a status filter that is not true or false", async () => {
+		const key = await createKey(["incidents:read"]);
+
+		const response = await callTool(key, "list_incidents", { ...INCIDENT_LIST_ARGS, status: "open" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(getIncidentsByTeam).not.toHaveBeenCalled();
 	});
 });

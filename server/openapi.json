@@ -3111,7 +3111,7 @@
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -3177,7 +3177,7 @@
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -3250,7 +3250,7 @@
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts) and may take address; teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -6566,7 +6566,15 @@
 										"pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/])[A-Za-z0-9!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/]+$"
 									},
 									"deleteProfileImage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"whatsNewSeen": {
 										"type": "string",
@@ -7039,7 +7047,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7301,7 +7317,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7327,7 +7351,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -7708,7 +7740,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7734,7 +7774,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -7911,7 +7959,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -9031,7 +9087,15 @@
 				"parameters": [
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "active",
@@ -9898,7 +9962,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "explain",
@@ -10981,7 +11053,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -16170,19 +16250,59 @@
 										"type": "boolean"
 									},
 									"isPublished": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showCharts": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showUptimePercentage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showAdminLoginLink": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showInfrastructure": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"customCSS": {
 										"type": "string",
@@ -16401,19 +16521,59 @@
 										"type": "boolean"
 									},
 									"isPublished": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showCharts": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showUptimePercentage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showAdminLoginLink": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showInfrastructure": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"customCSS": {
 										"type": "string",
@@ -17272,7 +17432,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17401,7 +17569,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17532,7 +17708,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17661,7 +17845,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17803,7 +17995,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17943,7 +18143,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",

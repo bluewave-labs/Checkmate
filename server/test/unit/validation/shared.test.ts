@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { z } from "zod";
-import { refineSecretClear } from "../../../src/api/validation/shared.ts";
+import { booleanCoercion, refineSecretClear } from "../../../src/api/validation/shared.ts";
 
 const schema = z
 	.object({
@@ -70,6 +70,65 @@ describe("validation shared", () => {
 		it("leaves the schema an object schema", () => {
 			expect(schema).toBeInstanceOf(z.ZodObject);
 			expect(Object.keys(schema.shape)).toEqual(["name", "token", "clearToken"]);
+		});
+	});
+
+	describe("booleanCoercion", () => {
+		it.each([
+			[true, true],
+			["true", true],
+			[false, false],
+			["false", false],
+		])("turns %j into %j", (input, expected) => {
+			expect(booleanCoercion.parse(input)).toBe(expected);
+		});
+
+		it.each([["yes"], ["TRUE"], ["False"], [""], ["1"], [1], [0], [null], [undefined], [{}]])("refuses %j", (input) => {
+			const result = booleanCoercion.safeParse(input);
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.message).toBe("Expected true or false");
+		});
+
+		it("accepts a missing value when optional, and gives no value", () => {
+			const result = booleanCoercion.optional().safeParse(undefined);
+
+			expect(result.success).toBe(true);
+			expect(result.data).toBeUndefined();
+		});
+
+		it("still refuses a bad value when optional", () => {
+			expect(booleanCoercion.optional().safeParse("yes").success).toBe(false);
+		});
+
+		it.each([
+			[true, undefined, true],
+			[false, undefined, false],
+			[true, "false", false],
+			[false, "true", true],
+			[false, true, true],
+		])("with a default of %j turns %j into %j", (fallback, input, expected) => {
+			expect(booleanCoercion.default(fallback).parse(input)).toBe(expected);
+		});
+
+		it("still refuses a bad value when it has a default", () => {
+			expect(booleanCoercion.default(false).safeParse("yes").success).toBe(false);
+		});
+
+		it("is described as a boolean or the text true or false", () => {
+			const described = z.toJSONSchema(z.object({ flag: booleanCoercion }), { io: "input" }) as {
+				properties: { flag: { anyOf: { type: string; enum?: string[] }[] } };
+			};
+
+			expect(described.properties.flag.anyOf).toEqual([{ type: "boolean" }, { type: "string", enum: ["true", "false"] }]);
+		});
+
+		it("is described as required when it is used bare, and not when it is optional or has a default", () => {
+			const schema = z.object({ bare: booleanCoercion, optional: booleanCoercion.optional(), defaulted: booleanCoercion.default(true) });
+
+			const described = z.toJSONSchema(schema, { io: "input" }) as { required?: string[] };
+
+			expect(described.required).toEqual(["bare"]);
 		});
 	});
 });
