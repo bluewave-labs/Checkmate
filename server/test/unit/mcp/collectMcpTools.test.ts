@@ -217,6 +217,7 @@ describe("collectMcpTools", () => {
 
 		expect(exposed).toEqual([
 			"list_checks: get /checks/:monitorId (checks:read)",
+			"get_system_diagnostics: get /diagnostic/system (diagnostic:write)",
 			"list_incidents: get /incidents/team (incidents:read)",
 			"get_incident: get /incidents/:incidentId (incidents:read)",
 			"resolve_incident: put /incidents/:incidentId/resolve (incidents:write)",

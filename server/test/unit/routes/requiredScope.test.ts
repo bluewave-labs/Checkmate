@@ -100,7 +100,17 @@ describe("route tables", () => {
 
 		const reachable = tables.filter((table) => table.apiKey).map((table) => table.tag);
 
-		expect(reachable.sort()).toEqual(["checks", "geo-checks", "incidents", "maintenance-window", "monitors", "notifications", "status-page", "tags"]);
+		expect(reachable.sort()).toEqual([
+			"checks",
+			"diagnostic",
+			"geo-checks",
+			"incidents",
+			"maintenance-window",
+			"monitors",
+			"notifications",
+			"status-page",
+			"tags",
+		]);
 	});
 
 	it("open exactly one route to API keys outside those tables", async () => {
@@ -142,7 +152,11 @@ describe("route tables", () => {
 					.map((route) => `${table.prefix}${route.path}`)
 			);
 
-		expect(gatedReads.sort()).toEqual(["/monitors/docker/details/:monitorId/containers/:containerName/logs", "/monitors/export/json"]);
+		expect(gatedReads.sort()).toEqual([
+			"/diagnostic/system",
+			"/monitors/docker/details/:monitorId/containers/:containerName/logs",
+			"/monitors/export/json",
+		]);
 	});
 
 	it("gate every write in the reachable tables to a role", async () => {
