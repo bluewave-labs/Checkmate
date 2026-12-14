@@ -144,10 +144,25 @@ describe("collectMcpTools", () => {
 		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: thingId is used by more than one of path params, query and body");
 	});
 
-	it("refuses a route the API key role may not call", () => {
+	it("refuses a route no API key role may call", () => {
 		const table = setup([tagged({ method: "delete", roles: ["superadmin"] })]);
 
-		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route is not open to the API key role");
+		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route is not open to any API key role");
+	});
+
+	it.each([[["admin", "superadmin"]], [["user"]], [["superadmin", "user"]]] as const)("accepts a route open to %j", (roles) => {
+		const table = setup([tagged({ method: "delete", roles: [...roles] })]);
+
+		expect(collectMcpTools(table, { list })).toHaveLength(1);
+	});
+
+	it("gives a tool its route's roles, and none when the route has none", () => {
+		const table = setup([tagged({ roles: ["admin", "superadmin"] }), tagged({ mcp: { name: "open_thing", description: "Open" } })]);
+
+		const [gated, open] = collectMcpTools(table, { list });
+
+		expect(gated?.roles).toEqual(["admin", "superadmin"]);
+		expect(open?.roles).toBeUndefined();
 	});
 
 	it("accepts a route the API key role may call", () => {

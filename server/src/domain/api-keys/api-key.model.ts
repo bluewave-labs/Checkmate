@@ -1,5 +1,5 @@
 import { Schema, model, type Types } from "mongoose";
-import type { ApiKey as ApiKeyEntity } from "@/domain/api-keys/api-key.type.js";
+import { ApiKeyRoles, type ApiKey as ApiKeyEntity } from "@/domain/api-keys/api-key.type.js";
 
 type ApiKeyDocumentBase = Omit<ApiKeyEntity, "id" | "teamId" | "createdBy" | "expiresAt" | "lastUsedAt" | "createdAt" | "updatedAt">;
 
@@ -32,6 +32,7 @@ const ApiKeySchema = new Schema<ApiKeyDocument>(
 		name: { type: String, required: true },
 		keyId: { type: String, immutable: true, required: true, unique: true },
 		secretHash: { type: String, immutable: true, required: true, select: false },
+		role: { type: String, enum: ApiKeyRoles, required: true },
 		scopes: { type: [String], required: true },
 		expiresAt: { type: Date },
 		lastUsedAt: { type: Date },

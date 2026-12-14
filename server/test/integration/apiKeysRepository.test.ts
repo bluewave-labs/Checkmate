@@ -33,6 +33,7 @@ const makeNewApiKey = (overrides?: Partial<NewApiKey>): NewApiKey => ({
 	name: "Home Assistant",
 	keyId: nodeCrypto.randomBytes(9).toString("base64url"),
 	secretHash: "a".repeat(64),
+	role: "user",
 	scopes: ["*:read"],
 	...overrides,
 });
@@ -174,6 +175,51 @@ describe("MongoApiKeysRepository", () => {
 			const repo = new MongoApiKeysRepository();
 
 			await expect(repo.delete(newId(), newId())).rejects.toMatchObject({ definition: apiKeyErrors.notFound });
+		});
+	});
+
+	describe("role", () => {
+		it.each([["user"], ["admin"]] as const)("stores and returns the role %s", async (role) => {
+			const repo = new MongoApiKeysRepository();
+			const created = await repo.create(makeNewApiKey({ role }));
+
+			const [found] = await repo.findByTeamId(created.teamId);
+
+			expect(created.role).toBe(role);
+			expect(found?.role).toBe(role);
+		});
+
+		it("returns the role when a key is found by its credentials", async () => {
+			const repo = new MongoApiKeysRepository();
+			const created = await repo.create(makeNewApiKey({ role: "admin", keyId: "rolekeyid123", secretHash: "d".repeat(64) }));
+
+			const found = await repo.findByCredentials(created.keyId, "d".repeat(64));
+
+			expect(found?.role).toBe("admin");
+		});
+
+		it("refuses a key with no role, or with a role a key may not have", async () => {
+			const repo = new MongoApiKeysRepository();
+			const { role: _role, ...withoutRole } = makeNewApiKey();
+
+			await expect(repo.create(withoutRole as NewApiKey)).rejects.toThrow();
+			await expect(repo.create(makeNewApiKey({ role: "superadmin" as never }))).rejects.toThrow();
+		});
+
+		it("reads a stored key that has no role as a user", async () => {
+			const repo = new MongoApiKeysRepository();
+			const { role: _role, ...withoutRole } = makeNewApiKey({ keyId: "legacykeyid12", secretHash: "e".repeat(64) });
+			await ApiKeyModel.collection.insertOne({
+				...withoutRole,
+				teamId: new mongoose.Types.ObjectId(withoutRole.teamId),
+				createdBy: new mongoose.Types.ObjectId(withoutRole.createdBy),
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			});
+
+			const found = await repo.findByCredentials("legacykeyid12", "e".repeat(64));
+
+			expect(found?.role).toBe("user");
 		});
 	});
 });
