@@ -58,4 +58,49 @@ describe("MongoMaintenanceWindowsRepository", () => {
 			expect((await repo.findByMonitorId(addedMonitorId.toString(), teamId.toString())).map((item) => item.id)).toEqual([window._id.toString()]);
 		});
 	});
+	describe("updateById expiry", () => {
+		const repo = new MongoMaintenanceWindowsRepository();
+		const teamId = makeId().toString();
+		const oldEnd = "2099-01-01T03:00:00.000Z";
+		const newEnd = "2099-01-01T05:00:00.000Z";
+		const daily = 86_400_000;
+
+		const createWindow = (repeat: number) =>
+			repo.create({
+				teamId,
+				monitorIds: [makeId().toString()],
+				name: "Scheduled maintenance",
+				duration: 60,
+				durationUnit: "minutes",
+				repeat,
+				start: "2099-01-01T02:00:00.000Z",
+				end: oldEnd,
+			});
+
+		const readExpiry = async (id: string) => (await MaintenanceWindowModel.findById(id))?.expiry?.toISOString();
+
+		it("moves expiry when a one-time window's end changes", async () => {
+			const { id } = await createWindow(0);
+			await repo.updateById(id, teamId, { end: newEnd });
+			expect(await readExpiry(id)).toBe(newEnd);
+		});
+
+		it("clears expiry when a window becomes repeating", async () => {
+			const { id } = await createWindow(0);
+			await repo.updateById(id, teamId, { repeat: daily });
+			expect(await readExpiry(id)).toBeUndefined();
+		});
+
+		it("sets expiry when a window becomes one-time", async () => {
+			const { id } = await createWindow(daily);
+			await repo.updateById(id, teamId, { repeat: 0 });
+			expect(await readExpiry(id)).toBe(oldEnd);
+		});
+
+		it("keeps expiry on an unrelated edit", async () => {
+			const { id } = await createWindow(0);
+			await repo.updateById(id, teamId, { name: "Renamed" });
+			expect(await readExpiry(id)).toBe(oldEnd);
+		});
+	});
 });
