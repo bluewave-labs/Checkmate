@@ -572,12 +572,12 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		lastCheckTimestamp: doc.stats?.lastCheckTimestamp ?? undefined,
 	});
 
-	removeNotificationFromMonitors = async (notificationId: string): Promise<void> => {
-		await MonitorModel.updateMany({ notifications: notificationId }, { $pull: { notifications: notificationId } });
+	removeNotificationFromMonitors = async (notificationId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), notifications: notificationId }, { $pull: { notifications: notificationId } });
 	};
 
-	removeTagFromMonitors = async (tagId: string): Promise<void> => {
-		await MonitorModel.updateMany({ tags: tagId }, { $pull: { tags: tagId } });
+	removeTagFromMonitors = async (tagId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), tags: tagId }, { $pull: { tags: tagId } });
 	};
 
 	updateNotifications = async (
