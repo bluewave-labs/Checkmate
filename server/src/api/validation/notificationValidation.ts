@@ -93,7 +93,6 @@ export const notificationChannelValidation = z.discriminatedUnion("type", [
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),
 		type: z.literal("matrix"),
-		address: z.union([z.string(), z.literal("")]).optional(),
 		homeserverUrl: z.url({ message: "Please enter a valid Homeserver URL" }),
 		roomId: z.string().min(1, "Room ID is required").describe("a room id, or a room alias starting with #"),
 		accessToken: z.string().min(1, "Access Token is required").describe("the access token of the account that posts"),
