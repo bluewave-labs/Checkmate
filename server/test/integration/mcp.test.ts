@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import CheckController from "../../src/api/controllers/checkController.ts";
+import DiagnosticController from "../../src/api/controllers/diagnosticController.ts";
 import IncidentController from "../../src/api/controllers/incidentController.ts";
 import MaintenanceWindowController from "../../src/api/controllers/maintenanceWindowController.ts";
 import MonitorController from "../../src/api/controllers/monitorController.ts";
@@ -19,6 +20,7 @@ import { apiKeyLimiter } from "../../src/api/middleware/rateLimiter.ts";
 import { createRequireMcpEnabled } from "../../src/api/middleware/requireMcpEnabled.ts";
 import { createVerifyMcpApiKey } from "../../src/api/middleware/verifyMcpApiKey.ts";
 import { checkRoutes } from "../../src/api/routes/checkRoutes.ts";
+import { diagnosticRoutes } from "../../src/api/routes/diagnosticRoutes.ts";
 import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
 import { maintenanceWindowRoutes } from "../../src/api/routes/maintenanceWindowRoutes.ts";
 import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
@@ -182,6 +184,14 @@ const TAGS = [
 	{ id: "t1", teamId: "team", name: "production", color: "#13715B" },
 	{ id: "t2", teamId: "team", name: "staging" },
 ];
+const getSystemStats = jest.fn<() => Promise<unknown>>();
+const DIAGNOSTIC_TOOLS = ["get_system_diagnostics"];
+const DIAGNOSTICS = {
+	uptimeMs: 60_000,
+	eventLoopDelayMs: 2,
+	cpuUsage: { usagePercentage: 0.1 },
+	mongoStats: { dbName: "uptime_db", collections: [] },
+};
 const getCachedDBSettings = jest.fn<() => Promise<{ mcpEnabled: boolean }>>();
 const logger = createMockLogger();
 
@@ -199,6 +209,7 @@ beforeAll(async () => {
 		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, { findById: findMonitorForTest } as never)),
 		...collectMcpTools(statusPageRoutes, new StatusPageController(statusPageService as never)),
 		...collectMcpTools(tagRoutes, new TagsController(tagsService as never)),
+		...collectMcpTools(diagnosticRoutes, new DiagnosticController({ getSystemStats } as never)),
 	];
 
 	const app = express();
@@ -227,6 +238,7 @@ beforeEach(async () => {
 	await ApiKeyModel.deleteMany({});
 	jest.resetAllMocks();
 	getCachedDBSettings.mockResolvedValue({ mcpEnabled: true });
+	getSystemStats.mockResolvedValue(DIAGNOSTICS);
 	getMonitorsByTeamId.mockResolvedValue(MONITORS);
 	getStatusSummariesByTeamId.mockResolvedValue(STATUSES);
 	getUptimeDetailsById.mockResolvedValue(UPTIME_DETAILS);
@@ -362,6 +374,7 @@ describe("MCP tool listing", () => {
 		["notifications:write", NOTIFICATION_WRITE_TOOLS],
 		["status-page:write", STATUS_PAGE_WRITE_TOOLS],
 		["tags:write", TAG_WRITE_TOOLS],
+		["diagnostic:write", DIAGNOSTIC_TOOLS],
 		[
 			"*:write",
 			[
@@ -371,6 +384,7 @@ describe("MCP tool listing", () => {
 				...NOTIFICATION_WRITE_TOOLS,
 				...STATUS_PAGE_WRITE_TOOLS,
 				...TAG_WRITE_TOOLS,
+				...DIAGNOSTIC_TOOLS,
 			],
 		],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
@@ -2411,5 +2425,73 @@ describe("MCP endpoint when the setting is off", () => {
 		const response = await post(key, "tools/list");
 
 		expect(response.status).toBe(404);
+	});
+});
+
+describe("MCP get_system_diagnostics", () => {
+	const scopes = ["diagnostic:write"];
+
+	it.each([["*:read"], ["diagnostic:read"], ["monitors:write"]])("is not offered to a key with only %s", async (scope) => {
+		const key = await createKey([scope]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect((result?.tools ?? []).map((tool) => tool.name)).not.toContain("get_system_diagnostics");
+	});
+
+	it("is offered to a Read and write key from Settings", async () => {
+		const key = await createKey(["*:read", "*:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toContain("get_system_diagnostics");
+	});
+
+	it("takes no input and is marked read-only", async () => {
+		const key = await createKey(scopes);
+
+		const { result } = await rpc(key, "tools/list");
+		const [tool] = result?.tools ?? [];
+
+		expect(tool?.name).toBe("get_system_diagnostics");
+		expect(tool?.annotations).toEqual({ readOnlyHint: true });
+		expect(tool?.inputSchema?.properties).toEqual({});
+	});
+
+	it("returns the server's diagnostics as JSON text", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "get_system_diagnostics");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(DIAGNOSTICS);
+		expect(getSystemStats).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not write the call to the audit log, because it changes nothing", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "get_system_diagnostics");
+
+		expect(logger.info).not.toHaveBeenCalledWith(expect.anything(), "MCP write tool called");
+	});
+
+	it("refuses a call from a read-only key", async () => {
+		const key = await createKey(["*:read"]);
+
+		const response = await callTool(key, "get_system_diagnostics");
+
+		expect(isRejected(response)).toBe(true);
+		expect(getSystemStats).not.toHaveBeenCalled();
+	});
+
+	it("hides the cause when the diagnostics cannot be read", async () => {
+		const key = await createKey(scopes);
+		getSystemStats.mockRejectedValue(new Error("connect ECONNREFUSED mongo:27017"));
+
+		const { result } = await callTool(key, "get_system_diagnostics");
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Internal server error");
 	});
 });

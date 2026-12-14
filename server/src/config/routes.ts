@@ -78,6 +78,7 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 		...collectMcpTools(notificationRoutes, controllers.notificationController),
 		...collectMcpTools(tagRoutes, controllers.tagController),
 		...collectMcpTools(statusPageRoutes, controllers.statusPageController),
+		...collectMcpTools(diagnosticRoutes, controllers.diagnosticController),
 	];
 	app.all(
 		"/api/v1/mcp",

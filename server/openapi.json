@@ -7602,6 +7602,7 @@
 			"get": {
 				"tags": ["diagnostic"],
 				"summary": "Get system diagnostics (admin/superadmin)",
+				"description": "Accepts an API key with the `diagnostic:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
