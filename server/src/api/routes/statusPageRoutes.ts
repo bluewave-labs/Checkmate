@@ -101,6 +101,10 @@ export const statusPageRoutes: RouteTable<IStatusPageController> = {
 			method: "delete",
 			path: "/:id",
 			handler: "deleteStatusPage",
+			mcp: {
+				name: "delete_status_page",
+				description: "Delete a status page. This cannot be undone. Needs an id from list_status_pages. The monitors on it are not affected.",
+			},
 			summary: "Delete a status page (admin/superadmin)",
 			errors: [statusPageErrors.notFound],
 			roles: ["admin", "superadmin"],

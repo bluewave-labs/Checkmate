@@ -156,10 +156,21 @@ describe("collectMcpTools", () => {
 		expect(collectMcpTools(table, { list })).toHaveLength(1);
 	});
 
-	it("refuses an upload route", () => {
+	it("collects an upload route, with its body fields and no file field", () => {
+		const table = setup([tagged({ method: "post", upload: "logo", body: z.object({ name: z.string(), removeLogo: z.string().optional() }) })]);
+
+		const [tool] = collectMcpTools(table, { list });
+
+		expect(tool?.fields.body).toEqual(["name", "removeLogo"]);
+		expect(Object.keys(tool?.inputSchema.shape ?? {})).toEqual(["name", "removeLogo"]);
+	});
+
+	it("collects an upload route that has no body", () => {
 		const table = setup([tagged({ method: "post", upload: "logo" })]);
 
-		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: upload routes cannot be tools");
+		const [tool] = collectMcpTools(table, { list });
+
+		expect(tool?.fields.body).toEqual([]);
 	});
 
 	it("refuses a route that is closed to API keys", () => {
@@ -229,6 +240,10 @@ describe("collectMcpTools", () => {
 			"get_notification_channel: get /notifications/:id (notifications:read)",
 			"delete_notification_channel: delete /notifications/:id (notifications:write)",
 			"edit_notification_channel: patch /notifications/:id (notifications:write)",
+			"list_status_pages: get /status-page/team (status-page:read)",
+			"create_status_page: post /status-page/ (status-page:write)",
+			"edit_status_page: put /status-page/:id (status-page:write)",
+			"delete_status_page: delete /status-page/:id (status-page:write)",
 			"create_tag: post /tags/ (tags:write)",
 			"list_tags: get /tags/team (tags:read)",
 			"get_tag: get /tags/:id (tags:read)",

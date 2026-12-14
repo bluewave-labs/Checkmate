@@ -10,6 +10,7 @@ import IncidentController from "../../src/api/controllers/incidentController.ts"
 import MaintenanceWindowController from "../../src/api/controllers/maintenanceWindowController.ts";
 import MonitorController from "../../src/api/controllers/monitorController.ts";
 import NotificationController from "../../src/api/controllers/notificationController.ts";
+import StatusPageController from "../../src/api/controllers/statusPageController.ts";
 import TagsController from "../../src/api/controllers/tagController.ts";
 import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpHandler.ts";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
@@ -21,6 +22,7 @@ import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
 import { maintenanceWindowRoutes } from "../../src/api/routes/maintenanceWindowRoutes.ts";
 import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { notificationRoutes } from "../../src/api/routes/notificationRoutes.ts";
+import { statusPageRoutes } from "../../src/api/routes/statusPageRoutes.ts";
 import { tagRoutes } from "../../src/api/routes/tagRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
@@ -29,6 +31,7 @@ import { incidentErrors } from "../../src/domain/incidents/incident.errors.ts";
 import { maintenanceWindowErrors } from "../../src/domain/maintenance-windows/maintenance-window.errors.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
 import { notificationErrors } from "../../src/domain/notifications/notification.errors.ts";
+import { statusPageErrors } from "../../src/domain/status-pages/status-page.errors.ts";
 import { tagErrors } from "../../src/domain/tags/tag.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
@@ -69,9 +72,11 @@ const NOTIFICATION_WRITE_TOOLS = [
 	"delete_notification_channel",
 	"edit_notification_channel",
 ];
+const STATUS_PAGE_TOOLS = ["list_status_pages"];
+const STATUS_PAGE_WRITE_TOOLS = ["create_status_page", "edit_status_page", "delete_status_page"];
 const TAG_TOOLS = ["list_tags", "get_tag"];
 const TAG_WRITE_TOOLS = ["create_tag", "edit_tag", "delete_tag"];
-const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS, ...TAG_TOOLS];
+const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS, ...STATUS_PAGE_TOOLS, ...TAG_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
 const WINDOW = { id: "w1", name: "Deploy", active: true };
@@ -149,6 +154,23 @@ const CHANNELS = [
 		topicSet: false,
 	},
 ];
+const getStatusPagesByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const createStatusPage = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const updateStatusPage = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const deleteStatusPage = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const statusPageService = { getStatusPagesByTeamId, createStatusPage, updateStatusPage, deleteStatusPage };
+const MONITOR_OBJECT_ID = "6ada41dccb2d96785934ccac";
+const STATUS_PAGES = [
+	{ id: "s1", teamId: "team", companyName: "Acme", url: "acme", type: ["uptime"], monitors: [MONITOR_OBJECT_ID], isPublished: true },
+];
+const STATUS_PAGE_BODY = {
+	type: "uptime",
+	companyName: "Acme",
+	url: "acme",
+	monitors: [MONITOR_OBJECT_ID],
+	isPublished: true,
+	showUptimePercentage: true,
+};
 const createTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const getTagsByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -173,6 +195,7 @@ beforeAll(async () => {
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
 		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController(maintenanceWindowService as never)),
 		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, { findById: findMonitorForTest } as never)),
+		...collectMcpTools(statusPageRoutes, new StatusPageController(statusPageService as never)),
 		...collectMcpTools(tagRoutes, new TagsController(tagsService as never)),
 	];
 
@@ -222,6 +245,10 @@ beforeEach(async () => {
 	sendTestNotification.mockResolvedValue(true);
 	testAllNotifications.mockResolvedValue(true);
 	findMonitorForTest.mockResolvedValue({ id: "m1", notifications: ["n1", "n2"] });
+	getStatusPagesByTeamId.mockResolvedValue(STATUS_PAGES);
+	createStatusPage.mockResolvedValue(STATUS_PAGES[0]);
+	updateStatusPage.mockResolvedValue(STATUS_PAGES[0]);
+	deleteStatusPage.mockResolvedValue(undefined);
 	createTag.mockResolvedValue(TAGS[0]);
 	getTag.mockResolvedValue(TAGS[0]);
 	getTagsByTeamId.mockResolvedValue(TAGS);
@@ -318,13 +345,25 @@ describe("MCP tool listing", () => {
 		["checks:read", CHECK_TOOLS],
 		["maintenance-window:read", WINDOW_TOOLS],
 		["notifications:read", NOTIFICATION_TOOLS],
+		["status-page:read", STATUS_PAGE_TOOLS],
 		["tags:read", TAG_TOOLS],
 		["incidents:write", INCIDENT_WRITE_TOOLS],
 		["monitors:write", MONITOR_WRITE_TOOLS],
 		["maintenance-window:write", WINDOW_WRITE_TOOLS],
 		["notifications:write", NOTIFICATION_WRITE_TOOLS],
+		["status-page:write", STATUS_PAGE_WRITE_TOOLS],
 		["tags:write", TAG_WRITE_TOOLS],
-		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS, ...NOTIFICATION_WRITE_TOOLS, ...TAG_WRITE_TOOLS]],
+		[
+			"*:write",
+			[
+				...MONITOR_WRITE_TOOLS,
+				...INCIDENT_WRITE_TOOLS,
+				...WINDOW_WRITE_TOOLS,
+				...NOTIFICATION_WRITE_TOOLS,
+				...STATUS_PAGE_WRITE_TOOLS,
+				...TAG_WRITE_TOOLS,
+			],
+		],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -2062,5 +2101,180 @@ describe("MCP tag tools", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(deleteTag).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP status page tools", () => {
+	const read = ["status-page:read"];
+	const write = ["status-page:write"];
+
+	it("marks the list tool read-only and only the delete tool destructive", async () => {
+		const key = await createKey([...read, ...write]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			list_status_pages: { readOnlyHint: true },
+			create_status_page: { readOnlyHint: false, destructiveHint: false },
+			edit_status_page: { readOnlyHint: false, destructiveHint: false },
+			delete_status_page: { readOnlyHint: false, destructiveHint: true },
+		});
+	});
+
+	it("lists the team's status pages as JSON text", async () => {
+		const key = await createKey(read);
+
+		const response = await callTool(key, "list_status_pages");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(STATUS_PAGES);
+		expect(getStatusPagesByTeamId).toHaveBeenCalledWith(teamId);
+	});
+
+	it("offers no file input on the create or edit tool", async () => {
+		const key = await createKey(write);
+
+		const create = await inputSchemaOf(key, "create_status_page");
+		const edit = await inputSchemaOf(key, "edit_status_page");
+
+		expect(Object.keys(create?.properties ?? {})).not.toContain("logo");
+		expect(Object.keys(edit?.properties ?? {})).not.toContain("logo");
+		expect(Object.keys(create?.properties ?? {})).toEqual(expect.arrayContaining(["companyName", "url", "monitors", "removeLogo"]));
+	});
+
+	it("requires type, companyName, url and monitors to create a page, and id as well to edit one", async () => {
+		const key = await createKey(write);
+
+		const create = await inputSchemaOf(key, "create_status_page");
+		const edit = await inputSchemaOf(key, "edit_status_page");
+
+		expect(create?.required).toEqual(["type", "companyName", "url", "monitors"]);
+		expect(edit?.required).toEqual(["id", "type", "companyName", "url", "monitors"]);
+	});
+
+	it("creates a page for the key's team and user, with no file", async () => {
+		const key = await createKey(write);
+		const stored = await ApiKeyModel.findOne({});
+
+		const response = await callTool(key, "create_status_page", STATUS_PAGE_BODY);
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(STATUS_PAGES[0]);
+		expect(createStatusPage).toHaveBeenCalledWith(
+			stored?.createdBy.toString(),
+			teamId,
+			undefined,
+			expect.objectContaining({ companyName: "Acme", url: "acme", monitors: [MONITOR_OBJECT_ID], isPublished: true })
+		);
+	});
+
+	it.each([
+		["one value", "uptime", ["uptime"]],
+		["a list", ["uptime", "infrastructure"], ["uptime", "infrastructure"]],
+	])("passes type to the service as a list when it is sent as %s", async (_label, type, expected) => {
+		const key = await createKey(write);
+
+		await callTool(key, "create_status_page", { ...STATUS_PAGE_BODY, type });
+
+		const [, , , body] = createStatusPage.mock.calls[0] as [string, string, unknown, { type: string[] }];
+		expect(body.type).toEqual(expected);
+	});
+
+	it.each([
+		["a url with a space", { ...STATUS_PAGE_BODY, url: "acme status" }],
+		["no monitors", { ...STATUS_PAGE_BODY, monitors: [] }],
+		["a monitor id that is not an id", { ...STATUS_PAGE_BODY, monitors: ["m1"] }],
+		["no companyName", { ...STATUS_PAGE_BODY, companyName: "" }],
+		["no isPublished", { type: "uptime", companyName: "Acme", url: "acme", monitors: [MONITOR_OBJECT_ID], showUptimePercentage: true }],
+		["custom CSS that loads an external file", { ...STATUS_PAGE_BODY, customCSS: "@import url(https://example.com/x.css);" }],
+	])("rejects a create with %s without calling the service", async (_label, args) => {
+		const key = await createKey(write);
+
+		const response = await callTool(key, "create_status_page", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(createStatusPage).not.toHaveBeenCalled();
+	});
+
+	it("edits a page with the id as the path parameter and the rest as the body, with no file", async () => {
+		const key = await createKey(write);
+
+		const response = await callTool(key, "edit_status_page", { id: "s1", ...STATUS_PAGE_BODY, companyName: "Acme Inc" });
+
+		expect(jsonOf(response)).toEqual(STATUS_PAGES[0]);
+		const [id, team, file, body] = updateStatusPage.mock.calls[0] as [string, string, unknown, Record<string, unknown>];
+		expect([id, team, file]).toEqual(["s1", teamId, undefined]);
+		expect(body).toMatchObject({ companyName: "Acme Inc", url: "acme" });
+		expect(body).not.toHaveProperty("id");
+	});
+
+	it("passes removeLogo to the service as text", async () => {
+		const key = await createKey(write);
+
+		await callTool(key, "edit_status_page", { id: "s1", ...STATUS_PAGE_BODY, removeLogo: "true" });
+
+		const [, , , body] = updateStatusPage.mock.calls[0] as [string, string, unknown, Record<string, unknown>];
+		expect(body.removeLogo).toBe("true");
+	});
+
+	it("rejects an edit that leaves out a required field, without calling the service", async () => {
+		const key = await createKey(write);
+
+		const response = await callTool(key, "edit_status_page", { id: "s1", companyName: "Acme Inc" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(updateStatusPage).not.toHaveBeenCalled();
+	});
+
+	it("reports an edit of a page the team does not have", async () => {
+		const key = await createKey(write);
+		updateStatusPage.mockRejectedValue(new AppError(statusPageErrors.notFound));
+
+		const { result } = await callTool(key, "edit_status_page", { id: "another-teams-page", ...STATUS_PAGE_BODY });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Status page not found");
+	});
+
+	it("deletes a page for the key's team and returns the message", async () => {
+		const key = await createKey(write);
+
+		const response = await callTool(key, "delete_status_page", { id: "s1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("Status page deleted successfully");
+		expect(deleteStatusPage).toHaveBeenCalledWith("s1", teamId);
+	});
+
+	it("reports a delete of a page the team does not have", async () => {
+		const key = await createKey(write);
+		deleteStatusPage.mockRejectedValue(new AppError(statusPageErrors.notFound));
+
+		const { result } = await callTool(key, "delete_status_page", { id: "another-teams-page" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Status page not found");
+	});
+
+	it.each([
+		["create_status_page", STATUS_PAGE_BODY],
+		["edit_status_page", { id: "s1", ...STATUS_PAGE_BODY }],
+		["delete_status_page", { id: "s1" }],
+	])("writes a call to %s to the audit log", async (name, args) => {
+		const key = await createKey(write);
+
+		await callTool(key, name, args);
+
+		expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ tool: name }), "MCP write tool called");
+	});
+
+	it("refuses to call a write tool with a key that has only the read scope", async () => {
+		const key = await createKey(read);
+
+		const response = await callTool(key, "delete_status_page", { id: "s1" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteStatusPage).not.toHaveBeenCalled();
 	});
 });
