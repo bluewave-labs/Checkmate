@@ -117,7 +117,7 @@ export class UserService implements IUserService {
 			const invite = await this.invitesRepository.findByTokenAndDelete(inviteToken);
 			user.role = invite.role ?? ["user"];
 			user.teamId = invite.teamId;
-			user.email = invite.email;
+			user.email = invite.email.toLowerCase();
 		} else {
 			// This is the first account, create JWT secret to use if one is not supplied by env
 			const jwtSecret = this.crypto.randomBytes(64).toString("hex");

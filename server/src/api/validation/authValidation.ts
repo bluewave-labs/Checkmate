@@ -27,7 +27,7 @@ export const registrationBodyValidation = z.object({
 export const registerInviteTokenValidation = z.string().optional().default("");
 
 export const recoveryValidation = z.object({
-	email: z.email("Must be a valid email address"),
+	email: z.email("Must be a valid email address").transform((val) => val.toLowerCase()),
 });
 
 export const recoveryTokenBodyValidation = z.object({
@@ -44,7 +44,7 @@ export const newPasswordValidation = z.object({
 });
 
 export const inviteBodyValidation = z.object({
-	email: z.email("Must be a valid email address"),
+	email: z.email("Must be a valid email address").transform((val) => val.toLowerCase()),
 	role: z.array(z.enum(UserRoles)).min(1, "At least one role is required"),
 	teamId: z.string().min(1, "Team ID is required"),
 });

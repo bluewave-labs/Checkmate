@@ -119,6 +119,15 @@ describe("UserService", () => {
 	// ── registerUser ────────────────────────────────────────────────────────
 
 	describe("registerUser", () => {
+		it("lowercases the email of an invite stored with uppercase letters", async () => {
+			const { service, usersRepository, invitesRepository } = createService();
+			invitesRepository.findByTokenAndDelete.mockResolvedValue({ role: ["user"], teamId: "team-1", email: "Invited@Example.com" });
+
+			await service.registerUser({ password: "password123" }, "invite-token", null);
+
+			expect(usersRepository.create).toHaveBeenCalledWith(expect.objectContaining({ email: "invited@example.com" }), null);
+		});
+
 		it("registers an invited user when superadmin exists", async () => {
 			const { service, usersRepository, invitesRepository } = createService();
 
