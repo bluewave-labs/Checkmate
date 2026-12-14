@@ -4891,7 +4891,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "Get a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
