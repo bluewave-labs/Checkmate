@@ -56,7 +56,8 @@ const setup = () => {
 		logger: createMockLogger(),
 		notificationMessageBuilder: { buildMessage: jest.fn().mockReturnValue({ type: "monitor_down", content: { title: "Down" } }) },
 	} as any);
-	const controller = new NotificationController(service, {} as any);
+	const findMonitorById = jest.fn<(monitorId: string, teamId: string) => Promise<{ id: string; notifications: string[] }>>();
+	const controller = new NotificationController(service, { findById: findMonitorById } as any);
 	const teamId = newId();
 	const userId = newId();
 
@@ -71,7 +72,9 @@ const setup = () => {
 	const test = (body: Record<string, unknown>, team = teamId) => call(controller.testNotification, body, {}, team);
 	const storedDoc = (id: string) => NotificationModel.collection.findOne({ _id: new mongoose.Types.ObjectId(id) });
 
-	return { repository, service, controller, providers, teamId, userId, call, create, edit, test, storedDoc };
+	const testAll = (monitorId: string, team = teamId) => call(controller.testAllNotifications, { monitorId }, {}, team);
+
+	return { repository, service, controller, providers, teamId, userId, call, create, edit, test, testAll, findMonitorById, storedDoc };
 };
 
 const expectNoSecrets = (channel: Record<string, unknown>) => {
@@ -455,6 +458,102 @@ describe("notification secrets — test send", () => {
 		await expect(test({ id: created.id, type: "telegram" }, newId())).rejects.toMatchObject({ status: 404 });
 
 		expect(providers.telegram.sendTestAlert).not.toHaveBeenCalled();
+	});
+});
+
+describe("notification secrets — test every channel on a monitor", () => {
+	it("answers success true when every channel sends", async () => {
+		const { create, testAll, findMonitorById, providers, teamId } = setup();
+		const slack = await create(SLACK);
+		const telegram = await create(TELEGRAM);
+		findMonitorById.mockResolvedValue({ id: "m1", notifications: [slack.id, telegram.id] });
+
+		const response = await testAll("m1");
+
+		expect(response).toEqual({ success: true, msg: "All notifications sent successfully" });
+		expect(findMonitorById).toHaveBeenCalledWith("m1", teamId);
+		expect(providers.slack.sendTestAlert).toHaveBeenCalledTimes(1);
+		expect(providers.telegram.sendTestAlert).toHaveBeenCalledTimes(1);
+	});
+
+	it("answers success false with a message when one channel fails, and does not throw", async () => {
+		const { create, testAll, findMonitorById, providers } = setup();
+		const slack = await create(SLACK);
+		const telegram = await create(TELEGRAM);
+		findMonitorById.mockResolvedValue({ id: "m1", notifications: [slack.id, telegram.id] });
+		providers.telegram.sendTestAlert.mockResolvedValue(false);
+
+		const response = await testAll("m1");
+
+		expect(response).toEqual({ success: false, msg: "One or more notifications could not be sent — check each channel's details." });
+		expect(providers.slack.sendTestAlert).toHaveBeenCalledTimes(1);
+	});
+
+	it("answers success false when a provider throws, and still tries the other channels", async () => {
+		const { create, testAll, findMonitorById, providers } = setup();
+		const slack = await create(SLACK);
+		const telegram = await create(TELEGRAM);
+		findMonitorById.mockResolvedValue({ id: "m1", notifications: [slack.id, telegram.id] });
+		providers.slack.sendTestAlert.mockRejectedValue(new Error("connect ECONNREFUSED"));
+
+		const response = await testAll("m1");
+
+		expect(response.success).toBe(false);
+		expect(providers.telegram.sendTestAlert).toHaveBeenCalledTimes(1);
+	});
+
+	it("still answers 400 for a monitor with no channels, and sends nothing", async () => {
+		const { testAll, findMonitorById, providers } = setup();
+		findMonitorById.mockResolvedValue({ id: "m1", notifications: [] });
+
+		await expect(testAll("m1")).rejects.toMatchObject({ status: 400 });
+
+		expect(providers.slack.sendTestAlert).not.toHaveBeenCalled();
+	});
+
+	it("still refuses a body with no monitorId", async () => {
+		const { call, controller, findMonitorById } = setup();
+
+		await expect(call(controller.testAllNotifications, {})).rejects.toThrow(ZodError);
+
+		expect(findMonitorById).not.toHaveBeenCalled();
+	});
+});
+
+describe("notification secrets — matrix", () => {
+	it("stores a matrix channel without an address sent with it", async () => {
+		const { create, storedDoc } = setup();
+
+		const created = await create({
+			type: "matrix",
+			notificationName: "Matrix",
+			homeserverUrl: "https://matrix.example.com",
+			roomId: "!room:example.com",
+			accessToken: "syt_token",
+			address: "stray",
+		});
+
+		const doc = await storedDoc(created.id);
+		expect(doc).not.toHaveProperty("address");
+		expect(doc).toMatchObject({ type: "matrix", roomId: "!room:example.com", accessTokenSet: true });
+	});
+
+	it("removes an address a matrix channel had stored, when it is next edited", async () => {
+		const { create, edit, storedDoc } = setup();
+		const created = await create({
+			type: "matrix",
+			notificationName: "Matrix",
+			homeserverUrl: "https://matrix.example.com",
+			roomId: "!room:example.com",
+			accessToken: "syt_token",
+		});
+		await NotificationModel.collection.updateOne({ _id: new mongoose.Types.ObjectId(created.id) }, { $set: { address: "legacy" } });
+
+		await edit(created.id, { type: "matrix", notificationName: "Renamed" });
+
+		const doc = await storedDoc(created.id);
+		expect(doc).not.toHaveProperty("address");
+		expect(doc).toMatchObject({ notificationName: "Renamed", accessToken: "syt_token", homeserverUrl: "https://matrix.example.com" });
 	});
 });
 

@@ -353,6 +353,30 @@ describe("notification validation", () => {
 		});
 	});
 
+	describe("Matrix", () => {
+		const matrix = {
+			notificationName: "Matrix",
+			type: "matrix",
+			homeserverUrl: "https://matrix.example.com",
+			roomId: "!room:example.com",
+			accessToken: "syt_token",
+		};
+
+		it("accepts a matrix channel", () => {
+			expect(notificationChannelValidation.parse(matrix)).toEqual(matrix);
+		});
+
+		it("drops an address sent with a matrix channel", () => {
+			expect(notificationChannelValidation.parse({ ...matrix, address: "stray" })).toEqual(matrix);
+		});
+
+		it.each(["homeserverUrl", "roomId", "accessToken"])("rejects a matrix channel with no %s", (field) => {
+			const { [field]: _removed, ...rest } = matrix as Record<string, string>;
+
+			expect(notificationChannelValidation.safeParse(rest).success).toBe(false);
+		});
+	});
+
 	describe("createNotificationBodyValidation", () => {
 		it("requires type and notificationName and nothing else", () => {
 			expect(createNotificationBodyValidation.parse({ type: "telegram", notificationName: "Telegram" })).toEqual({
@@ -419,6 +443,14 @@ describe("notification validation", () => {
 
 		it("lists a type's required fields, with a field's own description in brackets", () => {
 			expect(description).toContain("telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId");
+		});
+
+		it("offers matrix no address", () => {
+			const clause = description.split("; ").find((part) => part.startsWith("matrix needs ")) ?? "";
+
+			expect(clause).toContain("homeserverUrl");
+			expect(clause).not.toContain("address");
+			expect(clause).not.toContain("may take");
 		});
 
 		it("lists a field with no description by name alone", () => {

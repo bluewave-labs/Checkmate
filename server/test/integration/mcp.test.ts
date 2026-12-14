@@ -1735,6 +1735,17 @@ describe("MCP notification channel write tools", () => {
 		const { result } = await callTool(key, "test_monitor_notifications", { monitorId: "m1" });
 
 		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("One or more notifications could not be sent — check each channel's details.");
+	});
+
+	it("does not hide a failed test of every channel behind an internal error", async () => {
+		const key = await createKey(scopes);
+		testAllNotifications.mockResolvedValue(false);
+
+		const { result } = await callTool(key, "test_monitor_notifications", { monitorId: "m1" });
+
+		expect(result?.content?.[0]?.text).not.toBe("Internal server error");
+		expect(logger.error).not.toHaveBeenCalled();
 	});
 
 	it.each([
