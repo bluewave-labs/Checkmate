@@ -4,6 +4,7 @@ import { MonitorType } from "@/domain/monitors/monitor.type.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import got from "got";
 import { isStatusUp } from "@/service/networkProviders/utils.js";
+import { NETWORK_ERROR } from "@/types/network.js";
 
 const SERVICE_NAME = "GlobalPingService";
 const GLOBAL_PING_API_BASE = "https://api.globalping.io/v1";
@@ -36,7 +37,8 @@ interface GlobalPingProbeResult {
 		latitude: number;
 	};
 	result: {
-		status: "finished" | "failed" | "timeout";
+		status: "in-progress" | "finished" | "failed" | "offline";
+		failureSource?: "target" | "resolver" | "internal";
 		statusCode?: number;
 		statusCodeName?: string;
 		timings?: {
@@ -150,7 +152,10 @@ export class GlobalPingService implements IGlobalPingService {
 		const successfulResults: GeoCheckResult[] = [];
 
 		for (const probeResult of probeResults) {
-			if (probeResult.result.status !== "finished") {
+			const { status, failureSource } = probeResult.result;
+			const isTargetFailure = status === "failed" && (failureSource === undefined || failureSource === "target");
+
+			if (status !== "finished" && !isTargetFailure) {
 				continue;
 			}
 
@@ -163,6 +168,16 @@ export class GlobalPingService implements IGlobalPingService {
 				longitude: probeResult.probe.longitude,
 				latitude: probeResult.probe.latitude,
 			};
+
+			if (isTargetFailure) {
+				successfulResults.push({
+					location,
+					status: false,
+					statusCode: NETWORK_ERROR,
+					timings: { total: 0, dns: 0, tcp: 0, tls: 0, firstByte: 0, download: 0 },
+				});
+				continue;
+			}
 
 			// HTTP results have statusCode and timings, ping results have stats
 			if (probeResult.result.statusCode && probeResult.result.timings) {
@@ -185,7 +200,7 @@ export class GlobalPingService implements IGlobalPingService {
 				successfulResults.push({
 					location,
 					status: probeResult.result.stats.loss === 0,
-					statusCode: probeResult.result.stats.loss === 0 ? 200 : 5000,
+					statusCode: probeResult.result.stats.loss === 0 ? 200 : NETWORK_ERROR,
 					timings: {
 						total: probeResult.result.stats.avg,
 						dns: 0,
