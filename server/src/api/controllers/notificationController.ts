@@ -10,7 +10,7 @@ import {
 	editNotificationParamValidation,
 	testAllNotificationsBodyValidation,
 } from "@/api/validation/notificationValidation.js";
-import { AppError, internalError } from "@/utils/AppError.js";
+import { AppError } from "@/utils/AppError.js";
 import { INotificationsService } from "@/domain/notifications/notification.service.js";
 import { Handler, requireTeamId, requireUserId } from "./controllerUtils.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
@@ -108,9 +108,10 @@ class NotificationController implements INotificationController {
 		if (notifications.length === 0) {
 			throw new AppError(notificationErrors.noneConfigured, { service: SERVICE_NAME });
 		}
-		const result = await this.notificationsService.testAllNotifications(notifications);
-		if (!result) {
-			throw new AppError(internalError, { message: "Failed to send all notifications", service: SERVICE_NAME });
+		const success = await this.notificationsService.testAllNotifications(notifications);
+		if (!success) {
+			res.json({ success, msg: "One or more notifications could not be sent — check each channel's details." });
+			return;
 		}
 		res.json({ success: true, msg: "All notifications sent successfully" });
 	};
