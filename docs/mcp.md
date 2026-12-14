@@ -83,22 +83,22 @@ Hosted apps connect from their provider's servers, so they cannot reach a Checkm
 
 Tools that read:
 
-| Tool                         | What it returns                                                                                              | Scope                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| `list_monitors`              | The team's monitors with their configuration and status                                                      | `monitors:read`           |
-| `get_monitor`                | One monitor's configuration and status                                                                       | `monitors:read`           |
-| `get_monitor_statuses`       | Status, uptime and response time of every monitor                                                            | `monitors:read`           |
-| `get_uptime_details`         | Uptime history and response-time statistics for one uptime monitor                                           | `monitors:read`           |
-| `list_incidents`             | The team's incidents, a page at a time, filtered by status or monitor                                        | `incidents:read`          |
-| `get_incident`               | One incident with its monitor and, if resolved by hand, who resolved it                                      | `incidents:read`          |
-| `list_checks`                | The individual check results for one monitor over a date range                                               | `checks:read`             |
-| `list_maintenance_windows`   | The team's maintenance windows                                                                               | `maintenance-window:read` |
-| `list_notification_channels` | The team's notification channels, without their credentials                                                  | `notifications:read`      |
-| `get_notification_channel`   | One notification channel, without its credentials                                                            | `notifications:read`      |
-| `list_status_pages`          | The team's status pages with their settings                                                                  | `status-page:read`        |
-| `list_tags`                  | The team's tags                                                                                              | `tags:read`               |
-| `get_tag`                    | One tag                                                                                                      | `tags:read`               |
-| `get_system_diagnostics`     | The health of the Checkmate server itself: CPU, memory, uptime and database size. Needs a Read and write key | `diagnostic:write`        |
+| Tool                         | What it returns                                                                                      | Scope                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------- |
+| `list_monitors`              | The team's monitors with their configuration and status                                              | `monitors:read`           |
+| `get_monitor`                | One monitor's configuration and status                                                               | `monitors:read`           |
+| `get_monitor_statuses`       | Status, uptime and response time of every monitor                                                    | `monitors:read`           |
+| `get_uptime_details`         | Uptime history and response-time statistics for one uptime monitor                                   | `monitors:read`           |
+| `list_incidents`             | The team's incidents, a page at a time, filtered by status or monitor                                | `incidents:read`          |
+| `get_incident`               | One incident with its monitor and, if resolved by hand, who resolved it                              | `incidents:read`          |
+| `list_checks`                | The individual check results for one monitor over a date range                                       | `checks:read`             |
+| `list_maintenance_windows`   | The team's maintenance windows                                                                       | `maintenance-window:read` |
+| `list_notification_channels` | The team's notification channels, without their credentials                                          | `notifications:read`      |
+| `get_notification_channel`   | One notification channel, without its credentials                                                    | `notifications:read`      |
+| `list_status_pages`          | The team's status pages with their settings                                                          | `status-page:read`        |
+| `list_tags`                  | The team's tags                                                                                      | `tags:read`               |
+| `get_tag`                    | One tag                                                                                              | `tags:read`               |
+| `get_system_diagnostics`     | The health of the Checkmate server itself: CPU, memory, uptime and database size. Needs an admin key | `diagnostic:read`         |
 
 Tools that change something:
 
@@ -143,11 +143,12 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 
 An agent sees only the tools its key's scopes allow.
 
-- A **Read-only** key from Settings holds `*:read` and sees the thirteen tools that read.
-- A **Read and write** key holds `*:read` and `*:write` and sees all thirty-four. One of those only reads: `get_system_diagnostics` is for admins, so a Read-only key is not offered it.
+- A **Read-only** key from Settings is a member key holding `*:read`. It sees the thirteen read tools open to every team member.
+- A **Read and write** key is an admin key holding `*:read` and `*:write`. It sees all thirty-four.
+- An admin key with only read scopes, which can be created through the API, sees fourteen: the thirteen read tools and `get_system_diagnostics`. It can change nothing.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
-A `write` scope does not include `read`. An agent that should change monitors needs both `monitors:read` and `monitors:write`: without the first it cannot look up the monitor it is asked to change.
+An agent sees a tool when its key has both the scope and the role the tool needs. A `write` scope includes `read` for the same resource, so an agent that may change monitors can also look them up.
 
 A tool always works on the team the key belongs to. The agent has no way to name another team.
 
