@@ -198,6 +198,9 @@
 					"whatsNewSeen": {
 						"type": "string"
 					},
+					"notificationsSeenAt": {
+						"type": "string"
+					},
 					"createdAt": {
 						"type": "string"
 					},
@@ -1368,6 +1371,12 @@
 					"secretSet": {
 						"type": "boolean"
 					},
+					"headerKeys": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
 					"heartbeatSlug": {
 						"type": "string"
 					},
@@ -1435,6 +1444,9 @@
 						"type": "boolean"
 					},
 					"dockerAlertOnUnhealthy": {
+						"type": "boolean"
+					},
+					"dockerTlsEnabled": {
 						"type": "boolean"
 					},
 					"dockerTlsCa": {
@@ -3035,6 +3047,9 @@
 					"address": {
 						"type": "string"
 					},
+					"webhookUrlSet": {
+						"type": "boolean"
+					},
 					"phone": {
 						"type": "string"
 					},
@@ -3044,8 +3059,8 @@
 					"roomId": {
 						"type": "string"
 					},
-					"accessToken": {
-						"type": "string"
+					"accessTokenSet": {
+						"type": "boolean"
 					},
 					"accountSid": {
 						"type": "string"
@@ -3053,8 +3068,8 @@
 					"twilioPhoneNumber": {
 						"type": "string"
 					},
-					"topic": {
-						"type": "string"
+					"topicSet": {
+						"type": "boolean"
 					},
 					"ntfyAuthType": {
 						"type": "string",
@@ -3073,656 +3088,215 @@
 						"type": "string"
 					}
 				},
-				"required": ["id", "userId", "teamId", "type", "notificationName", "createdAt", "updatedAt"]
+				"required": ["id", "userId", "teamId", "type", "notificationName", "webhookUrlSet", "accessTokenSet", "topicSet", "createdAt", "updatedAt"]
 			},
 			"NotificationChannelBody": {
-				"oneOf": [
-					{
-						"$ref": "#/components/schemas/EmailNotification"
-					},
-					{
-						"$ref": "#/components/schemas/WebhookNotification"
-					},
-					{
-						"$ref": "#/components/schemas/RocketChatNotification"
-					},
-					{
-						"$ref": "#/components/schemas/MattermostNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SlackNotification"
-					},
-					{
-						"$ref": "#/components/schemas/DiscordNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PagerDutyNotification"
-					},
-					{
-						"$ref": "#/components/schemas/MatrixNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TeamsNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TelegramNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PushoverNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SignalgridNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TwilioNotification"
-					},
-					{
-						"$ref": "#/components/schemas/NtfyNotification"
-					}
-				],
-				"discriminator": {
-					"propertyName": "type",
-					"mapping": {
-						"email": "#/components/schemas/EmailNotification",
-						"webhook": "#/components/schemas/WebhookNotification",
-						"rocket_chat": "#/components/schemas/RocketChatNotification",
-						"mattermost": "#/components/schemas/MattermostNotification",
-						"slack": "#/components/schemas/SlackNotification",
-						"discord": "#/components/schemas/DiscordNotification",
-						"pager_duty": "#/components/schemas/PagerDutyNotification",
-						"matrix": "#/components/schemas/MatrixNotification",
-						"teams": "#/components/schemas/TeamsNotification",
-						"telegram": "#/components/schemas/TelegramNotification",
-						"pushover": "#/components/schemas/PushoverNotification",
-						"signalgrid": "#/components/schemas/SignalgridNotification",
-						"twilio": "#/components/schemas/TwilioNotification",
-						"ntfy": "#/components/schemas/NtfyNotification"
-					}
-				}
-			},
-			"EmailNotification": {
 				"type": "object",
 				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
 					"type": {
 						"type": "string",
-						"enum": ["email"]
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
 					},
 					"address": {
-						"type": "string",
-						"format": "email"
+						"type": "string"
 					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Ops on-call email",
-					"type": "email",
-					"address": "alerts@example.com"
-				}
-			},
-			"WebhookNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["webhook"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Custom webhook",
-					"type": "webhook",
-					"address": "https://example.com/hooks/checkmate"
-				}
-			},
-			"RocketChatNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["rocket_chat"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Rocket.Chat alerts",
-					"type": "rocket_chat",
-					"address": "https://chat.example.com/hooks/integration-id/token"
-				}
-			},
-			"MattermostNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["mattermost"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Mattermost alerts",
-					"type": "mattermost",
-					"address": "https://mattermost.example.com/hooks/xxx-generatedkey-xxx"
-				}
-			},
-			"SlackNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["slack"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "#alerts",
-					"type": "slack",
-					"address": "https://hooks.slack.com/services/T000/B000/XXXX"
-				}
-			},
-			"DiscordNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["discord"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "#status",
-					"type": "discord",
-					"address": "https://discord.com/api/webhooks/123/abc"
-				}
-			},
-			"PagerDutyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pager_duty"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "PagerDuty primary",
-					"type": "pager_duty",
-					"address": "R01XXXXXXXXXXXXXXXXXXXXXXX"
-				}
-			},
-			"MatrixNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["matrix"]
-					},
-					"address": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"homeserverUrl": {
-						"type": "string",
-						"format": "uri"
-					},
-					"roomId": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "homeserverUrl", "roomId", "accessToken"],
-				"example": {
-					"notificationName": "Matrix room",
-					"type": "matrix",
-					"homeserverUrl": "https://matrix.example.com",
-					"roomId": "!abc123:example.com",
-					"accessToken": "syt_xxx"
-				}
-			},
-			"TeamsNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["teams"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Teams ops channel",
-					"type": "teams",
-					"address": "https://outlook.office.com/webhook/..."
-				}
-			},
-			"TelegramNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["telegram"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					},
-					"telegramThreadId": {
-						"anyOf": [
-							{
-								"type": "string",
-								"pattern": "^\\d+$"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Telegram bot",
-					"type": "telegram",
-					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF",
-					"telegramThreadId": "42"
-				}
-			},
-			"PushoverNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pushover"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Pushover personal",
-					"type": "pushover",
-					"address": "u1234567890abcdef",
-					"accessToken": "a1234567890abcdef"
-				}
-			},
-			"SignalgridNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["signalgrid"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Signalgrid",
-					"type": "signalgrid",
-					"address": "your-channel",
-					"accessToken": "your-client-key"
-				}
-			},
-			"TwilioNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["twilio"]
-					},
-					"accountSid": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
+					"webhookUrl": {
+						"type": "string"
 					},
 					"phone": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
 					},
 					"twilioPhoneNumber": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "accountSid", "accessToken", "phone", "twilioPhoneNumber"],
-				"example": {
-					"notificationName": "Twilio SMS",
-					"type": "twilio",
-					"accountSid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-					"accessToken": "your-auth-token",
-					"phone": "+15551234567",
-					"twilioPhoneNumber": "+15557654321"
-				}
-			},
-			"NtfyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["ntfy"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
+						"type": "string"
 					},
 					"topic": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
 					},
 					"ntfyAuthType": {
 						"type": "string",
 						"enum": ["none", "token", "basic"]
 					},
 					"ntfyUsername": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+						"type": "string"
 					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+					"telegramThreadId": {
+						"type": "string"
 					}
 				},
-				"required": ["notificationName", "type", "address", "topic"],
-				"example": {
-					"notificationName": "ntfy topic",
-					"type": "ntfy",
-					"address": "https://ntfy.sh",
-					"topic": "checkmate-alerts",
-					"ntfyAuthType": "token",
-					"accessToken": "tk_your-ntfy-access-token"
-				}
+				"required": ["type", "notificationName"]
+			},
+			"NotificationChannelTestBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"required": ["type"]
+			},
+			"NotificationChannelEditBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					}
+				},
+				"required": ["type"]
 			},
 			"Proxy": {
 				"type": "object",
@@ -3749,17 +3323,17 @@
 					"username": {
 						"type": "string"
 					},
+					"passwordSet": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string"
 					},
 					"updatedAt": {
 						"type": "string"
-					},
-					"hasPassword": {
-						"type": "boolean"
 					}
 				},
-				"required": ["id", "teamId", "name", "protocol", "host", "port", "createdAt", "updatedAt", "hasPassword"]
+				"required": ["id", "teamId", "name", "protocol", "host", "port", "passwordSet", "createdAt", "updatedAt"]
 			},
 			"WorkerJobsPage": {
 				"type": "object",
@@ -3974,12 +3548,6 @@
 			"AppSettings": {
 				"type": "object",
 				"properties": {
-					"pagespeedKeySet": {
-						"type": "boolean"
-					},
-					"emailPasswordSet": {
-						"type": "boolean"
-					},
 					"globalProxy": {
 						"type": "object",
 						"nullable": true,
@@ -4014,6 +3582,9 @@
 							"language": {
 								"type": "string"
 							},
+							"pagespeedKeySet": {
+								"type": "boolean"
+							},
 							"systemEmailHost": {
 								"type": "string"
 							},
@@ -4025,6 +3596,9 @@
 							},
 							"systemEmailDisplayName": {
 								"type": "string"
+							},
+							"emailPasswordSet": {
+								"type": "boolean"
 							},
 							"systemEmailUser": {
 								"type": "string"
@@ -4089,6 +3663,9 @@
 									"type": "string"
 								}
 							},
+							"mcpEnabled": {
+								"type": "boolean"
+							},
 							"createdAt": {
 								"type": "string"
 							},
@@ -4101,6 +3678,8 @@
 							"checkTTL",
 							"rollupTTL",
 							"language",
+							"pagespeedKeySet",
+							"emailPasswordSet",
 							"systemEmailSecure",
 							"systemEmailPool",
 							"systemEmailIgnoreTLS",
@@ -4111,12 +3690,13 @@
 							"globalProxyEnabled",
 							"egressCheckEnabled",
 							"egressCheckTargets",
+							"mcpEnabled",
 							"createdAt",
 							"updatedAt"
 						]
 					}
 				},
-				"required": ["pagespeedKeySet", "emailPasswordSet", "globalProxy", "settings"]
+				"required": ["globalProxy", "settings"]
 			},
 			"AppVersion": {
 				"type": "object",
@@ -5063,6 +4643,10 @@
 					"keyId": {
 						"type": "string"
 					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
 					"scopes": {
 						"type": "array",
 						"items": {
@@ -5083,7 +4667,7 @@
 						"type": "string"
 					}
 				},
-				"required": ["id", "teamId", "createdBy", "name", "keyId", "scopes", "createdAt", "updatedAt"]
+				"required": ["id", "teamId", "createdBy", "name", "keyId", "role", "scopes", "createdAt", "updatedAt"]
 			},
 			"CurrentApiKey": {
 				"type": "object",
@@ -5097,6 +4681,10 @@
 					"name": {
 						"type": "string"
 					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
 					"scopes": {
 						"type": "array",
 						"items": {
@@ -5105,7 +4693,7 @@
 						}
 					}
 				},
-				"required": ["version", "teamId", "name", "scopes"]
+				"required": ["version", "teamId", "name", "role", "scopes"]
 			}
 		},
 		"parameters": {}
@@ -5115,7 +4703,7 @@
 			"post": {
 				"tags": ["tags"],
 				"summary": "Create a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5312,7 +4900,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "Get a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5418,7 +5006,7 @@
 			"patch": {
 				"tags": ["tags"],
 				"summary": "Edit a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5544,7 +5132,7 @@
 			"delete": {
 				"tags": ["tags"],
 				"summary": "Delete a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6987,7 +6575,15 @@
 										"pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/])[A-Za-z0-9!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/]+$"
 									},
 									"deleteProfileImage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"whatsNewSeen": {
 										"type": "string",
@@ -7149,6 +6745,92 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/auth/user/notifications-seen": {
+			"post": {
+				"tags": ["auth"],
+				"summary": "Mark the current user's notifications as seen",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/User"
+										}
+									},
+									"required": ["success", "msg", "data"]
 								}
 							}
 						}
@@ -7374,7 +7056,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7490,7 +7180,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete all checks for the team (admin/superadmin)",
-				"description": "Accepts an API key with the `checks:write` scope.",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7636,7 +7326,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7662,7 +7360,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -7790,7 +7496,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete checks for a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `checks:write` scope.",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7904,6 +7610,7 @@
 			"get": {
 				"tags": ["diagnostic"],
 				"summary": "Get system diagnostics (admin/superadmin)",
+				"description": "Accepts an admin API key with the `diagnostic:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8043,7 +7750,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -8069,7 +7784,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -8246,7 +7969,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -8373,7 +8104,8 @@
 					{
 						"schema": {
 							"type": "integer",
-							"minimum": 1
+							"minimum": 1,
+							"default": 10
 						},
 						"required": false,
 						"name": "limit",
@@ -8584,11 +8316,194 @@
 				}
 			}
 		},
+		"/incidents/team/unseen-count": {
+			"get": {
+				"tags": ["incidents"],
+				"summary": "Number of incidents that started or ended since the caller last viewed their notifications",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "object",
+											"properties": {
+												"count": {
+													"type": "number"
+												}
+											},
+											"required": ["count"]
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/incidents/team/unseen": {
+			"get": {
+				"tags": ["incidents"],
+				"summary": "Incidents that started or ended since the caller last viewed their notifications",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 30
+						},
+						"required": false,
+						"name": "days",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/IncidentSummaryItem"
+											}
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/incidents/{incidentId}/resolve": {
 			"put": {
 				"tags": ["incidents"],
 				"summary": "Manually resolve an incident (admin/superadmin)",
-				"description": "Accepts an API key with the `incidents:write` scope.",
+				"description": "Accepts an admin API key with the `incidents:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9036,7 +8951,7 @@
 			"post": {
 				"tags": ["maintenance-window"],
 				"summary": "Create one or more maintenance windows (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9072,23 +8987,17 @@
 										"enum": ["seconds", "minutes", "hours", "days"]
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"repeat": {
 										"type": "number",
 										"minimum": 0
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									}
 								},
 								"required": ["monitors", "name", "duration", "durationUnit", "start", "end", "repeat"],
@@ -9188,7 +9097,15 @@
 				"parameters": [
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "active",
@@ -9530,7 +9447,7 @@
 			"patch": {
 				"tags": ["maintenance-window"],
 				"summary": "Edit a maintenance window (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9563,19 +9480,13 @@
 										"type": "number"
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"monitors": {
 										"type": "array",
@@ -9661,6 +9572,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "End must be after start, or end must be in the future for one-time maintenance windows",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9686,7 +9607,7 @@
 			"delete": {
 				"tags": ["maintenance-window"],
 				"summary": "Delete a maintenance window (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10051,7 +9972,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "explain",
@@ -10970,7 +10899,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get stored log lines for one container on a Docker host monitor, newest first (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11134,7 +11063,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -11317,7 +11254,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Toggle pause state for a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11425,7 +11362,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Pause or resume several monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11782,7 +11719,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Bulk update notifications across monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11906,7 +11843,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Create a new monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12015,6 +11952,27 @@
 									"secret": {
 										"type": "string"
 									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"maxLength": 256,
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 4096,
+													"pattern": "^[\\t\\x20-\\x7e]+$"
+												}
+											},
+											"required": ["key", "value"]
+										},
+										"maxItems": 20
+									},
 									"jsonPath": {
 										"anyOf": [
 											{
@@ -12122,6 +12080,9 @@
 										"type": "boolean"
 									},
 									"dockerAlertOnUnhealthy": {
+										"type": "boolean"
+									},
+									"dockerTlsEnabled": {
 										"type": "boolean"
 									},
 									"dockerTlsCa": {
@@ -12275,7 +12236,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete every monitor (superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Not open to API keys.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12353,7 +12314,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Insert preconfigured demo monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12430,7 +12391,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Export all team monitors as JSON (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12463,6 +12424,21 @@
 														"properties": {
 															"secret": {
 																"type": "string"
+															},
+															"headers": {
+																"type": "array",
+																"items": {
+																	"type": "object",
+																	"properties": {
+																		"key": {
+																			"type": "string"
+																		},
+																		"value": {
+																			"type": "string"
+																		}
+																	},
+																	"required": ["key", "value"]
+																}
 															},
 															"dockerTlsKey": {
 																"type": "string"
@@ -12545,7 +12521,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Import monitors from JSON (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12724,6 +12700,28 @@
 												"secret": {
 													"type": "string"
 												},
+												"headers": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"key": {
+																"type": "string",
+																"maxLength": 256,
+																"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+															},
+															"value": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 4096,
+																"pattern": "^[\\t\\x20-\\x7e]+$"
+															}
+														},
+														"required": ["key", "value"]
+													},
+													"maxItems": 20,
+													"default": []
+												},
 												"cpuAlertThreshold": {
 													"type": "number",
 													"default": 100
@@ -12830,6 +12828,9 @@
 												"dockerAlertOnUnhealthy": {
 													"type": "boolean",
 													"default": false
+												},
+												"dockerTlsEnabled": {
+													"type": "boolean"
 												},
 												"dockerTlsCa": {
 													"anyOf": [
@@ -13224,7 +13225,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Edit a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13260,14 +13261,12 @@
 									"statusWindowSize": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 20,
-										"default": 5
+										"maximum": 20
 									},
 									"statusWindowThreshold": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 100,
-										"default": 60
+										"maximum": 100
 									},
 									"description": {
 										"anyOf": [
@@ -13303,6 +13302,38 @@
 									},
 									"secret": {
 										"type": "string"
+									},
+									"clearSecret": {
+										"type": "boolean"
+									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"maxLength": 256,
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"anyOf": [
+														{
+															"type": "string",
+															"enum": [""]
+														},
+														{
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 4096,
+															"pattern": "^[\\t\\x20-\\x7e]+$"
+														}
+													]
+												}
+											},
+											"required": ["key", "value"]
+										},
+										"maxItems": 20
 									},
 									"ignoreTlsErrors": {
 										"type": "boolean"
@@ -13442,6 +13473,9 @@
 									"dockerAlertOnUnhealthy": {
 										"type": "boolean"
 									},
+									"dockerTlsEnabled": {
+										"type": "boolean"
+									},
 									"dockerTlsCa": {
 										"anyOf": [
 											{
@@ -13568,7 +13602,7 @@
 						}
 					},
 					"422": {
-						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or a new request header needs a value, or request headers are only valid for http monitors, or docker TLS credentials need ENCRYPTION_KEY set on the server",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13602,7 +13636,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13710,6 +13744,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Create a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13805,6 +13840,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through every notification channel for the team (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13918,6 +13954,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through a single notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13927,7 +13964,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelTestBody"
 							}
 						}
 					}
@@ -13986,6 +14023,16 @@
 							}
 						}
 					},
+					"404": {
+						"description": "Notification not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -14013,6 +14060,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "List notification channels for the caller's team",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14055,6 +14103,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -14082,6 +14140,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "Get a notification channel by id",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14142,6 +14201,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Notification not found",
 						"content": {
@@ -14177,6 +14246,7 @@
 			"delete": {
 				"tags": ["notifications"],
 				"summary": "Delete a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14283,6 +14353,7 @@
 			"patch": {
 				"tags": ["notifications"],
 				"summary": "Edit a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14303,7 +14374,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelEditBody"
 							}
 						}
 					}
@@ -15594,8 +15665,10 @@
 										"nullable": true
 									},
 									"pagespeedApiKey": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearPagespeedApiKey": {
+										"type": "boolean"
 									},
 									"language": {
 										"type": "string"
@@ -15617,8 +15690,10 @@
 										"maxLength": 100
 									},
 									"systemEmailPassword": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearSystemEmailPassword": {
+										"type": "boolean"
 									},
 									"systemEmailUser": {
 										"type": "string",
@@ -15693,6 +15768,9 @@
 											"maxLength": 253
 										},
 										"maxItems": 10
+									},
+									"mcpEnabled": {
+										"type": "boolean"
 									}
 								}
 							}
@@ -16114,7 +16192,7 @@
 			"post": {
 				"tags": ["status-page"],
 				"summary": "Create a status page, logo upload optional (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16185,19 +16263,59 @@
 										"type": "boolean"
 									},
 									"isPublished": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showCharts": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showUptimePercentage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showAdminLoginLink": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showInfrastructure": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"customCSS": {
 										"type": "string",
@@ -16334,7 +16452,7 @@
 			"put": {
 				"tags": ["status-page"],
 				"summary": "Update a status page, logo upload optional (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16416,19 +16534,59 @@
 										"type": "boolean"
 									},
 									"isPublished": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showCharts": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showUptimePercentage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showAdminLoginLink": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showInfrastructure": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"customCSS": {
 										"type": "string",
@@ -16573,7 +16731,7 @@
 			"delete": {
 				"tags": ["status-page"],
 				"summary": "Delete a status page (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -17287,7 +17445,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17416,7 +17582,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17547,7 +17721,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17676,7 +17858,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17818,7 +18008,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -17958,7 +18156,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -19424,6 +19630,10 @@
 										"type": "string",
 										"minLength": 1,
 										"maxLength": 100
+									},
+									"role": {
+										"type": "string",
+										"enum": ["user", "admin"]
 									},
 									"scopes": {
 										"type": "array",

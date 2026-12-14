@@ -1,4 +1,4 @@
-import { type Monitor } from "@/domain/monitors/monitor.type.js";
+import { type Monitor, type MonitorEdit } from "@/domain/monitors/monitor.type.js";
 import type {
 	MonitorType,
 	MonitorsWithChecksByTeamIdResult,
@@ -32,10 +32,11 @@ import { IJobScheduler } from "@/worker/worker.interface.js";
 import { DateRange, type SortOrder } from "@/types/query.js";
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
 import { IEncryptionService } from "@/service/encryption/encryptionService.js";
-import { isCaptureDockerUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/dockerHost.js";
 import { toHeartbeatSlug } from "@/utils/heartbeatSlug.js";
 import { usesRollups } from "@/utils/dataUtils.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { toSecretAction, type SecretAction } from "@/utils/secretField.js";
 
 const SERVICE_NAME = "MonitorService";
 
@@ -119,7 +120,7 @@ export interface IMonitorService {
 	getAllGames(): GamesMap;
 
 	// update
-	editMonitor(args: { teamId: string; monitorId: string; body: Partial<Monitor> }): Promise<Monitor>;
+	editMonitor(args: { teamId: string; monitorId: string; body: MonitorEdit }): Promise<Monitor>;
 	pauseMonitor(args: { teamId: string; monitorId: string }): Promise<Monitor>;
 	bulkPauseMonitors(args: { teamId: string; monitorIds: string[]; pause: boolean }): Promise<{ monitors: Monitor[]; failedCount: number }>;
 
@@ -216,6 +217,7 @@ export class MonitorService implements IMonitorService {
 		}
 
 		this.flagSecret(body);
+		this.flagHeaders(body);
 
 		const monitor = await this.monitorsRepository.create(body, teamId, userId);
 		if (!monitor) {
@@ -230,6 +232,7 @@ export class MonitorService implements IMonitorService {
 		monitors.forEach((monitor) => {
 			this.applyHeartbeatDefaults(monitor);
 			this.flagSecret(monitor);
+			this.flagHeaders(monitor);
 			this.encryptDockerTls(monitor, "create");
 		});
 
@@ -653,7 +656,7 @@ export class MonitorService implements IMonitorService {
 		return this.games;
 	};
 
-	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: Partial<Monitor> }) => {
+	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: MonitorEdit }) => {
 		if (body.heartbeatSlug !== undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (stored.type !== "heartbeat") delete body.heartbeatSlug;
@@ -665,19 +668,24 @@ export class MonitorService implements IMonitorService {
 		}
 
 		// Handle Docker TLS
+		const unsetDockerTls = body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled);
 		this.encryptDockerTls(body, "edit");
+		if (body.type === "docker" && usesDockerTls(body.url, body.dockerTlsEnabled)) body.dockerTlsEnabled = true;
 		if (body.type === "docker" && isDockerTlsUrl(body.url) && body.dockerTlsKey === undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
-			if (!stored.dockerTlsKeySet) {
+			if (usesDockerTls(body.url, body.dockerTlsEnabled) && !stored.dockerTlsKeySet) {
 				throw new AppError(monitorErrors.dockerTlsKeyRequired, {
 					service: SERVICE_NAME,
 				});
 			}
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
-		this.flagSecret(body);
+		const unsetSecret = this.applySecretEdit(body);
+		await this.rejectHeadersOnNonHttp(body, monitorId, teamId);
+		await this.keepStoredHeaderValues(body, monitorId, teamId);
+		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
-		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId });
+		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId, unsetDockerTls, unsetSecret });
 		await this.scheduler.updateJob(editedMonitor);
 		return editedMonitor;
 	};
@@ -811,6 +819,8 @@ export class MonitorService implements IMonitorService {
 
 		const secrets = await this.monitorsRepository.findSecretsByTeamId(teamId);
 		const secretById = new Map(secrets.map(({ id, secret }) => [id, secret]));
+		const headerSets = await this.monitorsRepository.findHeadersByTeamId(teamId);
+		const headersById = new Map(headerSets.map(({ id, headers }) => [id, headers]));
 		const tlsKeys = await this.monitorsRepository.findDockerTlsKeysByTeamId(teamId);
 		if (tlsKeys.length > 0 && !this.encryptionService.isConfigured()) {
 			throw new AppError(monitorErrors.encryptionKeyMissing, {
@@ -819,7 +829,12 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 		const tlsKeyById = new Map(tlsKeys.map(({ id, dockerTlsKey }) => [id, this.encryptionService.decrypt(dockerTlsKey)]));
-		return monitors.map((monitor) => ({ ...monitor, secret: secretById.get(monitor.id), dockerTlsKey: tlsKeyById.get(monitor.id) }));
+		return monitors.map((monitor) => ({
+			...monitor,
+			secret: secretById.get(monitor.id),
+			headers: headersById.get(monitor.id),
+			dockerTlsKey: tlsKeyById.get(monitor.id),
+		}));
 	};
 
 	importMonitorsFromJSON = async ({
@@ -874,22 +889,30 @@ export class MonitorService implements IMonitorService {
 		return { imported: createdMonitors!.length, errors };
 	};
 
+	private willHaveSecret = (action: SecretAction, isStored: boolean): boolean => {
+		if (action === "replace") return true;
+		if (action === "clear") return false;
+		return isStored;
+	};
+
 	// Capture-backed Docker monitors authenticate with the API secret and never collect logs; socket and TLS hosts have no secret.
-	private normalizeCaptureDocker = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+	private normalizeCaptureDocker = async (body: MonitorEdit, monitorId: string, teamId: string) => {
 		if (body.type !== "docker") return;
 
 		if (body.url !== undefined && !isCaptureDockerUrl(body.url)) {
-			body.secret = "";
+			delete body.secret;
+			body.clearSecret = true;
 			return;
 		}
-		if (body.url === undefined && body.secret === undefined) return;
+
+		const action = toSecretAction(body.secret, body.clearSecret);
+		if (body.url === undefined && action === "keep") return;
 
 		const stored = await this.monitorsRepository.findById(monitorId, teamId);
 		if (body.url === undefined && !isCaptureDockerUrl(stored.url)) return;
 
 		body.dockerLogsEnabled = false;
-		const hasSecret = body.secret === undefined ? stored.secretSet : body.secret.trim() !== "";
-		if (!hasSecret) {
+		if (!this.willHaveSecret(action, stored.secretSet === true)) {
 			throw new AppError(monitorErrors.captureSecretRequired, { service: SERVICE_NAME });
 		}
 	};
@@ -897,7 +920,7 @@ export class MonitorService implements IMonitorService {
 	private encryptDockerTls = (body: Partial<Monitor>, mode: "create" | "edit") => {
 		if (body.type !== "docker" && mode === "create") return;
 
-		if (body.url !== undefined && !isDockerTlsUrl(body.url)) {
+		if (body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled)) {
 			body.dockerTlsCa = undefined;
 			body.dockerTlsCert = undefined;
 			body.dockerTlsKey = undefined;
@@ -922,8 +945,48 @@ export class MonitorService implements IMonitorService {
 		body.dockerTlsKeySet = true;
 	};
 
+	private keepStoredHeaderValues = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.some(({ value }) => value === "")) return;
+		await this.monitorsRepository.findById(monitorId, teamId);
+		const stored = await this.monitorsRepository.findHeadersById(monitorId);
+		const storedValue = new Map(stored.map(({ key, value }) => [key.toLowerCase(), value]));
+		body.headers = body.headers.map((header) => {
+			if (header.value !== "") return header;
+			const value = storedValue.get(header.key.toLowerCase());
+			if (value === undefined) {
+				throw new AppError(monitorErrors.headerValueRequired, { message: `Header "${header.key}" needs a value`, service: SERVICE_NAME });
+			}
+			return { key: header.key, value };
+		});
+	};
+
+	private rejectHeadersOnNonHttp = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.length) return;
+		const stored = await this.monitorsRepository.findById(monitorId, teamId);
+		if (stored.type === "http") return;
+		throw new AppError(monitorErrors.headersNotSupported, { service: SERVICE_NAME });
+	};
+
+	private flagHeaders = (body: Partial<Monitor>) => {
+		if (body.headers === undefined) return;
+		body.headerKeys = body.headers.map(({ key }) => key);
+	};
+
 	private flagSecret = (body: Partial<Monitor>) => {
 		if (body.secret === undefined) return;
 		body.secretSet = body.secret.trim() !== "";
+	};
+
+	private applySecretEdit = (body: MonitorEdit): boolean => {
+		const action = toSecretAction(body.secret, body.clearSecret);
+		delete body.clearSecret;
+		if (action === "replace") {
+			body.secretSet = true;
+			return false;
+		}
+		delete body.secret;
+		if (action === "keep") return false;
+		body.secretSet = false;
+		return true;
 	};
 }

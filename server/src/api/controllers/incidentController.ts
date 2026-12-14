@@ -4,6 +4,7 @@ import { IIncidentService } from "@/domain/incidents/incident.service.js";
 import {
 	getIncidentsByTeamQueryValidation,
 	getIncidentSummaryQueryValidation,
+	getUnseenIncidentsQueryValidation,
 	incidentIdParamValidation,
 	resolveIncidentBodyValidation,
 } from "@/api/validation/incidentValidation.js";
@@ -13,6 +14,8 @@ export interface IIncidentController {
 	getIncidentSummary: RequestHandler;
 	getIncidentById: RequestHandler;
 	resolveIncidentManually: RequestHandler;
+	getUnseenCount: RequestHandler;
+	getUnseenIncidents: RequestHandler;
 }
 class IncidentController implements IIncidentController {
 	private incidentService: IIncidentService;
@@ -61,6 +64,21 @@ class IncidentController implements IIncidentController {
 		const { comment } = resolveIncidentBodyValidation.parse(req.body);
 		const data = await this.incidentService.resolveIncident(incidentId, userId, teamId, comment, userEmail);
 		res.json({ success: true, msg: "Incident resolved successfully", data });
+	};
+
+	getUnseenCount: Handler = async (req, res) => {
+		const teamId = requireTeamId(req.user?.teamId);
+		const userId = requireUserId(req.user?.id);
+		const count = await this.incidentService.getUnseenCount(teamId, userId);
+		res.json({ success: true, msg: "Unseen incident count retrieved successfully", data: { count } });
+	};
+
+	getUnseenIncidents: Handler = async (req, res) => {
+		const teamId = requireTeamId(req.user?.teamId);
+		const userId = requireUserId(req.user?.id);
+		const { days } = getUnseenIncidentsQueryValidation.parse(req.query);
+		const data = await this.incidentService.getUnseenIncidents(teamId, userId, days);
+		res.json({ success: true, msg: "Unseen incidents retrieved successfully", data });
 	};
 }
 

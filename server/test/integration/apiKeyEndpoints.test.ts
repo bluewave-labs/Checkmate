@@ -83,6 +83,44 @@ describe("API key endpoints", () => {
 		await expect(service.authenticate(body.data.key)).resolves.toMatchObject({ id: body.data.apiKey.id });
 	});
 
+	it.each([
+		[["*:read"], "user"],
+		[["monitors:read", "incidents:read"], "user"],
+		[["*:read", "*:write"], "admin"],
+		[["incidents:write"], "admin"],
+	])("works the role out from the scopes %j when none is sent: %s", async (scopes, role) => {
+		const { body } = await call("POST", "/", session("admin"), { name: "Script", scopes });
+
+		expect(body.data.apiKey.role).toBe(role);
+	});
+
+	it.each([
+		["admin", ["*:read"]],
+		["user", ["*:read", "*:write"]],
+	])("stores an explicit role %s whatever the scopes", async (role, scopes) => {
+		const { status, body } = await call("POST", "/", session("admin"), { name: "Script", role, scopes });
+
+		expect(status).toBe(200);
+		expect(body.data.apiKey).toMatchObject({ role, scopes });
+	});
+
+	it.each([["superadmin"], ["demo"], ["owner"], [""]])("rejects the role %j", async (role) => {
+		const { status } = await call("POST", "/", session("admin"), { ...validBody, role });
+
+		expect(status).toBe(400);
+		expect(await ApiKeyModel.countDocuments({})).toBe(0);
+	});
+
+	it("returns each key's role in the list", async () => {
+		await call("POST", "/", session("admin"), { name: "Reader", scopes: ["*:read"] });
+		await call("POST", "/", session("admin"), { name: "Writer", scopes: ["*:read", "*:write"] });
+
+		const { body } = await call("GET", "/", session("admin"));
+
+		const roles = Object.fromEntries(body.data.map((key: { name: string; role: string }) => [key.name, key.role]));
+		expect(roles).toEqual({ Reader: "user", Writer: "admin" });
+	});
+
 	it("lists the team's keys without a key or a hash, and no other team's", async () => {
 		const created = await call("POST", "/", session("admin"), validBody);
 		await call("POST", "/", session("admin", otherTeamId), { ...validBody, name: "Other team" });
@@ -157,8 +195,16 @@ describe("GET /api-keys/current", () => {
 		const { status, body } = await call("GET", "/current", key);
 
 		expect(status).toBe(200);
-		expect(body.data).toEqual({ version: APP_VERSION, teamId, name: "Home Assistant", scopes: ["*:read"] });
+		expect(body.data).toEqual({ version: APP_VERSION, teamId, name: "Home Assistant", role: "user", scopes: ["*:read"] });
 		expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+/);
+	});
+
+	it("reports an admin key's role", async () => {
+		const { key } = await service.createApiKey({ teamId, userId, name: "Admin reader", role: "admin", scopes: ["*:read"] });
+
+		const { body } = await call("GET", "/current", key);
+
+		expect(body.data.role).toBe("admin");
 	});
 
 	it("answers a key whatever its scopes", async () => {

@@ -50,23 +50,10 @@ class SettingsController implements ISettingsController {
 		delete sanitizedSettings.telemetryInstanceId;
 		const globalProxy =
 			dbSettings.globalProxyEnabled && dbSettings.globalProxyId ? await this.proxiesService.getProxySummary(dbSettings.globalProxyId) : null;
-		const returnSettings: Record<string, unknown | null> = {
-			pagespeedKeySet: false,
-			emailPasswordSet: false,
+		return {
 			globalProxy,
-			settings: null,
+			settings: sanitizedSettings,
 		};
-
-		if (typeof sanitizedSettings.pagespeedApiKey !== "undefined") {
-			returnSettings.pagespeedKeySet = true;
-			delete sanitizedSettings.pagespeedApiKey;
-		}
-		if (typeof sanitizedSettings.systemEmailPassword !== "undefined") {
-			returnSettings.emailPasswordSet = true;
-			delete sanitizedSettings.systemEmailPassword;
-		}
-		returnSettings.settings = sanitizedSettings;
-		return returnSettings;
 	};
 
 	getAppSettings: Handler = async (req, res) => {

@@ -19,10 +19,10 @@ class ApiKeysController implements IApiKeysController {
 	constructor(private apiKeysService: IApiKeysService) {}
 
 	createApiKey: Handler = async (req, res) => {
-		const { name, scopes, expiresAt } = createApiKeyBodyValidation.parse(req.body);
+		const { name, role, scopes, expiresAt } = createApiKeyBodyValidation.parse(req.body);
 		const teamId = requireTeamId(req.user?.teamId);
 		const userId = requireUserId(req.user?.id);
-		const data = await this.apiKeysService.createApiKey({ teamId, userId, name, scopes, expiresAt });
+		const data = await this.apiKeysService.createApiKey({ teamId, userId, name, role, scopes, expiresAt });
 		res.json({ success: true, msg: "API key created successfully", data });
 	};
 
@@ -41,8 +41,8 @@ class ApiKeysController implements IApiKeysController {
 
 	getCurrentApiKey: Handler = async (req, res) => {
 		if (!req.apiKey) throw new AppError(apiKeyErrors.keyRequired, { service: SERVICE_NAME });
-		const { teamId, name, scopes } = req.apiKey;
-		res.json({ success: true, msg: "API key retrieved successfully", data: { version: APP_VERSION, teamId, name, scopes } });
+		const { teamId, name, role, scopes } = req.apiKey;
+		res.json({ success: true, msg: "API key retrieved successfully", data: { version: APP_VERSION, teamId, name, role, scopes } });
 	};
 }
 

@@ -119,6 +119,15 @@ describe("UserService", () => {
 	// ── registerUser ────────────────────────────────────────────────────────
 
 	describe("registerUser", () => {
+		it("lowercases the email of an invite stored with uppercase letters", async () => {
+			const { service, usersRepository, invitesRepository } = createService();
+			invitesRepository.findByTokenAndDelete.mockResolvedValue({ role: ["user"], teamId: "team-1", email: "Invited@Example.com" });
+
+			await service.registerUser({ password: "password123" }, "invite-token", null);
+
+			expect(usersRepository.create).toHaveBeenCalledWith(expect.objectContaining({ email: "invited@example.com" }), null);
+		});
+
 		it("registers an invited user when superadmin exists", async () => {
 			const { service, usersRepository, invitesRepository } = createService();
 
@@ -643,6 +652,21 @@ describe("UserService", () => {
 			const call = (usersRepository.updateById as jest.Mock).mock.calls[0] as any[];
 			expect(call[1].password).not.toBe("new-password");
 			expect(result).toEqual(makeUserResponse());
+		});
+	});
+
+	describe("markNotificationsSeen", () => {
+		it("sets the time to now on the given user and returns the updated user", async () => {
+			jest.useFakeTimers({ now: new Date("2026-12-05T10:15:30.000Z") });
+			const { service, usersRepository } = createService();
+			const updated = makeUserResponse({ notificationsSeenAt: "2026-12-05T10:15:30.000Z" });
+			(usersRepository.updateById as jest.Mock).mockResolvedValue(updated);
+
+			const result = await service.markNotificationsSeen("user-1");
+
+			jest.useRealTimers();
+			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", { notificationsSeenAt: "2026-12-05T10:15:30.000Z" });
+			expect(result).toEqual(updated);
 		});
 	});
 });

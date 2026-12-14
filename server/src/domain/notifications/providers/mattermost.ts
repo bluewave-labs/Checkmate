@@ -20,12 +20,12 @@ export class MattermostProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	async sendTestAlert(notification: Partial<Notification>): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: this.buildTestPayload(),
 				headers: {
 					"Content-Type": "application/json",
@@ -58,12 +58,12 @@ export class MattermostProvider extends NotificationProvider {
 	}
 
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: this.buildPayload(message),
 				headers: {
 					"Content-Type": "application/json",

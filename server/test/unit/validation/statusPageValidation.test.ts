@@ -63,6 +63,36 @@ describe("createStatusPageBodyValidation", () => {
 	});
 });
 
+describe("createStatusPageBodyValidation required booleans", () => {
+	it.each([
+		[true, true],
+		["true", true],
+		[false, false],
+		["false", false],
+	])("accepts isPublished and showUptimePercentage as %j", (input, expected) => {
+		const parsed = createStatusPageBodyValidation.parse(baseCreateBody({ isPublished: input, showUptimePercentage: input }));
+
+		expect(parsed.isPublished).toBe(expected);
+		expect(parsed.showUptimePercentage).toBe(expected);
+	});
+
+	it.each(["isPublished", "showUptimePercentage"])("rejects a body with no %s", (field) => {
+		const { [field]: _removed, ...body } = baseCreateBody() as Record<string, unknown>;
+
+		const result = createStatusPageBodyValidation.safeParse(body);
+
+		expect(result.success).toBe(false);
+		expect(result.error?.issues[0]).toMatchObject({ path: [field], message: "Expected true or false" });
+	});
+
+	it("leaves the optional booleans out when they are not sent", () => {
+		const parsed = createStatusPageBodyValidation.parse(baseCreateBody());
+
+		expect(parsed.showCharts).toBeUndefined();
+		expect(parsed.showInfrastructure).toBeUndefined();
+	});
+});
+
 describe("getStatusPageQueryValidation", () => {
 	it("defaults range to latest when absent", () => {
 		const result = getStatusPageQueryValidation.safeParse({ type: "uptime" });

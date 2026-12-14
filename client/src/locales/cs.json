@@ -41,7 +41,6 @@
 			"flushQueue": "Vyprázdnit frontu",
 			"notFound": "Přejít na hlavní přehled",
 			"resetPassword": "Obnovit heslo",
-			"reset": "Resetovat",
 			"clear": "Vymazat",
 			"addDemo": "Přidat ukázkové monitory",
 			"removeMonitors": "Odebrat monitory",
@@ -177,6 +176,14 @@
 				"title": "Něco se pokazilo",
 				"description": "Zkuste to prosím později"
 			}
+		},
+		"secret": {
+			"stored": "Hodnota je uložena.",
+			"replace": "Nahradit",
+			"remove": "Odebrat",
+			"keep": "Ponechat uloženou hodnotu",
+			"willBeRemoved": "Po uložení bude odebráno.",
+			"undo": "Zpět"
 		}
 	},
 	"components": {
@@ -281,6 +288,94 @@
 			"toggle": {
 				"collapse": "Sbalit postranní panel",
 				"expand": "Rozbalit postranní panel"
+			},
+			"cards": {
+				"forExample": "Například",
+				"readDocs": "Přečíst dokumentaci",
+				"dashboard": {
+					"description": "Vaše domovská stránka. Karty ukazují stav monitorů, které jsou právě nedostupné, a dostupnost vašich monitorů.",
+					"examples": {
+						"first": "Otevřete ji ráno jako první a hned uvidíte, jestli něco nefunguje.",
+						"second": "Přetáhněte karty do požadovaného pořadí a skryjte ty, které nepotřebujete."
+					}
+				},
+				"uptime": {
+					"description": "Monitory, které podle plánu kontrolují, zda je služba dostupná. Typy zahrnují HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC a herní servery.",
+					"examples": {
+						"first": "HTTP monitor, který každou minutu kontroluje váš web a upozorní vás, když přestane odpovídat.",
+						"second": "Heartbeat monitor, kterému noční záloha po dokončení pošle ping, takže se dozvíte, když úloha neproběhne."
+					}
+				},
+				"docker": {
+					"description": "Jeden monitor na Docker hostitele. Checkmate sleduje každý kontejner na něm, každý s vlastními grafy prostředků a logy.",
+					"examples": {
+						"first": "Připojte Docker démona svého domácího serveru a otevřete libovolný kontejner, abyste viděli jeho CPU, paměť a logy.",
+						"second": "Na první pohled uvidíte, které kontejnery na hostiteli jsou zastavené."
+					}
+				},
+				"infrastructure": {
+					"description": "Metriky CPU, paměti, disku a sítě z vašich serverů, které sbírá agent Capture nainstalovaný na každém z nich.",
+					"examples": {
+						"first": "Dostaňte upozornění, když je disk serveru zaplněný z více než 90 %.",
+						"second": "Zobrazte v grafu teplotu CPU malého domácího serveru."
+					}
+				},
+				"pagespeed": {
+					"description": "Podle plánu spouští Google Lighthouse na stránce a zaznamenává skóre Výkon, Přístupnost, Doporučené postupy a SEO.",
+					"examples": {
+						"first": "Sledujte skóre Výkon své domovské stránky a najděte vydání, které ji zpomalilo.",
+						"second": "Otestujte svou vstupní stránku jako mobilní návštěvník a zjistěte, jak si vede na telefonech."
+					}
+				},
+				"incidents": {
+					"description": "Období, kdy byl monitor nedostupný. Incident se otevře, když monitor vypadne, a uzavře se, když se obnoví nebo ho někdo vyřeší.",
+					"examples": {
+						"first": "Podívejte se, kdy vaše API v noci vypadlo, jak dlouho výpadek trval a kdy se obnovilo.",
+						"second": "Vyřešte incident ručně a zanechte komentář, co pomohlo."
+					}
+				},
+				"notifications": {
+					"description": "Kam chodí upozornění: e-mail, Slack, Discord, Telegram, PagerDuty, webhooky a další. Kanál nastavíte jednou a připojíte ho k libovolnému počtu monitorů.",
+					"examples": {
+						"first": "Nastavte jedno oznámení do Slacku a připojte ho ke všem produkčním monitorům.",
+						"second": "Pošlete testovací zprávu a ověřte token Telegram bota dříve, než ho připojíte k monitoru."
+					}
+				},
+				"maintenance": {
+					"description": "Plánované období, kdy se vybrané monitory nekontrolují, takže plánovaný výpadek nevyvolá incidenty ani upozornění. Okna proběhnou jednou nebo se opakují denně či týdně.",
+					"examples": {
+						"first": "Týdenní okno každou neděli ve 2:00, kdy se zálohuje vaše databáze.",
+						"second": "Jednorázové dvouhodinové okno v sobotu večer kvůli migraci serveru."
+					}
+				},
+				"status": {
+					"description": "Veřejné stránky se stavem monitorů, které vyberete. Monitory, které nepřidáte, zůstanou soukromé.",
+					"examples": {
+						"first": "Stránka, kterou si zákazníci během výpadku otevřou místo psaní na podporu.",
+						"second": "Přidejte své logo a barvu značky, aby stránka vypadala jako součást vašeho webu."
+					}
+				},
+				"checks": {
+					"description": "Každý výsledek, který vaše monitory zaznamenaly: zda kontrola prošla, jak dlouho trvala a případnou chybu. Kontroly jsou podkladem pro dostupnost, grafy a incidenty.",
+					"examples": {
+						"first": "Vyfiltrujte kontroly monitoru na selhání za poslední týden a uvidíte chybu u každé z nich.",
+						"second": "Zužte seznam na jeden monitor a poslední den a přesně uvidíte, kdy začal selhávat."
+					}
+				},
+				"logs": {
+					"description": "Stav samotného Checkmate: logy aplikace, fronta úloh a diagnostika serveru. Pouze pro administrátory.",
+					"examples": {
+						"first": "Když se monitory přestanou aktualizovat, zjistěte, zda fronta úloh stále zpracovává kontroly.",
+						"second": "Vyfiltrujte logy aplikace na chyby a zjistěte, proč něco selhalo."
+					}
+				},
+				"settings": {
+					"description": "Vaše vlastní předvolby a nastavení celé instance, například výchozí prahy upozornění, uchovávání kontrol, e-mail a integrace.",
+					"examples": {
+						"first": "Změňte, jak dlouho se uchovává historie kontrol, nebo přidejte API klíč Google PageSpeed, aby audity nebyly omezovány.",
+						"second": "Zadejte SMTP server, přes který Checkmate posílá e-mailová upozornění."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -360,6 +455,13 @@
 					"nextCheck": "Další kontrola za {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Oznámení",
+			"empty": "Vše máte přečteno",
+			"showRecent": "Zobrazit poslední týden",
+			"emptyRecent": "Za poslední týden žádné incidenty",
+			"newIncidents": "Nové incidenty: {{count}}"
 		}
 	},
 	"pages": {
@@ -402,12 +504,10 @@
 					"option": {
 						"username": {
 							"label": "Uživatelské jméno",
-							"placeholder": "Uživatelské jméno proxy",
-							"labelSet": "Uživatelské jméno je nastaveno. Pro změnu klikněte na „Resetovat“."
+							"placeholder": "Uživatelské jméno proxy"
 						},
 						"password": {
-							"label": "Heslo",
-							"labelSet": "Heslo je nastaveno. Pro změnu klikněte na „Resetovat“."
+							"label": "Heslo"
 						}
 					}
 				}
@@ -762,8 +862,7 @@
 						},
 						"secret": {
 							"label": "Autorizační tajný klíč",
-							"placeholder": "Zadejte svůj tajný klíč",
-							"stored": "Tajný klíč je uložen. Ponechte prázdné, chcete-li jej zachovat."
+							"placeholder": "Zadejte svůj tajný klíč"
 						},
 						"url": {
 							"label": "URL",
@@ -847,6 +946,21 @@
 						"heartbeat": "Přidejte srozumitelný zobrazovaný název, který se objeví na nástěnce. URL pro ping se po uložení zobrazí na stránce s detaily monitoru."
 					},
 					"heartbeatAutoCreate": "Úlohy mohou heartbeat monitory vytvářet i samy: přidejte <code>?create=true</code> do URL pingu."
+				},
+				"headers": {
+					"title": "Hlavičky požadavku",
+					"description": "Vlastní hlavičky odesílané s každým požadavkem tohoto monitoru. Pokud je požadavek přesměrován na jiný původ, jsou zahozeny, proto použijte konečnou adresu URL.",
+					"option": {
+						"name": {
+							"placeholder": "Název hlavičky"
+						},
+						"value": {
+							"placeholder": "Hodnota hlavičky",
+							"stored": "Uloženo, ponechte prázdné pro zachování"
+						},
+						"addButton": "Přidat hlavičku",
+						"removeAriaLabel": "Odebrat hlavičku"
+					}
 				},
 				"ignoreTls": {
 					"description": "Nastavte ověřování TLS/SSL certifikátů pro HTTPS připojení.",
@@ -983,12 +1097,15 @@
 						},
 						"key": {
 							"label": "Klíč klienta",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Klíč je uložen. Ponechte prázdné, chcete-li jej zachovat."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorovat chyby TLS/SSL",
 							"description": "Přeskočí ověření certifikátu daemonu, takže certifikát CA se stane volitelným. Klientský certifikát a klíč jsou i tak vyžadovány, protože je daemon ověřuje."
+						},
+						"useTls": {
+							"label": "Použít TLS",
+							"plainWarning": "Bez TLS se Checkmate připojuje přes prosté TCP (výchozí port 2375). Spojení není šifrované ani ověřené, proto ho používejte jen v důvěryhodné síti."
 						}
 					}
 				},
@@ -1218,11 +1335,19 @@
 			"access": {
 				"read": {
 					"label": "Pouze pro čtení",
-					"description": "Může zobrazit monitory, kontroly, incidenty, okna údržby, stavové stránky a štítky."
+					"description": "Může zobrazovat a nic nemění."
 				},
 				"readWrite": {
 					"label": "Čtení a zápis",
-					"description": "Může je také vytvářet, měnit a mazat."
+					"description": "Může také vytvářet, měnit a mazat."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vidí to, co každý člen týmu: monitory, kontroly, incidenty, okna údržby, notifikační kanály, stavové stránky a štítky."
+				},
+				"admin": {
+					"description": "Vidí navíc to, co jen administrátoři: diagnostiku serveru, logy kontejnerů Docker a export monitorů, který obsahuje tajné údaje monitorů. Je potřeba k jakékoli změně."
 				}
 			},
 			"form": {
@@ -1233,8 +1358,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Přístup",
-					"description": "Co tento klíč smí dělat."
+					"title": "Rozsah",
+					"description": "Zda tento klíč smí jen číst, nebo i měnit."
+				},
+				"role": {
+					"title": "Role",
+					"description": "Čí pohled tento klíč má."
 				}
 			},
 			"created": {
@@ -1243,6 +1372,18 @@
 				"keyLabel": "Klíč API",
 				"copyNow": "Zkopírujte si klíč nyní. Zobrazí se jen jednou a znovu jej nelze přečíst.",
 				"done": "Hotovo"
+			},
+			"mcp": {
+				"title": "Připojit AI agenta",
+				"descriptionWithKey": "AI agenta můžete připojit přes náš MCP server. Zkopírujte nastavení pro svého agenta; tento klíč už obsahuje.",
+				"descriptionWithoutKey": "AI agenta můžete připojit přes náš MCP server. Zkopírujte nastavení pro svého agenta. Pokud jste si API klíč neuložili, vytvořte nový.",
+				"urlLabel": "URL MCP serveru",
+				"claudeCodeLabel": "Claude Code: spusťte tento příkaz",
+				"codexLabel": "Codex: přidejte toto do ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP server",
+					"description": "Umožněte AI agentům, jako je Claude, číst a spravovat vaše monitory. Každý agent se připojuje pomocí API klíče."
+				}
 			},
 			"delete": {
 				"description": "Vše, co tento klíč používá, okamžitě přestane fungovat. Tuto akci nelze vrátit."
@@ -1681,11 +1822,10 @@
 				},
 				"pagespeed": {
 					"title": "Klíč Google PageSpeed API",
-					"description": "Zadejte klíč Google PageSpeed API pro aktivaci sledování Google PageSpeed. Klikněte na Obnovit pro aktualizaci klíče.",
+					"description": "Zadejte klíč Google PageSpeed API pro aktivaci sledování Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Klíč PageSpeed API",
-							"labelSet": "Klíč API je nastaven. Klikněte na Obnovit pro jeho změnu.",
 							"placeholder": "Zadejte klíč Google PageSpeed API"
 						}
 					}
@@ -1774,7 +1914,6 @@
 						},
 						"password": {
 							"label": "Emailové heslo - heslo pro ověření",
-							"labelSet": "Heslo je nastaveno. Klikněte na Obnovit pro jeho změnu.",
 							"placeholder": "Zadejte heslo"
 						},
 						"tlsServername": {

@@ -99,8 +99,8 @@ beforeEach(async () => {
 	await ApiKeyModel.deleteMany({});
 });
 
-const createKey = async (scopes: string[], overrides: { expiresAt?: string; name?: string } = {}) =>
-	service.createApiKey({ teamId, userId, name: overrides.name ?? "Home Assistant", scopes, expiresAt: overrides.expiresAt });
+const createKey = async (scopes: string[], overrides: { expiresAt?: string; name?: string; role?: "user" | "admin" } = {}) =>
+	service.createApiKey({ teamId, userId, name: overrides.name ?? "Home Assistant", role: overrides.role, scopes, expiresAt: overrides.expiresAt });
 
 const sessionToken = (role: string) => jwt.sign({ id: userId, teamId, role: [role], email: "ada@example.com" }, JWT_SECRET);
 
@@ -211,14 +211,91 @@ describe("API key authentication", () => {
 	const readRoute = { method: "GET", url: "/monitors/team" };
 	const writeRoute = { method: "POST", url: "/monitors" };
 
-	it("acts as an admin of the key's team, as the user who created the key", async () => {
-		const { key } = await createKey(["*:read"], { name: "Home Assistant" });
+	it.each([
+		[["*:read"], "user"],
+		[["*:read", "*:write"], "admin"],
+	])("acts with the role its scopes %j gave it, %s, as the user who created the key", async (scopes, role) => {
+		const { key } = await createKey(scopes, { name: "Home Assistant" });
 
 		const { status, body } = await call(readRoute, key);
 
 		expect(status).toBe(200);
 		expect(body?.data?.viaApiKey).toBe(true);
-		expect(body?.data?.user).toEqual({ id: userId, teamId, role: ["admin"], email: "API key: Home Assistant" });
+		expect(body?.data?.user).toEqual({ id: userId, teamId, role: [role], email: "API key: Home Assistant" });
+	});
+
+	it("acts with an explicit role", async () => {
+		const { key } = await createKey(["*:read"], { role: "admin" });
+
+		const { body } = await call(readRoute, key);
+
+		expect(body?.data?.user?.role).toEqual(["admin"]);
+	});
+
+	it("refuses an admin-only change to a user key that holds the write scope, and still lets it read", async () => {
+		const { key } = await createKey(["*:read", "*:write"], { role: "user" });
+
+		expect((await call(writeRoute, key)).status).toBe(403);
+		expect((await call(readRoute, key)).status).toBe(200);
+	});
+
+	it("still lets an admin key with both scopes make an admin-only change", async () => {
+		const { key } = await createKey(["*:read", "*:write"], { role: "admin" });
+
+		expect((await call(writeRoute, key)).status).toBe(200);
+	});
+
+	describe("an admin-only read", () => {
+		const exportRoute = { method: "GET", url: "/monitors/export/json" };
+
+		it.each([[["*:read"]], [["monitors:read"]], [["monitors:write"]], [["*:read", "*:write"]]])(
+			"is allowed to an admin key with %j",
+			async (scopes) => {
+				const { key } = await createKey(scopes, { role: "admin" });
+
+				expect((await call(exportRoute, key)).status).toBe(200);
+			}
+		);
+
+		it.each([[["*:read"]], [["*:read", "*:write"]]])("is refused to a member key with %j", async (scopes) => {
+			const { key } = await createKey(scopes, { role: "user" });
+
+			expect((await call(exportRoute, key)).status).toBe(403);
+		});
+
+		it("is refused to an admin key whose scopes are for another resource", async () => {
+			const { key } = await createKey(["incidents:read", "incidents:write"], { role: "admin" });
+
+			expect((await call(exportRoute, key)).status).toBe(403);
+		});
+
+		it("is still refused to a Read-only key made without a role", async () => {
+			const { key } = await createKey(["*:read"]);
+
+			expect((await call(exportRoute, key)).status).toBe(403);
+		});
+	});
+
+	describe("write includes read", () => {
+		const listIncidents = { method: "GET", url: "/incidents/team" };
+
+		it("lets a key with monitors:write alone list monitors", async () => {
+			const { key } = await createKey(["monitors:write"]);
+
+			expect((await call(readRoute, key)).status).toBe(200);
+		});
+
+		it("does not let a key with monitors:write alone list incidents", async () => {
+			const { key } = await createKey(["monitors:write"]);
+
+			expect((await call(listIncidents, key)).status).toBe(403);
+		});
+
+		it("does not let a key with monitors:read alone change monitors", async () => {
+			const { key } = await createKey(["monitors:read"], { role: "admin" });
+
+			expect((await call(writeRoute, key)).status).toBe(403);
+		});
 	});
 
 	it("does not mark a session request as an API key request", async () => {

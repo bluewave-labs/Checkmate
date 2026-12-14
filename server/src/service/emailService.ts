@@ -108,13 +108,22 @@ export class EmailService implements IEmailService {
 		}
 	};
 
+	private resolveStoredConfig = async (): Promise<EmailTransportConfig> => {
+		const settings = await this.settingsService.getDBSettings();
+		if (!settings.emailPasswordSet) return settings;
+		const storedPassword = await this.settingsService.getSystemEmailPassword();
+		return { ...settings, systemEmailPassword: storedPassword ?? undefined };
+	};
+
+	private resolveConfig = async (transportConfig?: EmailTransportConfig): Promise<EmailTransportConfig> => {
+		if (transportConfig?.systemEmailPassword?.trim()) return transportConfig;
+		const stored = await this.resolveStoredConfig();
+		if (!transportConfig) return stored;
+		return { ...transportConfig, systemEmailPassword: stored.systemEmailPassword };
+	};
+
 	sendEmail = async (to: string, subject: string, html: string, transportConfig?: EmailTransportConfig) => {
-		let config: EmailTransportConfig;
-		if (typeof transportConfig !== "undefined") {
-			config = transportConfig;
-		} else {
-			config = await this.settingsService.getDBSettings();
-		}
+		const config = await this.resolveConfig(transportConfig);
 		const {
 			systemEmailHost,
 			systemEmailPort,

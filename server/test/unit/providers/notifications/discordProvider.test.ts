@@ -31,14 +31,14 @@ describe("DiscordProvider", () => {
 			const result = await provider.sendTestAlert(makeNotification());
 			expect(result).toBe(true);
 			expect(mockGotPost).toHaveBeenCalledWith(
-				"https://hooks.example.com/webhook",
+				"https://hooks.example.com/services/T000/B000",
 				expect.objectContaining({ json: expect.objectContaining({ content: expect.any(String) }) })
 			);
 		});
 
-		it("returns false when address is missing", async () => {
+		it("returns false when the webhook URL is missing", async () => {
 			const { provider } = createProvider();
-			expect(await provider.sendTestAlert(makeNotification({ address: "" }))).toBe(false);
+			expect(await provider.sendTestAlert(makeNotification({ webhookUrl: "" }))).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {
@@ -62,14 +62,14 @@ describe("DiscordProvider", () => {
 			const result = await provider.sendMessage(makeNotification() as any, makeMessage());
 			expect(result).toBe(true);
 			expect(mockGotPost).toHaveBeenCalledWith(
-				"https://hooks.example.com/webhook",
+				"https://hooks.example.com/services/T000/B000",
 				expect.objectContaining({ json: expect.objectContaining({ embeds: expect.any(Array) }) })
 			);
 		});
 
-		it("returns false when address is missing", async () => {
+		it("returns false when the webhook URL is missing", async () => {
 			const { provider } = createProvider();
-			expect(await provider.sendMessage(makeNotification({ address: "" }) as any, makeMessage())).toBe(false);
+			expect(await provider.sendMessage(makeNotification({ webhookUrl: "" }) as any, makeMessage())).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {

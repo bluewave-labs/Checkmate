@@ -41,7 +41,6 @@
 			"flushQueue": "Buidar cua",
 			"notFound": "Anar al tauler principal",
 			"resetPassword": "Restablir contrasenya",
-			"reset": "Restablir",
 			"clear": "Netejar",
 			"addDemo": "Afegir monitors de demostració",
 			"removeMonitors": "Eliminar monitors",
@@ -177,6 +176,14 @@
 				"title": "Alguna cosa ha anat malament",
 				"description": "Torna-ho a provar més tard"
 			}
+		},
+		"secret": {
+			"stored": "Hi ha un valor desat.",
+			"replace": "Substitueix",
+			"remove": "Elimina",
+			"keep": "Conserva el valor desat",
+			"willBeRemoved": "S'eliminarà quan desis.",
+			"undo": "Desfés"
 		}
 	},
 	"components": {
@@ -291,6 +298,94 @@
 			"toggle": {
 				"collapse": "Replega la barra lateral",
 				"expand": "Desplega la barra lateral"
+			},
+			"cards": {
+				"forExample": "Per exemple",
+				"readDocs": "Llegeix la documentació",
+				"dashboard": {
+					"description": "La teva pàgina d'inici. Les targetes mostren l'estat dels monitors, quins estan caiguts ara mateix i el temps en línia dels teus monitors.",
+					"examples": {
+						"first": "Obre-la a primera hora per veure si hi ha res caigut.",
+						"second": "Arrossega les targetes a l'ordre que vulguis i amaga les que no necessitis."
+					}
+				},
+				"uptime": {
+					"description": "Monitors que comproven periòdicament si un servei és accessible. Els tipus inclouen HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC i servidors de jocs.",
+					"examples": {
+						"first": "Un monitor HTTP que comprova el teu lloc web cada minut i t'avisa quan deixa de respondre.",
+						"second": "Un monitor heartbeat al qual la teva còpia de seguretat nocturna fa ping en acabar, perquè sàpigues si la tasca no s'executa."
+					}
+				},
+				"docker": {
+					"description": "Un monitor per amfitrió Docker. Checkmate segueix cada contenidor de l'amfitrió, cadascun amb els seus gràfics de recursos i registres.",
+					"examples": {
+						"first": "Connecta el dimoni Docker del teu servidor domèstic i obre qualsevol contenidor per veure'n la CPU, la memòria i els registres.",
+						"second": "Veu d'un cop d'ull quins contenidors d'un amfitrió s'han aturat."
+					}
+				},
+				"infrastructure": {
+					"description": "Mètriques de CPU, memòria, disc i xarxa dels teus servidors, recollides per l'agent Capture que instal·les a cadascun.",
+					"examples": {
+						"first": "Rep una alerta quan el disc d'un servidor superi el 90 % d'ocupació.",
+						"second": "Mostra en un gràfic la temperatura de la CPU d'un petit servidor domèstic."
+					}
+				},
+				"pagespeed": {
+					"description": "Executa Google Lighthouse sobre una pàgina de manera programada i desa les puntuacions de Rendiment, Accessibilitat, Pràctiques recomanades i SEO.",
+					"examples": {
+						"first": "Segueix la puntuació de Rendiment de la teva pàgina principal per detectar la versió que la va alentir.",
+						"second": "Audita la teva pàgina de destinació com a visitant mòbil per veure quina puntuació treu als telèfons."
+					}
+				},
+				"incidents": {
+					"description": "Períodes en què un monitor estava caigut. Un incident s'obre quan un monitor cau i es tanca quan es recupera o algú el resol.",
+					"examples": {
+						"first": "Consulta quan va caure la teva API ahir a la nit, quant va durar i quan es va recuperar.",
+						"second": "Resol un incident a mà i deixa un comentari sobre què el va solucionar."
+					}
+				},
+				"notifications": {
+					"description": "On van les alertes: correu, Slack, Discord, Telegram, PagerDuty, webhooks i més. Configura un canal un cop i assigna'l a tants monitors com vulguis.",
+					"examples": {
+						"first": "Configura una notificació de Slack i assigna-la a tots els monitors de producció.",
+						"second": "Envia un missatge de prova per comprovar el token d'un bot de Telegram abans d'assignar-lo a un monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Períodes planificats en què els monitors triats no es comproven, perquè les aturades previstes no generin incidents ni alertes. S'executen un cop o es repeteixen cada dia o cada setmana.",
+					"examples": {
+						"first": "Una finestra setmanal cada diumenge a les 2:00 mentre es fa la còpia de seguretat de la base de dades.",
+						"second": "Una finestra puntual de dues hores dissabte a la nit per migrar un servidor."
+					}
+				},
+				"status": {
+					"description": "Pàgines públiques que mostren l'estat dels monitors que triïs. Els que no hi afegeixis continuen sent privats.",
+					"examples": {
+						"first": "Una pàgina que els teus clients poden consultar durant una caiguda en lloc d'escriure al suport.",
+						"second": "Afegeix el teu logotip i el color de la marca perquè la pàgina sembli part del teu lloc."
+					}
+				},
+				"checks": {
+					"description": "Cada resultat registrat pels teus monitors: si la comprovació ha passat, quant ha trigat i qualsevol error. Les comprovacions alimenten el temps en línia, els gràfics i els incidents.",
+					"examples": {
+						"first": "Filtra les comprovacions d'un monitor per errors de l'última setmana per veure l'error de cadascuna.",
+						"second": "Limita la llista a un monitor i a l'últim dia per veure exactament quan va començar a fallar."
+					}
+				},
+				"logs": {
+					"description": "L'estat del mateix Checkmate: registres de l'aplicació, la cua de tasques i diagnòstics del servidor. Només per a administradors.",
+					"examples": {
+						"first": "Quan els monitors deixen d'actualitzar-se, comprova si la cua de tasques encara processa comprovacions.",
+						"second": "Filtra els registres de l'aplicació per errors per esbrinar per què ha fallat alguna cosa."
+					}
+				},
+				"settings": {
+					"description": "Les teves preferències i la configuració de tota la instància, com els llindars d'alerta per defecte, la retenció de comprovacions, el correu i les integracions.",
+					"examples": {
+						"first": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin.",
+						"second": "Introdueix el servidor SMTP que Checkmate fa servir per enviar alertes per correu."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -357,6 +452,13 @@
 					"nextCheck": "Propera comprovació d'aquí a {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notificacions",
+			"empty": "Estàs al dia",
+			"showRecent": "Mostra l'última setmana",
+			"emptyRecent": "Cap incident en l'última setmana",
+			"newIncidents": "Incidents nous: {{count}}"
 		}
 	},
 	"pages": {
@@ -399,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Nom d'usuari",
-							"placeholder": "Usuari del proxy",
-							"labelSet": "El nom d'usuari està definit. Fes clic a Restablir per canviar-lo."
+							"placeholder": "Usuari del proxy"
 						},
 						"password": {
-							"label": "Contrasenya",
-							"labelSet": "La contrasenya està definida. Fes clic a Restablir per canviar-la."
+							"label": "Contrasenya"
 						}
 					}
 				}
@@ -759,8 +859,7 @@
 						},
 						"secret": {
 							"label": "Secret d'autorització",
-							"placeholder": "Introdueix la teva clau secreta",
-							"stored": "Hi ha un secret desat. Deixeu-ho en blanc per conservar-lo."
+							"placeholder": "Introdueix la teva clau secreta"
 						},
 						"url": {
 							"label": "URL",
@@ -844,6 +943,21 @@
 						"heartbeat": "Afegeix un nom visible clar que aparegui al tauler. L'URL de ping es mostra a la pàgina de detalls del monitor després de desar."
 					},
 					"heartbeatAutoCreate": "Les tasques també poden crear monitors de heartbeat per si soles: afegeix <code>?create=true</code> a l'URL de ping."
+				},
+				"headers": {
+					"title": "Capçaleres de la sol·licitud",
+					"description": "Capçaleres personalitzades que s'envien amb cada sol·licitud d'aquest monitor. Es descarten si la sol·licitud es redirigeix a un origen diferent, així que utilitzeu l'URL final.",
+					"option": {
+						"name": {
+							"placeholder": "Nom de la capçalera"
+						},
+						"value": {
+							"placeholder": "Valor de la capçalera",
+							"stored": "Desat, deixa-ho en blanc per mantenir-lo"
+						},
+						"addButton": "Afegeix una capçalera",
+						"removeAriaLabel": "Elimina la capçalera"
+					}
 				},
 				"ignoreTls": {
 					"description": "Configura la validació del certificat TLS/SSL per a connexions HTTPS.",
@@ -980,12 +1094,15 @@
 						},
 						"key": {
 							"label": "Clau del client",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Hi ha una clau desada. Deixeu-ho en blanc per conservar-la."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignora els errors de TLS/SSL",
 							"description": "Omet la verificació del certificat del dimoni, de manera que el certificat de la CA passa a ser opcional. El certificat i la clau del client continuen sent obligatoris perquè el dimoni els verifica."
+						},
+						"useTls": {
+							"label": "Utilitza TLS",
+							"plainWarning": "Sense TLS, Checkmate es connecta per TCP sense xifrar (port per defecte 2375). La connexió no està xifrada ni autenticada, així que utilitza-la només en una xarxa de confiança."
 						}
 					}
 				},
@@ -1215,11 +1332,19 @@
 			"access": {
 				"read": {
 					"label": "Només lectura",
-					"description": "Pot veure monitors, comprovacions, incidents, finestres de manteniment, pàgines d'estat i etiquetes."
+					"description": "Pot veure i no canvia res."
 				},
 				"readWrite": {
 					"label": "Lectura i escriptura",
-					"description": "També pot crear-los, modificar-los i suprimir-los."
+					"description": "També pot crear, canviar i eliminar."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Veu el que veu qualsevol membre de l'equip: monitors, comprovacions, incidents, finestres de manteniment, canals de notificació, pàgines d'estat i etiquetes."
+				},
+				"admin": {
+					"description": "També veu el que només veuen els administradors: diagnòstics del servidor, registres de contenidors Docker i l'exportació de monitors, que conté secrets dels monitors. Cal per canviar qualsevol cosa."
 				}
 			},
 			"form": {
@@ -1230,8 +1355,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Accés",
-					"description": "Què pot fer aquesta clau."
+					"title": "Abast",
+					"description": "Si aquesta clau només pot llegir o també pot fer canvis."
+				},
+				"role": {
+					"title": "Rol",
+					"description": "La vista que té aquesta clau."
 				}
 			},
 			"created": {
@@ -1240,6 +1369,18 @@
 				"keyLabel": "Clau d'API",
 				"copyNow": "Copieu aquesta clau ara. Es mostra una sola vegada i no es pot tornar a llegir.",
 				"done": "Fet"
+			},
+			"mcp": {
+				"title": "Connecta un agent d'IA",
+				"descriptionWithKey": "Podeu connectar un agent d'IA mitjançant el nostre servidor MCP. Copieu la configuració per al vostre agent; ja inclou aquesta clau.",
+				"descriptionWithoutKey": "Podeu connectar un agent d'IA mitjançant el nostre servidor MCP. Copieu la configuració per al vostre agent. Si no vau desar la clau d'API, creeu-ne una de nova.",
+				"urlLabel": "URL del servidor MCP",
+				"claudeCodeLabel": "Claude Code: executeu aquesta ordre",
+				"codexLabel": "Codex: afegiu això a ~/.codex/config.toml",
+				"enable": {
+					"title": "Servidor MCP",
+					"description": "Permet que agents d'IA com Claude llegeixin i gestionin els teus monitors. Cada agent es connecta amb una clau API."
+				}
 			},
 			"delete": {
 				"description": "Tot el que faci servir aquesta clau deixarà de funcionar immediatament. Això no es pot desfer."
@@ -1678,11 +1819,10 @@
 				},
 				"pagespeed": {
 					"title": "Clau API de Google PageSpeed",
-					"description": "Introdueix la teva clau API de Google PageSpeed per activar el monitoratge de Google PageSpeed. Fes clic a Restablir per actualitzar la clau.",
+					"description": "Introdueix la teva clau API de Google PageSpeed per activar el monitoratge de Google PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Clau API de PageSpeed",
-							"labelSet": "La clau API està configurada. Fes clic a Restablir per canviar-la.",
 							"placeholder": "Introdueix la teva clau API de Google PageSpeed"
 						}
 					}
@@ -1775,7 +1915,6 @@
 						},
 						"password": {
 							"label": "Contrasenya de correu — Contrasenya per a l'autenticació",
-							"labelSet": "La contrasenya està configurada. Fes clic a Restablir per canviar-la.",
 							"placeholder": "Introdueix la teva contrasenya"
 						},
 						"tlsServername": {

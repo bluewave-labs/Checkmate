@@ -52,7 +52,6 @@
 			"flushQueue": "Flush queue",
 			"notFound": "Go to the main dashboard",
 			"resetPassword": "Reset password",
-			"reset": "Reset",
 			"clear": "Clear",
 			"addDemo": "Add demo monitors",
 			"removeMonitors": "Remove monitors",
@@ -177,6 +176,14 @@
 				"title": "Something went wrong",
 				"description": "Please try again later"
 			}
+		},
+		"secret": {
+			"stored": "A value is stored.",
+			"replace": "Replace",
+			"remove": "Remove",
+			"keep": "Keep stored value",
+			"willBeRemoved": "Will be removed when you save.",
+			"undo": "Undo"
 		}
 	},
 	"components": {
@@ -291,6 +298,94 @@
 			"toggle": {
 				"collapse": "Collapse sidebar",
 				"expand": "Expand sidebar"
+			},
+			"cards": {
+				"forExample": "For example",
+				"readDocs": "Read the docs",
+				"dashboard": {
+					"description": "Your home page. Cards show monitor status, which monitors are down right now and uptime across your monitors.",
+					"examples": {
+						"first": "Open it first thing in the morning to see whether anything is down.",
+						"second": "Drag the cards into the order you want and hide the ones you don't need."
+					}
+				},
+				"uptime": {
+					"description": "Monitors that check whether a service is reachable, on a schedule. Types include HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC and game servers.",
+					"examples": {
+						"first": "An HTTP monitor that checks your website every minute and alerts you when it stops responding.",
+						"second": "A heartbeat monitor your nightly backup job pings when it finishes, so you hear about it if the job doesn't run."
+					}
+				},
+				"docker": {
+					"description": "One monitor per Docker host. Checkmate tracks every container on it, each with its own resource charts and logs.",
+					"examples": {
+						"first": "Connect your home server's Docker daemon and open any container to see its CPU, memory and logs.",
+						"second": "See at a glance which containers on a host have stopped."
+					}
+				},
+				"infrastructure": {
+					"description": "CPU, memory, disk and network metrics from your servers, collected by the Capture agent you install on each one.",
+					"examples": {
+						"first": "Get an alert when a server's disk is more than 90% full.",
+						"second": "Chart the CPU temperature of a small home server."
+					}
+				},
+				"pagespeed": {
+					"description": "Runs Google Lighthouse against a page on a schedule and records its Performance, Accessibility, Best practices and SEO scores.",
+					"examples": {
+						"first": "Track your homepage's Performance score over time to spot the release that slowed it down.",
+						"second": "Audit your landing page as a mobile visitor to see how it scores on phones."
+					}
+				},
+				"incidents": {
+					"description": "Periods when a monitor was down. An incident opens when a monitor goes down and closes when it recovers or someone resolves it.",
+					"examples": {
+						"first": "See when your API went down last night, how long it lasted and when it recovered.",
+						"second": "Resolve an incident by hand and leave a comment about what fixed it."
+					}
+				},
+				"notifications": {
+					"description": "Where alerts go: email, Slack, Discord, Telegram, PagerDuty, webhooks and more. Set up a channel once and attach it to any number of monitors.",
+					"examples": {
+						"first": "Set up one Slack notification and attach it to every production monitor.",
+						"second": "Send a test message to check a Telegram bot token before attaching it to any monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Planned time when the monitors you pick aren't checked, so planned downtime raises no incidents or alerts. Windows run once or repeat daily or weekly.",
+					"examples": {
+						"first": "A weekly window every Sunday at 2 AM while your database is backed up.",
+						"second": "A one-off two-hour window on Saturday night for a server migration."
+					}
+				},
+				"status": {
+					"description": "Public pages showing the status of the monitors you choose. Monitors you don't add stay private.",
+					"examples": {
+						"first": "A page your customers can check during an outage instead of emailing support.",
+						"second": "Add your logo and brand color so the page looks like part of your site."
+					}
+				},
+				"checks": {
+					"description": "Every result your monitors have recorded: whether each check passed, how long it took and any error. Checks feed uptime figures, charts and incidents.",
+					"examples": {
+						"first": "Filter a monitor's checks to failures from the past week to see the error each one returned.",
+						"second": "Narrow the list to one monitor and the last day to see exactly when it started failing."
+					}
+				},
+				"logs": {
+					"description": "The health of Checkmate itself: application logs, the job queue and server diagnostics. Admins only.",
+					"examples": {
+						"first": "When monitors stop updating, see whether the job queue is still processing checks.",
+						"second": "Filter application logs to errors to find out why something failed."
+					}
+				},
+				"settings": {
+					"description": "Your own preferences plus instance-wide configuration, such as default alert thresholds, check retention, email and integrations.",
+					"examples": {
+						"first": "Change how long check history is kept, or add a Google PageSpeed API key so audits aren't rate limited.",
+						"second": "Enter the SMTP server Checkmate uses to send email alerts."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -356,6 +451,13 @@
 					"nextCheck": "Next check in {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notifications",
+			"empty": "You're all caught up",
+			"showRecent": "Show the last week",
+			"emptyRecent": "No incidents in the last week",
+			"incidentUpdates": "Incident updates: {{count}}"
 		}
 	},
 	"pages": {
@@ -398,12 +500,10 @@
 					"option": {
 						"username": {
 							"label": "Username",
-							"placeholder": "Proxy username",
-							"labelSet": "Username is set. Click Reset to change it."
+							"placeholder": "Proxy username"
 						},
 						"password": {
-							"label": "Password",
-							"labelSet": "Password is set. Click Reset to change it."
+							"label": "Password"
 						}
 					}
 				}
@@ -762,8 +862,7 @@
 						},
 						"secret": {
 							"label": "Authorization secret",
-							"placeholder": "Enter your secret key",
-							"stored": "A secret is stored. Leave blank to keep it."
+							"placeholder": "Enter your secret key"
 						},
 						"url": {
 							"label": "URL",
@@ -843,6 +942,21 @@
 						"heartbeat": "Add a clear display name that appears on the dashboard. The ping URL is shown on the monitor's details page after you save."
 					},
 					"heartbeatAutoCreate": "Jobs can also create heartbeat monitors themselves: add <code>?create=true</code> to the ping URL."
+				},
+				"headers": {
+					"title": "Request headers",
+					"description": "Custom headers sent with every request for this monitor. They are dropped if the request is redirected to a different origin, so use the final URL.",
+					"option": {
+						"name": {
+							"placeholder": "Header name"
+						},
+						"value": {
+							"placeholder": "Header value",
+							"stored": "Stored, leave blank to keep"
+						},
+						"addButton": "Add header",
+						"removeAriaLabel": "Remove header"
+					}
 				},
 				"ignoreTls": {
 					"description": "Configure TLS/SSL certificate validation for HTTPS connections.",
@@ -979,12 +1093,15 @@
 						},
 						"key": {
 							"label": "Client key",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "A key is stored. Leave blank to keep it."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignore TLS/SSL errors",
 							"description": "Skips verifying the daemon's certificate, so the CA certificate becomes optional. The client certificate and key are still required because the daemon verifies them."
+						},
+						"useTls": {
+							"label": "Use TLS",
+							"plainWarning": "Without TLS, Checkmate connects over plain TCP (default port 2375). The connection is unencrypted and unauthenticated, so only use it on a trusted network."
 						}
 					}
 				},
@@ -1282,11 +1399,19 @@
 			"access": {
 				"read": {
 					"label": "Read-only",
-					"description": "Can view monitors, checks, incidents, maintenance windows, status pages and tags."
+					"description": "Can view, and change nothing."
 				},
 				"readWrite": {
 					"label": "Read and write",
-					"description": "Can also create, change and delete them."
+					"description": "Can also create, change and delete."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Sees what any team member sees: monitors, checks, incidents, maintenance windows, notification channels, status pages and tags."
+				},
+				"admin": {
+					"description": "Also sees what only admins see: server diagnostics, Docker container logs and the monitor export, which contains monitor secrets. Needed to change anything."
 				}
 			},
 			"form": {
@@ -1297,8 +1422,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Access",
-					"description": "What this key is allowed to do."
+					"title": "Scope",
+					"description": "Whether this key may only read, or also change things."
+				},
+				"role": {
+					"title": "Role",
+					"description": "Whose view this key has."
 				}
 			},
 			"created": {
@@ -1307,6 +1436,18 @@
 				"keyLabel": "API key",
 				"copyNow": "Copy this key now. It is shown once and cannot be read again.",
 				"done": "Done"
+			},
+			"mcp": {
+				"title": "Connect an AI agent",
+				"descriptionWithKey": "You can connect an AI agent via our MCP server. Copy the setup for your agent; it already includes this key.",
+				"descriptionWithoutKey": "You can connect an AI agent via our MCP server. Copy the setup for your agent. If you did not save your API key, create a new one.",
+				"urlLabel": "MCP server URL",
+				"claudeCodeLabel": "Claude Code: run this command",
+				"codexLabel": "Codex: add this to ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP server",
+					"description": "Let AI agents such as Claude read and manage your monitors. Each agent connects with an API key."
+				}
 			},
 			"delete": {
 				"description": "Anything using this key will stop working straight away. This cannot be undone."
@@ -1745,11 +1886,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API key",
-					"description": "Enter your Google PageSpeed API key to enable Google PageSpeed monitoring. Click Reset to update the key.",
+					"description": "Enter your Google PageSpeed API key to enable Google PageSpeed monitoring.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API key",
-							"labelSet": "API key is set. Click Reset to change it.",
 							"placeholder": "Enter your Google PageSpeed API key"
 						}
 					}
@@ -1842,7 +1982,6 @@
 						},
 						"password": {
 							"label": "Email password - password for authentication",
-							"labelSet": "Password is set. Click Reset to change it.",
 							"placeholder": "Enter your password"
 						},
 						"tlsServername": {

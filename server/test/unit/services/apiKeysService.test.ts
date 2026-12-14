@@ -11,6 +11,7 @@ const makeApiKey = (overrides?: Partial<ApiKey>): ApiKey => ({
 	createdBy: "user-1",
 	name: "Home Assistant",
 	keyId: "abcdefghijkl",
+	role: "user",
 	scopes: ["*:read"],
 	createdAt: "2026-01-01T00:00:00.000Z",
 	updatedAt: "2026-01-01T00:00:00.000Z",
@@ -19,7 +20,7 @@ const makeApiKey = (overrides?: Partial<ApiKey>): ApiKey => ({
 
 const setup = () => {
 	const apiKeysRepository = {
-		create: jest.fn(async (apiKey: NewApiKey) => makeApiKey({ name: apiKey.name, keyId: apiKey.keyId, scopes: apiKey.scopes })),
+		create: jest.fn(async (apiKey: NewApiKey) => makeApiKey({ name: apiKey.name, keyId: apiKey.keyId, role: apiKey.role, scopes: apiKey.scopes })),
 		findByTeamId: jest.fn<() => Promise<ApiKey[]>>(),
 		delete: jest.fn<() => Promise<ApiKey>>(),
 		findByCredentials: jest.fn<(keyId: string, secretHash: string) => Promise<ApiKey | null>>(),
@@ -34,6 +35,31 @@ const createArgs = { teamId: "team-1", userId: "user-1", name: "Home Assistant",
 
 describe("ApiKeysService", () => {
 	describe("createApiKey", () => {
+		it.each([
+			[["*:read"], "user"],
+			[["monitors:read", "incidents:read"], "user"],
+			[["*:read", "*:write"], "admin"],
+			[["incidents:write"], "admin"],
+		])("works the role out from the scopes %j when none is given: %s", async (scopes, role) => {
+			const { service, apiKeysRepository } = setup();
+
+			const { apiKey } = await service.createApiKey({ ...createArgs, scopes });
+
+			expect(apiKeysRepository.create).toHaveBeenCalledWith(expect.objectContaining({ role }));
+			expect(apiKey.role).toBe(role);
+		});
+
+		it.each([
+			["admin", ["*:read"]],
+			["user", ["*:read", "*:write"]],
+		] as const)("stores an explicit role %s whatever the scopes", async (role, scopes) => {
+			const { service, apiKeysRepository } = setup();
+
+			await service.createApiKey({ ...createArgs, role, scopes: [...scopes] });
+
+			expect(apiKeysRepository.create).toHaveBeenCalledWith(expect.objectContaining({ role, scopes: [...scopes] }));
+		});
+
 		it("returns the key once, in the form ckm_<keyId>_<secret>", async () => {
 			const { service } = setup();
 

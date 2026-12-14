@@ -5,6 +5,8 @@ export interface ISettingsRepository {
 	// fetch
 	findSingleton(): Promise<Settings | null>;
 	findOrCreateTelemetryInstanceId(): Promise<string | null>;
+	findPagespeedApiKey(): Promise<string | null>;
+	findSystemEmailPassword(): Promise<string | null>;
 	// update
 	update(settings: SettingsUpdate): Promise<Settings>;
 	// delete

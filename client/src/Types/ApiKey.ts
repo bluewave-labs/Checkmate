@@ -1,9 +1,13 @@
+export const ApiKeyRoles = ["user", "admin"] as const;
+export type ApiKeyRole = (typeof ApiKeyRoles)[number];
+
 export interface ApiKey {
 	id: string;
 	teamId: string;
 	createdBy: string;
 	name: string;
 	keyId: string;
+	role: ApiKeyRole;
 	scopes: string[];
 	expiresAt?: string;
 	lastUsedAt?: string;

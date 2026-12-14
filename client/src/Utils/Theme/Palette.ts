@@ -228,6 +228,8 @@ export const lightPalette = {
 		hoverGreen: colors.green50,
 		selectedGreen: colors.green100,
 		tooltip: colors.ink900,
+		tooltipMuted: colors.ink300,
+		tooltipDivider: colors.ink700,
 		sortedCell: colors.green25,
 	},
 	signal: {
@@ -329,6 +331,8 @@ export const darkPalette = {
 		hoverGreen: alpha(colors.brandGreenLight, 0.07),
 		selectedGreen: alpha(colors.brandGreenLight, 0.14),
 		tooltip: colors.gray700,
+		tooltipMuted: colors.inkDark600,
+		tooltipDivider: colors.ink600,
 		sortedCell: alpha(colors.brandGreenLight, 0.04),
 	},
 	signal: {

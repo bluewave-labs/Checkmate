@@ -41,7 +41,6 @@
 			"flushQueue": "Tyhjennä jono",
 			"notFound": "Siirry pääsivulle",
 			"resetPassword": "Nollaa salasana",
-			"reset": "Palauta",
 			"clear": "Tyhjennä",
 			"addDemo": "Lisää demomonitorit",
 			"removeMonitors": "Poista monitorit",
@@ -177,6 +176,14 @@
 				"title": "Jokin meni vikaan",
 				"description": "Yritä myöhemmin uudelleen"
 			}
+		},
+		"secret": {
+			"stored": "Arvo on tallennettu.",
+			"replace": "Korvaa",
+			"remove": "Poista",
+			"keep": "Säilytä tallennettu arvo",
+			"willBeRemoved": "Poistetaan, kun tallennat.",
+			"undo": "Kumoa"
 		}
 	},
 	"components": {
@@ -279,6 +286,94 @@
 			"toggle": {
 				"collapse": "Kutista sivupalkki",
 				"expand": "Laajenna sivupalkki"
+			},
+			"cards": {
+				"forExample": "Esimerkiksi",
+				"readDocs": "Lue dokumentaatio",
+				"dashboard": {
+					"description": "Aloitussivusi. Kortit näyttävät monitorien tilan, mitkä monitorit ovat juuri nyt alhaalla ja monitoriesi käytettävyyden.",
+					"examples": {
+						"first": "Avaa se aamulla ensimmäisenä ja näet heti, onko jokin alhaalla.",
+						"second": "Vedä kortit haluamaasi järjestykseen ja piilota ne, joita et tarvitse."
+					}
+				},
+				"uptime": {
+					"description": "Monitorit, jotka tarkistavat aikataulun mukaan, onko palvelu tavoitettavissa. Tyyppejä ovat HTTP, ping, portti, DNS, heartbeat, WebSocket, gRPC ja pelipalvelimet.",
+					"examples": {
+						"first": "HTTP-monitori, joka tarkistaa verkkosivusi minuutin välein ja hälyttää, kun se lakkaa vastaamasta.",
+						"second": "Heartbeat-monitori, jolle yöllinen varmuuskopio lähettää pingin valmistuttuaan, joten tiedät, jos ajo jää tekemättä."
+					}
+				},
+				"docker": {
+					"description": "Yksi monitori Docker-isäntää kohden. Checkmate seuraa jokaista isännän konttia, ja jokaisella on omat resurssikaaviot ja lokit.",
+					"examples": {
+						"first": "Yhdistä kotipalvelimesi Docker-daemon ja avaa mikä tahansa kontti nähdäksesi sen suorittimen, muistin ja lokit.",
+						"second": "Näe yhdellä silmäyksellä, mitkä isännän kontit ovat pysähtyneet."
+					}
+				},
+				"infrastructure": {
+					"description": "Palvelimiesi suoritin-, muisti-, levy- ja verkkomittarit, jotka kerää jokaiselle palvelimelle asennettava Capture-agentti.",
+					"examples": {
+						"first": "Saat hälytyksen, kun palvelimen levy on yli 90-prosenttisesti täynnä.",
+						"second": "Näytä pienen kotipalvelimen suorittimen lämpötila kaaviona."
+					}
+				},
+				"pagespeed": {
+					"description": "Ajaa Google Lighthousen sivulle aikataulun mukaan ja tallentaa sen Suorituskyky-, Saavutettavuus-, Parhaat käytännöt- ja SEO-pisteet.",
+					"examples": {
+						"first": "Seuraa etusivusi Suorituskyky-pisteitä ja löydä julkaisu, joka hidasti sitä.",
+						"second": "Auditoi laskeutumissivusi mobiilikävijänä ja näe, miten se pärjää puhelimilla."
+					}
+				},
+				"incidents": {
+					"description": "Ajanjaksot, jolloin monitori oli alhaalla. Häiriö alkaa, kun monitori menee alas, ja päättyy, kun se palautuu tai joku ratkaisee sen.",
+					"examples": {
+						"first": "Näe, milloin API:si meni alas viime yönä, kauanko häiriö kesti ja milloin se palautui.",
+						"second": "Ratkaise häiriö käsin ja jätä kommentti siitä, mikä sen korjasi."
+					}
+				},
+				"notifications": {
+					"description": "Minne hälytykset menevät: sähköposti, Slack, Discord, Telegram, PagerDuty, webhookit ja muut. Määritä kanava kerran ja liitä se mihin tahansa määrään monitoreja.",
+					"examples": {
+						"first": "Määritä yksi Slack-ilmoitus ja liitä se jokaiseen tuotantomonitoriin.",
+						"second": "Lähetä testiviesti ja tarkista Telegram-botin tunnus ennen kuin liität sen monitoriin."
+					}
+				},
+				"maintenance": {
+					"description": "Suunniteltu aika, jolloin valitsemiasi monitoreja ei tarkisteta, joten suunniteltu katko ei aiheuta häiriöitä tai hälytyksiä. Ikkunat ovat kertaluonteisia tai toistuvat päivittäin tai viikoittain.",
+					"examples": {
+						"first": "Viikoittainen ikkuna joka sunnuntai klo 2, kun tietokantasi varmuuskopioidaan.",
+						"second": "Kertaluonteinen kahden tunnin ikkuna lauantai-iltana palvelinsiirtoa varten."
+					}
+				},
+				"status": {
+					"description": "Julkiset sivut, jotka näyttävät valitsemiesi monitorien tilan. Monitorit, joita et lisää, pysyvät yksityisinä.",
+					"examples": {
+						"first": "Sivu, jolta asiakkaasi voivat tarkistaa tilanteen katkon aikana sen sijaan, että lähettäisivät viestiä tukeen.",
+						"second": "Lisää logosi ja brändivärisi, jotta sivu näyttää osalta sivustoasi."
+					}
+				},
+				"checks": {
+					"description": "Jokainen monitoriesi tallentama tulos: menikö tarkistus läpi, kauanko se kesti ja mahdollinen virhe. Tarkistuksista lasketaan käytettävyys, kaaviot ja häiriöt.",
+					"examples": {
+						"first": "Suodata monitorin tarkistukset viime viikon epäonnistumisiin ja näe kunkin palauttama virhe.",
+						"second": "Rajaa luettelo yhteen monitoriin ja viimeiseen vuorokauteen ja näe tarkalleen, milloin virheet alkoivat."
+					}
+				},
+				"logs": {
+					"description": "Itse Checkmaten tila: sovelluslokit, työjono ja palvelimen diagnostiikka. Vain ylläpitäjille.",
+					"examples": {
+						"first": "Kun monitorit lakkaavat päivittymästä, tarkista, käsitteleekö työjono yhä tarkistuksia.",
+						"second": "Suodata sovelluslokit virheisiin ja selvitä, miksi jokin epäonnistui."
+					}
+				},
+				"settings": {
+					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten oletushälytysrajat, tarkistusten säilytys, sähköposti ja integraatiot.",
+					"examples": {
+						"first": "Muuta, kuinka kauan tarkistushistoriaa säilytetään, tai lisää Google PageSpeed -API-avain, jotta auditointeja ei rajoiteta.",
+						"second": "Anna SMTP-palvelin, jonka kautta Checkmate lähettää sähköpostihälytykset."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -356,6 +451,13 @@
 					"nextCheck": "Seuraava tarkistus: {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Ilmoitukset",
+			"empty": "Olet ajan tasalla",
+			"showRecent": "Näytä viime viikko",
+			"emptyRecent": "Ei häiriöitä viime viikon aikana",
+			"newIncidents": "Uusia häiriöitä: {{count}}"
 		}
 	},
 	"pages": {
@@ -398,12 +500,10 @@
 					"option": {
 						"username": {
 							"label": "Käyttäjänimi",
-							"placeholder": "Välityspalvelimen käyttäjänimi",
-							"labelSet": "Käyttäjänimi on asetettu. Vaihda se napsauttamalla \"Palauta\"."
+							"placeholder": "Välityspalvelimen käyttäjänimi"
 						},
 						"password": {
-							"label": "Salasana",
-							"labelSet": "Salasana on asetettu. Vaihda se napsauttamalla \"Palauta\"."
+							"label": "Salasana"
 						}
 					}
 				}
@@ -758,8 +858,7 @@
 						},
 						"secret": {
 							"label": "Valtuutusavain",
-							"placeholder": "Syötä salausavaimesi",
-							"stored": "Valtuutusavain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
+							"placeholder": "Syötä salausavaimesi"
 						},
 						"url": {
 							"label": "URL",
@@ -843,6 +942,21 @@
 						"heartbeat": "Lisää selkeä näyttönimi, joka näkyy hallintapaneelissa. Ping-URL näkyy valvonnan tietosivulla tallennuksen jälkeen."
 					},
 					"heartbeatAutoCreate": "Työt voivat myös luoda heartbeat-valvojat itse: lisää <code>?create=true</code> ping-URL:iin."
+				},
+				"headers": {
+					"title": "Pyynnön otsakkeet",
+					"description": "Mukautetut otsakkeet, jotka lähetetään tämän monitorin jokaisen pyynnön mukana. Ne jätetään pois, jos pyyntö ohjataan toiseen alkuperään, joten käytä lopullista URL-osoitetta.",
+					"option": {
+						"name": {
+							"placeholder": "Otsakkeen nimi"
+						},
+						"value": {
+							"placeholder": "Otsakkeen arvo",
+							"stored": "Tallennettu, jätä tyhjäksi säilyttääksesi"
+						},
+						"addButton": "Lisää otsake",
+						"removeAriaLabel": "Poista otsake"
+					}
 				},
 				"ignoreTls": {
 					"description": "Määritä TLS/SSL-varmenteen vahvistus HTTPS-yhteyksiä varten.",
@@ -979,12 +1093,15 @@
 						},
 						"key": {
 							"label": "Asiakasavain",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Avain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ohita TLS/SSL-virheet",
 							"description": "Ohittaa demonin varmenteen tarkistuksen, joten CA-varmenne muuttuu valinnaiseksi. Asiakasvarmenne ja -avain vaaditaan silti, koska demoni tarkistaa ne."
+						},
+						"useTls": {
+							"label": "Käytä TLS:ää",
+							"plainWarning": "Ilman TLS:ää Checkmate yhdistää tavallisella TCP:llä (oletusportti 2375). Yhteys on salaamaton eikä sitä todenneta, joten käytä sitä vain luotetussa verkossa."
 						}
 					}
 				},
@@ -1214,11 +1331,19 @@
 			"access": {
 				"read": {
 					"label": "Vain luku",
-					"description": "Voi tarkastella monitoreja, tarkistuksia, häiriöitä, huoltoikkunoita, tilasivuja ja tunnisteita."
+					"description": "Voi katsella eikä muuta mitään."
 				},
 				"readWrite": {
 					"label": "Luku ja kirjoitus",
-					"description": "Voi myös luoda, muuttaa ja poistaa niitä."
+					"description": "Voi myös luoda, muuttaa ja poistaa."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Näkee saman kuin kuka tahansa tiimin jäsen: monitorit, tarkistukset, häiriöt, huoltoikkunat, ilmoituskanavat, tilasivut ja tunnisteet."
+				},
+				"admin": {
+					"description": "Näkee lisäksi sen, minkä vain ylläpitäjät näkevät: palvelimen diagnostiikan, Docker-konttien lokit ja monitorien viennin, joka sisältää monitorien salaisuuksia. Tarvitaan minkä tahansa muuttamiseen."
 				}
 			},
 			"form": {
@@ -1229,8 +1354,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Käyttöoikeus",
-					"description": "Mitä tällä avaimella saa tehdä."
+					"title": "Laajuus",
+					"description": "Saako tämä avain vain lukea vai myös muuttaa."
+				},
+				"role": {
+					"title": "Rooli",
+					"description": "Kenen näkymä tällä avaimella on."
 				}
 			},
 			"created": {
@@ -1239,6 +1368,18 @@
 				"keyLabel": "API-avain",
 				"copyNow": "Kopioi avain nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
 				"done": "Valmis"
+			},
+			"mcp": {
+				"title": "Yhdistä tekoälyagentti",
+				"descriptionWithKey": "Voit yhdistää tekoälyagentin MCP-palvelimemme kautta. Kopioi asetukset agentillesi; ne sisältävät jo tämän avaimen.",
+				"descriptionWithoutKey": "Voit yhdistää tekoälyagentin MCP-palvelimemme kautta. Kopioi asetukset agentillesi. Jos et tallentanut API-avaintasi, luo uusi.",
+				"urlLabel": "MCP-palvelimen URL-osoite",
+				"claudeCodeLabel": "Claude Code: suorita tämä komento",
+				"codexLabel": "Codex: lisää tämä tiedostoon ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP-palvelin",
+					"description": "Anna tekoälyagenttien, kuten Clauden, lukea ja hallita monitorejasi. Jokainen agentti yhdistää API-avaimella."
+				}
 			},
 			"delete": {
 				"description": "Kaikki tätä avainta käyttävä lakkaa toimimasta heti. Tätä ei voi perua."
@@ -1677,11 +1818,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API -avain",
-					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin. Napsauta Palauta päivittääksesi avaimen.",
+					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API -avain",
-							"labelSet": "API-avain on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä Google PageSpeed API -avaimesi"
 						}
 					}
@@ -1770,7 +1910,6 @@
 						},
 						"password": {
 							"label": "Sähköpostin salasana - tunnistautumisen salasana",
-							"labelSet": "Salasana on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä salasanasi"
 						},
 						"tlsServername": {

@@ -23,7 +23,8 @@ const PageSpeedMonitorsPage = () => {
 		initialSortField: "name",
 	});
 
-	const showApiKeyWarning = isAdmin && settingsData && !settingsData.pagespeedKeySet;
+	const showApiKeyWarning =
+		isAdmin && settingsData && !settingsData.settings.pagespeedKeySet;
 
 	return (
 		<MonitorListPage

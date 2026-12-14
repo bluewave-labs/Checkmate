@@ -456,6 +456,41 @@ describe("MaintenanceWindowService", () => {
 			expect(monitorsRepository.findByIds).not.toHaveBeenCalled();
 		});
 
+		describe("schedule validation", () => {
+			const hour = 60 * 60 * 1000;
+			const at = (offset: number) => new Date(Date.now() + offset).toISOString();
+			const upcoming = makeWindow({ start: at(24 * hour), end: at(25 * hour) });
+			const running = makeWindow({ start: at(-hour), end: at(hour) });
+			const recurring = makeWindow({ repeat: 24 * hour });
+
+			it.each([
+				["start-only edit past the stored end", upcoming, { start: at(26 * hour) }, maintenanceWindowErrors.endNotAfterStart],
+				["end-only edit before the stored start", upcoming, { end: at(23 * hour) }, maintenanceWindowErrors.endNotAfterStart],
+				["end equal to the stored start", upcoming, { end: upcoming.start }, maintenanceWindowErrors.endNotAfterStart],
+				["one-time window ending in the past", running, { end: at(-hour / 2) }, maintenanceWindowErrors.endInPast],
+				["finished recurring window made one-time", recurring, { repeat: 0 }, maintenanceWindowErrors.endInPast],
+			])("rejects a %s", async (_, existing, body, definition) => {
+				const { service, maintenanceWindowsRepository } = createService();
+				(maintenanceWindowsRepository.findById as jest.Mock).mockResolvedValue(existing);
+
+				await expect(service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body })).rejects.toMatchObject({ definition });
+				expect(maintenanceWindowsRepository.updateById).not.toHaveBeenCalled();
+			});
+
+			it.each([
+				["valid one-sided edit", upcoming, { end: at(26 * hour) }],
+				["past end on a recurring window", recurring, { end: "2026-04-10T04:00:00Z" }],
+				["non-schedule edit on a finished window", makeWindow(), { name: "Renamed", active: false }],
+			])("accepts a %s", async (_, existing, body) => {
+				const { service, maintenanceWindowsRepository } = createService();
+				(maintenanceWindowsRepository.findById as jest.Mock).mockResolvedValue(existing);
+
+				await service.editMaintenanceWindow({ id: "mw-1", teamId: "team-1", body });
+
+				expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", body);
+			});
+		});
+
 		// ── transitions ──────────────────────────────────────────────────
 
 		it("does not touch monitor status when window was inactive and stays inactive", async () => {
@@ -480,7 +515,7 @@ describe("MaintenanceWindowService", () => {
 			await service.editMaintenanceWindow({
 				id: "mw-1",
 				teamId: "team-1",
-				body: { start: new Date(Date.now() - 60_000).toISOString() },
+				body: { start: new Date(Date.now() - 60_000).toISOString(), end: new Date(Date.now() + 60_000).toISOString() },
 			});
 
 			expect(monitorsRepository.updateByIds).toHaveBeenCalledTimes(1);

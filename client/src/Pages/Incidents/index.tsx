@@ -158,11 +158,13 @@ const IncidentsPage = () => {
 
 	if (trulyEmpty) {
 		return (
-			<EmptyState
-				fullscreen
-				title={t("pages.incidents.fallback.title")}
-				description={t("pages.incidents.fallback.description")}
-			/>
+			<BasePage headerKey="incidents">
+				<EmptyState
+					fullscreen
+					title={t("pages.incidents.fallback.title")}
+					description={t("pages.incidents.fallback.description")}
+				/>
+			</BasePage>
 		);
 	}
 

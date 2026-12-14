@@ -52,7 +52,6 @@
 			"flushQueue": "Limpar fila",
 			"notFound": "Ir para o painel principal",
 			"resetPassword": "Redefinir senha",
-			"reset": "Redefinir",
 			"clear": "Limpar",
 			"addDemo": "Adicionar monitores demo",
 			"removeMonitors": "Remover monitores",
@@ -177,6 +176,14 @@
 				"title": "Algo deu errado",
 				"description": "Tente novamente mais tarde"
 			}
+		},
+		"secret": {
+			"stored": "Há um valor salvo.",
+			"replace": "Substituir",
+			"remove": "Remover",
+			"keep": "Manter o valor salvo",
+			"willBeRemoved": "Será removido ao salvar.",
+			"undo": "Desfazer"
 		}
 	},
 	"components": {
@@ -291,6 +298,94 @@
 			"toggle": {
 				"collapse": "Recolher a barra lateral",
 				"expand": "Expandir a barra lateral"
+			},
+			"cards": {
+				"forExample": "Por exemplo",
+				"readDocs": "Ler a documentação",
+				"dashboard": {
+					"description": "Sua página inicial. Os cartões mostram o status dos monitores, quais estão fora do ar agora e o uptime dos seus monitores.",
+					"examples": {
+						"first": "Abra logo de manhã para ver se algo está fora do ar.",
+						"second": "Arraste os cartões para a ordem que quiser e oculte os que você não precisa."
+					}
+				},
+				"uptime": {
+					"description": "Monitores que verificam periodicamente se um serviço está acessível. Os tipos incluem HTTP, ping, porta, DNS, heartbeat, WebSocket, gRPC e servidores de jogos.",
+					"examples": {
+						"first": "Um monitor HTTP que verifica seu site a cada minuto e avisa quando ele para de responder.",
+						"second": "Um monitor heartbeat que seu backup noturno chama ao terminar, para você saber se a tarefa não rodar."
+					}
+				},
+				"docker": {
+					"description": "Um monitor por host Docker. O Checkmate acompanha cada contêiner do host, cada um com seus próprios gráficos de recursos e logs.",
+					"examples": {
+						"first": "Conecte o daemon Docker do seu servidor doméstico e abra qualquer contêiner para ver CPU, memória e logs.",
+						"second": "Veja de relance quais contêineres de um host estão parados."
+					}
+				},
+				"infrastructure": {
+					"description": "Métricas de CPU, memória, disco e rede dos seus servidores, coletadas pelo agente Capture que você instala em cada um.",
+					"examples": {
+						"first": "Receba um alerta quando o disco de um servidor passar de 90% de uso.",
+						"second": "Acompanhe em um gráfico a temperatura da CPU de um pequeno servidor doméstico."
+					}
+				},
+				"pagespeed": {
+					"description": "Executa o Google Lighthouse em uma página periodicamente e registra as pontuações de Desempenho, Acessibilidade, Práticas recomendadas e SEO.",
+					"examples": {
+						"first": "Acompanhe a pontuação de Desempenho da sua página inicial para encontrar a versão que a deixou mais lenta.",
+						"second": "Audite sua landing page como um visitante móvel para ver como ela se sai em celulares."
+					}
+				},
+				"incidents": {
+					"description": "Períodos em que um monitor ficou fora do ar. Um incidente abre quando o monitor cai e fecha quando ele se recupera ou alguém o resolve.",
+					"examples": {
+						"first": "Veja quando sua API caiu ontem à noite, quanto tempo durou e quando voltou.",
+						"second": "Resolva um incidente manualmente e deixe um comentário sobre o que o corrigiu."
+					}
+				},
+				"notifications": {
+					"description": "Para onde vão os alertas: e-mail, Slack, Discord, Telegram, PagerDuty, webhooks e mais. Configure um canal uma vez e vincule-o a quantos monitores quiser.",
+					"examples": {
+						"first": "Configure uma notificação do Slack e vincule-a a todos os monitores de produção.",
+						"second": "Envie uma mensagem de teste para verificar o token de um bot do Telegram antes de vinculá-lo a um monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Períodos planejados em que os monitores escolhidos não são verificados, para que paradas previstas não gerem incidentes nem alertas. Rodam uma vez ou se repetem diária ou semanalmente.",
+					"examples": {
+						"first": "Uma janela semanal todo domingo às 2h enquanto é feito o backup do seu banco de dados.",
+						"second": "Uma janela única de duas horas no sábado à noite para migrar um servidor."
+					}
+				},
+				"status": {
+					"description": "Páginas públicas que mostram o status dos monitores que você escolher. Os que você não adicionar continuam privados.",
+					"examples": {
+						"first": "Uma página que seus clientes podem consultar durante uma queda em vez de escrever para o suporte.",
+						"second": "Adicione seu logotipo e a cor da sua marca para que a página pareça parte do seu site."
+					}
+				},
+				"checks": {
+					"description": "Todos os resultados registrados pelos seus monitores: se cada verificação passou, quanto tempo levou e qualquer erro. As verificações alimentam o uptime, os gráficos e os incidentes.",
+					"examples": {
+						"first": "Filtre as verificações de um monitor pelas falhas da última semana para ver o erro de cada uma.",
+						"second": "Restrinja a lista a um monitor e ao último dia para ver exatamente quando as falhas começaram."
+					}
+				},
+				"logs": {
+					"description": "A saúde do próprio Checkmate: logs da aplicação, a fila de tarefas e diagnósticos do servidor. Somente administradores.",
+					"examples": {
+						"first": "Quando os monitores param de atualizar, veja se a fila de tarefas ainda está processando verificações.",
+						"second": "Filtre os logs da aplicação por erros para descobrir por que algo falhou."
+					}
+				},
+				"settings": {
+					"description": "Suas preferências e a configuração de toda a instância, como limites de alerta padrão, retenção de verificações, e-mail e integrações.",
+					"examples": {
+						"first": "Altere por quanto tempo o histórico de verificações é mantido ou adicione uma chave de API do Google PageSpeed para que as auditorias não sejam limitadas.",
+						"second": "Informe o servidor SMTP que o Checkmate usa para enviar alertas por e-mail."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -357,6 +452,13 @@
 					"nextCheck": "Próxima verificação em {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Notificações",
+			"empty": "Você está em dia",
+			"showRecent": "Mostrar a última semana",
+			"emptyRecent": "Nenhum incidente na última semana",
+			"newIncidents": "Novos incidentes: {{count}}"
 		}
 	},
 	"pages": {
@@ -399,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Nome de usuário",
-							"placeholder": "Usuário do proxy",
-							"labelSet": "O nome de usuário está definido. Clique em Redefinir para alterá-lo."
+							"placeholder": "Usuário do proxy"
 						},
 						"password": {
-							"label": "Senha",
-							"labelSet": "A senha está definida. Clique em Redefinir para alterá-la."
+							"label": "Senha"
 						}
 					}
 				}
@@ -763,8 +863,7 @@
 						},
 						"secret": {
 							"label": "Chave de autorização",
-							"placeholder": "Digite sua chave secreta",
-							"stored": "Há uma chave de autorização armazenada. Deixe em branco para mantê-la."
+							"placeholder": "Digite sua chave secreta"
 						},
 						"url": {
 							"label": "URL",
@@ -844,6 +943,21 @@
 						"heartbeat": "Adicione um nome de exibição claro que aparece no painel. A URL de ping é exibida na página de detalhes do monitor depois de salvar."
 					},
 					"heartbeatAutoCreate": "Os jobs também podem criar monitores de heartbeat sozinhos: adicione <code>?create=true</code> à URL de ping."
+				},
+				"headers": {
+					"title": "Cabeçalhos da requisição",
+					"description": "Cabeçalhos personalizados enviados em cada requisição deste monitor. Eles são descartados se a requisição for redirecionada para outra origem, portanto use a URL final.",
+					"option": {
+						"name": {
+							"placeholder": "Nome do cabeçalho"
+						},
+						"value": {
+							"placeholder": "Valor do cabeçalho",
+							"stored": "Salvo, deixe em branco para manter"
+						},
+						"addButton": "Adicionar cabeçalho",
+						"removeAriaLabel": "Remover cabeçalho"
+					}
 				},
 				"ignoreTls": {
 					"description": "Configure a validação de certificados TLS/SSL para conexões HTTPS.",
@@ -968,12 +1082,15 @@
 						},
 						"key": {
 							"label": "Chave do cliente",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Há uma chave armazenada. Deixe em branco para mantê-la."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorar erros de TLS/SSL",
 							"description": "Ignora a verificação do certificado do daemon, tornando o certificado da CA opcional. O certificado e a chave do cliente continuam obrigatórios, pois o daemon os verifica."
+						},
+						"useTls": {
+							"label": "Usar TLS",
+							"plainWarning": "Sem TLS, o Checkmate se conecta por TCP simples (porta padrão 2375). A conexão não é criptografada nem autenticada, então use apenas em uma rede confiável."
 						}
 					}
 				},
@@ -1283,11 +1400,19 @@
 			"access": {
 				"read": {
 					"label": "Somente leitura",
-					"description": "Pode ver monitores, verificações, incidentes, janelas de manutenção, páginas de status e tags."
+					"description": "Pode visualizar e não altera nada."
 				},
 				"readWrite": {
 					"label": "Leitura e gravação",
-					"description": "Também pode criá-los, alterá-los e excluí-los."
+					"description": "Também pode criar, alterar e excluir."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vê o que qualquer membro da equipe vê: monitores, verificações, incidentes, janelas de manutenção, canais de notificação, páginas de status e tags."
+				},
+				"admin": {
+					"description": "Também vê o que só administradores veem: diagnósticos do servidor, logs de contêineres Docker e a exportação de monitores, que contém segredos dos monitores. Necessária para alterar qualquer coisa."
 				}
 			},
 			"form": {
@@ -1298,8 +1423,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Acesso",
-					"description": "O que esta chave tem permissão para fazer."
+					"title": "Escopo",
+					"description": "Se esta chave pode apenas ler ou também alterar."
+				},
+				"role": {
+					"title": "Função",
+					"description": "A visão que esta chave tem."
 				}
 			},
 			"created": {
@@ -1308,6 +1437,18 @@
 				"keyLabel": "Chave de API",
 				"copyNow": "Copie esta chave agora. Ela é exibida uma única vez e não pode ser lida novamente.",
 				"done": "Concluir"
+			},
+			"mcp": {
+				"title": "Conectar um agente de IA",
+				"descriptionWithKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente; ela já inclui esta chave.",
+				"descriptionWithoutKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente. Se você não salvou sua chave de API, crie uma nova.",
+				"urlLabel": "URL do servidor MCP",
+				"claudeCodeLabel": "Claude Code: execute este comando",
+				"codexLabel": "Codex: adicione isto a ~/.codex/config.toml",
+				"enable": {
+					"title": "Servidor MCP",
+					"description": "Permita que agentes de IA como o Claude leiam e gerenciem seus monitores. Cada agente se conecta com uma chave de API."
+				}
 			},
 			"delete": {
 				"description": "Tudo o que usa esta chave deixará de funcionar imediatamente. Isso não pode ser desfeito."
@@ -1746,11 +1887,10 @@
 				},
 				"pagespeed": {
 					"title": "Chave de API do Google PageSpeed",
-					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed. Clique em Redefinir para atualizar a chave.",
+					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Chave de API PageSpeed",
-							"labelSet": "Chave de API definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua chave de API do Google PageSpeed"
 						}
 					}
@@ -1843,7 +1983,6 @@
 						},
 						"password": {
 							"label": "Senha de e-mail - Senha para autenticação",
-							"labelSet": "Senha definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua senha"
 						},
 						"tlsServername": {

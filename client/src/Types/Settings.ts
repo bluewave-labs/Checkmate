@@ -23,19 +23,20 @@ export interface Settings {
 	systemEmailRequireTLS: boolean;
 	systemEmailRejectUnauthorized: boolean;
 	showURL: boolean;
+	pagespeedKeySet: boolean;
+	emailPasswordSet: boolean;
 	singleton: boolean;
 	globalThresholds?: SettingsThresholds;
 	globalProxyEnabled: boolean;
 	globalProxyId?: string | null;
 	egressCheckEnabled: boolean;
 	egressCheckTargets: string[];
+	mcpEnabled: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
 
 export interface AppSettingsResponse {
-	pagespeedKeySet: boolean;
-	emailPasswordSet: boolean;
 	globalProxy: {
 		id: string;
 		name: string;

@@ -54,6 +54,12 @@ const UptimeDetailsPage = () => {
 	const [dateRange, setDateRange] = useState<DateRange>("recent");
 	const [selectedLocation, setSelectedLocation] = useState<GeoContinent>("NA");
 
+	const handleDateRangeChange = (range: DateRange) => {
+		setDateRange(range);
+		setPage(0);
+		setGeoPage(0);
+	};
+
 	const monitorDetailsUrl = useMemo(() => {
 		if (!monitorId) {
 			return null;
@@ -214,7 +220,7 @@ const UptimeDetailsPage = () => {
 				isLoading={monitorIsLoading || checksIsLoading}
 				hasDateRange={true}
 				dateRange={dateRange}
-				setDateRange={setDateRange}
+				setDateRange={handleDateRangeChange}
 				ranges={DateRangesWithLongRanges}
 			/>
 			<RangeExceedsRetentionNotice dateRange={dateRange} />

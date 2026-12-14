@@ -41,7 +41,6 @@
 			"flushQueue": "Xóa hàng đợi",
 			"notFound": "Về bảng điều khiển chính",
 			"resetPassword": "Đặt lại mật khẩu",
-			"reset": "Đặt lại",
 			"clear": "Xóa",
 			"addDemo": "Thêm trình giám sát mẫu",
 			"removeMonitors": "Xóa trình giám sát",
@@ -177,6 +176,14 @@
 				"title": "Đã xảy ra lỗi",
 				"description": "Vui lòng thử lại sau"
 			}
+		},
+		"secret": {
+			"stored": "Đã lưu một giá trị.",
+			"replace": "Thay thế",
+			"remove": "Xóa",
+			"keep": "Giữ giá trị đã lưu",
+			"willBeRemoved": "Sẽ bị xóa khi bạn lưu.",
+			"undo": "Hoàn tác"
 		}
 	},
 	"components": {
@@ -278,6 +285,94 @@
 			"toggle": {
 				"collapse": "Thu gọn thanh bên",
 				"expand": "Mở rộng thanh bên"
+			},
+			"cards": {
+				"forExample": "Ví dụ",
+				"readDocs": "Đọc tài liệu",
+				"dashboard": {
+					"description": "Trang chủ của bạn. Các thẻ hiển thị trạng thái monitor, monitor nào đang ngừng hoạt động và thời gian hoạt động của các monitor.",
+					"examples": {
+						"first": "Mở trang này đầu tiên mỗi sáng để xem có gì đang ngừng hoạt động không.",
+						"second": "Kéo các thẻ theo thứ tự bạn muốn và ẩn những thẻ không cần."
+					}
+				},
+				"uptime": {
+					"description": "Các monitor kiểm tra theo lịch xem một dịch vụ có truy cập được không. Các loại gồm HTTP, ping, cổng, DNS, heartbeat, WebSocket, gRPC và máy chủ game.",
+					"examples": {
+						"first": "Một monitor HTTP kiểm tra trang web của bạn mỗi phút và cảnh báo khi nó ngừng phản hồi.",
+						"second": "Một monitor heartbeat mà tác vụ sao lưu ban đêm gửi ping khi hoàn tất, để bạn biết nếu tác vụ không chạy."
+					}
+				},
+				"docker": {
+					"description": "Mỗi máy chủ Docker một monitor. Checkmate theo dõi mọi container trên đó, mỗi container có biểu đồ tài nguyên và nhật ký riêng.",
+					"examples": {
+						"first": "Kết nối Docker daemon trên máy chủ tại nhà và mở bất kỳ container nào để xem CPU, bộ nhớ và nhật ký.",
+						"second": "Xem nhanh những container nào trên một máy chủ đã dừng."
+					}
+				},
+				"infrastructure": {
+					"description": "Chỉ số CPU, bộ nhớ, ổ đĩa và mạng của các máy chủ, do agent Capture mà bạn cài trên từng máy thu thập.",
+					"examples": {
+						"first": "Nhận cảnh báo khi ổ đĩa của máy chủ đầy hơn 90%.",
+						"second": "Xem biểu đồ nhiệt độ CPU của một máy chủ nhỏ tại nhà."
+					}
+				},
+				"pagespeed": {
+					"description": "Chạy Google Lighthouse trên một trang theo lịch và ghi lại điểm Hiệu suất, Hỗ trợ tiếp cận, Phương pháp hay nhất và SEO.",
+					"examples": {
+						"first": "Theo dõi điểm Hiệu suất của trang chủ để tìm bản phát hành đã làm nó chậm đi.",
+						"second": "Kiểm định trang đích dưới góc nhìn người dùng di động để xem điểm trên điện thoại."
+					}
+				},
+				"incidents": {
+					"description": "Những khoảng thời gian một monitor ngừng hoạt động. Sự cố mở khi monitor ngừng hoạt động và đóng khi nó phục hồi hoặc có người xử lý.",
+					"examples": {
+						"first": "Xem API của bạn ngừng hoạt động lúc nào đêm qua, kéo dài bao lâu và khi nào phục hồi.",
+						"second": "Xử lý một sự cố thủ công và để lại bình luận về cách đã khắc phục."
+					}
+				},
+				"notifications": {
+					"description": "Nơi nhận cảnh báo: email, Slack, Discord, Telegram, PagerDuty, webhook và nhiều hơn nữa. Thiết lập một kênh một lần và gắn nó cho bao nhiêu monitor tùy ý.",
+					"examples": {
+						"first": "Thiết lập một thông báo Slack và gắn nó cho mọi monitor production.",
+						"second": "Gửi tin nhắn thử để kiểm tra token bot Telegram trước khi gắn nó cho monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Khoảng thời gian đã lên kế hoạch mà các monitor bạn chọn không được kiểm tra, nên việc ngừng hoạt động theo kế hoạch không tạo sự cố hay cảnh báo. Có thể chạy một lần hoặc lặp lại hằng ngày hay hằng tuần.",
+					"examples": {
+						"first": "Một khung hằng tuần vào 2 giờ sáng Chủ nhật trong lúc sao lưu cơ sở dữ liệu.",
+						"second": "Một khung hai giờ chạy một lần vào tối thứ Bảy để di chuyển máy chủ."
+					}
+				},
+				"status": {
+					"description": "Các trang công khai hiển thị trạng thái của những monitor bạn chọn. Monitor bạn không thêm vẫn được giữ riêng tư.",
+					"examples": {
+						"first": "Một trang khách hàng có thể xem khi có sự cố thay vì gửi email cho bộ phận hỗ trợ.",
+						"second": "Thêm logo và màu thương hiệu để trang trông như một phần của trang web của bạn."
+					}
+				},
+				"checks": {
+					"description": "Mọi kết quả monitor đã ghi lại: lần kiểm tra có đạt không, mất bao lâu và lỗi nếu có. Dữ liệu kiểm tra là cơ sở cho thời gian hoạt động, biểu đồ và sự cố.",
+					"examples": {
+						"first": "Lọc các lần kiểm tra của một monitor theo lỗi trong tuần qua để xem lỗi mà mỗi lần trả về.",
+						"second": "Thu hẹp danh sách về một monitor và ngày gần nhất để thấy chính xác lúc nó bắt đầu lỗi."
+					}
+				},
+				"logs": {
+					"description": "Tình trạng của chính Checkmate: nhật ký ứng dụng, hàng đợi công việc và chẩn đoán máy chủ. Chỉ dành cho quản trị viên.",
+					"examples": {
+						"first": "Khi monitor ngừng cập nhật, hãy xem hàng đợi công việc có còn xử lý các lần kiểm tra không.",
+						"second": "Lọc nhật ký ứng dụng theo lỗi để tìm hiểu vì sao có thứ bị lỗi."
+					}
+				},
+				"settings": {
+					"description": "Tùy chọn của riêng bạn cùng cấu hình cho toàn bộ hệ thống, như ngưỡng cảnh báo mặc định, thời gian lưu kiểm tra, email và tích hợp.",
+					"examples": {
+						"first": "Thay đổi thời gian lưu lịch sử kiểm tra, hoặc thêm khóa API Google PageSpeed để các lần kiểm định không bị giới hạn.",
+						"second": "Nhập máy chủ SMTP mà Checkmate dùng để gửi cảnh báo qua email."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -354,6 +449,13 @@
 					"nextCheck": "Lần kiểm tra tiếp theo sau {{interval}}"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Thông báo",
+			"empty": "Bạn đã xem hết thông báo",
+			"showRecent": "Hiển thị tuần vừa qua",
+			"emptyRecent": "Không có sự cố nào trong tuần vừa qua",
+			"newIncidents": "Sự cố mới: {{count}}"
 		}
 	},
 	"pages": {
@@ -396,12 +498,10 @@
 					"option": {
 						"username": {
 							"label": "Tên người dùng",
-							"placeholder": "Tên người dùng proxy",
-							"labelSet": "Tên người dùng đã được đặt. Nhấn \"Đặt lại\" để thay đổi."
+							"placeholder": "Tên người dùng proxy"
 						},
 						"password": {
-							"label": "Mật khẩu",
-							"labelSet": "Mật khẩu đã được đặt. Nhấn \"Đặt lại\" để thay đổi."
+							"label": "Mật khẩu"
 						}
 					}
 				}
@@ -756,8 +856,7 @@
 						},
 						"secret": {
 							"label": "Khóa xác thực",
-							"placeholder": "Nhập khóa bí mật của bạn",
-							"stored": "Đã lưu một khóa xác thực. Để trống để giữ nguyên khóa đó."
+							"placeholder": "Nhập khóa bí mật của bạn"
 						},
 						"url": {
 							"label": "URL",
@@ -841,6 +940,21 @@
 						"heartbeat": "Thêm tên hiển thị rõ ràng xuất hiện trên bảng điều khiển. URL ping sẽ hiển thị trên trang chi tiết của monitor sau khi lưu."
 					},
 					"heartbeatAutoCreate": "Tác vụ cũng có thể tự tạo trình giám sát heartbeat: thêm <code>?create=true</code> vào URL ping."
+				},
+				"headers": {
+					"title": "Tiêu đề yêu cầu",
+					"description": "Tiêu đề tùy chỉnh được gửi kèm mọi yêu cầu của trình giám sát này. Chúng sẽ bị loại bỏ nếu yêu cầu được chuyển hướng sang một nguồn gốc khác, vì vậy hãy dùng URL cuối cùng.",
+					"option": {
+						"name": {
+							"placeholder": "Tên tiêu đề"
+						},
+						"value": {
+							"placeholder": "Giá trị tiêu đề",
+							"stored": "Đã lưu, để trống để giữ nguyên"
+						},
+						"addButton": "Thêm tiêu đề",
+						"removeAriaLabel": "Xóa tiêu đề"
+					}
 				},
 				"ignoreTls": {
 					"description": "Cấu hình xác thực chứng chỉ TLS/SSL cho kết nối HTTPS.",
@@ -977,12 +1091,15 @@
 						},
 						"key": {
 							"label": "Khóa máy khách",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Đã lưu một khóa. Để trống để giữ nguyên khóa đó."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Bỏ qua lỗi TLS/SSL",
 							"description": "Bỏ qua việc xác minh chứng chỉ của daemon, nên chứng chỉ CA trở thành không bắt buộc. Chứng chỉ và khóa máy khách vẫn bắt buộc vì daemon xác minh chúng."
+						},
+						"useTls": {
+							"label": "Dùng TLS",
+							"plainWarning": "Khi không dùng TLS, Checkmate kết nối qua TCP thường (cổng mặc định 2375). Kết nối không được mã hóa và không được xác thực, vì vậy chỉ dùng trong mạng tin cậy."
 						}
 					}
 				},
@@ -1212,11 +1329,19 @@
 			"access": {
 				"read": {
 					"label": "Chỉ đọc",
-					"description": "Có thể xem các giám sát, lần kiểm tra, sự cố, khung thời gian bảo trì, trang trạng thái và thẻ."
+					"description": "Có thể xem và không thay đổi gì."
 				},
 				"readWrite": {
 					"label": "Đọc và ghi",
-					"description": "Cũng có thể tạo, thay đổi và xóa chúng."
+					"description": "Còn có thể tạo, thay đổi và xóa."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Thấy những gì mọi thành viên trong nhóm thấy: monitor, lần kiểm tra, sự cố, khung bảo trì, kênh thông báo, trang trạng thái và thẻ."
+				},
+				"admin": {
+					"description": "Cũng thấy những gì chỉ quản trị viên thấy: chẩn đoán máy chủ, nhật ký container Docker và bản xuất monitor, trong đó có bí mật của monitor. Cần có để thay đổi bất cứ điều gì."
 				}
 			},
 			"form": {
@@ -1227,8 +1352,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Quyền truy cập",
-					"description": "Những gì khóa này được phép làm."
+					"title": "Phạm vi",
+					"description": "Khóa này chỉ được đọc hay còn được thay đổi."
+				},
+				"role": {
+					"title": "Vai trò",
+					"description": "Khóa này có góc nhìn của ai."
 				}
 			},
 			"created": {
@@ -1237,6 +1366,18 @@
 				"keyLabel": "Khóa API",
 				"copyNow": "Hãy sao chép khóa này ngay. Khóa chỉ hiển thị một lần và không thể xem lại.",
 				"done": "Xong"
+			},
+			"mcp": {
+				"title": "Kết nối tác nhân AI",
+				"descriptionWithKey": "Bạn có thể kết nối tác nhân AI qua máy chủ MCP của chúng tôi. Sao chép cấu hình cho tác nhân của bạn; cấu hình đã bao gồm khóa này.",
+				"descriptionWithoutKey": "Bạn có thể kết nối tác nhân AI qua máy chủ MCP của chúng tôi. Sao chép cấu hình cho tác nhân của bạn. Nếu bạn chưa lưu khóa API, hãy tạo khóa mới.",
+				"urlLabel": "URL máy chủ MCP",
+				"claudeCodeLabel": "Claude Code: chạy lệnh này",
+				"codexLabel": "Codex: thêm nội dung này vào ~/.codex/config.toml",
+				"enable": {
+					"title": "Máy chủ MCP",
+					"description": "Cho phép các tác nhân AI như Claude đọc và quản lý các monitor của bạn. Mỗi tác nhân kết nối bằng một khóa API."
+				}
 			},
 			"delete": {
 				"description": "Mọi thứ đang dùng khóa này sẽ ngừng hoạt động ngay lập tức. Không thể hoàn tác thao tác này."
@@ -1675,11 +1816,10 @@
 				},
 				"pagespeed": {
 					"title": "Khóa API Google PageSpeed",
-					"description": "Nhập khóa API Google PageSpeed để bật giám sát PageSpeed. Nhấn Đặt lại để cập nhật khóa.",
+					"description": "Nhập khóa API Google PageSpeed để bật giám sát PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Khóa API PageSpeed",
-							"labelSet": "Khóa API đã được đặt. Nhấn Đặt lại để thay đổi.",
 							"placeholder": "Nhập khóa API Google PageSpeed của bạn"
 						}
 					}
@@ -1768,7 +1908,6 @@
 						},
 						"password": {
 							"label": "Mật khẩu email - Mật khẩu để xác thực",
-							"labelSet": "Mật khẩu đã được đặt. Nhấn Đặt lại để thay đổi.",
 							"placeholder": "Nhập mật khẩu của bạn"
 						},
 						"tlsServername": {

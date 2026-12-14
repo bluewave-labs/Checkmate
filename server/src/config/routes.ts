@@ -5,6 +5,9 @@ import { createVerifyStatusPageAccess } from "../api/middleware/verifyStatusPage
 import { apiKeyLimiter, authApiLimiter, heartbeatApiLimiter, heartbeatCreateLimiter } from "../api/middleware/rateLimiter.js";
 import type { InitializedControllers } from "./controllers.js";
 import type { ApiServices } from "@/config/services.api.js";
+import { createVerifyMcpApiKey } from "../api/middleware/verifyMcpApiKey.js";
+import { createRequireMcpEnabled } from "@/api/middleware/requireMcpEnabled.js";
+import { collectMcpTools, createMcpRequestHandler } from "@/api/mcp/mcpHandler.js";
 
 import { AuthMiddlewareLookup, buildRouter } from "@/api/routes/buildRouter.js";
 
@@ -66,4 +69,22 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 	app.use("/api/v1/teams", buildRouter(teamRoutes, controllers.teamController, authMiddlewareLookup));
 	app.use("/api/v1/connect", buildRouter(connectRoutes, controllers.connectController, authMiddlewareLookup));
 	app.use("/api/v1/api-keys", buildRouter(apiKeyRoutes, controllers.apiKeyController, authMiddlewareLookup));
+
+	const mcpTools = [
+		...collectMcpTools(monitorRoutes, controllers.monitorController),
+		...collectMcpTools(incidentRoutes, controllers.incidentController),
+		...collectMcpTools(checkRoutes, controllers.checkController),
+		...collectMcpTools(maintenanceWindowRoutes, controllers.maintenanceWindowController),
+		...collectMcpTools(notificationRoutes, controllers.notificationController),
+		...collectMcpTools(tagRoutes, controllers.tagController),
+		...collectMcpTools(statusPageRoutes, controllers.statusPageController),
+		...collectMcpTools(diagnosticRoutes, controllers.diagnosticController),
+	];
+	app.all(
+		"/api/v1/mcp",
+		createRequireMcpEnabled(apiServices.settingsService),
+		createVerifyMcpApiKey(apiServices.apiKeysService),
+		apiKeyLimiter,
+		createMcpRequestHandler(mcpTools, apiServices.logger)
+	);
 };

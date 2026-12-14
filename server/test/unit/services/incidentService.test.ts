@@ -21,7 +21,9 @@ const createIncidentsRepo = () =>
 		findById: jest.fn(),
 		findByTeamId: jest.fn(),
 		countByTeamId: jest.fn(),
+		countUnseenByTeamId: jest.fn(),
 		findSummaryByTeamId: jest.fn(),
+		findUnseenByTeamId: jest.fn(),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
 const createMonitorsRepo = () =>
@@ -353,20 +355,11 @@ describe("IncidentService", () => {
 			expect(incidentsRepository.findSummaryByTeamId).toHaveBeenCalledWith("team-1", 5);
 		});
 
-		it("defaults limit to 10 when not provided", async () => {
-			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockResolvedValue({});
-
-			await service.getIncidentSummary("team-1");
-
-			expect(incidentsRepository.findSummaryByTeamId).toHaveBeenCalledWith("team-1", 10);
-		});
-
 		it("logs error and rethrows on unexpected failure", async () => {
 			const { service, logger, incidentsRepository } = createService();
 			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockRejectedValue(new Error("db error"));
 
-			await expect(service.getIncidentSummary("team-1")).rejects.toThrow("db error");
+			await expect(service.getIncidentSummary("team-1", 10)).rejects.toThrow("db error");
 			expect(logger.error).toHaveBeenCalledWith({ err: new Error("db error"), teamId: "team-1" }, "Failed to get incident summary");
 		});
 
@@ -374,7 +367,7 @@ describe("IncidentService", () => {
 			const { service, logger, incidentsRepository } = createService();
 			(incidentsRepository.findSummaryByTeamId as jest.Mock).mockRejectedValue("boom");
 
-			await expect(service.getIncidentSummary("team-1")).rejects.toBe("boom");
+			await expect(service.getIncidentSummary("team-1", 10)).rejects.toBe("boom");
 			expect(logger.error).toHaveBeenCalledWith({ err: "boom", teamId: "team-1" }, "Failed to get incident summary");
 		});
 	});
@@ -424,6 +417,85 @@ describe("IncidentService", () => {
 
 			await expect(service.getIncidentById("inc-1", "team-1")).rejects.toBeNull();
 			expect(logger.error).toHaveBeenCalledWith({ err: null, incidentId: "inc-1" }, "Failed to get incident");
+		});
+	});
+
+	describe("getUnseenCount", () => {
+		it("counts from the time the user last saw their notifications", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", notificationsSeenAt: "2026-12-01T12:00:00.000Z" });
+			(incidentsRepository.countUnseenByTeamId as jest.Mock).mockResolvedValue(3);
+
+			const result = await service.getUnseenCount("team-1", "user-1");
+
+			expect(result).toBe(3);
+			expect(usersRepository.findById).toHaveBeenCalledWith("user-1");
+			expect(incidentsRepository.countUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-12-01T12:00:00.000Z"));
+		});
+
+		it("counts from the account's creation for a user with no time stored", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", createdAt: "2026-11-01T09:00:00.000Z" });
+			(incidentsRepository.countUnseenByTeamId as jest.Mock).mockResolvedValue(0);
+
+			await service.getUnseenCount("team-1", "user-1");
+
+			expect(incidentsRepository.countUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-11-01T09:00:00.000Z"));
+		});
+
+		it("does not count when the user cannot be found", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockRejectedValue(new Error("User not found"));
+
+			await expect(service.getUnseenCount("team-1", "user-1")).rejects.toThrow("User not found");
+			expect(incidentsRepository.countUnseenByTeamId).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("getUnseenIncidents", () => {
+		it("lists from the time the user last saw their notifications", async () => {
+			const unseen = [{ id: "incident-1" }];
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", notificationsSeenAt: "2026-12-01T12:00:00.000Z" });
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue(unseen);
+
+			const result = await service.getUnseenIncidents("team-1", "user-1");
+
+			expect(result).toBe(unseen);
+			expect(usersRepository.findById).toHaveBeenCalledWith("user-1");
+			expect(incidentsRepository.findUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-12-01T12:00:00.000Z"));
+		});
+
+		it("lists from the account's creation for a user with no time stored", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockResolvedValue({ id: "user-1", createdAt: "2026-11-01T09:00:00.000Z" });
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue([]);
+
+			await service.getUnseenIncidents("team-1", "user-1");
+
+			expect(incidentsRepository.findUnseenByTeamId).toHaveBeenCalledWith("team-1", new Date("2026-11-01T09:00:00.000Z"));
+		});
+
+		it("lists from that many days ago when days are given, without reading the user", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(incidentsRepository.findUnseenByTeamId as jest.Mock).mockResolvedValue([]);
+			const before = Date.now();
+
+			await service.getUnseenIncidents("team-1", "user-1", 7);
+
+			const since = (incidentsRepository.findUnseenByTeamId as jest.Mock).mock.calls[0][1] as Date;
+			const sevenDays = 7 * 24 * 60 * 60 * 1000;
+			expect(since.getTime()).toBeGreaterThanOrEqual(before - sevenDays);
+			expect(since.getTime()).toBeLessThanOrEqual(Date.now() - sevenDays);
+			expect(usersRepository.findById).not.toHaveBeenCalled();
+		});
+
+		it("does not list when the user cannot be found", async () => {
+			const { service, incidentsRepository, usersRepository } = createService();
+			(usersRepository.findById as jest.Mock).mockRejectedValue(new Error("User not found"));
+
+			await expect(service.getUnseenIncidents("team-1", "user-1")).rejects.toThrow("User not found");
+			expect(incidentsRepository.findUnseenByTeamId).not.toHaveBeenCalled();
 		});
 	});
 });

@@ -30,7 +30,7 @@ describe("PagerDutyProvider", () => {
 			expect(mockGotPost).toHaveBeenCalledWith(
 				"https://events.pagerduty.com/v2/enqueue",
 				expect.objectContaining({
-					json: expect.objectContaining({ routing_key: "https://hooks.example.com/webhook", event_action: "trigger" }),
+					json: expect.objectContaining({ routing_key: "token-abc", event_action: "trigger" }),
 				})
 			);
 		});
@@ -54,14 +54,14 @@ describe("PagerDutyProvider", () => {
 			const { provider } = createProvider();
 			expect(await provider.sendMessage(makeNotification() as any, makeMessage())).toBe(true);
 			const payload = mockGotPost.mock.calls[0][1].json;
-			expect(payload.routing_key).toBe("https://hooks.example.com/webhook");
+			expect(payload.routing_key).toBe("token-abc");
 			expect(payload.event_action).toBe("trigger");
 			expect(payload.dedup_key).toBe("checkmate-mon-1");
 		});
 
-		it("returns false when address is missing", async () => {
+		it("returns false when the integration key is missing", async () => {
 			const { provider } = createProvider();
-			expect(await provider.sendMessage(makeNotification({ address: "" }) as any, makeMessage())).toBe(false);
+			expect(await provider.sendMessage(makeNotification({ accessToken: "" }) as any, makeMessage())).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {

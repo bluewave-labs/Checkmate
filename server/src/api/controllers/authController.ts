@@ -35,6 +35,7 @@ export interface IAuthController {
 	getAllUsers: RequestHandler;
 	getUserById: RequestHandler;
 	editUserById: RequestHandler;
+	markNotificationsSeen: RequestHandler;
 	editUserPasswordById: RequestHandler;
 }
 
@@ -142,9 +143,14 @@ class AuthController implements IAuthController {
 		// If this is superadmin self edit, allow "superadmin" role
 		const validatedBody =
 			validatedParams.userId === actorId ? editSuperadminUserByIdBodyValidation.parse(req.body) : editUserByIdBodyValidation.parse(req.body);
-
 		await this.userService.editUserById(validatedParams.userId, validatedBody);
 		res.json({ success: true, msg: "ok" });
+	};
+
+	markNotificationsSeen: Handler = async (req, res) => {
+		const userId = requireUserId(req.user?.id);
+		const updatedUser = await this.userService.markNotificationsSeen(userId);
+		res.json({ success: true, msg: "Notifications marked as seen", data: updatedUser });
 	};
 
 	editUserPasswordById: Handler = async (req, res) => {

@@ -106,7 +106,7 @@ describe("TagsService", () => {
 			const result = await service.deleteTag("tag-1", "team-1");
 
 			expect(result).toBe(deleted);
-			expect(monitorsRepository.removeTagFromMonitors).toHaveBeenCalledWith("tag-1");
+			expect(monitorsRepository.removeTagFromMonitors).toHaveBeenCalledWith("tag-1", "team-1");
 			expect(tagsRepository.deleteById).toHaveBeenCalledWith("tag-1", "team-1");
 		});
 

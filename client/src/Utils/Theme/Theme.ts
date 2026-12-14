@@ -26,6 +26,8 @@ interface NeutralPalette {
 	hoverGreen: string;
 	selectedGreen: string;
 	tooltip: string;
+	tooltipMuted: string;
+	tooltipDivider: string;
 	sortedCell: string;
 }
 
