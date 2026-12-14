@@ -165,12 +165,12 @@ describe("notification routes with an API key", () => {
 		expect(await NotificationModel.countDocuments({})).toBe(1);
 	});
 
-	it("refuses a key with notifications:write and no read scope on the two GET routes", async () => {
+	it("lets a key with notifications:write and no read scope call the two GET routes, because write includes read", async () => {
 		const created = await createChannel();
 		const key = await createKey(["notifications:write"]);
 
-		expect((await call("GET", "/team", key)).status).toBe(403);
-		expect((await call("GET", `/${created.id}`, key)).status).toBe(403);
+		expect((await call("GET", "/team", key)).status).toBe(200);
+		expect((await call("GET", `/${created.id}`, key)).status).toBe(200);
 	});
 
 	it("refuses a key for another resource on every notification route", async () => {

@@ -4703,7 +4703,7 @@
 			"post": {
 				"tags": ["tags"],
 				"summary": "Create a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5006,7 +5006,7 @@
 			"patch": {
 				"tags": ["tags"],
 				"summary": "Edit a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -5132,7 +5132,7 @@
 			"delete": {
 				"tags": ["tags"],
 				"summary": "Delete a tag",
-				"description": "Accepts an API key with the `tags:write` scope.",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7180,7 +7180,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete all checks for the team (admin/superadmin)",
-				"description": "Accepts an API key with the `checks:write` scope.",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7496,7 +7496,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete checks for a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `checks:write` scope.",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7610,7 +7610,7 @@
 			"get": {
 				"tags": ["diagnostic"],
 				"summary": "Get system diagnostics (admin/superadmin)",
-				"description": "Accepts an API key with the `diagnostic:write` scope.",
+				"description": "Accepts an admin API key with the `diagnostic:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8503,7 +8503,7 @@
 			"put": {
 				"tags": ["incidents"],
 				"summary": "Manually resolve an incident (admin/superadmin)",
-				"description": "Accepts an API key with the `incidents:write` scope.",
+				"description": "Accepts an admin API key with the `incidents:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8951,7 +8951,7 @@
 			"post": {
 				"tags": ["maintenance-window"],
 				"summary": "Create one or more maintenance windows (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9447,7 +9447,7 @@
 			"patch": {
 				"tags": ["maintenance-window"],
 				"summary": "Edit a maintenance window (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9607,7 +9607,7 @@
 			"delete": {
 				"tags": ["maintenance-window"],
 				"summary": "Delete a maintenance window (admin/superadmin)",
-				"description": "Accepts an API key with the `maintenance-window:write` scope.",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10899,7 +10899,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get stored log lines for one container on a Docker host monitor, newest first (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11254,7 +11254,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Toggle pause state for a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11362,7 +11362,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Pause or resume several monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11719,7 +11719,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Bulk update notifications across monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11843,7 +11843,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Create a new monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12236,7 +12236,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete every monitor (superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Not open to API keys.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12314,7 +12314,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Insert preconfigured demo monitors (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12391,7 +12391,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Export all team monitors as JSON (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12521,7 +12521,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Import monitors from JSON (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13225,7 +13225,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Edit a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13636,7 +13636,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete a monitor (admin/superadmin)",
-				"description": "Accepts an API key with the `monitors:write` scope.",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13744,7 +13744,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Create a notification channel (admin/superadmin)",
-				"description": "Accepts an API key with the `notifications:write` scope.",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13840,7 +13840,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through every notification channel for the team (admin/superadmin)",
-				"description": "Accepts an API key with the `notifications:write` scope.",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -13954,7 +13954,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through a single notification channel (admin/superadmin)",
-				"description": "Accepts an API key with the `notifications:write` scope.",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14246,7 +14246,7 @@
 			"delete": {
 				"tags": ["notifications"],
 				"summary": "Delete a notification channel (admin/superadmin)",
-				"description": "Accepts an API key with the `notifications:write` scope.",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14353,7 +14353,7 @@
 			"patch": {
 				"tags": ["notifications"],
 				"summary": "Edit a notification channel (admin/superadmin)",
-				"description": "Accepts an API key with the `notifications:write` scope.",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16192,7 +16192,7 @@
 			"post": {
 				"tags": ["status-page"],
 				"summary": "Create a status page, logo upload optional (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16452,7 +16452,7 @@
 			"put": {
 				"tags": ["status-page"],
 				"summary": "Update a status page, logo upload optional (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16731,7 +16731,7 @@
 			"delete": {
 				"tags": ["status-page"],
 				"summary": "Delete a status page (admin/superadmin)",
-				"description": "Accepts an API key with the `status-page:write` scope.",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []

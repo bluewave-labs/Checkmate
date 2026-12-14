@@ -38,12 +38,19 @@ describe("requiredScope", () => {
 		expect(requiredScope(table, { method, path: "/", handler: "change", summary: "Change" })).toBe("things:write");
 	});
 
-	it("requires write for a GET gated to a role", () => {
+	it("requires read for a GET gated to a role, leaving the role to the role check", () => {
 		const table = setup();
 
 		expect(requiredScope(table, { method: "get", path: "/export", handler: "export", summary: "Export", roles: ["admin", "superadmin"] })).toBe(
-			"things:write"
+			"things:read"
 		);
+	});
+
+	it.each(["post", "put", "patch", "delete"] as const)("requires write for a %s whether or not it is gated to a role", (method) => {
+		const table = setup();
+
+		expect(requiredScope(table, { method, path: "/", handler: "change", summary: "Change", roles: ["admin", "superadmin"] })).toBe("things:write");
+		expect(requiredScope(table, { method, path: "/", handler: "change", summary: "Change" })).toBe("things:write");
 	});
 
 	it("uses the route's own scope when it declares one", () => {
@@ -141,7 +148,7 @@ describe("route tables", () => {
 		expect(reachable.filter((table) => table.auth !== "jwt")).toEqual([]);
 	});
 
-	it("require write for exactly these reads in the reachable tables", async () => {
+	it("require write for no read in the reachable tables", async () => {
 		const tables = await loadTables();
 
 		const gatedReads = tables
@@ -152,7 +159,21 @@ describe("route tables", () => {
 					.map((route) => `${table.prefix}${route.path}`)
 			);
 
-		expect(gatedReads.sort()).toEqual([
+		expect(gatedReads).toEqual([]);
+	});
+
+	it("keep exactly these reads in the reachable tables for admins", async () => {
+		const tables = await loadTables();
+
+		const adminReads = tables
+			.filter((table) => table.apiKey)
+			.flatMap((table) =>
+				table.routes
+					.filter((route) => route.method === "get" && (route.auth ?? table.auth) === "jwt" && route.roles && !route.roles.includes("user"))
+					.map((route) => `${table.prefix}${route.path}`)
+			);
+
+		expect(adminReads.sort()).toEqual([
 			"/diagnostic/system",
 			"/monitors/docker/details/:monitorId/containers/:containerName/logs",
 			"/monitors/export/json",

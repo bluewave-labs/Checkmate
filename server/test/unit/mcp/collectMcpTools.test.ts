@@ -212,12 +212,13 @@ describe("collectMcpTools", () => {
 		expect(() => collectMcpTools(table, { list })).toThrow("MCP tool list_things: the route has no scope");
 	});
 
-	it("uses the role-restricted route's write scope", () => {
+	it("gives a role-restricted GET the read scope and keeps its roles", () => {
 		const table = setup([tagged({ roles: ["admin"] })]);
 
 		const [tool] = collectMcpTools(table, { list });
 
-		expect(tool?.scope).toBe("things:write");
+		expect(tool?.scope).toBe("things:read");
+		expect(tool?.roles).toEqual(["admin"]);
 	});
 
 	it("exposes exactly these routes as tools", async () => {
@@ -232,7 +233,7 @@ describe("collectMcpTools", () => {
 
 		expect(exposed).toEqual([
 			"list_checks: get /checks/:monitorId (checks:read)",
-			"get_system_diagnostics: get /diagnostic/system (diagnostic:write)",
+			"get_system_diagnostics: get /diagnostic/system (diagnostic:read)",
 			"list_incidents: get /incidents/team (incidents:read)",
 			"get_incident: get /incidents/:incidentId (incidents:read)",
 			"resolve_incident: put /incidents/:incidentId/resolve (incidents:write)",

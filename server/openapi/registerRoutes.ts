@@ -8,6 +8,7 @@ import { internalError, type ErrorDefinition } from "@/utils/AppError.js";
 import { acceptsApiKey } from "@/api/routes/buildRouter.js";
 import { requiredScope } from "@/api/routes/requiredScope.js";
 import type { ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
+import type { UserRole } from "@/domain/users/user.type.js";
 
 /** The errors an entry's middleware can produce before its handler runs. */
 export const guardErrors = <C>(r: RouteDef<C>, auth: Auth, apiKey = false): ErrorDefinition[] => {
@@ -21,9 +22,11 @@ export const guardErrors = <C>(r: RouteDef<C>, auth: Auth, apiKey = false): Erro
 	return guards;
 };
 
-const describeApiKeyAccess = (scope: ApiKeyScope | null): string => {
+const describeApiKeyAccess = (scope: ApiKeyScope | null, roles: readonly UserRole[] | undefined): string => {
 	if (!scope) return "Accepts any API key.";
-	return `Accepts an API key with the \`${scope}\` scope.`;
+	if (!roles || roles.includes("user")) return `Accepts an API key with the \`${scope}\` scope.`;
+	if (!roles.includes("admin")) return "Not open to API keys.";
+	return `Accepts an admin API key with the \`${scope}\` scope.`;
 };
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
@@ -56,7 +59,7 @@ export const registerRoutes = <C>(registry: OpenAPIRegistry, table: RouteTable<C
 			path,
 			tags: [table.tag],
 			summary: r.summary,
-			...(apiKey ? { description: describeApiKeyAccess(requiredScope(table, r)) } : {}),
+			...(apiKey ? { description: describeApiKeyAccess(requiredScope(table, r), r.roles) } : {}),
 			...(auth === "jwt" ? { security: bearer } : {}),
 			...(Object.keys(request).length > 0 ? { request } : {}),
 			responses: {

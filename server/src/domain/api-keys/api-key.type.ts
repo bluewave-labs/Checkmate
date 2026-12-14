@@ -49,9 +49,15 @@ export const toApiKeyRole = (scopes: readonly string[]): ApiKeyRole => {
 
 export const toScope = (resource: string, action: ApiKeyScopeAction): ApiKeyScope => `${resource}:${action}`;
 
+const grants = (granted: readonly string[], resource: string, action: ApiKeyScopeAction): boolean =>
+	granted.includes(toScope(resource, action)) || granted.includes(toScope(ALL_RESOURCES, action));
+
 export const scopeAllows = (granted: readonly string[], required: ApiKeyScope): boolean => {
-	const action = required.slice(required.lastIndexOf(":") + 1);
-	return granted.includes(required) || granted.includes(`${ALL_RESOURCES}:${action}`);
+	const separator = required.lastIndexOf(":");
+	const resource = required.slice(0, separator);
+	if (grants(granted, resource, "write")) return true;
+	if (required.slice(separator + 1) === "write") return false;
+	return grants(granted, resource, "read");
 };
 
 // A scope is formatted as resource:action, eg monitors:read, incidents:write etc
