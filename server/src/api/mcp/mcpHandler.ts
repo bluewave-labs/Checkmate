@@ -59,7 +59,6 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 		const { name, description } = route.mcp;
 		if (!acceptsApiKey(table, route)) throw new Error(`MCP tool ${name}: the route does not accept API keys`);
 		if (route.roles && !route.roles.includes(API_KEY_ROLE)) throw new Error(`MCP tool ${name}: the route is not open to the API key role`);
-		if (route.upload) throw new Error(`MCP tool ${name}: upload routes cannot be tools`);
 		const scope = requiredScope(table, route);
 		if (!scope) throw new Error(`MCP tool ${name}: the route has no scope`);
 
