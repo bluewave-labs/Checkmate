@@ -358,6 +358,9 @@ describe("MCP endpoint authentication", () => {
 	});
 });
 
+const changingTools = <T extends { annotations?: Record<string, unknown> }>(tools: T[] | undefined): T[] =>
+	(tools ?? []).filter((tool) => tool.annotations?.readOnlyHint !== true);
+
 describe("MCP tool listing", () => {
 	it.each([
 		["*:read", TOOL_NAMES],
@@ -368,16 +371,17 @@ describe("MCP tool listing", () => {
 		["notifications:read", NOTIFICATION_TOOLS],
 		["status-page:read", STATUS_PAGE_TOOLS],
 		["tags:read", TAG_TOOLS],
-		["incidents:write", INCIDENT_WRITE_TOOLS],
-		["monitors:write", MONITOR_WRITE_TOOLS],
-		["maintenance-window:write", WINDOW_WRITE_TOOLS],
-		["notifications:write", NOTIFICATION_WRITE_TOOLS],
-		["status-page:write", STATUS_PAGE_WRITE_TOOLS],
-		["tags:write", TAG_WRITE_TOOLS],
+		["incidents:write", [...INCIDENT_TOOLS, ...INCIDENT_WRITE_TOOLS]],
+		["monitors:write", [...MONITOR_TOOLS, ...MONITOR_WRITE_TOOLS]],
+		["maintenance-window:write", [...WINDOW_TOOLS, ...WINDOW_WRITE_TOOLS]],
+		["notifications:write", [...NOTIFICATION_TOOLS, ...NOTIFICATION_WRITE_TOOLS]],
+		["status-page:write", [...STATUS_PAGE_TOOLS, ...STATUS_PAGE_WRITE_TOOLS]],
+		["tags:write", [...TAG_TOOLS, ...TAG_WRITE_TOOLS]],
 		["diagnostic:write", DIAGNOSTIC_TOOLS],
 		[
 			"*:write",
 			[
+				...TOOL_NAMES,
 				...MONITOR_WRITE_TOOLS,
 				...INCIDENT_WRITE_TOOLS,
 				...WINDOW_WRITE_TOOLS,
@@ -392,7 +396,7 @@ describe("MCP tool listing", () => {
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect(result?.tools?.map((tool) => tool.name)).toEqual(expected);
+		expect((result?.tools ?? []).map((tool) => tool.name).sort()).toEqual([...expected].sort());
 	});
 
 	it("lists the tools of every scope a key has", async () => {
@@ -416,7 +420,7 @@ describe("MCP tool listing", () => {
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect(result?.tools?.map((tool) => tool.annotations)).toEqual([{ readOnlyHint: false, destructiveHint: false }]);
+		expect(changingTools(result?.tools).map((tool) => tool.annotations)).toEqual([{ readOnlyHint: false, destructiveHint: false }]);
 	});
 
 	it("marks only the delete tool destructive among the monitor write tools", async () => {
@@ -424,7 +428,7 @@ describe("MCP tool listing", () => {
 
 		const { result } = await rpc(key, "tools/list");
 
-		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		const hints = Object.fromEntries(changingTools(result?.tools).map((tool) => [tool.name, tool.annotations]));
 		expect(hints).toEqual({
 			pause_monitors: { readOnlyHint: false, destructiveHint: false },
 			update_monitor_notifications: { readOnlyHint: false, destructiveHint: false },
@@ -439,7 +443,7 @@ describe("MCP tool listing", () => {
 
 		const { result } = await rpc(key, "tools/list");
 
-		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		const hints = Object.fromEntries(changingTools(result?.tools).map((tool) => [tool.name, tool.annotations]));
 		expect(hints).toEqual({
 			create_maintenance_window: { readOnlyHint: false, destructiveHint: false },
 			edit_maintenance_window: { readOnlyHint: false, destructiveHint: false },
@@ -1515,12 +1519,12 @@ describe("MCP incident, check and maintenance window tools and scopes", () => {
 describe("MCP notification channel read tools", () => {
 	const scopes = ["notifications:read"];
 
-	it("offers a key with notifications:write none of the read tools", async () => {
+	it("offers a key with notifications:write the read tools too, because write includes read", async () => {
 		const key = await createKey(["notifications:write"]);
 
 		const { result } = await rpc(key, "tools/list");
 
-		expect(result?.tools?.map((tool) => tool.name)).toEqual(NOTIFICATION_WRITE_TOOLS);
+		expect((result?.tools ?? []).map((tool) => tool.name).sort()).toEqual([...NOTIFICATION_TOOLS, ...NOTIFICATION_WRITE_TOOLS].sort());
 	});
 
 	it("marks both tools read-only", async () => {
@@ -1605,7 +1609,7 @@ describe("MCP notification channel write tools", () => {
 
 		const { result } = await rpc(key, "tools/list");
 
-		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		const hints = Object.fromEntries(changingTools(result?.tools).map((tool) => [tool.name, tool.annotations]));
 		expect(hints).toEqual({
 			create_notification_channel: { readOnlyHint: false, destructiveHint: false },
 			test_monitor_notifications: { readOnlyHint: false, destructiveHint: false },
@@ -2539,14 +2543,15 @@ describe("MCP tools and the key's role", () => {
 		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
 	});
 
-	it("still offers an admin key tools by its scopes alone", async () => {
+	it("offers an admin key with only read scopes the admin-only read tool, and nothing that changes anything", async () => {
 		const readOnlyAdmin = await createKey(["*:read"], undefined, "admin");
 		const fullAdmin = await createKey(["*:read", "*:write"], undefined, "admin");
 
 		const reads = await rpc(readOnlyAdmin, "tools/list");
 		const all = await rpc(fullAdmin, "tools/list");
 
-		expect(reads.result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+		expect(reads.result?.tools?.map((tool) => tool.name)).toEqual([...TOOL_NAMES, ...DIAGNOSTIC_TOOLS]);
+		expect(changingTools(reads.result?.tools)).toEqual([]);
 		expect(all.result?.tools?.map((tool) => tool.name)).toEqual(
 			expect.arrayContaining(["create_monitor", "delete_monitor", "get_system_diagnostics"])
 		);
@@ -2558,5 +2563,53 @@ describe("MCP tools and the key's role", () => {
 		const response = await callTool(key, "get_monitor_statuses");
 
 		expect(response.result?.isError).toBe(false);
+	});
+});
+
+describe("MCP tools after write includes read", () => {
+	it("offers a member key with every read scope the member tools and not the admin-only one", async () => {
+		const key = await createKey(["*:read"], undefined, "user");
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+		expect(result?.tools?.map((tool) => tool.name)).not.toContain("get_system_diagnostics");
+	});
+
+	it("lets an admin key with only the read scope read the server diagnostics", async () => {
+		const key = await createKey(["diagnostic:read"], undefined, "admin");
+
+		const response = await callTool(key, "get_system_diagnostics");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(DIAGNOSTICS);
+	});
+
+	it("offers a key with monitors:write the monitor read tools and nothing for another resource", async () => {
+		const key = await createKey(["monitors:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+		const names = (result?.tools ?? []).map((tool) => tool.name);
+
+		expect(names).toEqual(expect.arrayContaining([...MONITOR_TOOLS, ...MONITOR_WRITE_TOOLS]));
+		expect(names).not.toContain("list_incidents");
+		expect(names).not.toContain("list_notification_channels");
+	});
+
+	it("lets a key with monitors:write alone list monitors", async () => {
+		const key = await createKey(["monitors:write"]);
+
+		const response = await callTool(key, "get_monitor_statuses");
+
+		expect(response.result?.isError).toBe(false);
+	});
+
+	it("still refuses a read-only key a tool that changes something", async () => {
+		const key = await createKey(["*:read"], undefined, "admin");
+
+		const response = await callTool(key, "delete_monitor", { monitorId: "m1" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteMonitor).not.toHaveBeenCalled();
 	});
 });

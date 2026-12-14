@@ -52,35 +52,47 @@ The full list of endpoints is at `/api-docs` on your Checkmate. Each endpoint th
 | Status pages          | View      | View, create, change, delete        |
 | Tags                  | View      | View, create, change, delete        |
 
-A key acts as an admin of its team. A few things are closed to every key:
+A key has a role, as a user does: `user` for a member's view, or `admin`. A Read-only key from Settings is a member key, and a Read and write key is an admin key. A few things are closed to every key:
 
 - User accounts, invitations, team settings, proxies and server settings.
 - Creating or deleting API keys.
 - Deleting every monitor at once, which needs a superadmin.
-- For a read-only key: exporting monitors, reading Docker container logs and reading the server diagnostics. These are for admins only in the app, so they need a Read and write key.
+- For a member key, which a Read-only key from Settings is: exporting monitors, reading Docker container logs and reading the server diagnostics. These are for admins in the app, so they need an admin key.
 
 An incident resolved with a key is recorded as resolved by `API key: <name>`.
 
 A notification channel's credentials (a bot token, a webhook URL, an ntfy topic) are never returned, to a key or to anyone else. The response says whether one is stored: `accessTokenSet`, `webhookUrlSet` and `topicSet`. Testing a channel with a key sends a real message.
 
-### Scopes
+### Role and scopes
 
-A key holds a list of scopes, each written `resource:action`. The two choices in Settings are:
+A key has a role and a list of scopes. Each does one job:
 
-| Choice         | Scopes              |
-| -------------- | ------------------- |
-| Read-only      | `*:read`            |
-| Read and write | `*:read`, `*:write` |
+- The **role** is `user` or `admin`, and decides whose view the key has. An endpoint that is for admins in the app needs an admin key.
+- A **scope** is written `resource:action`, and decides whether the key may read or also change, and in which areas. Reading needs `read`. Changing needs `write`. A `write` scope includes `read` for the same area.
 
-`*` means every area in the table above. The API also accepts a narrower list when a key is created with `POST /api-keys`, for example `["monitors:read", "incidents:read"]`.
+The two choices in Settings are:
+
+| Choice         | Role    | Scopes              |
+| -------------- | ------- | ------------------- |
+| Read-only      | `user`  | `*:read`            |
+| Read and write | `admin` | `*:read`, `*:write` |
+
+`*` means every area in the table above.
+
+The API accepts more when a key is created with `POST /api-keys`:
+
+- A narrower list of scopes, for example `["monitors:read", "incidents:read"]`.
+- A `role`. An admin key with only read scopes can read everything an admin can, including the server diagnostics and the monitor export, and can change nothing. The export contains monitor secrets.
+
+If `role` is left out, a key with any `write` scope is an admin key and any other key is a member key.
 
 ## Responses to expect
 
-| Status | Meaning                                                                                                   |
-| ------ | --------------------------------------------------------------------------------------------------------- |
-| 401    | The key is wrong, expired or deleted                                                                      |
-| 403    | The key is valid but may not call this endpoint: it lacks the scope, or the endpoint does not accept keys |
-| 429    | The key has made more than 300 requests in a minute. The `RateLimit` headers say when to try again        |
+| Status | Meaning                                                                                                               |
+| ------ | --------------------------------------------------------------------------------------------------------------------- |
+| 401    | The key is wrong, expired or deleted                                                                                  |
+| 403    | The key is valid but may not call this endpoint: it lacks the scope or the role, or the endpoint does not accept keys |
+| 429    | The key has made more than 300 requests in a minute. The `RateLimit` headers say when to try again                    |
 
 Each key has its own limit of 300 requests a minute. The limit of 600 a minute per address applies as well.
 
@@ -98,6 +110,7 @@ Each key has its own limit of 300 requests a minute. The limit of 600 a minute p
 		"version": "4.1.0",
 		"teamId": "65f1c2a4d8b9e01234567890",
 		"name": "Home Assistant",
+		"role": "user",
 		"scopes": ["*:read"]
 	}
 }

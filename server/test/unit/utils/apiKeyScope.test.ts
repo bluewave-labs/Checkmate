@@ -41,13 +41,45 @@ describe("scopeAllows", () => {
 		expect(scopeAllows(["monitors:read", "incidents:read"], "checks:read")).toBe(false);
 	});
 
-	it("does not allow the other action on the same resource", () => {
+	it("does not allow write for a key that holds only read on the resource", () => {
 		expect(scopeAllows(["monitors:read"], "monitors:write")).toBe(false);
-		expect(scopeAllows(["monitors:write"], "monitors:read")).toBe(false);
+	});
+
+	it("allows read for a key that holds write on the resource", () => {
+		expect(scopeAllows(["monitors:write"], "monitors:read")).toBe(true);
+		expect(scopeAllows(["maintenance-window:write"], "maintenance-window:read")).toBe(true);
+	});
+
+	it("allows every read and every write for a key holding write on every resource", () => {
+		expect(scopeAllows(["*:write"], "monitors:read")).toBe(true);
+		expect(scopeAllows(["*:write"], "incidents:write")).toBe(true);
+	});
+
+	it("does not let write on one resource reach another resource", () => {
+		expect(scopeAllows(["monitors:write"], "incidents:read")).toBe(false);
+		expect(scopeAllows(["monitors:write"], "incidents:write")).toBe(false);
+	});
+
+	it.each([
+		["monitors:read", "monitors:read", true],
+		["monitors:read", "monitors:write", false],
+		["monitors:read", "incidents:read", false],
+		["monitors:write", "monitors:read", true],
+		["monitors:write", "monitors:write", true],
+		["monitors:write", "incidents:read", false],
+		["*:read", "monitors:read", true],
+		["*:read", "monitors:write", false],
+		["*:read", "incidents:read", true],
+		["*:write", "monitors:read", true],
+		["*:write", "monitors:write", true],
+		["*:write", "incidents:read", true],
+	] as const)("a key holding %s asked for %s is allowed: %j", (granted, required, expected) => {
+		expect(scopeAllows([granted], required)).toBe(expected);
 	});
 
 	it("allows nothing for a key with no scopes", () => {
 		expect(scopeAllows([], "monitors:read")).toBe(false);
+		expect(scopeAllows([], "monitors:write")).toBe(false);
 	});
 
 	it("does not treat a resource name that ends like another as a match", () => {

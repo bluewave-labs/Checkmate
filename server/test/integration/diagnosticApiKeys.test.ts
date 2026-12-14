@@ -64,8 +64,8 @@ beforeEach(async () => {
 
 const session = (role: string) => jwt.sign({ id: userId, teamId, role: [role] }, JWT_SECRET);
 
-const createKey = async (scopes: string[]) => {
-	const { key } = await apiKeys.createApiKey({ teamId, userId, name: "Agent", scopes });
+const createKey = async (scopes: string[], role?: "user" | "admin") => {
+	const { key } = await apiKeys.createApiKey({ teamId, userId, name: "Agent", role, scopes });
 	return key;
 };
 
@@ -84,14 +84,35 @@ describe("system diagnostics with an API key", () => {
 		expect(body.data).toEqual(DIAGNOSTICS);
 	});
 
-	it.each([[["*:read"]], [["diagnostic:read"]], [["monitors:read", "monitors:write"]]])("refuses a key with only %j", async (scopes) => {
-		const key = await createKey(scopes);
+	it.each([[["diagnostic:read"]], [["*:read"]]])("returns the diagnostics to an admin key with only %j", async (scopes) => {
+		const key = await createKey(scopes, "admin");
+
+		const { status, body } = await call(key);
+
+		expect(status).toBe(200);
+		expect(body.data).toEqual(DIAGNOSTICS);
+	});
+
+	it.each([[["*:read"]], [["*:read", "*:write"]], [["diagnostic:read"]]])("refuses a member key with %j", async (scopes) => {
+		const key = await createKey(scopes, "user");
 
 		const { status } = await call(key);
 
 		expect(status).toBe(403);
 		expect(getSystemStats).not.toHaveBeenCalled();
 	});
+
+	it.each([[["*:read"]], [["diagnostic:read"]], [["monitors:read", "monitors:write"]]])(
+		"refuses a key made without a role that has only %j: a member key, or the wrong resource",
+		async (scopes) => {
+			const key = await createKey(scopes);
+
+			const { status } = await call(key);
+
+			expect(status).toBe(403);
+			expect(getSystemStats).not.toHaveBeenCalled();
+		}
+	);
 
 	it("rejects a key that does not exist", async () => {
 		const key = await createKey(["diagnostic:write"]);
