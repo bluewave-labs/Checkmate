@@ -10,6 +10,7 @@ import IncidentController from "../../src/api/controllers/incidentController.ts"
 import MaintenanceWindowController from "../../src/api/controllers/maintenanceWindowController.ts";
 import MonitorController from "../../src/api/controllers/monitorController.ts";
 import NotificationController from "../../src/api/controllers/notificationController.ts";
+import TagsController from "../../src/api/controllers/tagController.ts";
 import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpHandler.ts";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { middlewareErrors } from "../../src/api/middleware/middleware.errors.ts";
@@ -20,6 +21,7 @@ import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
 import { maintenanceWindowRoutes } from "../../src/api/routes/maintenanceWindowRoutes.ts";
 import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { notificationRoutes } from "../../src/api/routes/notificationRoutes.ts";
+import { tagRoutes } from "../../src/api/routes/tagRoutes.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
@@ -27,6 +29,7 @@ import { incidentErrors } from "../../src/domain/incidents/incident.errors.ts";
 import { maintenanceWindowErrors } from "../../src/domain/maintenance-windows/maintenance-window.errors.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
 import { notificationErrors } from "../../src/domain/notifications/notification.errors.ts";
+import { tagErrors } from "../../src/domain/tags/tag.errors.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { AppError } from "../../src/utils/AppError.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
@@ -66,7 +69,9 @@ const NOTIFICATION_WRITE_TOOLS = [
 	"delete_notification_channel",
 	"edit_notification_channel",
 ];
-const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS];
+const TAG_TOOLS = ["list_tags", "get_tag"];
+const TAG_WRITE_TOOLS = ["create_tag", "edit_tag", "delete_tag"];
+const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS, ...TAG_TOOLS];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
 const WINDOW = { id: "w1", name: "Deploy", active: true };
@@ -144,6 +149,16 @@ const CHANNELS = [
 		topicSet: false,
 	},
 ];
+const createTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getTagsByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const updateTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const deleteTag = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const tagsService = { createTag, getTag, getTagsByTeamId, updateTag, deleteTag };
+const TAGS = [
+	{ id: "t1", teamId: "team", name: "production", color: "#13715B" },
+	{ id: "t2", teamId: "team", name: "staging" },
+];
 const logger = createMockLogger();
 
 beforeAll(async () => {
@@ -158,6 +173,7 @@ beforeAll(async () => {
 		...collectMcpTools(checkRoutes, new CheckController({ getChecksByMonitor } as never)),
 		...collectMcpTools(maintenanceWindowRoutes, new MaintenanceWindowController(maintenanceWindowService as never)),
 		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, { findById: findMonitorForTest } as never)),
+		...collectMcpTools(tagRoutes, new TagsController(tagsService as never)),
 	];
 
 	const app = express();
@@ -206,6 +222,11 @@ beforeEach(async () => {
 	sendTestNotification.mockResolvedValue(true);
 	testAllNotifications.mockResolvedValue(true);
 	findMonitorForTest.mockResolvedValue({ id: "m1", notifications: ["n1", "n2"] });
+	createTag.mockResolvedValue(TAGS[0]);
+	getTag.mockResolvedValue(TAGS[0]);
+	getTagsByTeamId.mockResolvedValue(TAGS);
+	updateTag.mockResolvedValue(TAGS[0]);
+	deleteTag.mockResolvedValue(TAGS[0]);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string) => {
@@ -297,11 +318,13 @@ describe("MCP tool listing", () => {
 		["checks:read", CHECK_TOOLS],
 		["maintenance-window:read", WINDOW_TOOLS],
 		["notifications:read", NOTIFICATION_TOOLS],
+		["tags:read", TAG_TOOLS],
 		["incidents:write", INCIDENT_WRITE_TOOLS],
 		["monitors:write", MONITOR_WRITE_TOOLS],
 		["maintenance-window:write", WINDOW_WRITE_TOOLS],
 		["notifications:write", NOTIFICATION_WRITE_TOOLS],
-		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS, ...NOTIFICATION_WRITE_TOOLS]],
+		["tags:write", TAG_WRITE_TOOLS],
+		["*:write", [...MONITOR_WRITE_TOOLS, ...INCIDENT_WRITE_TOOLS, ...WINDOW_WRITE_TOOLS, ...NOTIFICATION_WRITE_TOOLS, ...TAG_WRITE_TOOLS]],
 	])("lists the tools a key with %s may use", async (scope, expected) => {
 		const key = await createKey([scope]);
 
@@ -381,7 +404,7 @@ describe("MCP tool listing", () => {
 		expect(tool?.description).toContain("monitors");
 	});
 
-	it.each([["tags:read"], ["tags:write"]])("lists no tools for a key with only %s", async (scope) => {
+	it.each([["geo-checks:read"], ["geo-checks:write"]])("lists no tools for a key with only %s", async (scope) => {
 		const key = await createKey([scope]);
 
 		const { result } = await rpc(key, "tools/list");
@@ -1872,5 +1895,172 @@ describe("MCP update_monitor_notifications", () => {
 
 		expect(response.result?.isError).toBe(false);
 		expect(updateMonitorNotifications).toHaveBeenCalledWith({ teamId, monitorIds: ["m1"], notificationIds: [], action: "set" });
+	});
+});
+
+describe("MCP tag tools", () => {
+	it("marks the read tools read-only and only the delete tool destructive", async () => {
+		const key = await createKey(["tags:read", "tags:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			create_tag: { readOnlyHint: false, destructiveHint: false },
+			list_tags: { readOnlyHint: true },
+			get_tag: { readOnlyHint: true },
+			edit_tag: { readOnlyHint: false, destructiveHint: false },
+			delete_tag: { readOnlyHint: false, destructiveHint: true },
+		});
+	});
+
+	it("lists the team's tags as JSON text", async () => {
+		const key = await createKey(["tags:read"]);
+
+		const response = await callTool(key, "list_tags");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(TAGS);
+		expect(getTagsByTeamId).toHaveBeenCalledWith(teamId);
+	});
+
+	it("gets one tag by id with a read-only key", async () => {
+		const key = await createKey(["*:read"]);
+
+		const response = await callTool(key, "get_tag", { id: "t1" });
+
+		expect(jsonOf(response)).toEqual(TAGS[0]);
+		expect(getTag).toHaveBeenCalledWith("t1", teamId);
+	});
+
+	it("requires id to get a tag", async () => {
+		const key = await createKey(["tags:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "get_tag");
+
+		expect(inputSchema?.required).toEqual(["id"]);
+	});
+
+	it("reports a tag the team does not have", async () => {
+		const key = await createKey(["tags:read"]);
+		getTag.mockRejectedValue(new AppError(tagErrors.notFound));
+
+		const { result } = await callTool(key, "get_tag", { id: "another-teams-tag" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Tag not found");
+	});
+
+	it("creates a tag from name and color for the key's team", async () => {
+		const key = await createKey(["tags:write"]);
+
+		const response = await callTool(key, "create_tag", { name: "production", color: "#13715B" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(TAGS[0]);
+		expect(createTag).toHaveBeenCalledWith({ name: "production", color: "#13715B" }, teamId);
+	});
+
+	it("requires only name to create a tag", async () => {
+		const key = await createKey(["tags:write"]);
+
+		const inputSchema = await inputSchemaOf(key, "create_tag");
+		await callTool(key, "create_tag", { name: "staging" });
+
+		expect(inputSchema?.required).toEqual(["name"]);
+		expect(createTag).toHaveBeenCalledWith({ name: "staging" }, teamId);
+	});
+
+	it.each([
+		["no name", {}],
+		["an empty name", { name: "" }],
+		["a color that is not 6-digit hex", { name: "production", color: "green" }],
+		["a 3-digit hex color", { name: "production", color: "#1a7" }],
+	])("rejects a create with %s without calling the service", async (_label, args) => {
+		const key = await createKey(["tags:write"]);
+
+		const response = await callTool(key, "create_tag", args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(createTag).not.toHaveBeenCalled();
+	});
+
+	it("reports a name that is already taken", async () => {
+		const key = await createKey(["tags:write"]);
+		createTag.mockRejectedValue(new AppError(tagErrors.nameTaken));
+
+		const { result } = await callTool(key, "create_tag", { name: "production" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("A tag with that name already exists");
+	});
+
+	it("edits a tag with the id as the path parameter and the rest as the body", async () => {
+		const key = await createKey(["tags:write"]);
+
+		const response = await callTool(key, "edit_tag", { id: "t1", name: "prod", color: "#000000" });
+
+		expect(jsonOf(response)).toEqual(TAGS[0]);
+		expect(updateTag).toHaveBeenCalledWith("t1", teamId, { name: "prod", color: "#000000" });
+	});
+
+	it("requires id and name to edit a tag", async () => {
+		const key = await createKey(["tags:write"]);
+
+		const inputSchema = await inputSchemaOf(key, "edit_tag");
+		const response = await callTool(key, "edit_tag", { id: "t1", color: "#000000" });
+
+		expect(inputSchema?.required).toEqual(["id", "name"]);
+		expect(isRejected(response)).toBe(true);
+		expect(updateTag).not.toHaveBeenCalled();
+	});
+
+	it("reports an edit of a tag the team does not have", async () => {
+		const key = await createKey(["tags:write"]);
+		updateTag.mockRejectedValue(new AppError(tagErrors.notFound));
+
+		const { result } = await callTool(key, "edit_tag", { id: "another-teams-tag", name: "prod" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Tag not found");
+	});
+
+	it("deletes a tag for the key's team and returns the message", async () => {
+		const key = await createKey(["tags:write"]);
+
+		const response = await callTool(key, "delete_tag", { id: "t1" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("Tag deleted successfully");
+		expect(deleteTag).toHaveBeenCalledWith("t1", teamId);
+	});
+
+	it.each([
+		["create_tag", { name: "production" }],
+		["edit_tag", { id: "t1", name: "prod" }],
+		["delete_tag", { id: "t1" }],
+	])("writes a call to %s to the audit log", async (name, args) => {
+		const key = await createKey(["tags:write"]);
+
+		await callTool(key, name, args);
+
+		expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ tool: name }), "MCP write tool called");
+	});
+
+	it("does not write a read to the audit log", async () => {
+		const key = await createKey(["tags:read"]);
+
+		await callTool(key, "list_tags");
+
+		expect(logger.info).not.toHaveBeenCalledWith(expect.anything(), "MCP write tool called");
+	});
+
+	it("refuses to call a write tool with a key that has only the read scope", async () => {
+		const key = await createKey(["tags:read"]);
+
+		const response = await callTool(key, "delete_tag", { id: "t1" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteTag).not.toHaveBeenCalled();
 	});
 });

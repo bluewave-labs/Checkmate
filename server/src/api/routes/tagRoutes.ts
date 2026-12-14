@@ -27,17 +27,33 @@ export const tagRoutes: RouteTable<ITagsController> = {
 			body: createTagBodyValidation,
 			roles: ["admin", "superadmin"],
 			response: tagSchema,
+			mcp: {
+				name: "create_tag",
+				description:
+					"Create a tag for grouping monitors. name must be unique in the team. color is optional and takes a 6-digit hex value such as #13715B. To put the tag on a monitor, send its id in tags with create_monitor or edit_monitor.",
+			},
 		},
-		{ method: "get", path: "/team", handler: "getTagsByTeamId", summary: "List the team's tags", response: tagListResponseSchema },
+		{
+			method: "get",
+			path: "/team",
+			handler: "getTagsByTeamId",
+			summary: "List the team's tags",
+			response: tagListResponseSchema,
+			mcp: {
+				name: "list_tags",
+				description:
+					"List the team's tags: id, name and color. Use the ids in the tags field of create_monitor and edit_monitor, and to filter list_monitors.",
+			},
+		},
 		{
 			method: "get",
 			path: "/:id",
 			handler: "getTagById",
-			mcp: { name: "get_tag", description: "Get one tag: id, name and color. Needs an id from list_tags." },
 			summary: "Get a tag",
 			errors: [tagErrors.notFound],
 			params: getTagByIdParamValidation,
 			response: tagSchema,
+			mcp: { name: "get_tag", description: "Get one tag: id, name and color. Needs an id from list_tags." },
 		},
 		{
 			method: "patch",
@@ -49,6 +65,10 @@ export const tagRoutes: RouteTable<ITagsController> = {
 			body: editTagBodyValidation,
 			roles: ["admin", "superadmin"],
 			response: tagSchema,
+			mcp: {
+				name: "edit_tag",
+				description: "Rename a tag or change its color. Needs its id from list_tags. name must be sent every time, changed or not.",
+			},
 		},
 		{
 			method: "delete",
@@ -58,6 +78,11 @@ export const tagRoutes: RouteTable<ITagsController> = {
 			errors: [tagErrors.notFound],
 			roles: ["admin", "superadmin"],
 			params: deleteTagParamValidation,
+			mcp: {
+				name: "delete_tag",
+				description:
+					"Delete a tag and remove it from every monitor that has it. This cannot be undone. Needs an id from list_tags. The monitors themselves are not affected.",
+			},
 		},
 	],
 };
