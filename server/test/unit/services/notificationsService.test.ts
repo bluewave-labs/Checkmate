@@ -691,7 +691,7 @@ describe("NotificationsService", () => {
 			const result = await service.deleteById("notif-1", "team-1");
 
 			expect(result).toBe(deleted);
-			expect(monitorsRepository.removeNotificationFromMonitors).toHaveBeenCalledWith("notif-1");
+			expect(monitorsRepository.removeNotificationFromMonitors).toHaveBeenCalledWith("notif-1", "team-1");
 		});
 	});
 });

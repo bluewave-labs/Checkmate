@@ -94,8 +94,8 @@ export interface IMonitorsRepository {
 	findMonitorsSummaryByTeamId(teamId: string, config?: SummaryConfig): Promise<MonitorsSummary>;
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
 	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
-	removeNotificationFromMonitors(notificationId: string): Promise<void>;
-	removeTagFromMonitors(tagId: string): Promise<void>;
+	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
+	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;
 	deleteByTeamIdsNotIn(teamIds: string[]): Promise<number>;
 	findAllMonitorIds(): Promise<string[]>;

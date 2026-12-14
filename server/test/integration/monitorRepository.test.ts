@@ -73,6 +73,51 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("tag and notification cleanup", () => {
+		it("removes a tag only from the given team's monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			const tagId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "own", [tagId]);
+			await seedMonitor(otherTeamId, "other-team", [tagId]);
+
+			await repo.removeTagFromMonitors(tagId.toString(), teamId.toString());
+
+			const own = await MonitorModel.findOne({ name: "own" }).lean();
+			const other = await MonitorModel.findOne({ name: "other-team" }).lean();
+			expect(own?.tags).toEqual([]);
+			expect(other?.tags?.map(String)).toEqual([tagId.toString()]);
+		});
+
+		it("removes a notification only from the given team's monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			const notificationId = new mongoose.Types.ObjectId();
+			const seed = (team: mongoose.Types.ObjectId, name: string) =>
+				MonitorModel.create({
+					userId: new mongoose.Types.ObjectId(),
+					teamId: team,
+					name,
+					type: "http",
+					url: "https://example.com",
+					notifications: [notificationId],
+				});
+
+			await seed(teamId, "own");
+			await seed(otherTeamId, "other-team");
+
+			await repo.removeNotificationFromMonitors(notificationId.toString(), teamId.toString());
+
+			const own = await MonitorModel.findOne({ name: "own" }).lean();
+			const other = await MonitorModel.findOne({ name: "other-team" }).lean();
+			expect(own?.notifications).toEqual([]);
+			expect(other?.notifications?.map(String)).toEqual([notificationId.toString()]);
+		});
+	});
+
 	describe("sorting", () => {
 		it("uses creation time as the fallback for equal primary values", async () => {
 			const repo = new MongoMonitorsRepository();

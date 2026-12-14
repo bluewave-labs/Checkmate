@@ -211,7 +211,7 @@ export class NotificationsService implements INotificationsService {
 	};
 
 	deleteById = async (id: string, teamId: string): Promise<NotificationResponse> => {
-		await this.monitorsRepository.removeNotificationFromMonitors(id);
+		await this.monitorsRepository.removeNotificationFromMonitors(id, teamId);
 		const deleted = await this.notificationsRepository.deleteById(id, teamId);
 		return deleted;
 	};
