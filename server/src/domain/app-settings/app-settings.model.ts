@@ -48,6 +48,7 @@ const AppSettingsSchema = new Schema<AppSettingsDocument>(
 		egressCheckEnabled: { type: Boolean, default: false },
 		egressCheckTargets: { type: [String], default: () => [] },
 		telemetryInstanceId: { type: String },
+		mcpEnabled: { type: Boolean, default: false },
 	},
 	{ timestamps: true }
 );

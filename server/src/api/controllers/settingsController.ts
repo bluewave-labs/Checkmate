@@ -51,7 +51,6 @@ class SettingsController implements ISettingsController {
 		const globalProxy =
 			dbSettings.globalProxyEnabled && dbSettings.globalProxyId ? await this.proxiesService.getProxySummary(dbSettings.globalProxyId) : null;
 		return {
-			mcpEnabled: this.settingsService.getSettings().mcpEnabled,
 			globalProxy,
 			settings: sanitizedSettings,
 		};

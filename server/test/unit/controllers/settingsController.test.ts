@@ -11,6 +11,7 @@ const makeSettings = (overrides?: Partial<Settings>): Settings =>
 		jwtSecret: "jwt-secret",
 		pagespeedKeySet: true,
 		emailPasswordSet: false,
+		mcpEnabled: false,
 		showURL: true,
 		singleton: true,
 		version: 2,
@@ -23,7 +24,7 @@ const makeSettings = (overrides?: Partial<Settings>): Settings =>
 
 const setup = () => {
 	const settingsService = {
-		getSettings: jest.fn().mockReturnValue({ mcpEnabled: true }),
+		getSettings: jest.fn().mockReturnValue({}),
 		getDBSettings: jest.fn(),
 		updateDbSettings: jest.fn(),
 	};
@@ -42,7 +43,7 @@ describe("SettingsController", () => {
 
 			const result = await controller.buildAppSettings(makeSettings());
 
-			expect(Object.keys(result).sort()).toEqual(["globalProxy", "mcpEnabled", "settings"]);
+			expect(Object.keys(result).sort()).toEqual(["globalProxy", "settings"]);
 			expect(result.settings.pagespeedKeySet).toBe(true);
 			expect(result.settings.emailPasswordSet).toBe(false);
 		});
@@ -76,12 +77,14 @@ describe("SettingsController", () => {
 			expect(settings.version).toBe(2);
 		});
 
-		it("reports mcpEnabled from the env settings", async () => {
-			const { controller } = setup();
+		it.each([[true], [false]])("returns mcpEnabled %j inside settings, from the stored settings", async (mcpEnabled) => {
+			const { controller, settingsService } = setup();
 
-			const result = await controller.buildAppSettings(makeSettings());
+			const result = await controller.buildAppSettings(makeSettings({ mcpEnabled }));
 
-			expect(result.mcpEnabled).toBe(true);
+			expect(result.settings.mcpEnabled).toBe(mcpEnabled);
+			expect(result).not.toHaveProperty("mcpEnabled");
+			expect(settingsService.getSettings).not.toHaveBeenCalled();
 		});
 
 		it("returns no global proxy when it is disabled", async () => {

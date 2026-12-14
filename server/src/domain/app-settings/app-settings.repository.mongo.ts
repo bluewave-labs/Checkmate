@@ -38,6 +38,7 @@ class MongoSettingsRepository extends MongoRepository implements ISettingsReposi
 			egressCheckEnabled: doc.egressCheckEnabled ?? false,
 			egressCheckTargets: doc.egressCheckTargets ?? [],
 			telemetryInstanceId: doc.telemetryInstanceId ?? undefined,
+			mcpEnabled: doc.mcpEnabled ?? false,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};

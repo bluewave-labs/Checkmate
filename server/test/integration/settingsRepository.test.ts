@@ -96,6 +96,33 @@ describe("MongoSettingsRepository", () => {
 		});
 	});
 
+	describe("mcpEnabled", () => {
+		it("is off on new settings", async () => {
+			const created = await repo.create({});
+
+			expect(created.mcpEnabled).toBe(false);
+		});
+
+		it("reads as off from settings saved before the field existed", async () => {
+			await AppSettingsModel.collection.insertOne({ singleton: true, version: 2, checkTTL: 30, language: "gb" });
+
+			expect((await repo.findSingleton())?.mcpEnabled).toBe(false);
+		});
+
+		it("stores and returns a change, and leaves the other settings alone", async () => {
+			await repo.create({});
+			await repo.update({ checkTTL: 45 });
+
+			const on = await repo.update({ mcpEnabled: true });
+			const off = await repo.update({ mcpEnabled: false });
+
+			expect(on.mcpEnabled).toBe(true);
+			expect(on.checkTTL).toBe(45);
+			expect(off.mcpEnabled).toBe(false);
+			expect((await repo.findSingleton())?.mcpEnabled).toBe(false);
+		});
+	});
+
 	describe("egressCheckTargets", () => {
 		// Stored empty so the probe falls back to whatever DEFAULT_EGRESS_TARGETS is at the time, not a copy from install day
 		it("stores and returns an empty list on a new settings document", async () => {

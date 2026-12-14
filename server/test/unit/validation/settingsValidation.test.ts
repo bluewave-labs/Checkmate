@@ -162,12 +162,34 @@ describe("settingsValidation", () => {
 		});
 	});
 
+	describe("updateAppSettingsBodyValidation mcpEnabled", () => {
+		it.each([[true], [false]])("accepts %j", (mcpEnabled) => {
+			expect(updateAppSettingsBodyValidation.parse({ mcpEnabled })).toEqual({ mcpEnabled });
+		});
+
+		it("is optional", () => {
+			expect(updateAppSettingsBodyValidation.parse({ checkTTL: 30 })).toEqual({ checkTTL: 30 });
+		});
+
+		it.each([["true"], ["yes"], [1], [null]])("rejects %j", (mcpEnabled) => {
+			const result = updateAppSettingsBodyValidation.safeParse({ mcpEnabled });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual(["mcpEnabled"]);
+		});
+	});
+
 	describe("appSettingsResponseSchema", () => {
 		it("carries the secret flags inside settings and not at the top level", () => {
 			const settingsFields = Object.keys(appSettingsResponseSchema.shape.settings.shape);
 
 			expect(settingsFields).toEqual(expect.arrayContaining(["pagespeedKeySet", "emailPasswordSet"]));
-			expect(Object.keys(appSettingsResponseSchema.shape).sort()).toEqual(["globalProxy", "mcpEnabled", "settings"]);
+			expect(Object.keys(appSettingsResponseSchema.shape).sort()).toEqual(["globalProxy", "settings"]);
+		});
+
+		it("carries mcpEnabled inside settings and not at the top level", () => {
+			expect(Object.keys(appSettingsResponseSchema.shape.settings.shape)).toContain("mcpEnabled");
+			expect(Object.keys(appSettingsResponseSchema.shape)).not.toContain("mcpEnabled");
 		});
 
 		it("declares no secret in settings", () => {

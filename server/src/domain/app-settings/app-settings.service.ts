@@ -37,7 +37,6 @@ export type EnvConfig = {
 	connectApiUrl: string | null;
 	connectMongodumpBin: string;
 	connectMongorestoreBin: string;
-	mcpEnabled: boolean;
 };
 
 export interface ISettingsService {
@@ -95,7 +94,6 @@ export class SettingsService implements ISettingsService {
 			connectApiUrl: env.CONNECT_API_URL ?? null,
 			connectMongodumpBin: env.CONNECT_MONGODUMP_BIN,
 			connectMongorestoreBin: env.CONNECT_MONGORESTORE_BIN,
-			mcpEnabled: env.MCP_ENABLED,
 		};
 	}
 
