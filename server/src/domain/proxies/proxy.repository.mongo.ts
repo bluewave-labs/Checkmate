@@ -21,7 +21,7 @@ class MongoProxiesRepository extends MongoRepository implements IProxiesReposito
 			host: doc.host,
 			port: doc.port,
 			username: doc.username,
-			password: doc.password,
+			passwordSet: doc.passwordSet ?? false,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
@@ -53,6 +53,11 @@ class MongoProxiesRepository extends MongoRepository implements IProxiesReposito
 			throw new AppError(proxyErrors.notFound, { service: SERVICE_NAME });
 		}
 		return this.toEntity(proxy);
+	}
+
+	async findPasswordById(proxyId: string): Promise<string | null> {
+		const doc = await ProxyModel.findOne({ _id: proxyId }, { password: 1 }).lean();
+		return doc?.password ?? null;
 	}
 
 	async findByIdOrNull(proxyId: string, teamId?: string): Promise<Proxy | null> {

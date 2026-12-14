@@ -8,6 +8,7 @@ import type {
 	MonitorScheduleFields,
 	DashboardByTeamIdResult,
 	MonitorStatusSummary,
+	MonitorHeader,
 } from "@/domain/monitors/monitor.type.js";
 
 export interface TeamQueryConfig {
@@ -48,7 +49,12 @@ export interface IMonitorsRepository {
 	findByIds(monitorIds: string[], options?: { recentChecks?: RecentChecksMode }): Promise<Monitor[]>;
 
 	// update
-	updateById(monitorId: string, teamId: string, updates: Partial<Monitor>, options?: { unsetProxyId?: boolean }): Promise<Monitor>;
+	updateById(
+		monitorId: string,
+		teamId: string,
+		updates: Partial<Monitor>,
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
+	): Promise<Monitor>;
 	updateByIds(monitorIds: string[], teamId: string, updates: Partial<Monitor>, excludeStatuses?: MonitorStatus[]): Promise<number>;
 	updateStatusWindowAndChecks(
 		monitorId: string,
@@ -75,6 +81,9 @@ export interface IMonitorsRepository {
 	findSecretById(monitorId: string): Promise<string | null>;
 	findSecretsByTeamId(teamId: string): Promise<{ id: string; secret: string }[]>;
 
+	findHeadersById(monitorId: string): Promise<MonitorHeader[]>;
+	findHeadersByTeamId(teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]>;
+
 	// Docker TLS
 	findDockerTlsKeyById(monitorId: string): Promise<string | null>;
 	findAllDockerTlsKeys(): Promise<{ id: string; dockerTlsKey: string }[]>;
@@ -85,8 +94,8 @@ export interface IMonitorsRepository {
 	findMonitorsSummaryByTeamId(teamId: string, config?: SummaryConfig): Promise<MonitorsSummary>;
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
 	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
-	removeNotificationFromMonitors(notificationId: string): Promise<void>;
-	removeTagFromMonitors(tagId: string): Promise<void>;
+	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
+	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;
 	deleteByTeamIdsNotIn(teamIds: string[]): Promise<number>;
 	findAllMonitorIds(): Promise<string[]>;

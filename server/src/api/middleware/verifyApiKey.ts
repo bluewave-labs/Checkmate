@@ -2,11 +2,11 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { AppError } from "@/utils/AppError.js";
 import { middlewareErrors } from "@/api/middleware/middleware.errors.js";
 import type { IApiKeysService } from "@/domain/api-keys/api-key.service.js";
-import { API_KEY_PREFIX, API_KEY_ROLE, scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
+import { API_KEY_PREFIX, scopeAllows, toApiKeyUser, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 import { TOKEN_PREFIX } from "@/api/middleware/verifyJWT.js";
 
 const SERVICE_NAME = "verifyApiKey";
-const KEY_TOKEN_PREFIX = `${TOKEN_PREFIX}${API_KEY_PREFIX}`;
+export const KEY_TOKEN_PREFIX = `${TOKEN_PREFIX}${API_KEY_PREFIX}`;
 
 export const createVerifyApiKey = (apiKeysService: IApiKeysService, verifyJWT: RequestHandler) => {
 	return (scope: ApiKeyScope | null) => async (req: Request, res: Response, next: NextFunction) => {
@@ -25,7 +25,7 @@ export const createVerifyApiKey = (apiKeysService: IApiKeysService, verifyJWT: R
 			}
 
 			req.apiKey = apiKey;
-			req.user = { id: apiKey.createdBy, teamId: apiKey.teamId, role: [API_KEY_ROLE], email: `API key: ${apiKey.name}` };
+			req.user = toApiKeyUser(apiKey);
 			next();
 		} catch (error: unknown) {
 			next(error);

@@ -3,6 +3,8 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { useTheme } from "@mui/material/styles";
 import { BaseFallback, EmptyFallback, ErrorFallback } from "@/Components/design-elements";
 import { ApiKeysTable } from "./ApiKeysTable";
+import { McpSetup } from "./McpSetup";
+import { McpEnabledBox } from "./McpEnabledBox";
 import { Dialog } from "@/Components/inputs";
 import { HeaderCreate } from "@/Components/common";
 import { LAYOUT } from "@/Utils/Theme/constants";
@@ -11,6 +13,7 @@ import { useState } from "react";
 import { useGet, useDelete } from "@/Hooks/UseApi";
 import { useTranslation } from "react-i18next";
 import type { ApiKey } from "@/Types/ApiKey";
+import type { AppSettingsResponse } from "@/Types/Settings";
 
 const CREATE_PATH = "/api-keys/create";
 
@@ -30,6 +33,7 @@ export const ApiKeysSettings = () => {
 	} = useGet<ApiKey[]>("/api-keys", {}, { keepPreviousData: true });
 
 	const { deleteFn, loading: isDeleting } = useDelete();
+	const { data: settings } = useGet<AppSettingsResponse>("/settings");
 
 	const handleConfirm = async () => {
 		if (!selectedApiKey) return;
@@ -44,6 +48,7 @@ export const ApiKeysSettings = () => {
 
 	const isFetching = isLoading || isValidating;
 	const hasItems = (apiKeys?.length ?? 0) > 0;
+	const isMcpEnabled = settings?.settings.mcpEnabled ?? false;
 
 	if (error) {
 		return (
@@ -67,13 +72,16 @@ export const ApiKeysSettings = () => {
 
 	if (!hasItems) {
 		return (
-			<EmptyFallback
-				title={t("pages.apiKeys.fallback.title")}
-				description={t("pages.apiKeys.fallback.description")}
-				showActionButton
-				actionButtonText={t("pages.apiKeys.fallback.actionButton")}
-				actionLink={CREATE_PATH}
-			/>
+			<Stack spacing={theme.spacing(LAYOUT.LG)}>
+				<McpEnabledBox enabled={isMcpEnabled} />
+				<EmptyFallback
+					title={t("pages.apiKeys.fallback.title")}
+					description={t("pages.apiKeys.fallback.description")}
+					showActionButton
+					actionButtonText={t("pages.apiKeys.fallback.actionButton")}
+					actionLink={CREATE_PATH}
+				/>
+			</Stack>
 		);
 	}
 
@@ -88,6 +96,8 @@ export const ApiKeysSettings = () => {
 				apiKeys={apiKeys ?? []}
 				setSelectedApiKey={setSelectedApiKey}
 			/>
+			<McpEnabledBox enabled={isMcpEnabled} />
+			{isMcpEnabled && <McpSetup />}
 			<Dialog
 				open={isDialogOpen}
 				title={t("common.dialogs.delete.title")}

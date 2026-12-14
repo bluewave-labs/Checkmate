@@ -43,6 +43,8 @@
 
 Checkmate には、リモートサーバーからデータを取得するためのエージェントとして [Capture](https://github.com/bluewave-labs/capture) もあります。Capture は Checkmate の動作に必須ではありませんが、サーバーの CPU、RAM、ディスク、温度の状態について追加の情報を提供します。Capture は Linux、Windows、Mac、Raspberry Pi、その他 Go を実行できるあらゆるデバイスで動作します。
 
+Home Assistant をお使いですか？[Home Assistant 用 Checkmate インテグレーション](https://github.com/bluewave-labs/ha-checkmate) を使うと、モニターを Home Assistant に取り込み、ダッシュボードに表示したりオートメーションで使ったりできます。
+
 **欲しい機能がありませんか？** [機能リクエストボード](https://checkmate.so/requests)でアイデアに投票したり、新しいアイデアを提案したりできます。GitHub アカウントは不要です。
 
 Checkmate は 1000 以上のアクティブなモニターでストレステストされており、目立った問題や性能のボトルネックは発生していません。

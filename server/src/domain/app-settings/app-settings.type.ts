@@ -24,6 +24,11 @@ export type SettingsUpdate = {
 	[K in keyof Settings]?: Settings[K] | null;
 };
 
+export type SettingsUpdateInput = SettingsUpdate & {
+	clearPagespeedApiKey?: boolean;
+	clearSystemEmailPassword?: boolean;
+};
+
 export type SettingsThresholds = z.infer<typeof settingsThresholdsSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type EmailTransportConfig = z.infer<typeof emailTransportConfigSchema>;

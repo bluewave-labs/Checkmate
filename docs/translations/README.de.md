@@ -43,6 +43,8 @@ Dieses Repository enthält Frontend und Backend von Checkmate — einem Open-Sou
 
 Checkmate hat außerdem einen Agenten namens [Capture](https://github.com/bluewave-labs/capture), der Daten von entfernten Servern abholt. Capture ist nicht zwingend erforderlich, liefert aber zusätzliche Informationen zu CPU, RAM, Festplatte und Temperatur deiner Server. Capture läuft auf Linux, Windows, macOS, Raspberry Pi oder jedem anderen Gerät, das Go ausführen kann.
 
+Du nutzt Home Assistant? Die [Checkmate-Integration für Home Assistant](https://github.com/bluewave-labs/ha-checkmate) holt deine Monitore in Home Assistant, sodass du sie auf Dashboards anzeigen und in Automationen verwenden kannst.
+
 **Fehlt dir ein Feature?** Stimme über Ideen ab oder schlag eine neue vor – auf dem [Feature-Request-Board](https://checkmate.so/requests). Ein GitHub-Konto ist nicht nötig.
 
 Checkmate wurde mit über 1.000 aktiven Monitoren stresstestet — ohne erkennbare Probleme oder Performance-Engpässe.

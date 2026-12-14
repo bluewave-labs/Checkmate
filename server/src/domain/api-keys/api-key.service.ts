@@ -4,8 +4,10 @@ import {
 	API_KEY_LAST_USED_INTERVAL_MS,
 	API_KEY_SECRET_BYTES,
 	formatApiKey,
+	toApiKeyRole,
 	parseApiKey,
 	type ApiKey,
+	type ApiKeyRole,
 } from "@/domain/api-keys/api-key.type.js";
 import type { IEncryptionService } from "@/service/encryption/encryptionService.js";
 
@@ -14,6 +16,7 @@ export interface IApiKeysService {
 		teamId: string;
 		userId: string;
 		name: string;
+		role?: ApiKeyRole;
 		scopes: string[];
 		expiresAt?: string;
 	}): Promise<{ apiKey: ApiKey; key: string }>;
@@ -32,12 +35,14 @@ export class ApiKeysService implements IApiKeysService {
 		teamId,
 		userId,
 		name,
+		role,
 		scopes,
 		expiresAt,
 	}: {
 		teamId: string;
 		userId: string;
 		name: string;
+		role?: ApiKeyRole;
 		scopes: string[];
 		expiresAt?: string;
 	}) => {
@@ -50,6 +55,7 @@ export class ApiKeysService implements IApiKeysService {
 			name,
 			keyId,
 			secretHash,
+			role: role ?? toApiKeyRole(scopes),
 			scopes,
 			expiresAt,
 		});

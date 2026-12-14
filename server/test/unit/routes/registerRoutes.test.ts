@@ -230,14 +230,20 @@ describe("registerRoutes", () => {
 				{ method: "get", path: "/current", handler: "read", summary: "Current", scope: null },
 				{ method: "get", path: "/resolve", handler: "resolve", summary: "Resolve", auth: "none" },
 				{ method: "get", path: "/private", handler: "read", summary: "Private", apiKey: false },
+				{ method: "get", path: "/export", handler: "read", summary: "Export", roles: ["admin", "superadmin"] },
+				{ method: "delete", path: "/", handler: "create", summary: "Delete all", roles: ["superadmin"] },
+				{ method: "post", path: "/note", handler: "create", summary: "Note", roles: ["admin", "superadmin", "user"] },
 			],
 		};
 
 		registerRoutes(registry, table);
 
-		const [list, create, current, open, sessionOnly] = routesOf();
+		const [list, create, current, open, sessionOnly, adminRead, superadminOnly, memberChange] = routesOf();
 		expect(list.description).toBe("Accepts an API key with the `things:read` scope.");
-		expect(create.description).toBe("Accepts an API key with the `things:write` scope.");
+		expect(create.description).toBe("Accepts an admin API key with the `things:write` scope.");
+		expect(adminRead.description).toBe("Accepts an admin API key with the `things:read` scope.");
+		expect(superadminOnly.description).toBe("Not open to API keys.");
+		expect(memberChange.description).toBe("Accepts an API key with the `things:write` scope.");
 		expect(current.description).toBe("Accepts any API key.");
 		expect(open.description).toBeUndefined();
 		expect(sessionOnly.description).toBeUndefined();

@@ -73,6 +73,51 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("tag and notification cleanup", () => {
+		it("removes a tag only from the given team's monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			const tagId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "own", [tagId]);
+			await seedMonitor(otherTeamId, "other-team", [tagId]);
+
+			await repo.removeTagFromMonitors(tagId.toString(), teamId.toString());
+
+			const own = await MonitorModel.findOne({ name: "own" }).lean();
+			const other = await MonitorModel.findOne({ name: "other-team" }).lean();
+			expect(own?.tags).toEqual([]);
+			expect(other?.tags?.map(String)).toEqual([tagId.toString()]);
+		});
+
+		it("removes a notification only from the given team's monitors", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			const notificationId = new mongoose.Types.ObjectId();
+			const seed = (team: mongoose.Types.ObjectId, name: string) =>
+				MonitorModel.create({
+					userId: new mongoose.Types.ObjectId(),
+					teamId: team,
+					name,
+					type: "http",
+					url: "https://example.com",
+					notifications: [notificationId],
+				});
+
+			await seed(teamId, "own");
+			await seed(otherTeamId, "other-team");
+
+			await repo.removeNotificationFromMonitors(notificationId.toString(), teamId.toString());
+
+			const own = await MonitorModel.findOne({ name: "own" }).lean();
+			const other = await MonitorModel.findOne({ name: "other-team" }).lean();
+			expect(own?.notifications).toEqual([]);
+			expect(other?.notifications?.map(String)).toEqual([notificationId.toString()]);
+		});
+	});
+
 	describe("sorting", () => {
 		it("uses creation time as the fallback for equal primary values", async () => {
 			const repo = new MongoMonitorsRepository();
@@ -205,6 +250,52 @@ describe("MongoMonitorsRepository", () => {
 			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("rotated");
 		});
 
+		it("removes the secret with unsetSecret and stores the cleared flag", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { secretSet: false }, { unsetSecret: true });
+
+			expect(updated.secretSet).toBe(false);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+			const stored = await MonitorModel.collection.findOne({ _id: doc._id });
+			expect(stored).not.toHaveProperty("secret");
+		});
+
+		it("does not write a secret passed beside unsetSecret", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			await repo.updateById(doc._id.toString(), teamId.toString(), { secret: "stale", secretSet: false }, { unsetSecret: true });
+
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBeNull();
+		});
+
+		it("removes the secret and the proxy id in the same update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true, proxyId: new mongoose.Types.ObjectId() });
+
+			await repo.updateById(doc._id.toString(), teamId.toString(), { secretSet: false }, { unsetSecret: true, unsetProxyId: true });
+
+			const stored = await MonitorModel.collection.findOne({ _id: doc._id });
+			expect(stored).not.toHaveProperty("secret");
+			expect(stored).not.toHaveProperty("proxyId");
+		});
+
+		it("keeps the secret through an update that does not ask to unset it", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const doc = await seedHardwareMonitor(teamId, { secret: "capture-secret", secretSet: true });
+
+			const updated = await repo.updateById(doc._id.toString(), teamId.toString(), { name: "renamed" }, { unsetSecret: false });
+
+			expect(updated.secretSet).toBe(true);
+			await expect(repo.findSecretById(doc._id.toString())).resolves.toBe("capture-secret");
+		});
+
 		it("leaves the secret out of an ordinary model read", async () => {
 			const doc = await seedHardwareMonitor(new mongoose.Types.ObjectId(), { secret: "capture-secret", secretSet: true });
 
@@ -247,6 +338,60 @@ describe("MongoMonitorsRepository", () => {
 					{ id: second._id.toString(), secret: "second" },
 				])
 			);
+		});
+	});
+
+	describe("request header access", () => {
+		const headers = [
+			{ key: "X-Api-Key", value: "abc" },
+			{ key: "NC-Token", value: "tok" },
+		];
+		const seedHttpMonitor = (teamId: mongoose.Types.ObjectId, overrides: Record<string, unknown> = {}) =>
+			MonitorModel.create({ userId: new mongoose.Types.ObjectId(), teamId, name: "http", type: "http", url: "https://example.com", ...overrides });
+
+		it("returns header names but never values on a load, a create or an update", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const created = await repo.create(
+				{ name: "http", type: "http", url: "https://example.com", headers, headerKeys: ["X-Api-Key", "NC-Token"] } as never,
+				teamId.toString(),
+				new mongoose.Types.ObjectId().toString()
+			);
+			const loaded = await repo.findById(created.id, teamId.toString());
+			const updated = await repo.updateById(created.id, teamId.toString(), { name: "renamed" });
+
+			for (const monitor of [created, loaded, updated]) {
+				expect(monitor).not.toHaveProperty("headers");
+				expect(monitor.headerKeys).toEqual(["X-Api-Key", "NC-Token"]);
+			}
+			await expect(repo.findHeadersById(created.id)).resolves.toEqual(headers);
+		});
+
+		it("leaves the header values out of an ordinary model read", async () => {
+			const doc = await seedHttpMonitor(new mongoose.Types.ObjectId(), { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+
+			const loaded = await MonitorModel.findById(doc._id).lean();
+
+			expect(loaded).not.toHaveProperty("headers");
+			expect(loaded?.headerKeys).toEqual(["X-Api-Key", "NC-Token"]);
+		});
+
+		it("findHeadersById returns an empty list for a monitor without headers and for an unknown id", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedHttpMonitor(new mongoose.Types.ObjectId());
+
+			await expect(repo.findHeadersById(doc._id.toString())).resolves.toEqual([]);
+			await expect(repo.findHeadersById(new mongoose.Types.ObjectId().toString())).resolves.toEqual([]);
+		});
+
+		it("findHeadersByTeamId returns the team's headers and no other team's", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const withHeaders = await seedHttpMonitor(teamId, { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+			await seedHttpMonitor(teamId);
+			await seedHttpMonitor(new mongoose.Types.ObjectId(), { headers, headerKeys: ["X-Api-Key", "NC-Token"] });
+
+			await expect(repo.findHeadersByTeamId(teamId.toString())).resolves.toEqual([{ id: withHeaders._id.toString(), headers }]);
 		});
 	});
 
@@ -324,6 +469,39 @@ describe("MongoMonitorsRepository", () => {
 			expect(after?.dockerTlsCert).toBe("cert");
 			expect(after?.dockerTlsKeySet).toBe(true);
 			expect(after?.name).toBe("docker");
+		});
+
+		it("updateById removes the stored CA, certificate and key when asked to unset them", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedDockerMonitor({ dockerTlsCa: "ca", dockerTlsCert: "cert", dockerTlsKey: "v1.old.k", dockerTlsKeySet: true });
+
+			const monitor = await repo.updateById(
+				doc._id.toString(),
+				doc.teamId.toString(),
+				{ dockerTlsEnabled: false, dockerTlsCa: undefined, dockerTlsCert: undefined, dockerTlsKey: undefined, dockerTlsKeySet: false },
+				{ unsetDockerTls: true }
+			);
+
+			expect(monitor.dockerTlsCa).toBeUndefined();
+			expect(monitor.dockerTlsCert).toBeUndefined();
+			const after = await MonitorModel.findById(doc._id).select("+dockerTlsKey").lean();
+			expect(after).not.toHaveProperty("dockerTlsCa");
+			expect(after).not.toHaveProperty("dockerTlsCert");
+			expect(after).not.toHaveProperty("dockerTlsKey");
+			expect(after?.dockerTlsKeySet).toBe(false);
+			expect(after?.dockerTlsEnabled).toBe(false);
+		});
+
+		it("updateById keeps the stored CA, certificate and key otherwise", async () => {
+			const repo = new MongoMonitorsRepository();
+			const doc = await seedDockerMonitor({ dockerTlsCa: "ca", dockerTlsCert: "cert", dockerTlsKey: "v1.old.k", dockerTlsKeySet: true });
+
+			await repo.updateById(doc._id.toString(), doc.teamId.toString(), { name: "renamed" });
+
+			const after = await MonitorModel.findById(doc._id).select("+dockerTlsKey").lean();
+			expect(after?.dockerTlsCa).toBe("ca");
+			expect(after?.dockerTlsCert).toBe("cert");
+			expect(after?.dockerTlsKey).toBe("v1.old.k");
 		});
 	});
 

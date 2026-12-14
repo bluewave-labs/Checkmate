@@ -7,6 +7,7 @@ import {
 	type DashboardByTeamIdResult,
 	type DashboardMonitor,
 	type Monitor,
+	type MonitorHeader,
 	type MonitorScheduleFields,
 	type MonitorStatus,
 	type MonitorsSummary,
@@ -250,13 +251,33 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		return MonitorTypes.map((type) => ({ type, count: countsByType.get(type) ?? 0 }));
 	};
 
-	updateById = async (monitorId: string, teamId: string, patch: Partial<Monitor>, options?: { unsetProxyId?: boolean }) => {
+	updateById = async (
+		monitorId: string,
+		teamId: string,
+		patch: Partial<Monitor>,
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
+	) => {
 		const fields: Partial<Monitor> = { ...patch };
-		const update: Record<string, unknown> = { $set: fields };
+		const unset: Record<string, ""> = {};
 		if (options?.unsetProxyId) {
 			delete fields.proxyId;
-			update.$unset = { proxyId: "" };
+			unset.proxyId = "";
 		}
+		if (options?.unsetDockerTls) {
+			delete fields.dockerTlsCa;
+			delete fields.dockerTlsCert;
+			delete fields.dockerTlsKey;
+			unset.dockerTlsCa = "";
+			unset.dockerTlsCert = "";
+			unset.dockerTlsKey = "";
+		}
+
+		if (options?.unsetSecret) {
+			delete fields.secret;
+			unset.secret = "";
+		}
+
+		const update = { $set: fields, $unset: unset };
 		let updatedMonitor;
 		try {
 			updatedMonitor = await MonitorModel.findOneAndUpdate({ _id: monitorId, teamId }, update, { new: true, runValidators: true });
@@ -394,6 +415,16 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 	findSecretsByTeamId = async (teamId: string): Promise<{ id: string; secret: string }[]> => {
 		const docs = await MonitorModel.find({ teamId, secretSet: true }, { secret: 1 }).lean();
 		return docs.flatMap((doc) => (doc.secret ? [{ id: doc._id.toString(), secret: doc.secret }] : []));
+	};
+
+	findHeadersById = async (monitorId: string): Promise<MonitorHeader[]> => {
+		const doc = await MonitorModel.findOne({ _id: monitorId }, { headers: 1 }).lean();
+		return (doc?.headers ?? []).map(({ key, value }) => ({ key, value }));
+	};
+
+	findHeadersByTeamId = async (teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]> => {
+		const docs = await MonitorModel.find({ teamId, "headerKeys.0": { $exists: true } }, { headers: 1 }).lean();
+		return docs.map((doc) => ({ id: doc._id.toString(), headers: (doc.headers ?? []).map(({ key, value }) => ({ key, value })) }));
 	};
 
 	findDockerTlsKeyById = async (monitorId: string): Promise<string | null> => {
@@ -541,12 +572,12 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		lastCheckTimestamp: doc.stats?.lastCheckTimestamp ?? undefined,
 	});
 
-	removeNotificationFromMonitors = async (notificationId: string): Promise<void> => {
-		await MonitorModel.updateMany({ notifications: notificationId }, { $pull: { notifications: notificationId } });
+	removeNotificationFromMonitors = async (notificationId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), notifications: notificationId }, { $pull: { notifications: notificationId } });
 	};
 
-	removeTagFromMonitors = async (tagId: string): Promise<void> => {
-		await MonitorModel.updateMany({ tags: tagId }, { $pull: { tags: tagId } });
+	removeTagFromMonitors = async (tagId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), tags: tagId }, { $pull: { tags: tagId } });
 	};
 
 	updateNotifications = async (
@@ -622,6 +653,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			tags: tagIds,
 			customUpCodes: doc.customUpCodes ?? [],
 			secretSet: doc.secretSet ?? false,
+			headerKeys: doc.headerKeys ?? [],
 			heartbeatSlug: doc.heartbeatSlug ?? undefined,
 			cpuAlertThreshold: doc.cpuAlertThreshold,
 			cpuAlertCounter: doc.cpuAlertCounter,
@@ -643,6 +675,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			dockerLogsEnabled: doc.dockerLogsEnabled ?? false,
 			dockerAlertOnStopped: doc.dockerAlertOnStopped ?? false,
 			dockerAlertOnUnhealthy: doc.dockerAlertOnUnhealthy ?? false,
+			dockerTlsEnabled: doc.dockerTlsEnabled ?? true,
 			dockerTlsCa: doc.dockerTlsCa ?? undefined,
 			dockerTlsCert: doc.dockerTlsCert ?? undefined,
 			dockerTlsKeySet: doc.dockerTlsKeySet ?? false,

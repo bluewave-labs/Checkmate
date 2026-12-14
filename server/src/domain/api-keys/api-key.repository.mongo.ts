@@ -18,6 +18,7 @@ class MongoApiKeysRepository extends MongoRepository implements IApiKeysReposito
 			createdBy: toStringId(doc.createdBy),
 			name: doc.name,
 			keyId: doc.keyId,
+			role: doc.role ?? "user",
 			scopes: doc.scopes,
 			expiresAt: toOptionalDateString(doc.expiresAt),
 			lastUsedAt: toOptionalDateString(doc.lastUsedAt),

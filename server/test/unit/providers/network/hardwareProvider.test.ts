@@ -53,7 +53,17 @@ describe("HardwareProvider", () => {
 
 		await provider.handle(monitor);
 
-		expect(httpProvider.handle).toHaveBeenCalledWith(monitor);
+		expect(httpProvider.handle).toHaveBeenCalledWith(monitor, undefined);
+	});
+
+	it("forwards the check context so the Capture secret and proxy reach httpProvider", async () => {
+		const { provider, httpProvider } = createProvider();
+		const monitor = makeMonitor();
+		const ctx = { secret: "capture-secret", proxyUrl: "http://proxy.example.com:8080" };
+
+		await provider.handle(monitor, ctx);
+
+		expect(httpProvider.handle).toHaveBeenCalledWith(monitor, ctx);
 	});
 
 	it("returns the response from httpProvider", async () => {

@@ -9,11 +9,11 @@ export class DiscordProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	sendTestAlert = async (notification: Partial<Notification>) => {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { content: getTestMessage() },
 				headers: {
 					"Content-Type": "application/json",
@@ -28,7 +28,7 @@ export class DiscordProvider extends NotificationProvider {
 	};
 
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			this.logger.warn("Discord notification missing webhook URL");
 			return false;
 		}
@@ -36,7 +36,7 @@ export class DiscordProvider extends NotificationProvider {
 		const embed = this.buildDiscordEmbed(message);
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { embeds: [embed] },
 				headers: {
 					"Content-Type": "application/json",

@@ -13,6 +13,7 @@ const makeApiKey = (overrides?: Partial<ApiKey>): ApiKey => ({
 	createdBy: "user-1",
 	name: "Home Assistant",
 	keyId: "abcdefghijkl",
+	role: "user",
 	scopes: ["*:read"],
 	createdAt: "2026-01-01T00:00:00.000Z",
 	updatedAt: "2026-01-01T00:00:00.000Z",
@@ -33,15 +34,15 @@ const setup = (stored: ApiKey | null = makeApiKey()) => {
 };
 
 describe("verifyApiKey", () => {
-	it("authenticates the key and continues as an admin of the key's team", async () => {
-		const { authenticate, next, run } = setup();
+	it.each([["user"], ["admin"]] as const)("authenticates the key and continues with the key's own role, %s", async (role) => {
+		const { authenticate, next, run } = setup(makeApiKey({ role }));
 
 		const req = await run(`Bearer ${KEY}`, "monitors:read");
 
 		expect(authenticate).toHaveBeenCalledWith(KEY);
 		expect(next).toHaveBeenCalledWith();
 		expect(req.apiKey?.id).toBe("key-1");
-		expect(req.user).toEqual({ id: "user-1", teamId: "team-1", role: ["admin"], email: "API key: Home Assistant" });
+		expect(req.user).toEqual({ id: "user-1", teamId: "team-1", role: [role], email: "API key: Home Assistant" });
 	});
 
 	it.each([undefined, "Bearer eyJhbGciOiJIUzI1NiJ9.e30.x", "Basic abc", "ckm_without_bearer"])(

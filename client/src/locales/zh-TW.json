@@ -41,7 +41,6 @@
 			"flushQueue": "清除佇列",
 			"notFound": "前往主儀表板",
 			"resetPassword": "重設密碼",
-			"reset": "重設",
 			"clear": "清除",
 			"addDemo": "新增示範監控",
 			"removeMonitors": "移除監控",
@@ -177,6 +176,14 @@
 				"title": "發生錯誤",
 				"description": "請稍後再試"
 			}
+		},
+		"secret": {
+			"stored": "已儲存一個值。",
+			"replace": "取代",
+			"remove": "移除",
+			"keep": "保留已儲存的值",
+			"willBeRemoved": "儲存時將會移除。",
+			"undo": "復原"
 		}
 	},
 	"components": {
@@ -278,6 +285,94 @@
 			"toggle": {
 				"collapse": "收合側邊欄",
 				"expand": "展開側邊欄"
+			},
+			"cards": {
+				"forExample": "例如",
+				"readDocs": "閱讀文件",
+				"dashboard": {
+					"description": "你的首頁。卡片顯示監控器狀態、目前停機的監控器，以及所有監控器的正常運行時間。",
+					"examples": {
+						"first": "早上第一件事打開它，看看有沒有服務停機。",
+						"second": "將卡片拖曳到你想要的順序，並隱藏不需要的卡片。"
+					}
+				},
+				"uptime": {
+					"description": "依排程檢查服務是否可連線的監控器。類型包括 HTTP、ping、連接埠、DNS、心跳、WebSocket、gRPC 和遊戲伺服器。",
+					"examples": {
+						"first": "一個每分鐘檢查你的網站、在其停止回應時提醒你的 HTTP 監控器。",
+						"second": "一個心跳監控器，夜間備份工作完成時會向它傳送 ping；如果工作沒有執行，你就會收到通知。"
+					}
+				},
+				"docker": {
+					"description": "每個 Docker 主機一個監控器。Checkmate 會追蹤主機上的每個容器，每個容器都有自己的資源圖表和日誌。",
+					"examples": {
+						"first": "連接家用伺服器的 Docker 常駐程式，開啟任一容器查看其 CPU、記憶體和日誌。",
+						"second": "一眼看出某台主機上哪些容器已停止。"
+					}
+				},
+				"infrastructure": {
+					"description": "伺服器的 CPU、記憶體、磁碟和網路指標，由你在每台伺服器上安裝的 Capture 代理程式收集。",
+					"examples": {
+						"first": "當伺服器磁碟使用率超過 90% 時收到警示。",
+						"second": "以圖表查看一台小型家用伺服器的 CPU 溫度。"
+					}
+				},
+				"pagespeed": {
+					"description": "依排程對頁面執行 Google Lighthouse，並記錄效能、無障礙、最佳做法和 SEO 分數。",
+					"examples": {
+						"first": "追蹤首頁的效能分數，找出讓它變慢的那次發布。",
+						"second": "以行動裝置訪客身分稽核到達網頁，看看它在手機上的分數。"
+					}
+				},
+				"incidents": {
+					"description": "監控器停機的期間。監控器停機時開啟事件，恢復或有人手動解決時關閉。",
+					"examples": {
+						"first": "查看你的 API 昨晚何時停機、持續多久以及何時恢復。",
+						"second": "手動解決事件，並留下留言說明是什麼修正了問題。"
+					}
+				},
+				"notifications": {
+					"description": "警示的傳送位置：電子郵件、Slack、Discord、Telegram、PagerDuty、Webhook 等。管道只需設定一次，即可連結到任意數量的監控器。",
+					"examples": {
+						"first": "設定一個 Slack 通知，並連結到所有正式環境監控器。",
+						"second": "在連結到任何監控器之前，先傳送測試訊息檢查 Telegram 機器人權杖。"
+					}
+				},
+				"maintenance": {
+					"description": "計畫內的時段，所選監控器在此期間不會被檢查，因此計畫停機不會產生事件或警示。可以只執行一次，也可以每天或每週重複。",
+					"examples": {
+						"first": "每週日凌晨 2 點在資料庫備份期間生效的每週維護時段。",
+						"second": "週六晚上為伺服器搬遷設定的一次性兩小時維護時段。"
+					}
+				},
+				"status": {
+					"description": "公開頁面，顯示你所選監控器的狀態。未加入的監控器保持私密。",
+					"examples": {
+						"first": "一個讓客戶在故障期間自行查看、而不必聯絡客服的頁面。",
+						"second": "加入你的標誌和品牌顏色，讓頁面看起來像你網站的一部分。"
+					}
+				},
+				"checks": {
+					"description": "監控器記錄的每一筆結果：檢查是否通過、耗時多久以及任何錯誤。檢查資料用於計算正常運行時間、繪製圖表和產生事件。",
+					"examples": {
+						"first": "將某個監控器的檢查篩選為過去一週的失敗紀錄，查看每次回傳的錯誤。",
+						"second": "將清單縮小到一個監控器和最近一天，準確查看它從何時開始失敗。"
+					}
+				},
+				"logs": {
+					"description": "Checkmate 本身的運作狀況：應用程式日誌、工作佇列和伺服器診斷。僅限管理員。",
+					"examples": {
+						"first": "當監控器停止更新時，查看工作佇列是否仍在處理檢查。",
+						"second": "將應用程式日誌篩選為錯誤，找出某項操作失敗的原因。"
+					}
+				},
+				"settings": {
+					"description": "你的個人偏好以及整個執行個體的設定，例如預設警示門檻、檢查資料保留期、電子郵件和整合。",
+					"examples": {
+						"first": "變更檢查歷史的保留時間，或新增 Google PageSpeed API 金鑰以避免稽核被限流。",
+						"second": "填寫 Checkmate 用來傳送電子郵件警示的 SMTP 伺服器。"
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -354,6 +449,13 @@
 					"nextCheck": "{{interval}}後進行下次檢查"
 				}
 			}
+		},
+		"notifications": {
+			"title": "通知",
+			"empty": "沒有新通知",
+			"showRecent": "顯示最近一週",
+			"emptyRecent": "最近一週沒有事件",
+			"newIncidents": "新事件：{{count}}"
 		}
 	},
 	"pages": {
@@ -396,12 +498,10 @@
 					"option": {
 						"username": {
 							"label": "使用者名稱",
-							"placeholder": "代理伺服器使用者名稱",
-							"labelSet": "使用者名稱已設定。點選「重設」即可變更。"
+							"placeholder": "代理伺服器使用者名稱"
 						},
 						"password": {
-							"label": "密碼",
-							"labelSet": "密碼已設定。點選「重設」即可變更。"
+							"label": "密碼"
 						}
 					}
 				}
@@ -756,8 +856,7 @@
 						},
 						"secret": {
 							"label": "授權密鑰",
-							"placeholder": "輸入您的密鑰",
-							"stored": "已儲存授權密鑰。留空即保留原密鑰。"
+							"placeholder": "輸入您的密鑰"
 						},
 						"url": {
 							"label": "URL",
@@ -841,6 +940,21 @@
 						"heartbeat": "新增一個清楚的顯示名稱，它會顯示在儀表板上。儲存後，Ping URL 會顯示在監控的詳細資料頁面中。"
 					},
 					"heartbeatAutoCreate": "工作也可以自行建立心跳監控：在 ping URL 中加入 <code>?create=true</code>。"
+				},
+				"headers": {
+					"title": "請求標頭",
+					"description": "隨此監控的每次請求一併傳送的自訂標頭。如果請求被重新導向至其他來源，這些標頭將被捨棄，因此請使用最終 URL。",
+					"option": {
+						"name": {
+							"placeholder": "標頭名稱"
+						},
+						"value": {
+							"placeholder": "標頭值",
+							"stored": "已儲存，留空則保持不變"
+						},
+						"addButton": "新增標頭",
+						"removeAriaLabel": "移除標頭"
+					}
 				},
 				"ignoreTls": {
 					"description": "設定 HTTPS 連線的 TLS/SSL 憑證驗證。",
@@ -977,12 +1091,15 @@
 						},
 						"key": {
 							"label": "用戶端金鑰",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "已儲存金鑰。留空即保留原金鑰。"
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "忽略 TLS/SSL 錯誤",
 							"description": "略過對守護程序憑證的驗證，因此 CA 憑證變為選填。用戶端憑證與金鑰仍為必填，因為守護程序會驗證它們。"
+						},
+						"useTls": {
+							"label": "使用 TLS",
+							"plainWarning": "不使用 TLS 時，Checkmate 會透過一般 TCP 連線（預設連接埠 2375）。此連線既未加密也未經驗證，請僅在受信任的網路中使用。"
 						}
 					}
 				},
@@ -1212,11 +1329,19 @@
 			"access": {
 				"read": {
 					"label": "唯讀",
-					"description": "可以檢視監控、檢查、事件、維護時段、狀態頁面和標籤。"
+					"description": "可以檢視，不會變更任何內容。"
 				},
 				"readWrite": {
 					"label": "讀寫",
-					"description": "還可以建立、修改和刪除它們。"
+					"description": "還可以建立、變更和刪除。"
+				}
+			},
+			"role": {
+				"user": {
+					"description": "可以看到任何團隊成員都能看到的內容：監控、檢查、事件、維護時段、通知頻道、狀態頁面和標籤。"
+				},
+				"admin": {
+					"description": "還可以看到僅管理員可見的內容：伺服器診斷、Docker 容器記錄以及包含監控密鑰的監控匯出。變更任何內容都需要此角色。"
 				}
 			},
 			"form": {
@@ -1227,8 +1352,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "存取權限",
-					"description": "此金鑰可以執行的操作。"
+					"title": "範圍",
+					"description": "此金鑰只能讀取，還是也能變更。"
+				},
+				"role": {
+					"title": "角色",
+					"description": "此金鑰擁有誰的視角。"
 				}
 			},
 			"created": {
@@ -1237,6 +1366,18 @@
 				"keyLabel": "API 金鑰",
 				"copyNow": "請立即複製此金鑰。它只會顯示一次，之後無法再次檢視。",
 				"done": "完成"
+			},
+			"mcp": {
+				"title": "連接 AI 代理",
+				"descriptionWithKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定；其中已包含此金鑰。",
+				"descriptionWithoutKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定。如果您沒有儲存 API 金鑰，請建立新的金鑰。",
+				"urlLabel": "MCP 伺服器 URL",
+				"claudeCodeLabel": "Claude Code：執行此指令",
+				"codexLabel": "Codex：將此內容新增至 ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP 伺服器",
+					"description": "允許 Claude 等 AI 代理讀取和管理您的監控。每個代理使用 API 金鑰進行連線。"
+				}
 			},
 			"delete": {
 				"description": "使用此金鑰的所有項目將立即停止運作。此操作無法復原。"
@@ -1675,11 +1816,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API 金鑰",
-					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。點擊重設以更新金鑰。",
+					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API 金鑰",
-							"labelSet": "API 金鑰已設定。點擊重設以變更。",
 							"placeholder": "輸入您的 Google PageSpeed API 金鑰"
 						}
 					}
@@ -1768,7 +1908,6 @@
 						},
 						"password": {
 							"label": "電子郵件密碼 - 用於驗證的密碼",
-							"labelSet": "密碼已設定。點擊重設以變更。",
 							"placeholder": "輸入您的密碼"
 						},
 						"tlsServername": {

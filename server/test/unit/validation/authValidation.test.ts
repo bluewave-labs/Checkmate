@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { registerInviteTokenValidation } from "../../../src/api/validation/authValidation.ts";
+import { inviteBodyValidation, recoveryValidation, registerInviteTokenValidation } from "../../../src/api/validation/authValidation.ts";
 
 describe("authValidation", () => {
 	describe("registerInviteTokenValidation", () => {
@@ -17,6 +17,19 @@ describe("authValidation", () => {
 
 		it("rejects an array token", () => {
 			expect(() => registerInviteTokenValidation.parse(["a", "b"])).toThrow();
+		});
+	});
+
+	describe("inviteBodyValidation", () => {
+		it("lowercases the email", () => {
+			const parsed = inviteBodyValidation.parse({ email: "Alice@Example.com", role: ["user"], teamId: "team-1" });
+			expect(parsed.email).toBe("alice@example.com");
+		});
+	});
+
+	describe("recoveryValidation", () => {
+		it("lowercases the email", () => {
+			expect(recoveryValidation.parse({ email: "Alice@Example.com" }).email).toBe("alice@example.com");
 		});
 	});
 });

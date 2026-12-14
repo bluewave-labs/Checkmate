@@ -388,6 +388,22 @@ Client errors are `{ status, description }` literals in `domain/<entity>/<entity
 
 Guard errors (validation 400, auth 401, role 403, upload 413 and 415, rate limit 429, and 500) are derived from the entry's fields by `registerRoutes` and are never listed.
 
+## 13. Secrets are write-only and handled in one way
+
+A secret (a password, token, API key or private key) is never returned by the API. The response carries a boolean named `<field>Set` instead, such as `passwordSet`. On edit, a secret that is left out or empty is kept, a value replaces it, and `clear<Field>: true` removes it. Sending a value and the clear flag together is refused with a 400. A secret the entity cannot work without has no clear flag.
+
+**Why:** each entity used to decide for itself what an empty secret meant, so the same request kept the secret in one place and erased it in another, and forms rewrote their payloads to work around it. One rule means a form can send its values as they are, and an API caller can edit an entity without knowing its secrets.
+
+**How to apply:**
+
+1. **Edit schema** (`api/validation/<entity>Validation.ts`): add `clear<Field>: z.boolean().optional()` and `.superRefine(refineSecretClear("<field>", "clear<Field>"))` from `./shared.js`.
+2. **Service:** decide with `toSecretAction(value, clear)` from `utils/secretField.ts`, which returns `keep`, `replace` or `clear`. Do not test for an empty secret by hand.
+3. **Response schema:** `.omit()` the secret and add `<field>Set: z.boolean()` (rule 11).
+4. **Model and repository:** the secret has `select: false` and the model stores `<field>Set` beside it. `toEntity` never copies the secret. Code that needs the secret reads it through a repository finder written for that purpose.
+5. **Form** (`client/src`): render the secret with `FormSecretField`, passing `isSet` from the response flag and `clearName` when the secret can be removed. The secret's default value is `""` and the clear field's is `false`. Do not edit the payload in `onSubmit` to keep a secret.
+
+Peer to copy: proxies for the schema, service and form (`proxyValidation.ts`, `proxy.service.ts`, `Pages/Proxies/create/index.tsx`); monitors for the model and repository (`monitor.model.ts`).
+
 ---
 
 # Pre-PR checklist
@@ -404,6 +420,7 @@ Before opening a PR, grep your diff for the patterns below. Each item describes 
 - [ ] No raw number or px-string in spacing / margin / padding / fontSize / borderRadius props that should be a token (rule 3).
 - [ ] No `import { theme } from "@/Utils/Theme/Theme"` inside a component (rule 4).
 - [ ] No `type X = "a" | "b" | "c"` for a closed set used at runtime (rule 5).
+- [ ] No secret input that is not a `FormSecretField`, and no `onSubmit` that deletes a secret from its payload (rule 13).
 
 ## Backend (`server/src`)
 - [ ] No `MonitorModel.findOne` (or similar Mongoose call) outside `repositories/` (rule 6).
@@ -414,5 +431,6 @@ Before opening a PR, grep your diff for the patterns below. Each item describes 
 - [ ] No duplicated `z.enum([...])` literal that should reference a `types/*` const tuple (rule 10).
 - [ ] No new entity field missing from `domain/<entity>/<entity>.schema.ts` (rule 11).
 - [ ] No `new AppError({ ... })` with an object as the first argument; every throw names a definition, `internalError` for 500s (rule 12).
+- [ ] No secret in a response, and no edit path that treats an empty secret as "remove" (rule 13).
 
 A clean PR on these axes is a PR that ships without a normalize follow-up.

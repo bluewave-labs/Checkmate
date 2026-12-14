@@ -15,11 +15,11 @@ class MongoSettingsRepository extends MongoRepository implements ISettingsReposi
 			rollupTTL: doc.rollupTTL ?? ROLLUP_TTL_DEFAULT_DAYS,
 			language: doc.language,
 			jwtSecret: doc.jwtSecret ?? undefined,
-			pagespeedApiKey: doc.pagespeedApiKey ?? undefined,
+			pagespeedKeySet: doc.pagespeedKeySet ?? false,
 			systemEmailHost: doc.systemEmailHost ?? undefined,
 			systemEmailPort: doc.systemEmailPort ?? undefined,
 			systemEmailAddress: doc.systemEmailAddress ?? undefined,
-			systemEmailPassword: doc.systemEmailPassword ?? undefined,
+			emailPasswordSet: doc.emailPasswordSet ?? false,
 			systemEmailUser: doc.systemEmailUser ?? undefined,
 			systemEmailConnectionHost: doc.systemEmailConnectionHost ?? undefined,
 			systemEmailTLSServername: doc.systemEmailTLSServername ?? undefined,
@@ -38,6 +38,7 @@ class MongoSettingsRepository extends MongoRepository implements ISettingsReposi
 			egressCheckEnabled: doc.egressCheckEnabled ?? false,
 			egressCheckTargets: doc.egressCheckTargets ?? [],
 			telemetryInstanceId: doc.telemetryInstanceId ?? undefined,
+			mcpEnabled: doc.mcpEnabled ?? false,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
@@ -60,6 +61,16 @@ class MongoSettingsRepository extends MongoRepository implements ISettingsReposi
 		await AppSettingsModel.updateOne({ singleton: true, telemetryInstanceId: { $exists: false } }, { $set: { telemetryInstanceId: randomUUID() } });
 		const doc = await AppSettingsModel.findOne({ singleton: true }, { telemetryInstanceId: 1 }).lean();
 		return doc?.telemetryInstanceId ?? null;
+	};
+
+	findPagespeedApiKey = async () => {
+		const doc = await AppSettingsModel.findOne({ singleton: true }, { pagespeedApiKey: 1 }).lean();
+		return doc?.pagespeedApiKey ?? null;
+	};
+
+	findSystemEmailPassword = async () => {
+		const doc = await AppSettingsModel.findOne({ singleton: true }, { systemEmailPassword: 1 }).lean();
+		return doc?.systemEmailPassword ?? null;
 	};
 
 	update = async (settings: SettingsUpdate) => {

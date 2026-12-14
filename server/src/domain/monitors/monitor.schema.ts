@@ -20,6 +20,8 @@ import {
 import { hardwareMetricsSchema } from "@/domain/checks/check.hardware.schema.js";
 import { monitorStatsSchema } from "@/domain/monitor-stats/monitor-stats.schema.js";
 
+export const monitorHeaderSchema = z.object({ key: z.string(), value: z.string() });
+
 export const monitorSchema = z.object({
 	id: z.string(),
 	userId: z.string(),
@@ -49,6 +51,8 @@ export const monitorSchema = z.object({
 	customUpCodes: z.array(z.number()),
 	secret: z.string().optional(),
 	secretSet: z.boolean().optional(),
+	headers: z.array(monitorHeaderSchema).optional(),
+	headerKeys: z.array(z.string()).optional(),
 	heartbeatSlug: z.string().optional(),
 	cpuAlertThreshold: z.number(),
 	cpuAlertCounter: z.number(),
@@ -69,6 +73,8 @@ export const monitorSchema = z.object({
 	dockerLogsEnabled: z.boolean().optional(),
 	dockerAlertOnStopped: z.boolean().optional(),
 	dockerAlertOnUnhealthy: z.boolean().optional(),
+	// Only a tcp:// host can turn TLS off. Missing on monitors saved before the switch existed, which use TLS.
+	dockerTlsEnabled: z.boolean().optional(),
 	dockerTlsCa: z.string().optional(),
 	dockerTlsCert: z.string().optional(),
 	// EncryptionService ciphertext. Never copied by toEntity; omitted from the response schema.
@@ -123,7 +129,9 @@ const monitorExample = {
 	lastEvaluatedAt: 1776254400000,
 } satisfies Omit<z.infer<typeof monitorSchema>, "dockerTlsKey">;
 
-export const monitorResponseSchema = monitorSchema.omit({ dockerTlsKey: true, secret: true }).meta({ id: "Monitor", example: monitorExample });
+export const monitorResponseSchema = monitorSchema
+	.omit({ dockerTlsKey: true, secret: true, headers: true })
+	.meta({ id: "Monitor", example: monitorExample });
 
 export const monitorsSummarySchema = z.object({
 	totalMonitors: z.number(),

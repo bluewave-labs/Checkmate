@@ -17,7 +17,7 @@ const createNotification = (overrides?: Partial<Notification>): Notification => 
 	teamId: "team-1",
 	type: "teams",
 	notificationName: "Teams Alert",
-	address: "https://xxxxx.webhook.office.com/webhookb2/test",
+	webhookUrl: "https://xxxxx.webhook.office.com/webhookb2/test",
 	createdAt: new Date().toISOString(),
 	updatedAt: new Date().toISOString(),
 	...overrides,
@@ -64,8 +64,8 @@ describe("TeamsProvider", () => {
 	});
 
 	describe("sendTestAlert", () => {
-		it("returns false when address is missing", async () => {
-			const notification = createNotification({ address: undefined });
+		it("returns false when the webhook URL is missing", async () => {
+			const notification = createNotification({ webhookUrl: undefined });
 			const result = await provider.sendTestAlert(notification);
 			expect(result).toBe(false);
 			expect(mockPost).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe("TeamsProvider", () => {
 			expect(mockPost).toHaveBeenCalledTimes(1);
 
 			const [url, options] = mockPost.mock.calls[0] as [string, { json: any; headers: any }];
-			expect(url).toBe(notification.address);
+			expect(url).toBe(notification.webhookUrl);
 			expect(options.headers["Content-Type"]).toBe("application/json");
 
 			const payload = options.json;
@@ -104,8 +104,8 @@ describe("TeamsProvider", () => {
 	});
 
 	describe("sendMessage", () => {
-		it("returns false when address is missing", async () => {
-			const notification = createNotification({ address: undefined });
+		it("returns false when the webhook URL is missing", async () => {
+			const notification = createNotification({ webhookUrl: undefined });
 			const result = await provider.sendMessage(notification, createMessage());
 			expect(result).toBe(false);
 			expect(mockPost).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe("TeamsProvider", () => {
 			expect(mockPost).toHaveBeenCalledTimes(1);
 
 			const [url, options] = mockPost.mock.calls[0] as [string, { json: any }];
-			expect(url).toBe(notification.address);
+			expect(url).toBe(notification.webhookUrl);
 
 			const payload = options.json;
 			expect(payload.type).toBe("message");

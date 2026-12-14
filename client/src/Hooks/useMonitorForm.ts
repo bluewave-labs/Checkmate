@@ -54,6 +54,8 @@ export const getMonitorDefaults = (
 				expectedValue: data?.expectedValue || "",
 				jsonPath: data?.jsonPath || "",
 				customUpCodes: data?.customUpCodes || [],
+				headers: (data?.headerKeys ?? []).map((key) => ({ key, value: "" })),
+				headerKeys: data?.headerKeys ?? [],
 			};
 			break;
 		case "ping":
@@ -80,6 +82,7 @@ export const getMonitorDefaults = (
 				secret: "",
 				secretSet: data?.secretSet ?? false,
 				ignoreTlsErrors: data?.ignoreTlsErrors || false,
+				dockerTlsEnabled: data?.dockerTlsEnabled ?? true,
 				dockerTlsCa: data?.dockerTlsCa || "",
 				dockerTlsCert: data?.dockerTlsCert || "",
 				// The key is write-only; the API never returns it.
@@ -175,6 +178,8 @@ export const getMonitorDefaults = (
 				expectedValue: "",
 				jsonPath: "",
 				customUpCodes: [],
+				headers: [],
+				headerKeys: [],
 			};
 	}
 

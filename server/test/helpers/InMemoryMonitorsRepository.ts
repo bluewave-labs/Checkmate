@@ -126,7 +126,7 @@ export class InMemoryMonitorsRepository implements IMonitorsRepository {
 		throw new Error("Not implemented");
 	}
 
-	async removeNotificationFromMonitors(_notificationId: string): Promise<void> {
+	async removeNotificationFromMonitors(_notificationId: string, _teamId: string): Promise<void> {
 		throw new Error("Not implemented");
 	}
 

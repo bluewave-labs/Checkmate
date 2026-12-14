@@ -41,7 +41,6 @@
 			"flushQueue": "Kuyruğu temizle",
 			"notFound": "Ana panele git",
 			"resetPassword": "Parolayı sıfırla",
-			"reset": "Sıfırla",
 			"clear": "Temizle",
 			"addDemo": "Demo monitörler ekle",
 			"removeMonitors": "Monitörleri kaldır",
@@ -177,6 +176,14 @@
 				"title": "Bir şeyler ters gitti",
 				"description": "Lütfen daha sonra tekrar deneyin"
 			}
+		},
+		"secret": {
+			"stored": "Bir değer kayıtlı.",
+			"replace": "Değiştir",
+			"remove": "Kaldır",
+			"keep": "Kayıtlı değeri koru",
+			"willBeRemoved": "Kaydettiğinizde kaldırılacak.",
+			"undo": "Geri al"
 		}
 	},
 	"components": {
@@ -279,6 +286,94 @@
 			"toggle": {
 				"collapse": "Kenar çubuğunu daralt",
 				"expand": "Kenar çubuğunu genişlet"
+			},
+			"cards": {
+				"forExample": "Örneğin",
+				"readDocs": "Belgeleri okuyun",
+				"dashboard": {
+					"description": "Ana sayfanız. Kartlar monitör durumunu, şu anda hangi monitörlerin çalışmadığını ve monitörlerinizin çalışma süresini gösterir.",
+					"examples": {
+						"first": "Sabah ilk iş açın ve çalışmayan bir şey olup olmadığını görün.",
+						"second": "Kartları istediğiniz sıraya sürükleyin ve ihtiyacınız olmayanları gizleyin."
+					}
+				},
+				"uptime": {
+					"description": "Bir hizmetin erişilebilir olup olmadığını belirli aralıklarla kontrol eden monitörler. Türler arasında HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC ve oyun sunucuları bulunur.",
+					"examples": {
+						"first": "Web sitenizi her dakika kontrol eden ve yanıt vermeyi bıraktığında sizi uyaran bir HTTP monitörü.",
+						"second": "Gece yedekleme işinizin bitince ping attığı bir heartbeat monitörü; iş çalışmazsa haberiniz olur."
+					}
+				},
+				"docker": {
+					"description": "Her Docker ana makinesi için bir monitör. Checkmate üzerindeki her konteyneri, kendi kaynak grafikleri ve günlükleriyle izler.",
+					"examples": {
+						"first": "Ev sunucunuzun Docker daemon'unu bağlayın ve herhangi bir konteynerin CPU, bellek ve günlüklerini görmek için açın.",
+						"second": "Bir ana makinedeki hangi konteynerlerin durduğunu tek bakışta görün."
+					}
+				},
+				"infrastructure": {
+					"description": "Sunucularınızın CPU, bellek, disk ve ağ metrikleri; her birine kurduğunuz Capture ajanı tarafından toplanır.",
+					"examples": {
+						"first": "Bir sunucunun diski %90'dan fazla dolduğunda uyarı alın.",
+						"second": "Küçük bir ev sunucusunun CPU sıcaklığını grafikte izleyin."
+					}
+				},
+				"pagespeed": {
+					"description": "Bir sayfada belirli aralıklarla Google Lighthouse çalıştırır ve Performans, Erişilebilirlik, En iyi uygulamalar ve SEO puanlarını kaydeder.",
+					"examples": {
+						"first": "Ana sayfanızın Performans puanını takip ederek onu yavaşlatan sürümü bulun.",
+						"second": "Açılış sayfanızı mobil ziyaretçi olarak denetleyin ve telefonlarda nasıl puan aldığını görün."
+					}
+				},
+				"incidents": {
+					"description": "Bir monitörün çalışmadığı dönemler. Olay, monitör çöktüğünde açılır ve monitör düzeldiğinde ya da biri çözdüğünde kapanır.",
+					"examples": {
+						"first": "API'nizin dün gece ne zaman çöktüğünü, ne kadar sürdüğünü ve ne zaman düzeldiğini görün.",
+						"second": "Bir olayı elle çözün ve sorunu neyin giderdiğine dair yorum bırakın."
+					}
+				},
+				"notifications": {
+					"description": "Uyarıların gittiği yerler: e-posta, Slack, Discord, Telegram, PagerDuty, webhook'lar ve daha fazlası. Bir kanalı bir kez kurun ve istediğiniz kadar monitöre bağlayın.",
+					"examples": {
+						"first": "Bir Slack bildirimi kurun ve her üretim monitörüne bağlayın.",
+						"second": "Bir Telegram bot token'ını bir monitöre bağlamadan önce test mesajı göndererek kontrol edin."
+					}
+				},
+				"maintenance": {
+					"description": "Seçtiğiniz monitörlerin kontrol edilmediği planlı zaman; böylece planlı kesintiler olay veya uyarı oluşturmaz. Pencereler bir kez çalışır ya da her gün veya her hafta tekrarlanır.",
+					"examples": {
+						"first": "Veritabanınız yedeklenirken her pazar saat 02:00'de çalışan haftalık bir pencere.",
+						"second": "Sunucu taşıma için cumartesi gecesi tek seferlik iki saatlik bir pencere."
+					}
+				},
+				"status": {
+					"description": "Seçtiğiniz monitörlerin durumunu gösteren herkese açık sayfalar. Eklemediğiniz monitörler gizli kalır.",
+					"examples": {
+						"first": "Müşterilerinizin bir kesinti sırasında desteğe yazmak yerine bakabileceği bir sayfa.",
+						"second": "Sayfanın sitenizin bir parçası gibi görünmesi için logonuzu ve marka renginizi ekleyin."
+					}
+				},
+				"checks": {
+					"description": "Monitörlerinizin kaydettiği her sonuç: kontrolün başarılı olup olmadığı, ne kadar sürdüğü ve varsa hata. Kontroller çalışma süresi rakamlarını, grafikleri ve olayları besler.",
+					"examples": {
+						"first": "Bir monitörün kontrollerini geçen haftaki başarısız olanlara göre filtreleyin ve her birinin döndürdüğü hatayı görün.",
+						"second": "Listeyi tek bir monitöre ve son güne daraltarak hataların tam olarak ne zaman başladığını görün."
+					}
+				},
+				"logs": {
+					"description": "Checkmate'in kendi durumu: uygulama günlükleri, iş kuyruğu ve sunucu tanılamaları. Yalnızca yöneticiler için.",
+					"examples": {
+						"first": "Monitörler güncellenmeyi bıraktığında iş kuyruğunun hâlâ kontrolleri işleyip işlemediğine bakın.",
+						"second": "Bir şeyin neden başarısız olduğunu bulmak için uygulama günlüklerini hatalara göre filtreleyin."
+					}
+				},
+				"settings": {
+					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin varsayılan uyarı eşikleri, kontrol saklama süresi, e-posta ve entegrasyonlar.",
+					"examples": {
+						"first": "Kontrol geçmişinin ne kadar süre saklanacağını değiştirin ya da denetimlerin sınırlanmaması için bir Google PageSpeed API anahtarı ekleyin.",
+						"second": "Checkmate'in e-posta uyarıları göndermek için kullandığı SMTP sunucusunu girin."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -356,6 +451,13 @@
 					"nextCheck": "Sonraki kontrol {{interval}} sonra"
 				}
 			}
+		},
+		"notifications": {
+			"title": "Bildirimler",
+			"empty": "Yeni bildirim yok",
+			"showRecent": "Son haftayı göster",
+			"emptyRecent": "Son hafta içinde olay yok",
+			"newIncidents": "Yeni olaylar: {{count}}"
 		}
 	},
 	"pages": {
@@ -398,12 +500,10 @@
 					"option": {
 						"username": {
 							"label": "Kullanıcı adı",
-							"placeholder": "Proxy kullanıcı adı",
-							"labelSet": "Kullanıcı adı ayarlandı. Değiştirmek için \"Sıfırla\" düğmesine tıklayın."
+							"placeholder": "Proxy kullanıcı adı"
 						},
 						"password": {
-							"label": "Parola",
-							"labelSet": "Parola ayarlandı. Değiştirmek için \"Sıfırla\" düğmesine tıklayın."
+							"label": "Parola"
 						}
 					}
 				}
@@ -758,8 +858,7 @@
 						},
 						"secret": {
 							"label": "Yetkilendirme anahtarı",
-							"placeholder": "Gizli anahtarınızı girin",
-							"stored": "Kayıtlı bir yetkilendirme anahtarı var. Korumak için boş bırakın."
+							"placeholder": "Gizli anahtarınızı girin"
 						},
 						"url": {
 							"label": "URL",
@@ -843,6 +942,21 @@
 						"heartbeat": "Panoda görünen anlaşılır bir görünen ad ekleyin. Ping URL'si kaydettikten sonra monitörün ayrıntılar sayfasında gösterilir."
 					},
 					"heartbeatAutoCreate": "İşler heartbeat monitörlerini kendileri de oluşturabilir: ping URL'sine <code>?create=true</code> ekleyin."
+				},
+				"headers": {
+					"title": "İstek başlıkları",
+					"description": "Bu monitörün her isteğiyle birlikte gönderilen özel başlıklar. İstek farklı bir kaynağa yönlendirilirse bu başlıklar gönderilmez, bu nedenle nihai URL'yi kullanın.",
+					"option": {
+						"name": {
+							"placeholder": "Başlık adı"
+						},
+						"value": {
+							"placeholder": "Başlık değeri",
+							"stored": "Kayıtlı, korumak için boş bırakın"
+						},
+						"addButton": "Başlık ekle",
+						"removeAriaLabel": "Başlığı kaldır"
+					}
 				},
 				"ignoreTls": {
 					"description": "HTTPS bağlantıları için TLS/SSL sertifika doğrulamasını yapılandırın.",
@@ -979,12 +1093,15 @@
 						},
 						"key": {
 							"label": "İstemci anahtarı",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Kayıtlı bir anahtar var. Korumak için boş bırakın."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "TLS/SSL hatalarını yoksay",
 							"description": "Daemon'un sertifikasının doğrulanmasını atlar, böylece CA sertifikası isteğe bağlı hale gelir. Daemon istemciyi doğruladığı için istemci sertifikası ve anahtarı yine de gereklidir."
+						},
+						"useTls": {
+							"label": "TLS kullan",
+							"plainWarning": "TLS olmadan Checkmate düz TCP üzerinden bağlanır (varsayılan bağlantı noktası 2375). Bağlantı şifrelenmez ve kimlik doğrulaması yapılmaz; yalnızca güvenilir bir ağda kullanın."
 						}
 					}
 				},
@@ -1214,11 +1331,19 @@
 			"access": {
 				"read": {
 					"label": "Salt okunur",
-					"description": "Monitörleri, kontrolleri, olayları, bakım pencerelerini, durum sayfalarını ve etiketleri görüntüleyebilir."
+					"description": "Görüntüleyebilir ve hiçbir şeyi değiştirmez."
 				},
 				"readWrite": {
 					"label": "Okuma ve yazma",
-					"description": "Bunları ayrıca oluşturabilir, değiştirebilir ve silebilir."
+					"description": "Oluşturabilir, değiştirebilir ve silebilir."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Herhangi bir ekip üyesinin gördüklerini görür: monitörler, kontroller, olaylar, bakım pencereleri, bildirim kanalları, durum sayfaları ve etiketler."
+				},
+				"admin": {
+					"description": "Yalnızca yöneticilerin gördüklerini de görür: sunucu tanılamaları, Docker konteyner günlükleri ve monitör gizli bilgilerini içeren monitör dışa aktarımı. Herhangi bir şeyi değiştirmek için gereklidir."
 				}
 			},
 			"form": {
@@ -1229,8 +1354,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Erişim",
-					"description": "Bu anahtarın neler yapabileceği."
+					"title": "Kapsam",
+					"description": "Bu anahtarın yalnızca okuyabileceği mi, yoksa değiştirebileceği de mi."
+				},
+				"role": {
+					"title": "Rol",
+					"description": "Bu anahtarın kimin görünümüne sahip olduğu."
 				}
 			},
 			"created": {
@@ -1239,6 +1368,18 @@
 				"keyLabel": "API anahtarı",
 				"copyNow": "Bu anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
 				"done": "Bitti"
+			},
+			"mcp": {
+				"title": "Bir yapay zekâ ajanı bağlayın",
+				"descriptionWithKey": "MCP sunucumuz üzerinden bir yapay zekâ ajanı bağlayabilirsiniz. Ajanınız için kurulumu kopyalayın; bu anahtarı zaten içerir.",
+				"descriptionWithoutKey": "MCP sunucumuz üzerinden bir yapay zekâ ajanı bağlayabilirsiniz. Ajanınız için kurulumu kopyalayın. API anahtarınızı kaydetmediyseniz yeni bir tane oluşturun.",
+				"urlLabel": "MCP sunucusu URL'si",
+				"claudeCodeLabel": "Claude Code: bu komutu çalıştırın",
+				"codexLabel": "Codex: bunu ~/.codex/config.toml dosyasına ekleyin",
+				"enable": {
+					"title": "MCP sunucusu",
+					"description": "Claude gibi yapay zekâ ajanlarının monitörlerinizi okumasına ve yönetmesine izin verin. Her ajan bir API anahtarıyla bağlanır."
+				}
 			},
 			"delete": {
 				"description": "Bu anahtarı kullanan her şey hemen çalışmayı durdurur. Bu işlem geri alınamaz."
@@ -1677,11 +1818,10 @@
 				},
 				"pagespeed": {
 					"title": "Google PageSpeed API anahtarı",
-					"description": "Google PageSpeed izlemesini etkinleştirmek için Google PageSpeed API anahtarınızı girin. Anahtarı güncellemek için Sıfırla'ya tıklayın.",
+					"description": "Google PageSpeed izlemesini etkinleştirmek için Google PageSpeed API anahtarınızı girin.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API anahtarı",
-							"labelSet": "API anahtarı ayarlandı. Değiştirmek için Sıfırla'ya tıklayın.",
 							"placeholder": "Google PageSpeed API anahtarınızı girin"
 						}
 					}
@@ -1770,7 +1910,6 @@
 						},
 						"password": {
 							"label": "E-posta parolası - Kimlik doğrulama için parola",
-							"labelSet": "Parola ayarlandı. Değiştirmek için Sıfırla'ya tıklayın.",
 							"placeholder": "Parolanızı girin"
 						},
 						"tlsServername": {

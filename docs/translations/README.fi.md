@@ -46,6 +46,8 @@ Tämä repositorio sisältää Checkmaten frontendin ja backendin — avoimen l�
 
 Checkmatella on myös agentti nimeltä [Capture](https://github.com/bluewave-labs/capture), joka kerää tietoja etäpalvelimilta. Capture ei ole välttämätön Checkmaten ajamiseen, mutta se tarjoaa lisätietoja palvelimiesi CPU:n, RAM-muistin, levyn ja lämpötilan tilasta. Capture toimii Linuxissa, Windowsissa, Macissa, Raspberry Pissä ja kaikissa Go-yhteensopivissa laitteissa.
 
+Käytätkö Home Assistantia? [Checkmate-integraatio Home Assistantille](https://github.com/bluewave-labs/ha-checkmate) tuo valvontakohteesi Home Assistantiin, joten voit näyttää ne kojelaudoilla ja käyttää niitä automaatioissa.
+
 **Puuttuuko jokin ominaisuus?** Äänestä ideoita tai ehdota uutta [ominaisuustoiveiden taululla](https://checkmate.so/requests). GitHub-tiliä ei tarvita.
 
 Checkmate on rasitustestattu yli 1000 aktiivisella valvomolla ilman merkittäviä ongelmia tai suorituskykypullonkauloja.

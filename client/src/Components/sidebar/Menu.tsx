@@ -21,16 +21,21 @@ import type { TFunction } from "i18next";
 import type { NavData } from "@/Components/sidebar/NavItem";
 import type { UserRole } from "@/Types/User";
 import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
+import type { NavCardPath } from "@/Components/sidebar/NavHoverCard";
 export interface SidebarMenuItem extends NavData {
 	path: string;
 	roles?: UserRole[];
 	activePaths?: string[];
 }
 
+export interface SidebarNavItem extends SidebarMenuItem {
+	path: NavCardPath;
+}
+
 export interface SidebarMenuGroup {
 	group: string;
 	groupKey?: SidebarGroupKey;
-	items: SidebarMenuItem[];
+	items: SidebarNavItem[];
 }
 
 const isVisible = (item: SidebarMenuItem, userRoles: UserRole[]) =>
