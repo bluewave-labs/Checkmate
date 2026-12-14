@@ -277,8 +277,8 @@ beforeEach(async () => {
 	deleteTag.mockResolvedValue(TAGS[0]);
 });
 
-const createKey = async (scopes: string[], expiresAt?: string) => {
-	const { key } = await service.createApiKey({ teamId, userId, name: "Agent", scopes, expiresAt });
+const createKey = async (scopes: string[], expiresAt?: string, role?: "user" | "admin") => {
+	const { key } = await service.createApiKey({ teamId, userId, name: "Agent", role, scopes, expiresAt });
 	return key;
 };
 
@@ -2493,5 +2493,70 @@ describe("MCP get_system_diagnostics", () => {
 
 		expect(result?.isError).toBe(true);
 		expect(result?.content?.[0]?.text).toBe("Internal server error");
+	});
+});
+
+describe("MCP tools and the key's role", () => {
+	it("offers a user key that holds every scope only the tools open to members", async () => {
+		const key = await createKey(["*:read", "*:write"], undefined, "user");
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+	});
+
+	it("offers a user key no tool that changes anything", async () => {
+		const key = await createKey(["*:read", "*:write"], undefined, "user");
+
+		const { result } = await rpc(key, "tools/list");
+
+		const changing = (result?.tools ?? []).filter((tool) => tool.annotations?.readOnlyHint !== true);
+		expect(changing).toEqual([]);
+	});
+
+	it.each([
+		["create_monitor", { name: "API", type: "http", url: "https://example.com" }],
+		["delete_monitor", { monitorId: "m1" }],
+		["delete_notification_channel", { id: "n1" }],
+		["get_system_diagnostics", {}],
+	])("rejects a user key's call to %s without reaching the service", async (name, args) => {
+		const key = await createKey(["*:read", "*:write"], undefined, "user");
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(createMonitor).not.toHaveBeenCalled();
+		expect(deleteMonitor).not.toHaveBeenCalled();
+		expect(deleteNotificationById).not.toHaveBeenCalled();
+		expect(getSystemStats).not.toHaveBeenCalled();
+	});
+
+	it("offers a user key with only read scopes what a read-only key was offered before", async () => {
+		const key = await createKey(["*:read"], undefined, "user");
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+	});
+
+	it("still offers an admin key tools by its scopes alone", async () => {
+		const readOnlyAdmin = await createKey(["*:read"], undefined, "admin");
+		const fullAdmin = await createKey(["*:read", "*:write"], undefined, "admin");
+
+		const reads = await rpc(readOnlyAdmin, "tools/list");
+		const all = await rpc(fullAdmin, "tools/list");
+
+		expect(reads.result?.tools?.map((tool) => tool.name)).toEqual(TOOL_NAMES);
+		expect(all.result?.tools?.map((tool) => tool.name)).toEqual(
+			expect.arrayContaining(["create_monitor", "delete_monitor", "get_system_diagnostics"])
+		);
+	});
+
+	it("still lets a user key call a tool open to members", async () => {
+		const key = await createKey(["*:read"], undefined, "user");
+
+		const response = await callTool(key, "get_monitor_statuses");
+
+		expect(response.result?.isError).toBe(false);
 	});
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ALL_RESOURCES, ApiKeyScopeActions } from "@/domain/api-keys/api-key.type.js";
+import { ALL_RESOURCES, ApiKeyRoles, ApiKeyScopeActions } from "@/domain/api-keys/api-key.type.js";
 
 const SCOPE_PATTERN = new RegExp(`^(\\${ALL_RESOURCES}|[a-z][a-z-]*):(${ApiKeyScopeActions.join("|")})$`);
 
@@ -12,6 +12,7 @@ export const apiKeySchema = z
 		createdBy: z.string(),
 		name: z.string(),
 		keyId: z.string(),
+		role: z.enum(ApiKeyRoles),
 		scopes: z.array(apiKeyScopeSchema),
 		expiresAt: z.string().optional(),
 		lastUsedAt: z.string().optional(),
@@ -27,6 +28,7 @@ export const currentApiKeySchema = z
 		version: z.string(),
 		teamId: z.string(),
 		name: z.string(),
+		role: z.enum(ApiKeyRoles),
 		scopes: z.array(apiKeyScopeSchema),
 	})
 	.meta({ id: "CurrentApiKey" });

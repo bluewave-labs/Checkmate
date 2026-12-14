@@ -6,8 +6,8 @@ import type { Handler } from "@/api/controllers/controllerUtils.js";
 import { mcpAdapter, type McpRequestParts } from "@/api/mcp/mcpAdapter.js";
 import type { Method, RouteDef, RouteTable } from "@/api/routes/defineRoutes.js";
 import { requiredScope } from "@/api/routes/requiredScope.js";
-import { API_KEY_ROLE, scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
-import type { AuthenticatedUser } from "@/domain/users/user.type.js";
+import { ApiKeyRoles, scopeAllows, type ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
+import type { AuthenticatedUser, UserRole } from "@/domain/users/user.type.js";
 import { APP_VERSION } from "@/utils/appVersion.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import { acceptsApiKey } from "@/api/routes/buildRouter.js";
@@ -24,6 +24,7 @@ export type McpTool = {
 	fields: McpToolFields;
 	annotations: ToolAnnotations;
 	scope: ApiKeyScope;
+	roles?: UserRole[];
 	handler: Handler;
 };
 
@@ -58,7 +59,9 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 		if (!route.mcp) continue;
 		const { name, description } = route.mcp;
 		if (!acceptsApiKey(table, route)) throw new Error(`MCP tool ${name}: the route does not accept API keys`);
-		if (route.roles && !route.roles.includes(API_KEY_ROLE)) throw new Error(`MCP tool ${name}: the route is not open to the API key role`);
+		if (route.roles && !ApiKeyRoles.some((role) => route.roles?.includes(role))) {
+			throw new Error(`MCP tool ${name}: the route is not open to any API key role`);
+		}
 		const scope = requiredScope(table, route);
 		if (!scope) throw new Error(`MCP tool ${name}: the route has no scope`);
 
@@ -68,6 +71,7 @@ export const collectMcpTools = <C>(table: RouteTable<C>, controller: C): McpTool
 			...toInput(route, name),
 			annotations: toAnnotations(route.method),
 			scope,
+			roles: route.roles,
 			handler: controller[route.handler] as Handler,
 		});
 	}
@@ -83,6 +87,11 @@ const toRequestParts = (tool: McpTool, input: Record<string, unknown>): McpReque
 	body: pick(input, tool.fields.body),
 });
 
+const roleAllows = (granted: readonly UserRole[], allowed: readonly UserRole[] | undefined): boolean => {
+	if (!allowed) return true;
+	return granted.some((role) => allowed.includes(role));
+};
+
 export const createMcpRequestHandler = (tools: McpTool[], logger: ILogger): RequestHandler => {
 	const log = logger.child({ service: SERVICE_NAME });
 	const handler = createMcpHandler((ctx) => {
@@ -94,6 +103,7 @@ export const createMcpRequestHandler = (tools: McpTool[], logger: ILogger): Requ
 		const apiKeyId = ctx.authInfo?.clientId;
 		for (const tool of tools) {
 			if (!scopeAllows(scopes, tool.scope)) continue;
+			if (!roleAllows(user.role, tool.roles)) continue;
 			server.registerTool(tool.name, { description: tool.description, inputSchema: tool.inputSchema, annotations: tool.annotations }, (input) => {
 				if (!tool.annotations.readOnlyHint) log.info({ tool: tool.name, apiKeyId }, "MCP write tool called");
 				return mcpAdapter(tool.handler, toRequestParts(tool, input), user, log);

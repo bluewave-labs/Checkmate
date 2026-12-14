@@ -4643,6 +4643,10 @@
 					"keyId": {
 						"type": "string"
 					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
 					"scopes": {
 						"type": "array",
 						"items": {
@@ -4663,7 +4667,7 @@
 						"type": "string"
 					}
 				},
-				"required": ["id", "teamId", "createdBy", "name", "keyId", "scopes", "createdAt", "updatedAt"]
+				"required": ["id", "teamId", "createdBy", "name", "keyId", "role", "scopes", "createdAt", "updatedAt"]
 			},
 			"CurrentApiKey": {
 				"type": "object",
@@ -4677,6 +4681,10 @@
 					"name": {
 						"type": "string"
 					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
 					"scopes": {
 						"type": "array",
 						"items": {
@@ -4685,7 +4693,7 @@
 						}
 					}
 				},
-				"required": ["version", "teamId", "name", "scopes"]
+				"required": ["version", "teamId", "name", "role", "scopes"]
 			}
 		},
 		"parameters": {}
@@ -19622,6 +19630,10 @@
 										"type": "string",
 										"minLength": 1,
 										"maxLength": 100
+									},
+									"role": {
+										"type": "string",
+										"enum": ["user", "admin"]
 									},
 									"scopes": {
 										"type": "array",

@@ -13,15 +13,16 @@ export const API_KEY_ID_BYTES = 9;
 export const API_KEY_SECRET_BYTES = 32;
 export const API_KEY_ID_LENGTH = (API_KEY_ID_BYTES * 4) / 3;
 export const API_KEY_LAST_USED_INTERVAL_MS = MS_PER_HOUR;
-export const API_KEY_ROLE: UserRole = "admin";
+export const ApiKeyRoles = ["user", "admin"] as const satisfies readonly UserRole[];
+export type ApiKeyRole = (typeof ApiKeyRoles)[number];
 
 export type ApiKey = z.infer<typeof apiKeySchema>;
-export type NewApiKey = Pick<ApiKey, "teamId" | "createdBy" | "name" | "keyId" | "scopes" | "expiresAt"> & { secretHash: string };
+export type NewApiKey = Pick<ApiKey, "teamId" | "createdBy" | "name" | "keyId" | "role" | "scopes" | "expiresAt"> & { secretHash: string };
 
 export const toApiKeyUser = (apiKey: ApiKey): AuthenticatedUser => ({
 	id: apiKey.createdBy,
 	teamId: apiKey.teamId,
-	role: [API_KEY_ROLE],
+	role: [apiKey.role],
 	email: `API key: ${apiKey.name}`,
 });
 
@@ -37,6 +38,14 @@ export const parseApiKey = (key: string): { keyId: string; secret: string } | nu
 };
 
 export type ApiKeyScope = `${string}:${ApiKeyScopeAction}`;
+
+// Rule for legacy keys created without a role
+const WRITE_SUFFIX = ":write";
+
+export const toApiKeyRole = (scopes: readonly string[]): ApiKeyRole => {
+	if (scopes.some((scope) => scope.endsWith(WRITE_SUFFIX))) return "admin";
+	return "user";
+};
 
 export const toScope = (resource: string, action: ApiKeyScopeAction): ApiKeyScope => `${resource}:${action}`;
 
