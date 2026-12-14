@@ -48,6 +48,7 @@ The full list of endpoints is at `/api-docs` on your Checkmate. Each endpoint th
 | Incidents             | View      | View, resolve                       |
 | Maintenance windows   | View      | View, create, change, delete        |
 | Notification channels | View      | View, create, change, test, delete  |
+| Server diagnostics    |           | View                                |
 | Status pages          | View      | View, create, change, delete        |
 | Tags                  | View      | View, create, change, delete        |
 
@@ -56,7 +57,7 @@ A key acts as an admin of its team. A few things are closed to every key:
 - User accounts, invitations, team settings, proxies and server settings.
 - Creating or deleting API keys.
 - Deleting every monitor at once, which needs a superadmin.
-- For a read-only key: exporting monitors and reading Docker container logs.
+- For a read-only key: exporting monitors, reading Docker container logs and reading the server diagnostics. These are for admins only in the app, so they need a Read and write key.
 
 An incident resolved with a key is recorded as resolved by `API key: <name>`.
 

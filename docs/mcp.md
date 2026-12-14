@@ -83,21 +83,22 @@ Hosted apps connect from their provider's servers, so they cannot reach a Checkm
 
 Tools that read:
 
-| Tool                         | What it returns                                                         | Scope                     |
-| ---------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| `list_monitors`              | The team's monitors with their configuration and status                 | `monitors:read`           |
-| `get_monitor`                | One monitor's configuration and status                                  | `monitors:read`           |
-| `get_monitor_statuses`       | Status, uptime and response time of every monitor                       | `monitors:read`           |
-| `get_uptime_details`         | Uptime history and response-time statistics for one uptime monitor      | `monitors:read`           |
-| `list_incidents`             | The team's incidents, a page at a time, filtered by status or monitor   | `incidents:read`          |
-| `get_incident`               | One incident with its monitor and, if resolved by hand, who resolved it | `incidents:read`          |
-| `list_checks`                | The individual check results for one monitor over a date range          | `checks:read`             |
-| `list_maintenance_windows`   | The team's maintenance windows                                          | `maintenance-window:read` |
-| `list_notification_channels` | The team's notification channels, without their credentials             | `notifications:read`      |
-| `get_notification_channel`   | One notification channel, without its credentials                       | `notifications:read`      |
-| `list_status_pages`          | The team's status pages with their settings                             | `status-page:read`        |
-| `list_tags`                  | The team's tags                                                         | `tags:read`               |
-| `get_tag`                    | One tag                                                                 | `tags:read`               |
+| Tool                         | What it returns                                                                                              | Scope                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| `list_monitors`              | The team's monitors with their configuration and status                                                      | `monitors:read`           |
+| `get_monitor`                | One monitor's configuration and status                                                                       | `monitors:read`           |
+| `get_monitor_statuses`       | Status, uptime and response time of every monitor                                                            | `monitors:read`           |
+| `get_uptime_details`         | Uptime history and response-time statistics for one uptime monitor                                           | `monitors:read`           |
+| `list_incidents`             | The team's incidents, a page at a time, filtered by status or monitor                                        | `incidents:read`          |
+| `get_incident`               | One incident with its monitor and, if resolved by hand, who resolved it                                      | `incidents:read`          |
+| `list_checks`                | The individual check results for one monitor over a date range                                               | `checks:read`             |
+| `list_maintenance_windows`   | The team's maintenance windows                                                                               | `maintenance-window:read` |
+| `list_notification_channels` | The team's notification channels, without their credentials                                                  | `notifications:read`      |
+| `get_notification_channel`   | One notification channel, without its credentials                                                            | `notifications:read`      |
+| `list_status_pages`          | The team's status pages with their settings                                                                  | `status-page:read`        |
+| `list_tags`                  | The team's tags                                                                                              | `tags:read`               |
+| `get_tag`                    | One tag                                                                                                      | `tags:read`               |
+| `get_system_diagnostics`     | The health of the Checkmate server itself: CPU, memory, uptime and database size. Needs a Read and write key | `diagnostic:write`        |
 
 Tools that change something:
 
@@ -143,7 +144,7 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 An agent sees only the tools its key's scopes allow.
 
 - A **Read-only** key from Settings holds `*:read` and sees the thirteen tools that read.
-- A **Read and write** key holds `*:read` and `*:write` and sees all thirty-three.
+- A **Read and write** key holds `*:read` and `*:write` and sees all thirty-four. One of those only reads: `get_system_diagnostics` is for admins, so a Read-only key is not offered it.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
 A `write` scope does not include `read`. An agent that should change monitors needs both `monitors:read` and `monitors:write`: without the first it cannot look up the monitor it is asked to change.
@@ -188,5 +189,6 @@ A 401 means the MCP server is on and waiting for a key. A 404 means it is off.
 - What the agent reads and what you tell it are sent to the AI provider behind it. That includes any secret you give it for a monitor, such as a request header value. Check that this fits your organisation's rules before you connect one.
 - A notification channel's credentials (a bot token, a webhook URL, an ntfy topic) cannot be read back by an agent or anyone else. An agent can replace one, and any credential you give it to do so is sent to the AI provider behind it.
 - The two test tools send real messages to real channels. An agent with `notifications:write` can also make the server send a test alert to a webhook URL of its choosing.
+- An agent with a Read and write key can read the server diagnostics, which include the database's host and name and the size of every collection.
 - An agent with `status-page:write` can publish a status page, which shows the monitors on it to anyone with the address. It cannot upload a logo.
 - Deleting the key disconnects the agent at once.
