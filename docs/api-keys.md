@@ -56,7 +56,7 @@ A key acts as an admin of its team. A few things are closed to every key:
 - User accounts, invitations, team settings, proxies and server settings.
 - Creating or deleting API keys.
 - Deleting every monitor at once, which needs a superadmin.
-- For a read-only key: exporting monitors, reading Docker container logs, and fetching one tag by its id. Listing tags works.
+- For a read-only key: exporting monitors and reading Docker container logs.
 
 An incident resolved with a key is recorded as resolved by `API key: <name>`.
 

@@ -229,6 +229,7 @@ describe("collectMcpTools", () => {
 			"get_notification_channel: get /notifications/:id (notifications:read)",
 			"delete_notification_channel: delete /notifications/:id (notifications:write)",
 			"edit_notification_channel: patch /notifications/:id (notifications:write)",
+			"get_tag: get /tags/:id (tags:read)",
 		]);
 	});
 

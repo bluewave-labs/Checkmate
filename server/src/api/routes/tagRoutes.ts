@@ -33,10 +33,10 @@ export const tagRoutes: RouteTable<ITagsController> = {
 			method: "get",
 			path: "/:id",
 			handler: "getTagById",
+			mcp: { name: "get_tag", description: "Get one tag: id, name and color. Needs an id from list_tags." },
 			summary: "Get a tag",
 			errors: [tagErrors.notFound],
 			params: getTagByIdParamValidation,
-			roles: ["admin", "superadmin"],
 			response: tagSchema,
 		},
 		{

@@ -142,7 +142,7 @@ describe("route tables", () => {
 					.map((route) => `${table.prefix}${route.path}`)
 			);
 
-		expect(gatedReads.sort()).toEqual(["/monitors/docker/details/:monitorId/containers/:containerName/logs", "/monitors/export/json", "/tags/:id"]);
+		expect(gatedReads.sort()).toEqual(["/monitors/docker/details/:monitorId/containers/:containerName/logs", "/monitors/export/json"]);
 	});
 
 	it("gate every write in the reachable tables to a role", async () => {
