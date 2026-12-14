@@ -1399,11 +1399,19 @@
 			"access": {
 				"read": {
 					"label": "Read-only",
-					"description": "Can view monitors, checks, incidents, maintenance windows, status pages and tags."
+					"description": "Can view, and change nothing."
 				},
 				"readWrite": {
 					"label": "Read and write",
-					"description": "Can also create, change and delete them."
+					"description": "Can also create, change and delete."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Sees what any team member sees: monitors, checks, incidents, maintenance windows, notification channels, status pages and tags."
+				},
+				"admin": {
+					"description": "Also sees what only admins see: server diagnostics, Docker container logs and the monitor export, which contains monitor secrets. Needed to change anything."
 				}
 			},
 			"form": {
@@ -1414,8 +1422,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Access",
-					"description": "What this key is allowed to do."
+					"title": "Scope",
+					"description": "Whether this key may only read, or also change things."
+				},
+				"role": {
+					"title": "Role",
+					"description": "Whose view this key has."
 				}
 			},
 			"created": {

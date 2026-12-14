@@ -1331,11 +1331,19 @@
 			"access": {
 				"read": {
 					"label": "Nur lesen",
-					"description": "Kann Monitore, Prüfungen, Vorfälle, Wartungsfenster, Statusseiten und Tags ansehen."
+					"description": "Kann ansehen und ändert nichts."
 				},
 				"readWrite": {
 					"label": "Lesen und schreiben",
-					"description": "Kann sie außerdem erstellen, ändern und löschen."
+					"description": "Kann auch erstellen, ändern und löschen."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Sieht, was jedes Teammitglied sieht: Monitore, Prüfungen, Vorfälle, Wartungsfenster, Benachrichtigungskanäle, Statusseiten und Tags."
+				},
+				"admin": {
+					"description": "Sieht zusätzlich, was nur Admins sehen: Serverdiagnose, Docker-Container-Logs und den Monitor-Export, der Monitor-Geheimnisse enthält. Erforderlich, um etwas zu ändern."
 				}
 			},
 			"form": {
@@ -1346,8 +1354,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Zugriff",
-					"description": "Was dieser Schlüssel tun darf."
+					"title": "Umfang",
+					"description": "Ob dieser Schlüssel nur lesen oder auch ändern darf."
+				},
+				"role": {
+					"title": "Rolle",
+					"description": "Wessen Sicht dieser Schlüssel hat."
 				}
 			},
 			"created": {

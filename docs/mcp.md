@@ -19,13 +19,14 @@ The endpoint is `/api/v1/mcp` on your Checkmate, for example `https://checkmate.
 
 An agent signs in with a Checkmate [API key](api-keys.md). Choose the key by what the agent should be able to do:
 
-- **Read-only** for an agent that answers questions.
-- **Read and write** for an agent that should also create, change and delete things.
+- **User** for an agent that answers questions about your monitors. A User key is always read-only.
+- **Admin**, **Read-only** for an agent that should also report on the health of the Checkmate server itself, without being able to change anything.
+- **Admin**, **Read and write** for an agent that should also create, change and delete things.
 
 ### From the app
 
 1. Open **Settings** and select the **API keys** tab.
-2. Select **Create**, name the key after the agent, choose **Read-only** or **Read and write** and save.
+2. Select **Create**, name the key after the agent, choose its role and scope and save.
 3. The page that shows the new key also shows **Connect an AI agent**, with the setup for your agent already filled in. Copy it.
 
 The same panel is on the **API keys** tab for a key you saved earlier. There it has `<your-api-key>` in place of the key, because Checkmate cannot show a key again after it is created.
@@ -143,9 +144,9 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 
 An agent sees only the tools its key's scopes allow.
 
-- A **Read-only** key from Settings is a member key holding `*:read`. It sees the thirteen read tools open to every team member.
-- A **Read and write** key is an admin key holding `*:read` and `*:write`. It sees all thirty-four.
-- An admin key with only read scopes, which can be created through the API, sees fourteen: the thirteen read tools and `get_system_diagnostics`. It can change nothing.
+- A **User** key sees the thirteen read tools open to every team member.
+- An **Admin** key with **Read-only** sees fourteen: the same thirteen and `get_system_diagnostics`. It can change nothing.
+- An **Admin** key with **Read and write** sees all thirty-four.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
 An agent sees a tool when its key has both the scope and the role the tool needs. A `write` scope includes `read` for the same resource, so an agent that may change monitors can also look them up.
@@ -190,6 +191,7 @@ A 401 means the MCP server is on and waiting for a key. A 404 means it is off.
 - What the agent reads and what you tell it are sent to the AI provider behind it. That includes any secret you give it for a monitor, such as a request header value. Check that this fits your organisation's rules before you connect one.
 - A notification channel's credentials (a bot token, a webhook URL, an ntfy topic) cannot be read back by an agent or anyone else. An agent can replace one, and any credential you give it to do so is sent to the AI provider behind it.
 - The two test tools send real messages to real channels. An agent with `notifications:write` can also make the server send a test alert to a webhook URL of its choosing.
-- An agent with a Read and write key can read the server diagnostics, which include the database's host and name and the size of every collection.
+- An agent with an Admin key can read the server diagnostics, which include the database's host and name and the size of every collection.
+- An Admin key can also read monitor secrets through the REST API's monitor export, even with the Read-only scope. No tool does that, so an agent using the key only through MCP cannot, but anything else holding the key can.
 - An agent with `status-page:write` can publish a status page, which shows the monitors on it to anyone with the address. It cannot upload a logo.
 - Deleting the key disconnects the agent at once.

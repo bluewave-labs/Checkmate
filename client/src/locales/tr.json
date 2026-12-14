@@ -1331,11 +1331,19 @@
 			"access": {
 				"read": {
 					"label": "Salt okunur",
-					"description": "Monitörleri, kontrolleri, olayları, bakım pencerelerini, durum sayfalarını ve etiketleri görüntüleyebilir."
+					"description": "Görüntüleyebilir ve hiçbir şeyi değiştirmez."
 				},
 				"readWrite": {
 					"label": "Okuma ve yazma",
-					"description": "Bunları ayrıca oluşturabilir, değiştirebilir ve silebilir."
+					"description": "Oluşturabilir, değiştirebilir ve silebilir."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Herhangi bir ekip üyesinin gördüklerini görür: monitörler, kontroller, olaylar, bakım pencereleri, bildirim kanalları, durum sayfaları ve etiketler."
+				},
+				"admin": {
+					"description": "Yalnızca yöneticilerin gördüklerini de görür: sunucu tanılamaları, Docker konteyner günlükleri ve monitör gizli bilgilerini içeren monitör dışa aktarımı. Herhangi bir şeyi değiştirmek için gereklidir."
 				}
 			},
 			"form": {
@@ -1346,8 +1354,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Erişim",
-					"description": "Bu anahtarın neler yapabileceği."
+					"title": "Kapsam",
+					"description": "Bu anahtarın yalnızca okuyabileceği mi, yoksa değiştirebileceği de mi."
+				},
+				"role": {
+					"title": "Rol",
+					"description": "Bu anahtarın kimin görünümüne sahip olduğu."
 				}
 			},
 			"created": {

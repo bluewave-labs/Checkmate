@@ -1400,11 +1400,19 @@
 			"access": {
 				"read": {
 					"label": "Somente leitura",
-					"description": "Pode ver monitores, verificações, incidentes, janelas de manutenção, páginas de status e tags."
+					"description": "Pode visualizar e não altera nada."
 				},
 				"readWrite": {
 					"label": "Leitura e gravação",
-					"description": "Também pode criá-los, alterá-los e excluí-los."
+					"description": "Também pode criar, alterar e excluir."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vê o que qualquer membro da equipe vê: monitores, verificações, incidentes, janelas de manutenção, canais de notificação, páginas de status e tags."
+				},
+				"admin": {
+					"description": "Também vê o que só administradores veem: diagnósticos do servidor, logs de contêineres Docker e a exportação de monitores, que contém segredos dos monitores. Necessária para alterar qualquer coisa."
 				}
 			},
 			"form": {
@@ -1415,8 +1423,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Acesso",
-					"description": "O que esta chave tem permissão para fazer."
+					"title": "Escopo",
+					"description": "Se esta chave pode apenas ler ou também alterar."
+				},
+				"role": {
+					"title": "Função",
+					"description": "A visão que esta chave tem."
 				}
 			},
 			"created": {

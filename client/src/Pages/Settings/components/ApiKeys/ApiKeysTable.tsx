@@ -21,10 +21,15 @@ export const ApiKeysTable = ({ apiKeys, setSelectedApiKey }: ApiKeysTableProps) 
 	const formatDate = useFormatDate();
 	const { pagedRows, paginationProps } = useClientPagination(apiKeys);
 
-	const getAccessLabel = (apiKey: ApiKey): string => {
-		const level = toApiKeyAccessLevel(apiKey.scopes);
-		if (!level) return apiKey.scopes.join(", ");
+	const getScopeLabel = (scopes: string[]): string => {
+		const level = toApiKeyAccessLevel(scopes);
+		if (!level) return scopes.join(", ");
 		return t(`pages.apiKeys.access.${level}.label`);
+	};
+
+	const getAccessLabel = (apiKey: ApiKey): string => {
+		const role = t(`common.auth.roles.${apiKey.role}`);
+		return `${role}: ${getScopeLabel(apiKey.scopes)}`;
 	};
 
 	const getDateLabel = (value?: string): string => {
