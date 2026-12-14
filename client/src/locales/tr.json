@@ -1363,7 +1363,11 @@
 				"descriptionWithoutKey": "MCP sunucumuz üzerinden bir yapay zekâ ajanı bağlayabilirsiniz. Ajanınız için kurulumu kopyalayın. API anahtarınızı kaydetmediyseniz yeni bir tane oluşturun.",
 				"urlLabel": "MCP sunucusu URL'si",
 				"claudeCodeLabel": "Claude Code: bu komutu çalıştırın",
-				"codexLabel": "Codex: bunu ~/.codex/config.toml dosyasına ekleyin"
+				"codexLabel": "Codex: bunu ~/.codex/config.toml dosyasına ekleyin",
+				"enable": {
+					"title": "MCP sunucusu",
+					"description": "Claude gibi yapay zekâ ajanlarının monitörlerinizi okumasına ve yönetmesine izin verin. Her ajan bir API anahtarıyla bağlanır."
+				}
 			},
 			"delete": {
 				"description": "Bu anahtarı kullanan her şey hemen çalışmayı durdurur. Bu işlem geri alınamaz."

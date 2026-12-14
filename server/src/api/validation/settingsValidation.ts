@@ -64,6 +64,7 @@ export const updateAppSettingsBodyValidation = z
 
 		egressCheckEnabled: z.boolean().optional(),
 		egressCheckTargets: z.array(egressTargetValidation).max(MAX_EGRESS_TARGETS).optional(), // empty list falls back to DEFAULT_EGRESS_TARGETS
+		mcpEnabled: z.boolean().optional(),
 	})
 	.strip()
 	.superRefine((body, ctx) => {
@@ -82,7 +83,6 @@ export const testEmailResponseSchema = z.object({ messageId: z.string() });
 
 export const appSettingsResponseSchema = z
 	.object({
-		mcpEnabled: z.boolean(),
 		globalProxy: proxySummarySchema.nullable(),
 		settings: settingsSchema.omit({
 			version: true,

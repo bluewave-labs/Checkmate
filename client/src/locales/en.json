@@ -1431,7 +1431,11 @@
 				"descriptionWithoutKey": "You can connect an AI agent via our MCP server. Copy the setup for your agent. If you did not save your API key, create a new one.",
 				"urlLabel": "MCP server URL",
 				"claudeCodeLabel": "Claude Code: run this command",
-				"codexLabel": "Codex: add this to ~/.codex/config.toml"
+				"codexLabel": "Codex: add this to ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP server",
+					"description": "Let AI agents such as Claude read and manage your monitors. Each agent connects with an API key."
+				}
 			},
 			"delete": {
 				"description": "Anything using this key will stop working straight away. This cannot be undone."

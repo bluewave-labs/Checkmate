@@ -1371,7 +1371,11 @@
 				"descriptionWithoutKey": "يمكنك ربط وكيل ذكاء اصطناعي عبر خادم MCP الخاص بنا. انسخ الإعداد لوكيلك. إذا لم تحفظ مفتاح API الخاص بك، فأنشئ مفتاحًا جديدًا.",
 				"urlLabel": "عنوان URL لخادم MCP",
 				"claudeCodeLabel": "Claude Code: شغّل هذا الأمر",
-				"codexLabel": "Codex: أضف هذا إلى ~/.codex/config.toml"
+				"codexLabel": "Codex: أضف هذا إلى ~/.codex/config.toml",
+				"enable": {
+					"title": "خادم MCP",
+					"description": "اسمح لوكلاء الذكاء الاصطناعي مثل Claude بقراءة مراقباتك وإدارتها. يتصل كل وكيل بمفتاح API."
+				}
 			},
 			"delete": {
 				"description": "سيتوقف فورًا كل ما يستخدم هذا المفتاح عن العمل. لا يمكن التراجع عن ذلك."

@@ -38,6 +38,7 @@ export const settingsSchema = z.object({
 	egressCheckEnabled: z.boolean(),
 	egressCheckTargets: z.array(z.string()),
 	telemetryInstanceId: z.string().optional(),
+	mcpEnabled: z.boolean(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });

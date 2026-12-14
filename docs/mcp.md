@@ -6,16 +6,12 @@ What an agent may do depends on its API key. With a read-only key it can only lo
 
 ## Turn it on
 
-The MCP server is off by default. Set `MCP_ENABLED=true` in the server's environment and restart it.
+The MCP server is off by default. An admin turns it on in the app:
 
-In Docker Compose:
+1. Open **Settings** and select the **API keys** tab.
+2. Switch on **MCP server**.
 
-```yaml
-services:
-  checkmate:
-    environment:
-      - MCP_ENABLED=true
-```
+It takes effect at once, with no restart. Switch it off the same way, and every agent is refused from its next request.
 
 The endpoint is `/api/v1/mcp` on your Checkmate, for example `https://checkmate.example.com/api/v1/mcp`.
 
@@ -164,7 +160,7 @@ The [rate limits for API keys](api-keys.md#responses-to-expect) apply: 300 reque
 
 | What you see                                     | Cause                                                                                                   |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| 404 from `/api/v1/mcp`                           | The MCP server is off, or the server was not restarted after `MCP_ENABLED` was set                      |
+| 404 from `/api/v1/mcp`                           | The MCP server is off. Turn it on in Settings, on the API keys tab                                      |
 | 401 "An API key is required"                     | The `Authorization` header is missing or malformed. Check for the space after `Bearer`                  |
 | 401 "Invalid API key"                            | The key is wrong, expired, deleted, or belongs to a different Checkmate                                 |
 | The connection times out                         | The address is wrong. Use the address you open Checkmate at, with `/api/v1/mcp` added and no extra port |

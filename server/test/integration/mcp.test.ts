@@ -16,6 +16,7 @@ import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpH
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { middlewareErrors } from "../../src/api/middleware/middleware.errors.ts";
 import { apiKeyLimiter } from "../../src/api/middleware/rateLimiter.ts";
+import { createRequireMcpEnabled } from "../../src/api/middleware/requireMcpEnabled.ts";
 import { createVerifyMcpApiKey } from "../../src/api/middleware/verifyMcpApiKey.ts";
 import { checkRoutes } from "../../src/api/routes/checkRoutes.ts";
 import { incidentRoutes } from "../../src/api/routes/incidentRoutes.ts";
@@ -181,6 +182,7 @@ const TAGS = [
 	{ id: "t1", teamId: "team", name: "production", color: "#13715B" },
 	{ id: "t2", teamId: "team", name: "staging" },
 ];
+const getCachedDBSettings = jest.fn<() => Promise<{ mcpEnabled: boolean }>>();
 const logger = createMockLogger();
 
 beforeAll(async () => {
@@ -201,7 +203,13 @@ beforeAll(async () => {
 
 	const app = express();
 	app.use(express.json());
-	app.all("/api/v1/mcp", createVerifyMcpApiKey(service), apiKeyLimiter, createMcpRequestHandler(tools, logger as never));
+	app.all(
+		"/api/v1/mcp",
+		createRequireMcpEnabled({ getCachedDBSettings } as never),
+		createVerifyMcpApiKey(service),
+		apiKeyLimiter,
+		createMcpRequestHandler(tools, logger as never)
+	);
 	app.use(handleErrors(logger));
 	const server = app.listen(0);
 	await new Promise((resolve) => server.once("listening", resolve));
@@ -218,6 +226,7 @@ afterAll(async () => {
 beforeEach(async () => {
 	await ApiKeyModel.deleteMany({});
 	jest.resetAllMocks();
+	getCachedDBSettings.mockResolvedValue({ mcpEnabled: true });
 	getMonitorsByTeamId.mockResolvedValue(MONITORS);
 	getStatusSummariesByTeamId.mockResolvedValue(STATUSES);
 	getUptimeDetailsById.mockResolvedValue(UPTIME_DETAILS);
@@ -2342,5 +2351,65 @@ describe("MCP optional boolean filters", () => {
 
 		expect(isRejected(response)).toBe(true);
 		expect(getIncidentsByTeam).not.toHaveBeenCalled();
+	});
+});
+
+describe("MCP endpoint when the setting is off", () => {
+	it("answers 404 to a request with a valid key, and lists no tools", async () => {
+		const key = await createKey(["*:read", "*:write"]);
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+
+		const response = await post(key, "tools/list");
+
+		expect(response.status).toBe(404);
+		expect(await response.json()).toMatchObject({ msg: "The MCP server is turned off" });
+	});
+
+	it("answers 404, not 401, to a request with no key", async () => {
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+
+		const response = await post(undefined, "tools/list");
+
+		expect(response.status).toBe(404);
+	});
+
+	it("does not call a tool", async () => {
+		const key = await createKey(["*:read"]);
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+
+		const response = await post(key, "tools/call", { name: "list_monitors", arguments: {} });
+
+		expect(response.status).toBe(404);
+		expect(getMonitorsByTeamId).not.toHaveBeenCalled();
+	});
+
+	it("answers 404 to a GET as well", async () => {
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+
+		const response = await fetch(url);
+
+		expect(response.status).toBe(404);
+	});
+
+	it("works on the next request once the setting is turned on, with no restart", async () => {
+		const key = await createKey(["monitors:read"]);
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+		const whileOff = await post(key, "tools/list");
+
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: true });
+		const whileOn = await rpc(key, "tools/list");
+
+		expect(whileOff.status).toBe(404);
+		expect(whileOn.result?.tools?.map((tool) => tool.name)).toEqual(MONITOR_TOOLS);
+	});
+
+	it("stops working on the next request once the setting is turned off", async () => {
+		const key = await createKey(["monitors:read"]);
+		await rpc(key, "tools/list");
+
+		getCachedDBSettings.mockResolvedValue({ mcpEnabled: false });
+		const response = await post(key, "tools/list");
+
+		expect(response.status).toBe(404);
 	});
 });

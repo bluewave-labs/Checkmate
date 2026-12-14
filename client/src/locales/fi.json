@@ -1363,7 +1363,11 @@
 				"descriptionWithoutKey": "Voit yhdistää tekoälyagentin MCP-palvelimemme kautta. Kopioi asetukset agentillesi. Jos et tallentanut API-avaintasi, luo uusi.",
 				"urlLabel": "MCP-palvelimen URL-osoite",
 				"claudeCodeLabel": "Claude Code: suorita tämä komento",
-				"codexLabel": "Codex: lisää tämä tiedostoon ~/.codex/config.toml"
+				"codexLabel": "Codex: lisää tämä tiedostoon ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP-palvelin",
+					"description": "Anna tekoälyagenttien, kuten Clauden, lukea ja hallita monitorejasi. Jokainen agentti yhdistää API-avaimella."
+				}
 			},
 			"delete": {
 				"description": "Kaikki tätä avainta käyttävä lakkaa toimimasta heti. Tätä ei voi perua."

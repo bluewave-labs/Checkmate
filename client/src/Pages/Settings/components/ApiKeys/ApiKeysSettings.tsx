@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import { BaseFallback, EmptyFallback, ErrorFallback } from "@/Components/design-elements";
 import { ApiKeysTable } from "./ApiKeysTable";
 import { McpSetup } from "./McpSetup";
+import { McpEnabledBox } from "./McpEnabledBox";
 import { Dialog } from "@/Components/inputs";
 import { HeaderCreate } from "@/Components/common";
 import { LAYOUT } from "@/Utils/Theme/constants";
@@ -47,6 +48,7 @@ export const ApiKeysSettings = () => {
 
 	const isFetching = isLoading || isValidating;
 	const hasItems = (apiKeys?.length ?? 0) > 0;
+	const isMcpEnabled = settings?.settings.mcpEnabled ?? false;
 
 	if (error) {
 		return (
@@ -70,13 +72,16 @@ export const ApiKeysSettings = () => {
 
 	if (!hasItems) {
 		return (
-			<EmptyFallback
-				title={t("pages.apiKeys.fallback.title")}
-				description={t("pages.apiKeys.fallback.description")}
-				showActionButton
-				actionButtonText={t("pages.apiKeys.fallback.actionButton")}
-				actionLink={CREATE_PATH}
-			/>
+			<Stack spacing={theme.spacing(LAYOUT.LG)}>
+				<McpEnabledBox enabled={isMcpEnabled} />
+				<EmptyFallback
+					title={t("pages.apiKeys.fallback.title")}
+					description={t("pages.apiKeys.fallback.description")}
+					showActionButton
+					actionButtonText={t("pages.apiKeys.fallback.actionButton")}
+					actionLink={CREATE_PATH}
+				/>
+			</Stack>
 		);
 	}
 
@@ -91,7 +96,8 @@ export const ApiKeysSettings = () => {
 				apiKeys={apiKeys ?? []}
 				setSelectedApiKey={setSelectedApiKey}
 			/>
-			{settings?.mcpEnabled && <McpSetup />}
+			<McpEnabledBox enabled={isMcpEnabled} />
+			{isMcpEnabled && <McpSetup />}
 			<Dialog
 				open={isDialogOpen}
 				title={t("common.dialogs.delete.title")}

@@ -1367,7 +1367,11 @@
 				"descriptionWithoutKey": "AI agenta můžete připojit přes náš MCP server. Zkopírujte nastavení pro svého agenta. Pokud jste si API klíč neuložili, vytvořte nový.",
 				"urlLabel": "URL MCP serveru",
 				"claudeCodeLabel": "Claude Code: spusťte tento příkaz",
-				"codexLabel": "Codex: přidejte toto do ~/.codex/config.toml"
+				"codexLabel": "Codex: přidejte toto do ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP server",
+					"description": "Umožněte AI agentům, jako je Claude, číst a spravovat vaše monitory. Každý agent se připojuje pomocí API klíče."
+				}
 			},
 			"delete": {
 				"description": "Vše, co tento klíč používá, okamžitě přestane fungovat. Tuto akci nelze vrátit."

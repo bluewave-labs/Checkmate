@@ -1361,7 +1361,11 @@
 				"descriptionWithoutKey": "MCP サーバー経由で AI エージェントを接続できます。エージェント用の設定をコピーしてください。API キーを保存していない場合は、新しいキーを作成してください。",
 				"urlLabel": "MCP サーバーの URL",
 				"claudeCodeLabel": "Claude Code: このコマンドを実行",
-				"codexLabel": "Codex: ~/.codex/config.toml に追加"
+				"codexLabel": "Codex: ~/.codex/config.toml に追加",
+				"enable": {
+					"title": "MCP サーバー",
+					"description": "Claude などの AI エージェントがモニターを閲覧・管理できるようにします。各エージェントは API キーで接続します。"
+				}
 			},
 			"delete": {
 				"description": "このキーを使用しているものはすべて、直ちに動作しなくなります。この操作は元に戻せません。"

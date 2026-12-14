@@ -3548,9 +3548,6 @@
 			"AppSettings": {
 				"type": "object",
 				"properties": {
-					"mcpEnabled": {
-						"type": "boolean"
-					},
 					"globalProxy": {
 						"type": "object",
 						"nullable": true,
@@ -3666,6 +3663,9 @@
 									"type": "string"
 								}
 							},
+							"mcpEnabled": {
+								"type": "boolean"
+							},
 							"createdAt": {
 								"type": "string"
 							},
@@ -3690,12 +3690,13 @@
 							"globalProxyEnabled",
 							"egressCheckEnabled",
 							"egressCheckTargets",
+							"mcpEnabled",
 							"createdAt",
 							"updatedAt"
 						]
 					}
 				},
-				"required": ["mcpEnabled", "globalProxy", "settings"]
+				"required": ["globalProxy", "settings"]
 			},
 			"AppVersion": {
 				"type": "object",
@@ -15758,6 +15759,9 @@
 											"maxLength": 253
 										},
 										"maxItems": 10
+									},
+									"mcpEnabled": {
+										"type": "boolean"
 									}
 								}
 							}

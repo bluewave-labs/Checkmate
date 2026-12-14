@@ -1363,7 +1363,11 @@
 				"descriptionWithoutKey": "Sie können einen KI-Agenten über unseren MCP-Server verbinden. Kopieren Sie die Einrichtung für Ihren Agenten. Wenn Sie Ihren API-Schlüssel nicht gespeichert haben, erstellen Sie einen neuen.",
 				"urlLabel": "URL des MCP-Servers",
 				"claudeCodeLabel": "Claude Code: diesen Befehl ausführen",
-				"codexLabel": "Codex: zu ~/.codex/config.toml hinzufügen"
+				"codexLabel": "Codex: zu ~/.codex/config.toml hinzufügen",
+				"enable": {
+					"title": "MCP-Server",
+					"description": "Erlauben Sie KI-Agenten wie Claude, Ihre Monitore zu lesen und zu verwalten. Jeder Agent verbindet sich mit einem API-Schlüssel."
+				}
 			},
 			"delete": {
 				"description": "Alles, was diesen Schlüssel verwendet, funktioniert sofort nicht mehr. Dies kann nicht rückgängig gemacht werden."
