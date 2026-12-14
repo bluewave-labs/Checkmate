@@ -11,6 +11,7 @@ import { createMockLogger } from "../helpers/createMockLogger.ts";
 type Handler = (...args: unknown[]) => void;
 
 const setup = (opts?: { drain?: () => Promise<void>; withConnect?: boolean }) => {
+	jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick"] });
 	const handlers: Record<string, Handler> = {};
 	jest.spyOn(process, "on").mockImplementation(((event: string, handler: Handler) => {
 		handlers[event] = handler;
@@ -42,8 +43,8 @@ const never = () => new Promise<void>(() => {});
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 afterEach(() => {
-	jest.useRealTimers();
 	jest.restoreAllMocks();
+	jest.useRealTimers();
 });
 
 describe("initShutdownListener signals", () => {
@@ -105,7 +106,6 @@ describe("initShutdownListener signals", () => {
 
 describe("initShutdownListener deadline", () => {
 	it("exits 1 when shutdown hangs past the deadline", () => {
-		jest.useFakeTimers();
 		const { emit, exit } = setup({ drain: never });
 
 		emit("SIGINT");
@@ -117,9 +117,9 @@ describe("initShutdownListener deadline", () => {
 	});
 
 	it("does not hold the process open once shutdown is done", () => {
+		const { emit } = setup({ drain: never });
 		const unref = jest.fn();
 		jest.spyOn(global, "setTimeout").mockReturnValue({ unref } as unknown as NodeJS.Timeout);
-		const { emit } = setup({ drain: never });
 
 		emit("SIGINT");
 
@@ -148,7 +148,6 @@ describe("initShutdownListener error handlers", () => {
 	});
 
 	it("logs an unhandled rejection and exits 1 after the deadline if shutdown hangs", () => {
-		jest.useFakeTimers();
 		const { emit, logger, exit } = setup({ drain: never });
 
 		emit("unhandledRejection", new Error("nope"));
