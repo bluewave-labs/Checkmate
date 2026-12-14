@@ -1329,11 +1329,19 @@
 			"access": {
 				"read": {
 					"label": "Chỉ đọc",
-					"description": "Có thể xem các giám sát, lần kiểm tra, sự cố, khung thời gian bảo trì, trang trạng thái và thẻ."
+					"description": "Có thể xem và không thay đổi gì."
 				},
 				"readWrite": {
 					"label": "Đọc và ghi",
-					"description": "Cũng có thể tạo, thay đổi và xóa chúng."
+					"description": "Còn có thể tạo, thay đổi và xóa."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Thấy những gì mọi thành viên trong nhóm thấy: monitor, lần kiểm tra, sự cố, khung bảo trì, kênh thông báo, trang trạng thái và thẻ."
+				},
+				"admin": {
+					"description": "Cũng thấy những gì chỉ quản trị viên thấy: chẩn đoán máy chủ, nhật ký container Docker và bản xuất monitor, trong đó có bí mật của monitor. Cần có để thay đổi bất cứ điều gì."
 				}
 			},
 			"form": {
@@ -1344,8 +1352,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Quyền truy cập",
-					"description": "Những gì khóa này được phép làm."
+					"title": "Phạm vi",
+					"description": "Khóa này chỉ được đọc hay còn được thay đổi."
+				},
+				"role": {
+					"title": "Vai trò",
+					"description": "Khóa này có góc nhìn của ai."
 				}
 			},
 			"created": {

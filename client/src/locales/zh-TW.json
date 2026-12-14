@@ -1329,11 +1329,19 @@
 			"access": {
 				"read": {
 					"label": "唯讀",
-					"description": "可以檢視監控、檢查、事件、維護時段、狀態頁面和標籤。"
+					"description": "可以檢視，不會變更任何內容。"
 				},
 				"readWrite": {
 					"label": "讀寫",
-					"description": "還可以建立、修改和刪除它們。"
+					"description": "還可以建立、變更和刪除。"
+				}
+			},
+			"role": {
+				"user": {
+					"description": "可以看到任何團隊成員都能看到的內容：監控、檢查、事件、維護時段、通知頻道、狀態頁面和標籤。"
+				},
+				"admin": {
+					"description": "還可以看到僅管理員可見的內容：伺服器診斷、Docker 容器記錄以及包含監控密鑰的監控匯出。變更任何內容都需要此角色。"
 				}
 			},
 			"form": {
@@ -1344,8 +1352,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "存取權限",
-					"description": "此金鑰可以執行的操作。"
+					"title": "範圍",
+					"description": "此金鑰只能讀取，還是也能變更。"
+				},
+				"role": {
+					"title": "角色",
+					"description": "此金鑰擁有誰的視角。"
 				}
 			},
 			"created": {

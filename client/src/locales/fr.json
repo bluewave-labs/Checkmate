@@ -1332,11 +1332,19 @@
 			"access": {
 				"read": {
 					"label": "Lecture seule",
-					"description": "Peut consulter les moniteurs, les vérifications, les incidents, les fenêtres de maintenance, les pages d'état et les étiquettes."
+					"description": "Peut consulter et ne modifie rien."
 				},
 				"readWrite": {
 					"label": "Lecture et écriture",
-					"description": "Peut aussi les créer, les modifier et les supprimer."
+					"description": "Peut aussi créer, modifier et supprimer."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Voit ce que voit tout membre de l'équipe : moniteurs, vérifications, incidents, fenêtres de maintenance, canaux de notification, pages d'état et étiquettes."
+				},
+				"admin": {
+					"description": "Voit aussi ce que seuls les administrateurs voient : diagnostics du serveur, journaux des conteneurs Docker et export des moniteurs, qui contient les secrets des moniteurs. Nécessaire pour modifier quoi que ce soit."
 				}
 			},
 			"form": {
@@ -1347,8 +1355,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Accès",
-					"description": "Ce que cette clé est autorisée à faire."
+					"title": "Portée",
+					"description": "Si cette clé peut seulement lire ou aussi modifier."
+				},
+				"role": {
+					"title": "Rôle",
+					"description": "La vue dont dispose cette clé."
 				}
 			},
 			"created": {

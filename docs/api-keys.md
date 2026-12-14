@@ -9,12 +9,15 @@ You need to be an admin.
 1. Open **Settings** and select the **API keys** tab.
 2. Select **Create**.
 3. Give the key a name you will recognise later, such as the tool that uses it.
-4. Choose what the key may do:
-   - **Read-only** can view monitors, checks, incidents, maintenance windows, notification channels, status pages and tags.
-   - **Read and write** can also create, change and delete them.
-5. Save. Checkmate shows the key once. Copy it then: Checkmate stores a hash of the key and cannot show it again.
+4. Choose the key's **Role**:
+   - **User** sees what any team member sees: monitors, checks, incidents, maintenance windows, notification channels, status pages and tags.
+   - **Admin** also sees what only admins see: server diagnostics, Docker container logs and the monitor export. The export contains monitor secrets. An Admin key is needed to change anything.
+5. Choose its **Scope**:
+   - **Read-only** can view, and change nothing.
+   - **Read and write** can also create, change and delete. It is offered only for an Admin key.
+6. Save. Checkmate shows the key once. Copy it then: Checkmate stores a hash of the key and cannot show it again.
 
-Use a read-only key unless the tool has to change something.
+Use a **User** key unless the tool needs more. A User key is always read-only, because every change in Checkmate is for admins.
 
 A key belongs to your team, not to the person who created it. It keeps working if that person leaves.
 
@@ -40,24 +43,24 @@ The full list of endpoints is at `/api-docs` on your Checkmate. Each endpoint th
 
 ## What a key can reach
 
-| Area                  | Read-only | Read and write                      |
-| --------------------- | --------- | ----------------------------------- |
-| Monitors              | View      | View, create, change, pause, delete |
-| Checks                | View      | View, delete                        |
-| Geo checks            | View      | View                                |
-| Incidents             | View      | View, resolve                       |
-| Maintenance windows   | View      | View, create, change, delete        |
-| Notification channels | View      | View, create, change, test, delete  |
-| Server diagnostics    |           | View                                |
-| Status pages          | View      | View, create, change, delete        |
-| Tags                  | View      | View, create, change, delete        |
+| Area                  | User | Admin, Read-only                         | Admin, Read and write                                                   |
+| --------------------- | ---- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| Monitors              | View | View, export, read Docker container logs | View, export, read Docker container logs, create, change, pause, delete |
+| Checks                | View | View                                     | View, delete                                                            |
+| Geo checks            | View | View                                     | View                                                                    |
+| Incidents             | View | View                                     | View, resolve                                                           |
+| Maintenance windows   | View | View                                     | View, create, change, delete                                            |
+| Notification channels | View | View                                     | View, create, change, test, delete                                      |
+| Server diagnostics    |      | View                                     | View                                                                    |
+| Status pages          | View | View                                     | View, create, change, delete                                            |
+| Tags                  | View | View                                     | View, create, change, delete                                            |
 
-A key has a role, as a user does: `user` for a member's view, or `admin`. A Read-only key from Settings is a member key, and a Read and write key is an admin key. A few things are closed to every key:
+A key has a role, as a user does: `user` for a member's view, or `admin`. A few things are closed to every key:
 
 - User accounts, invitations, team settings, proxies and server settings.
 - Creating or deleting API keys.
 - Deleting every monitor at once, which needs a superadmin.
-- For a member key, which a Read-only key from Settings is: exporting monitors, reading Docker container logs and reading the server diagnostics. These are for admins in the app, so they need an admin key.
+- For a User key: exporting monitors, reading Docker container logs and reading the server diagnostics. These are for admins in the app, so they need an Admin key.
 
 An incident resolved with a key is recorded as resolved by `API key: <name>`.
 
@@ -70,21 +73,23 @@ A key has a role and a list of scopes. Each does one job:
 - The **role** is `user` or `admin`, and decides whose view the key has. An endpoint that is for admins in the app needs an admin key.
 - A **scope** is written `resource:action`, and decides whether the key may read or also change, and in which areas. Reading needs `read`. Changing needs `write`. A `write` scope includes `read` for the same area.
 
-The two choices in Settings are:
+Settings offers both roles, and two scopes:
 
-| Choice         | Role    | Scopes              |
-| -------------- | ------- | ------------------- |
-| Read-only      | `user`  | `*:read`            |
-| Read and write | `admin` | `*:read`, `*:write` |
+| Scope in Settings | Scopes stored       |
+| ----------------- | ------------------- |
+| Read-only         | `*:read`            |
+| Read and write    | `*:read`, `*:write` |
 
 `*` means every area in the table above.
 
 The API accepts more when a key is created with `POST /api-keys`:
 
 - A narrower list of scopes, for example `["monitors:read", "incidents:read"]`.
-- A `role`. An admin key with only read scopes can read everything an admin can, including the server diagnostics and the monitor export, and can change nothing. The export contains monitor secrets.
+- A `role`, `user` or `admin`, as in Settings.
 
 If `role` is left out, a key with any `write` scope is an admin key and any other key is a member key.
+
+An Admin key, even a Read-only one, can read every monitor's secret, header values and Docker TLS key through `GET /monitors/export/json`. Give one only to a tool you would trust with those.
 
 ## Responses to expect
 

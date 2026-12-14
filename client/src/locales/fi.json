@@ -1331,11 +1331,19 @@
 			"access": {
 				"read": {
 					"label": "Vain luku",
-					"description": "Voi tarkastella monitoreja, tarkistuksia, häiriöitä, huoltoikkunoita, tilasivuja ja tunnisteita."
+					"description": "Voi katsella eikä muuta mitään."
 				},
 				"readWrite": {
 					"label": "Luku ja kirjoitus",
-					"description": "Voi myös luoda, muuttaa ja poistaa niitä."
+					"description": "Voi myös luoda, muuttaa ja poistaa."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Näkee saman kuin kuka tahansa tiimin jäsen: monitorit, tarkistukset, häiriöt, huoltoikkunat, ilmoituskanavat, tilasivut ja tunnisteet."
+				},
+				"admin": {
+					"description": "Näkee lisäksi sen, minkä vain ylläpitäjät näkevät: palvelimen diagnostiikan, Docker-konttien lokit ja monitorien viennin, joka sisältää monitorien salaisuuksia. Tarvitaan minkä tahansa muuttamiseen."
 				}
 			},
 			"form": {
@@ -1346,8 +1354,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Käyttöoikeus",
-					"description": "Mitä tällä avaimella saa tehdä."
+					"title": "Laajuus",
+					"description": "Saako tämä avain vain lukea vai myös muuttaa."
+				},
+				"role": {
+					"title": "Rooli",
+					"description": "Kenen näkymä tällä avaimella on."
 				}
 			},
 			"created": {

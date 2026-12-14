@@ -1332,11 +1332,19 @@
 			"access": {
 				"read": {
 					"label": "Sola lettura",
-					"description": "Può visualizzare monitor, controlli, incidenti, finestre di manutenzione, pagine di stato e tag."
+					"description": "Può visualizzare e non modifica nulla."
 				},
 				"readWrite": {
 					"label": "Lettura e scrittura",
-					"description": "Può anche crearli, modificarli ed eliminarli."
+					"description": "Può anche creare, modificare ed eliminare."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vede ciò che vede qualsiasi membro del team: monitor, controlli, incidenti, finestre di manutenzione, canali di notifica, pagine di stato e tag."
+				},
+				"admin": {
+					"description": "Vede anche ciò che vedono solo gli amministratori: diagnostica del server, log dei container Docker ed esportazione dei monitor, che contiene i segreti dei monitor. Necessario per modificare qualsiasi cosa."
 				}
 			},
 			"form": {
@@ -1347,8 +1355,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Accesso",
-					"description": "Cosa può fare questa chiave."
+					"title": "Ambito",
+					"description": "Se questa chiave può solo leggere o anche modificare."
+				},
+				"role": {
+					"title": "Ruolo",
+					"description": "La vista di cui dispone questa chiave."
 				}
 			},
 			"created": {

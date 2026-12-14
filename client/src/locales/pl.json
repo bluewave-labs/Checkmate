@@ -2330,11 +2330,19 @@
 			"access": {
 				"read": {
 					"label": "Tylko odczyt",
-					"description": "Może wyświetlać monitory, sprawdzenia, incydenty, okna serwisowe, strony statusu i tagi."
+					"description": "Może wyświetlać i niczego nie zmienia."
 				},
 				"readWrite": {
 					"label": "Odczyt i zapis",
-					"description": "Może je także tworzyć, zmieniać i usuwać."
+					"description": "Może też tworzyć, zmieniać i usuwać."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Widzi to, co każdy członek zespołu: monitory, sprawdzenia, incydenty, okna serwisowe, kanały powiadomień, strony statusu i tagi."
+				},
+				"admin": {
+					"description": "Widzi też to, co widzą tylko administratorzy: diagnostykę serwera, logi kontenerów Docker oraz eksport monitorów, który zawiera sekrety monitorów. Wymagana, aby cokolwiek zmienić."
 				}
 			},
 			"form": {
@@ -2345,8 +2353,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Dostęp",
-					"description": "Co ten klucz może robić."
+					"title": "Zakres",
+					"description": "Czy ten klucz może tylko odczytywać, czy także zmieniać."
+				},
+				"role": {
+					"title": "Rola",
+					"description": "Czyj widok ma ten klucz."
 				}
 			},
 			"created": {

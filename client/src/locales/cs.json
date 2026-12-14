@@ -1335,11 +1335,19 @@
 			"access": {
 				"read": {
 					"label": "Pouze pro čtení",
-					"description": "Může zobrazit monitory, kontroly, incidenty, okna údržby, stavové stránky a štítky."
+					"description": "Může zobrazovat a nic nemění."
 				},
 				"readWrite": {
 					"label": "Čtení a zápis",
-					"description": "Může je také vytvářet, měnit a mazat."
+					"description": "Může také vytvářet, měnit a mazat."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vidí to, co každý člen týmu: monitory, kontroly, incidenty, okna údržby, notifikační kanály, stavové stránky a štítky."
+				},
+				"admin": {
+					"description": "Vidí navíc to, co jen administrátoři: diagnostiku serveru, logy kontejnerů Docker a export monitorů, který obsahuje tajné údaje monitorů. Je potřeba k jakékoli změně."
 				}
 			},
 			"form": {
@@ -1350,8 +1358,12 @@
 					"placeholder": "Home Assistant"
 				},
 				"access": {
-					"title": "Přístup",
-					"description": "Co tento klíč smí dělat."
+					"title": "Rozsah",
+					"description": "Zda tento klíč smí jen číst, nebo i měnit."
+				},
+				"role": {
+					"title": "Role",
+					"description": "Čí pohled tento klíč má."
 				}
 			},
 			"created": {
