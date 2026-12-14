@@ -99,6 +99,8 @@ Tools that read:
 | `list_maintenance_windows`   | The team's maintenance windows                                          | `maintenance-window:read` |
 | `list_notification_channels` | The team's notification channels, without their credentials             | `notifications:read`      |
 | `get_notification_channel`   | One notification channel, without its credentials                       | `notifications:read`      |
+| `list_tags`                  | The team's tags                                                         | `tags:read`               |
+| `get_tag`                    | One tag                                                                 | `tags:read`               |
 
 Tools that change something:
 
@@ -118,6 +120,9 @@ Tools that change something:
 | `delete_notification_channel`  | Deletes a notification channel and detaches it from its monitors       | `notifications:write`      |
 | `test_notification_channel`    | Sends a real test alert through one channel, saved or not              | `notifications:write`      |
 | `test_monitor_notifications`   | Sends a real test alert through every channel on a monitor             | `notifications:write`      |
+| `create_tag`                   | Creates a tag for grouping monitors                                    | `tags:write`               |
+| `edit_tag`                     | Renames a tag or changes its color                                     | `tags:write`               |
+| `delete_tag`                   | Deletes a tag and removes it from every monitor                        | `tags:write`               |
 
 Each tool does what the matching REST endpoint does for the same key, and returns the same data as JSON.
 
@@ -130,14 +135,15 @@ You do not call a tool by name. Ask the agent a question or give it a task, and 
 - "Pause the staging monitors."
 - "Schedule maintenance for the API tomorrow from 2am to 3am."
 - "Which monitors have no notification channel?"
+- "Tag every monitor on the payments service as production."
 - "Send a test alert through the on-call Slack channel."
 
 ## What a key allows
 
 An agent sees only the tools its key's scopes allow.
 
-- A **Read-only** key from Settings holds `*:read` and sees the ten tools that read.
-- A **Read and write** key holds `*:read` and `*:write` and sees all twenty-four.
+- A **Read-only** key from Settings holds `*:read` and sees the twelve tools that read.
+- A **Read and write** key holds `*:read` and `*:write` and sees all twenty-nine.
 - A key created through the API with narrower scopes sees fewer. A key with `["incidents:read"]` sees `list_incidents` and `get_incident` and nothing else.
 
 A `write` scope does not include `read`. An agent that should change monitors needs both `monitors:read` and `monitors:write`: without the first it cannot look up the monitor it is asked to change.
