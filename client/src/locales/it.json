@@ -1364,7 +1364,11 @@
 				"descriptionWithoutKey": "Puoi collegare un agente IA tramite il nostro server MCP. Copia la configurazione per il tuo agente. Se non hai salvato la tua chiave API, creane una nuova.",
 				"urlLabel": "URL del server MCP",
 				"claudeCodeLabel": "Claude Code: esegui questo comando",
-				"codexLabel": "Codex: aggiungi questo a ~/.codex/config.toml"
+				"codexLabel": "Codex: aggiungi questo a ~/.codex/config.toml",
+				"enable": {
+					"title": "Server MCP",
+					"description": "Consenti ad agenti IA come Claude di leggere e gestire i tuoi monitor. Ogni agente si connette con una chiave API."
+				}
 			},
 			"delete": {
 				"description": "Tutto ciò che usa questa chiave smetterà subito di funzionare. L'operazione non può essere annullata."

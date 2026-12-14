@@ -2362,7 +2362,11 @@
 				"descriptionWithoutKey": "Możesz połączyć agenta AI przez nasz serwer MCP. Skopiuj konfigurację dla swojego agenta. Jeśli nie zapisano klucza API, utwórz nowy.",
 				"urlLabel": "Adres URL serwera MCP",
 				"claudeCodeLabel": "Claude Code: uruchom to polecenie",
-				"codexLabel": "Codex: dodaj to do ~/.codex/config.toml"
+				"codexLabel": "Codex: dodaj to do ~/.codex/config.toml",
+				"enable": {
+					"title": "Serwer MCP",
+					"description": "Pozwól agentom AI, takim jak Claude, odczytywać monitory i zarządzać nimi. Każdy agent łączy się za pomocą klucza API."
+				}
 			},
 			"delete": {
 				"description": "Wszystko, co używa tego klucza, natychmiast przestanie działać. Tej operacji nie można cofnąć."

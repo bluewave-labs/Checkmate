@@ -1361,7 +1361,11 @@
 				"descriptionWithoutKey": "您可以通过我们的 MCP 服务器连接 AI 代理。复制适用于您的代理的配置。如果您没有保存 API 密钥，请创建一个新密钥。",
 				"urlLabel": "MCP 服务器 URL",
 				"claudeCodeLabel": "Claude Code：运行此命令",
-				"codexLabel": "Codex：将此内容添加到 ~/.codex/config.toml"
+				"codexLabel": "Codex：将此内容添加到 ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP 服务器",
+					"description": "允许 Claude 等 AI 代理读取和管理您的监控。每个代理使用 API 密钥进行连接。"
+				}
 			},
 			"delete": {
 				"description": "使用此密钥的所有内容将立即停止工作。此操作无法撤销。"

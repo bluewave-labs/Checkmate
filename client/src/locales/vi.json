@@ -1361,7 +1361,11 @@
 				"descriptionWithoutKey": "Bạn có thể kết nối tác nhân AI qua máy chủ MCP của chúng tôi. Sao chép cấu hình cho tác nhân của bạn. Nếu bạn chưa lưu khóa API, hãy tạo khóa mới.",
 				"urlLabel": "URL máy chủ MCP",
 				"claudeCodeLabel": "Claude Code: chạy lệnh này",
-				"codexLabel": "Codex: thêm nội dung này vào ~/.codex/config.toml"
+				"codexLabel": "Codex: thêm nội dung này vào ~/.codex/config.toml",
+				"enable": {
+					"title": "Máy chủ MCP",
+					"description": "Cho phép các tác nhân AI như Claude đọc và quản lý các monitor của bạn. Mỗi tác nhân kết nối bằng một khóa API."
+				}
 			},
 			"delete": {
 				"description": "Mọi thứ đang dùng khóa này sẽ ngừng hoạt động ngay lập tức. Không thể hoàn tác thao tác này."

@@ -31,12 +31,12 @@ export interface Settings {
 	globalProxyId?: string | null;
 	egressCheckEnabled: boolean;
 	egressCheckTargets: string[];
+	mcpEnabled: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
 
 export interface AppSettingsResponse {
-	mcpEnabled: boolean;
 	globalProxy: {
 		id: string;
 		name: string;

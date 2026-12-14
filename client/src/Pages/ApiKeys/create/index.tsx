@@ -75,7 +75,7 @@ const ApiKeysCreatePage = () => {
 						</Stack>
 					}
 				/>
-				{settings?.mcpEnabled && <McpSetup apiKey={createdKey} />}
+				{settings?.settings.mcpEnabled && <McpSetup apiKey={createdKey} />}
 				<Stack
 					direction="row"
 					justifyContent="flex-end"
