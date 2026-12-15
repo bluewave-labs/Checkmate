@@ -13,6 +13,7 @@ import type { ILogger } from "@/utils/logger/logger.js";
 import { DateRange } from "@/types/query.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
 import { MS_PER_DAY } from "@/utils/time.js";
+import { THRESHOLD_BREACH } from "@/types/network.js";
 
 const SERVICE_NAME = "incidentService";
 export interface IIncidentService {
@@ -74,7 +75,7 @@ export class IncidentService implements IIncidentService {
 					teamId: monitor.teamId,
 					startTime: Date.now().toString(),
 					status: true,
-					statusCode: isBreach ? 9999 : check.statusCode,
+					statusCode: isBreach ? THRESHOLD_BREACH : check.statusCode,
 					message: isBreach ? this.notificationMessageBuilder.buildThresholdBreachMessage(monitor, check, decision.thresholdBreaches) : undefined,
 				});
 			}
