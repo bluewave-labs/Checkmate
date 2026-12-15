@@ -10,8 +10,10 @@ import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import { useLocation, useParams } from "react-router-dom";
 import { useGet } from "@/Hooks/UseApi";
 import {
+	isStatusPageChartMode,
 	isStatusPageRange,
 	resolveStatusPageTheme,
+	type StatusPageChartMode,
 	type StatusPageRange,
 } from "@/Types/StatusPage";
 import {
@@ -30,7 +32,6 @@ import { HeaderStatusPageControls } from "@/Pages/StatusPage/Status/Components/H
 import { StatusPageThemeProvider } from "@/Pages/StatusPage/Status/themes/StatusPageThemeProvider";
 import {
 	BaseStatusPage,
-	type ChartMode,
 	type ThemeConfig,
 } from "@/Pages/StatusPage/Status/themes/shared/BaseStatusPage";
 import { BrowserFrame } from "@/Pages/StatusPage/Status/themes/BrowserFrame";
@@ -98,7 +99,7 @@ const StatusPageView = () => {
 		setSearchParams(updated, { replace: true });
 	};
 
-	const onChartModeChange = (next: ChartMode) => {
+	const onChartModeChange = (next: StatusPageChartMode) => {
 		const updated = new URLSearchParams(searchParams);
 		if (next === "heatmap") {
 			updated.delete("view");
@@ -115,7 +116,7 @@ const StatusPageView = () => {
 	const rawRange = searchParams.get("range");
 	const range = isStatusPageRange(rawRange) ? rawRange : "latest";
 	const rawView = searchParams.get("view");
-	const chartMode: ChartMode = rawView === "histogram" ? "histogram" : "heatmap";
+	const chartMode = isStatusPageChartMode(rawView) ? rawView : "heatmap";
 
 	const apiUrl = buildStatusPageApiPath({
 		url,

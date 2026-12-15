@@ -38,6 +38,13 @@ export const STATUS_PAGE_RANGE_DAYS: Record<StatusPageDayRange, number> = {
 export const isStatusPageRange = (value: string | null): value is StatusPageRange =>
 	STATUS_PAGE_RANGES.some((range) => range === value);
 
+export const STATUS_PAGE_CHART_MODES = ["heatmap", "histogram"] as const;
+export type StatusPageChartMode = (typeof STATUS_PAGE_CHART_MODES)[number];
+
+export const isStatusPageChartMode = (
+	value: string | null
+): value is StatusPageChartMode => STATUS_PAGE_CHART_MODES.some((mode) => mode === value);
+
 export const resolveStatusPageTheme = (
 	value: string | null | undefined
 ): StatusPageTheme =>

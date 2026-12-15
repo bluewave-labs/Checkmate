@@ -5,7 +5,11 @@ import { Info } from "lucide-react";
 
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Monitor } from "@/Types/Monitor";
-import type { StatusPage, StatusPageRange } from "@/Types/StatusPage";
+import type {
+	StatusPage,
+	StatusPageChartMode,
+	StatusPageRange,
+} from "@/Types/StatusPage";
 import {
 	getMonitorTypeLabel,
 	STATUS_PAGE_RANGE_DAYS,
@@ -91,16 +95,14 @@ export interface ThemeConfig<S extends BaseStyles = BaseStyles> {
 	overallStatusOptions?: { iconSize?: number; allUpKey?: string };
 }
 
-export type ChartMode = "heatmap" | "histogram";
-
 interface Props {
 	statusPage: StatusPage;
 	monitors: StatusPageMonitor[];
 	config: ThemeConfig<any>;
 	range: StatusPageRange;
 	onRangeChange: (range: StatusPageRange) => void;
-	chartMode: ChartMode;
-	onChartModeChange: (mode: ChartMode) => void;
+	chartMode: StatusPageChartMode;
+	onChartModeChange: (mode: StatusPageChartMode) => void;
 	bucketTimezone: string;
 	checkTTLDays?: number;
 }
