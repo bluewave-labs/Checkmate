@@ -2,7 +2,7 @@ const SERVICE_NAME = "TelegramProvider";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
+import { escapeHtml, getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
 import got, { HTTPError } from "got";
 
 // Telegram rejects messages longer than 4096 characters.
@@ -76,13 +76,12 @@ export class TelegramProvider extends NotificationProvider {
 
 	// Escape a dynamic value for Telegram's HTML parse mode. Truncate first so we never cut an entity in half.
 	private esc(value: unknown): string {
-		let text = value === undefined || value === null ? "" : String(value);
-		if (text.length > MAX_FIELD_LENGTH) {
-			text = `${text.slice(0, MAX_FIELD_LENGTH)}…`;
-		}
-		return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  
+		const text = value === undefined || value === null ? "" : String(value);
+		const characters = Array.from(text);
+		if (characters.length <= MAX_FIELD_LENGTH) return escapeHtml(text);
+		return escapeHtml(`${characters.slice(0, MAX_FIELD_LENGTH).join("")}…`);
+	}
+
 	// A forum supergroup takes the topic as message_thread_id. Without it, the message goes to the General topic.
 	private buildThreadParams(notification: Partial<Notification>): { message_thread_id?: number } {
 		return notification.telegramThreadId ? { message_thread_id: Number(notification.telegramThreadId) } : {};
