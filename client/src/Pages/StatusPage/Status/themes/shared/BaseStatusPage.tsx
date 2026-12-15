@@ -91,12 +91,16 @@ export interface ThemeConfig<S extends BaseStyles = BaseStyles> {
 	overallStatusOptions?: { iconSize?: number; allUpKey?: string };
 }
 
+export type ChartMode = "heatmap" | "histogram";
+
 interface Props {
 	statusPage: StatusPage;
 	monitors: StatusPageMonitor[];
 	config: ThemeConfig<any>;
 	range: StatusPageRange;
 	onRangeChange: (range: StatusPageRange) => void;
+	chartMode: ChartMode;
+	onChartModeChange: (mode: ChartMode) => void;
 	bucketTimezone: string;
 	checkTTLDays?: number;
 }
@@ -107,6 +111,8 @@ export const BaseStatusPage = ({
 	config,
 	range,
 	onRangeChange,
+	chartMode,
+	onChartModeChange,
 	bucketTimezone,
 	checkTTLDays,
 }: Props) => {
@@ -117,7 +123,6 @@ export const BaseStatusPage = ({
 		() => config.createStyles(tokens, mode === "dark"),
 		[config, tokens, mode]
 	);
-	const [chartMode, setChartMode] = useState<"heatmap" | "histogram">("heatmap");
 	const [selectedMonitorId, setSelectedMonitorId] = useState<string | null>(null);
 	const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
@@ -167,7 +172,7 @@ export const BaseStatusPage = ({
 								type="button"
 								role="radio"
 								aria-checked={chartMode === "heatmap"}
-								onClick={() => setChartMode("heatmap")}
+								onClick={() => onChartModeChange("heatmap")}
 								sx={styles.chartSwitchButton(chartMode === "heatmap")}
 							>
 								{t("pages.statusPages.monitorsList.chartTypeHeatmap")}
@@ -177,7 +182,7 @@ export const BaseStatusPage = ({
 								type="button"
 								role="radio"
 								aria-checked={chartMode === "histogram"}
-								onClick={() => setChartMode("histogram")}
+								onClick={() => onChartModeChange("histogram")}
 								sx={styles.chartSwitchButton(chartMode === "histogram")}
 							>
 								{t("pages.statusPages.monitorsList.chartTypeHistogram")}
