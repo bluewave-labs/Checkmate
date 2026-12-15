@@ -1,5 +1,6 @@
 import { IMonitorStatsRepository } from "@/domain/monitor-stats/monitor-stats.repository.interface.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
+import { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
 import type { Check, CheckDiskInfo } from "@/domain/checks/check.type.js";
 import {
 	HardwareMetricKeys,
@@ -10,7 +11,7 @@ import {
 	type Monitor,
 	type MonitorStatus,
 } from "@/domain/monitors/monitor.type.js";
-import type { StatusChangeResult } from "@/types/network.js";
+import { THRESHOLD_BREACH, type StatusChangeResult } from "@/types/network.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import type { HardwareStatusMetrics } from "@/types/network.js";
@@ -30,12 +31,31 @@ export class StatusService implements IStatusService {
 	private logger: ILogger;
 	private monitorsRepository: IMonitorsRepository;
 	private monitorStatsRepository: IMonitorStatsRepository;
+	private incidentsRepository: IIncidentsRepository;
 
-	constructor(logger: ILogger, monitorsRepository: IMonitorsRepository, monitorStatsRepository: IMonitorStatsRepository) {
+	constructor(
+		logger: ILogger,
+		monitorsRepository: IMonitorsRepository,
+		monitorStatsRepository: IMonitorStatsRepository,
+		incidentsRepository: IIncidentsRepository
+	) {
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.monitorsRepository = monitorsRepository;
 		this.monitorStatsRepository = monitorStatsRepository;
+		this.incidentsRepository = incidentsRepository;
 	}
+
+	private findStatusBeforeHold = async (monitor: Monitor): Promise<MonitorStatus> => {
+		try {
+			const incident = await this.incidentsRepository.findActiveByMonitorId(monitor.id, monitor.teamId);
+			if (!incident) return "up";
+			if (incident.statusCode === THRESHOLD_BREACH) return "breached";
+			return "down";
+		} catch (error: unknown) {
+			this.logger.warn({ err: error, monitorId: monitor.id }, "Failed to read the open incident, treating the monitor as new");
+			return "up";
+		}
+	};
 
 	private tryUpdateRunningStats = async (check: Check, monitor: Monitor) => {
 		try {
@@ -149,7 +169,7 @@ export class StatusService implements IStatusService {
 			// Update running stats
 			await this.tryUpdateRunningStats(check, monitor);
 
-			const prevStatus = monitor.status;
+			let prevStatus = monitor.status;
 			const checkSnapshot = toCheckSnapshot(check);
 
 			// Project the window as it will look after updating DB
@@ -166,10 +186,17 @@ export class StatusService implements IStatusService {
 			const isUnknownStatus = !MonitorStatuses.includes(monitor.status);
 			let newStatus: MonitorStatus = monitor.status;
 			let statusChanged = false;
+			let statusBeforeHold: MonitorStatus | undefined;
 			if (monitor.status === "initializing" || monitor.status === "maintenance" || isUnknownStatus) {
+				statusBeforeHold = await this.findStatusBeforeHold(monitor);
+				if (statusBeforeHold !== "up") {
+					prevStatus = statusBeforeHold;
+				}
 				newStatus = status ? "up" : "down";
+				if (status && statusBeforeHold === "breached") {
+					newStatus = "breached";
+				}
 				patch.status = newStatus;
-				statusChanged = newStatus === "down";
 			}
 
 			let thresholdBreaches: HardwareBreaches | undefined;
@@ -227,6 +254,10 @@ export class StatusService implements IStatusService {
 					}
 				}
 				patch.status = newStatus;
+			}
+
+			if (statusBeforeHold) {
+				statusChanged = newStatus !== statusBeforeHold;
 			}
 
 			// Single atomic write: push arrays + set status/counters

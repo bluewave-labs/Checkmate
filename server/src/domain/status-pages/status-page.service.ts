@@ -19,6 +19,7 @@ import {
 import { AppError } from "@/utils/AppError.js";
 import { normalizeStatusPageDomain } from "@/utils/statusPageDomain.js";
 import { Monitor } from "@/domain/monitors/monitor.type.js";
+import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
 import { statusPageErrors } from "@/domain/status-pages/status-page.errors.js";
 
 dayjs.extend(utc);
@@ -37,6 +38,11 @@ export interface IStatusPageService {
 	deleteStatusPage(statusPageId: string, teamId: string): Promise<StatusPage>;
 }
 const SERVICE_NAME = "StatusPageService";
+
+const referencedMonitorIds = (page: Partial<StatusPage>): string[] => {
+	const ids = [...(page.monitors ?? []), ...(page.subMonitors ?? []), ...(page.originalMonitors ?? [])];
+	return [...new Set(ids.map((id) => id.toLowerCase()))];
+};
 
 export class StatusPageService implements IStatusPageService {
 	static SERVICE_NAME = SERVICE_NAME;
@@ -87,6 +93,14 @@ export class StatusPageService implements IStatusPageService {
 	private normalizeInput = (data: Partial<StatusPage>): Partial<StatusPage> =>
 		this.settingsService.areStatusPageThemesEnabled() ? data : this.withoutThemeFields(data);
 
+	private assertMonitorsOnTeam = async (page: Partial<StatusPage>, teamId: string) => {
+		const ids = referencedMonitorIds(page);
+		if (!ids.length) return;
+		const onTeam = await this.monitorsRepository.countByIdsAndTeamId(ids, teamId);
+		if (onTeam === ids.length) return;
+		throw new AppError(monitorErrors.notFound, { service: SERVICE_NAME });
+	};
+
 	private toPublicMonitor = (monitor: Monitor, showURL: boolean) => {
 		const base = {
 			id: monitor.id,
@@ -126,6 +140,7 @@ export class StatusPageService implements IStatusPageService {
 		data: Partial<StatusPage>
 	): Promise<StatusPage> => {
 		const normalizedData = this.normalizeCustomDomainInput(this.normalizeInput(data));
+		await this.assertMonitorsOnTeam(normalizedData, teamId);
 		const created = await this.statusPagesRepository.create(userId, teamId, image, normalizedData);
 		return this.normalizeTheme(created);
 	};
@@ -162,13 +177,23 @@ export class StatusPageService implements IStatusPageService {
 	getPublicStatusPagePayload = async (statusPage: StatusPage, range: StatusPageRange = "latest"): Promise<PublicStatusPagePayload> => {
 		const dbSettings = await this.settingsService.getDBSettings();
 		const showURL = dbSettings.showURL;
-		const monitors = await this.monitorsRepository.findByIds(statusPage.monitors, { recentChecks: range === "latest" ? "all" : "latestHardware" });
+		const monitors = await this.monitorsRepository.findByIds(referencedMonitorIds(statusPage), {
+			teamId: statusPage.teamId,
+			recentChecks: range === "latest" ? "all" : "latestHardware",
+		});
+		const ownedIds = new Set(monitors.map((monitor) => monitor.id));
+		const publicPage = {
+			...statusPage,
+			monitors: statusPage.monitors.filter((id) => ownedIds.has(id)),
+			subMonitors: (statusPage.subMonitors ?? []).filter((id) => ownedIds.has(id)),
+			originalMonitors: (statusPage.originalMonitors ?? []).filter((id) => ownedIds.has(id)),
+		};
 		const order = new Map(statusPage.monitors.map((id, i) => [id, i]));
-		const sorted = [...monitors].sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+		const sorted = monitors.filter((monitor) => order.has(monitor.id)).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
 
 		if (range === "latest") {
 			return {
-				statusPage,
+				statusPage: publicPage,
 				bucketTimezone: statusPage.timezone,
 				monitors: sorted.map((monitor) => this.toPublicMonitor(monitor, showURL)),
 			};
@@ -176,7 +201,7 @@ export class StatusPageService implements IStatusPageService {
 
 		const days = STATUS_PAGE_RANGE_DAYS[range];
 		const bucketTimezone = statusPage.timezone;
-		const buckets = await this.checksRepository.getDailyStatusBuckets(statusPage.monitors, days, bucketTimezone);
+		const buckets = await this.checksRepository.getDailyStatusBuckets(publicPage.monitors, days, bucketTimezone);
 		const bucketsByMonitor = buckets.reduce((grouped, bucket) => {
 			const monitorBuckets = grouped.get(bucket.monitorId);
 			if (monitorBuckets) {
@@ -188,7 +213,7 @@ export class StatusPageService implements IStatusPageService {
 		}, new Map<string, DailyCheckBucket[]>());
 
 		return {
-			statusPage,
+			statusPage: publicPage,
 			range,
 			bucketTimezone,
 			checkTTLDays: dbSettings.checkTTL,
@@ -213,6 +238,10 @@ export class StatusPageService implements IStatusPageService {
 		if (!statusPage.monitors.includes(monitorId)) {
 			throw new AppError(statusPageErrors.monitorNotOnPage, { service: SERVICE_NAME });
 		}
+		const onTeam = await this.monitorsRepository.countByIdsAndTeamId([monitorId], statusPage.teamId);
+		if (onTeam !== 1) {
+			throw new AppError(statusPageErrors.monitorNotOnPage, { service: SERVICE_NAME });
+		}
 
 		const tz = statusPage.timezone;
 		const dateStart = dayjs.tz(date, tz).startOf("day").toDate();
@@ -224,6 +253,7 @@ export class StatusPageService implements IStatusPageService {
 
 	updateStatusPage = async (id: string, teamId: string, image: Express.Multer.File | undefined, data: Partial<StatusPage>): Promise<StatusPage> => {
 		const normalizedData = this.normalizeCustomDomainInput(this.normalizeInput(data));
+		await this.assertMonitorsOnTeam(normalizedData, teamId);
 		const updated = await this.statusPagesRepository.updateById(id, teamId, image, normalizedData);
 		return this.normalizeTheme(updated);
 	};

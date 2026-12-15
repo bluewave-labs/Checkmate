@@ -77,7 +77,7 @@ export function createHeartbeatTestHarness(): HeartbeatTestHarness {
 	const logger = createMockLogger() as any;
 	const bufferStub = { addToBuffer: jest.fn(), addGeoCheckToBuffer: jest.fn(), scheduleNextFlush: jest.fn() };
 
-	const statusService = new StatusService(logger, monitorsRepo as any, createStubMonitorStatsRepo() as any);
+	const statusService = new StatusService(logger, monitorsRepo as any, createStubMonitorStatsRepo() as any, incidentsRepo);
 
 	const messageBuilder = { buildThresholdBreachMessage: jest.fn().mockReturnValue("") };
 	const incidentService = new IncidentService(logger, incidentsRepo, monitorsRepo as any, { findById: jest.fn() } as any, messageBuilder as any);

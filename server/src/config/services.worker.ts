@@ -118,7 +118,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 	const bufferService = new BufferService(logger, geoChecksService, dockerLogsService, settingsService, (checks): Promise<void> =>
 		pipeline.ingestChecks(checks)
 	);
-	const statusService = new StatusService(logger, monitorsRepository, monitorStatsRepository);
+	const statusService = new StatusService(logger, monitorsRepository, monitorStatsRepository, incidentsRepository);
 	const egressService = new EgressService(settingsService, workerId, queueWorkersRepository, providerRegistry, proxyResolver, logger);
 	const telemetryService = new TelemetryService(got, settingsService, settingsRepository, monitorsRepository, logger);
 	const connectHeartbeatService = new ConnectHeartbeatService(got, connectRepository, encryptionService, logger);

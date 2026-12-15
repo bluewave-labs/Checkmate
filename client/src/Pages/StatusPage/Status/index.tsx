@@ -10,8 +10,10 @@ import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import { useLocation, useParams } from "react-router-dom";
 import { useGet } from "@/Hooks/UseApi";
 import {
+	isStatusPageChartMode,
 	isStatusPageRange,
 	resolveStatusPageTheme,
+	type StatusPageChartMode,
 	type StatusPageRange,
 } from "@/Types/StatusPage";
 import {
@@ -97,12 +99,24 @@ const StatusPageView = () => {
 		setSearchParams(updated, { replace: true });
 	};
 
+	const onChartModeChange = (next: StatusPageChartMode) => {
+		const updated = new URLSearchParams(searchParams);
+		if (next === "heatmap") {
+			updated.delete("view");
+		} else {
+			updated.set("view", next);
+		}
+		setSearchParams(updated, { replace: true });
+	};
+
 	const onCustomDomainHost = isCustomDomainHost();
 	const isPublic =
 		onCustomDomainHost || location.pathname.startsWith(PUBLIC_STATUS_PAGE_PREFIX);
 
 	const rawRange = searchParams.get("range");
 	const range = isStatusPageRange(rawRange) ? rawRange : "latest";
+	const rawView = searchParams.get("view");
+	const chartMode = isStatusPageChartMode(rawView) ? rawView : "heatmap";
 
 	const apiUrl = buildStatusPageApiPath({
 		url,
@@ -173,6 +187,8 @@ const StatusPageView = () => {
 					config={themeConfig}
 					range={range}
 					onRangeChange={onRangeChange}
+					chartMode={chartMode}
+					onChartModeChange={onChartModeChange}
 					bucketTimezone={data.bucketTimezone ?? "UTC"}
 					checkTTLDays={data.checkTTLDays}
 				/>
