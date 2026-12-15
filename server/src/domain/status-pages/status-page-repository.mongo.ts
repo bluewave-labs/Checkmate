@@ -174,7 +174,10 @@ class MongoStatusPagesRepository implements IStatusPagesRepository {
 	};
 
 	removeMonitorFromStatusPages = async (monitorId: string): Promise<number> => {
-		const res = await StatusPageModel.updateMany({ monitors: monitorId }, { $pull: { monitors: monitorId } });
+		const res = await StatusPageModel.updateMany(
+			{ $or: [{ monitors: monitorId }, { subMonitors: monitorId }] },
+			{ $pull: { monitors: monitorId, subMonitors: monitorId } }
+		);
 		return res.modifiedCount;
 	};
 }
