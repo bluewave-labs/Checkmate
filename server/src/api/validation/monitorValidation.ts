@@ -82,10 +82,18 @@ export const getMonitorByIdQueryValidation = z.object({
 
 export const getMonitorsByTeamIdParamValidation = z.object({});
 
+const monitorGroupQuery = z
+	.string()
+	.trim()
+	.max(50)
+	.optional()
+	.describe("Only monitors in this group. An empty value returns monitors that are in no group.");
+
 export const getMonitorsByTeamIdQueryValidation = z.object({
 	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
 	filter: z.union([z.string(), z.literal("")]).optional(),
 	tags: z.union([z.string(), z.array(z.string())]).optional(),
+	group: monitorGroupQuery,
 });
 
 export const getMonitorsWithChecksQueryValidation = z.object({
@@ -97,6 +105,7 @@ export const getMonitorsWithChecksQueryValidation = z.object({
 	order: z.enum(SortOrders).optional(),
 	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
 	tags: z.union([z.string(), z.array(z.string())]).optional(),
+	group: monitorGroupQuery,
 	explain: booleanCoercion.optional(),
 });
 

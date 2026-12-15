@@ -98,6 +98,7 @@ export interface IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
@@ -109,6 +110,7 @@ export interface IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
@@ -578,13 +580,15 @@ export class MonitorService implements IMonitorService {
 		type,
 		tags,
 		filter,
+		group,
 	}: {
 		teamId: string;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
 		filter?: string;
+		group?: string;
 	}): Promise<Monitor[]> => {
-		return await this.monitorsRepository.findByTeamId(teamId, { type, tags, filter });
+		return await this.monitorsRepository.findByTeamId(teamId, { type, tags, filter, group });
 	};
 
 	getMonitorsWithChecksByTeamId = async ({
@@ -592,6 +596,7 @@ export class MonitorService implements IMonitorService {
 		limit,
 		type,
 		tags,
+		group,
 		page,
 		rowsPerPage,
 		filter,
@@ -602,18 +607,20 @@ export class MonitorService implements IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
 		field?: string;
 		order?: "asc" | "desc";
 	}): Promise<MonitorsWithChecksByTeamIdResult> => {
-		const summary = await this.monitorsRepository.findMonitorsSummaryByTeamId(teamId, { type, tags });
-		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, filter });
+		const summary = await this.monitorsRepository.findMonitorsSummaryByTeamId(teamId, { type, tags, group });
+		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, group, filter });
 		const monitors = await this.monitorsRepository.findByTeamIdWithStats(teamId, {
 			limit,
 			type,
 			tags,
+			group,
 			page,
 			rowsPerPage,
 			filter,

@@ -1207,6 +1207,18 @@ describe("MonitorService", () => {
 		});
 	});
 
+	describe("getMonitorsByTeamId group filter", () => {
+		it("passes the group to the repository", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([]);
+
+			const { service } = createService({ monitorsRepository });
+			await service.getMonitorsByTeamId({ teamId: TEAM_ID, group: "Websites" });
+
+			expect(monitorsRepository.findByTeamId).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group: "Websites" }));
+		});
+	});
+
 	describe("getMonitorsWithChecksByTeamId", () => {
 		it("returns summary, count, and monitors with normalized checks", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
@@ -1227,6 +1239,20 @@ describe("MonitorService", () => {
 			expect(result.summary).toMatchObject({ totalMonitors: 1 });
 			expect(result.count).toBe(1);
 			expect(result.monitors).toHaveLength(1);
+		});
+
+		it.each(["Websites", ""])("passes the group %j to the summary, the count and the list", async (group) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findMonitorsSummaryByTeamId as jest.Mock).mockResolvedValue({ totalMonitors: 0 });
+			(monitorsRepository.findMonitorCountByTeamIdAndType as jest.Mock).mockResolvedValue(0);
+			(monitorsRepository.findByTeamIdWithStats as jest.Mock).mockResolvedValue([]);
+
+			const { service } = createService({ monitorsRepository });
+			await service.getMonitorsWithChecksByTeamId({ teamId: TEAM_ID, group });
+
+			expect(monitorsRepository.findMonitorsSummaryByTeamId).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
+			expect(monitorsRepository.findMonitorCountByTeamIdAndType).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
+			expect(monitorsRepository.findByTeamIdWithStats).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
 		});
 
 		it("returns null summary when repository returns null", async () => {

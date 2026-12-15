@@ -9776,6 +9776,17 @@
 						"required": false,
 						"name": "tags",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 50,
+							"description": "Only monitors in this group. An empty value returns monitors that are in no group."
+						},
+						"required": false,
+						"description": "Only monitors in this group. An empty value returns monitors that are in no group.",
+						"name": "group",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -9968,6 +9979,17 @@
 						},
 						"required": false,
 						"name": "tags",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 50,
+							"description": "Only monitors in this group. An empty value returns monitors that are in no group."
+						},
+						"required": false,
+						"description": "Only monitors in this group. An empty value returns monitors that are in no group.",
+						"name": "group",
 						"in": "query"
 					},
 					{

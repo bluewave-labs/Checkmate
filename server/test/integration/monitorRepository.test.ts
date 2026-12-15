@@ -173,6 +173,106 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("group filter", () => {
+		const seedGrouped = (teamId: mongoose.Types.ObjectId, name: string, group: string | null) =>
+			MonitorModel.create({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name,
+				type: "http",
+				url: "https://example.com",
+				status: "up",
+				group,
+			});
+
+		const setup = async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			await seedGrouped(teamId, "site-1", "Websites");
+			await seedGrouped(teamId, "site-2", "Websites");
+			await seedGrouped(teamId, "vm-1", "VMs");
+			await seedGrouped(teamId, "lowercase", "websites");
+			await seedGrouped(teamId, "no-group", null);
+			await seedGrouped(otherTeamId, "other-team", "Websites");
+			await MonitorModel.collection.insertOne({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name: "before-the-field",
+				type: "http",
+				url: "https://example.com",
+				status: "up",
+				isActive: true,
+			});
+			const namesOf = async (group?: string) => {
+				const monitors = await repo.findByTeamId(teamId.toString(), { group });
+				return monitors.map((monitor) => monitor.name).sort();
+			};
+			return { repo, teamId: teamId.toString(), namesOf };
+		};
+
+		it("returns only the named group's monitors, and only the team's", async () => {
+			const { namesOf } = await setup();
+
+			expect(await namesOf("Websites")).toEqual(["site-1", "site-2"]);
+		});
+
+		it("matches the name exactly, including its case", async () => {
+			const { namesOf } = await setup();
+
+			expect(await namesOf("websites")).toEqual(["lowercase"]);
+		});
+
+		it("returns nothing for a group no monitor has", async () => {
+			const { namesOf } = await setup();
+
+			expect(await namesOf("Databases")).toEqual([]);
+		});
+
+		it("returns monitors in no group for an empty value, including monitors without the field", async () => {
+			const { namesOf } = await setup();
+
+			expect(await namesOf("")).toEqual(["before-the-field", "no-group"]);
+		});
+
+		it("returns every monitor of the team when no group is given", async () => {
+			const { namesOf } = await setup();
+
+			expect(await namesOf()).toEqual(["before-the-field", "lowercase", "no-group", "site-1", "site-2", "vm-1"]);
+		});
+
+		it("applies to the count", async () => {
+			const { repo, teamId } = await setup();
+
+			await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: "Websites" })).resolves.toBe(2);
+			await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: "" })).resolves.toBe(2);
+		});
+
+		it("applies to the summary", async () => {
+			const { repo, teamId } = await setup();
+
+			const summary = await repo.findMonitorsSummaryByTeamId(teamId, { group: "Websites" });
+
+			expect(summary).toMatchObject({ totalMonitors: 2, upMonitors: 2 });
+		});
+
+		it("applies to the paginated list with stats", async () => {
+			const { repo, teamId } = await setup();
+
+			const monitors = await repo.findByTeamIdWithStats(teamId, { group: "VMs", page: 0, rowsPerPage: 10 });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["vm-1"]);
+		});
+
+		it("combines with the type filter", async () => {
+			const { repo, teamId } = await setup();
+
+			const monitors = await repo.findByTeamId(teamId, { group: "Websites", type: "ping" });
+
+			expect(monitors).toEqual([]);
+		});
+	});
+
 	describe("sorting", () => {
 		it("uses creation time as the fallback for equal primary values", async () => {
 			const repo = new MongoMonitorsRepository();

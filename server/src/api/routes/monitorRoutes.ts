@@ -65,7 +65,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			mcp: {
 				name: "list_monitors",
 				description:
-					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, or by tag. Use this to find a monitor's id.",
+					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, by tag, or by group. Use this to find a monitor's id.",
 			},
 		},
 		{

@@ -121,7 +121,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 	};
 
 	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
-		const { filter, field = "createdAt", type, tags } = config ?? {};
+		const { filter, field = "createdAt", type, tags, group } = config ?? {};
 
 		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 
@@ -133,6 +133,14 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			// Convert to ObjectIds: aggregation $match does no schema casting, so raw strings never match the ObjectId refs
 			const tagIds = (Array.isArray(tags) ? tags : [tags]).map((tag) => this.toObjectId(tag));
 			query.tags = { $in: tagIds };
+		}
+
+		if (group === "") {
+			query.group = null;
+		}
+
+		if (group) {
+			query.group = group;
 		}
 
 		if (filter !== undefined) {

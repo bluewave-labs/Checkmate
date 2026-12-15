@@ -227,16 +227,27 @@ class MonitorController implements IMonitorController {
 	};
 
 	getMonitorsByTeamId: Handler = async (req, res) => {
-		const { type, tags, filter } = getMonitorsByTeamIdQueryValidation.parse(req.query);
+		const { type, tags, filter, group } = getMonitorsByTeamIdQueryValidation.parse(req.query);
 		const teamId = requireTeamId(req.user?.teamId);
-		const data = await this.monitorService.getMonitorsByTeamId({ teamId, type, tags, filter });
+		const data = await this.monitorService.getMonitorsByTeamId({ teamId, type, tags, filter, group });
 		res.json({ success: true, msg: "Monitors retrieved successfully", data });
 	};
 
 	getMonitorsWithChecksByTeamId: Handler = async (req, res) => {
-		const { limit, page, rowsPerPage, filter, field, order, type, tags } = getMonitorsWithChecksQueryValidation.parse(req.query);
+		const { limit, page, rowsPerPage, filter, field, order, type, tags, group } = getMonitorsWithChecksQueryValidation.parse(req.query);
 		const teamId = requireTeamId(req.user?.teamId);
-		const data = await this.monitorService.getMonitorsWithChecksByTeamId({ teamId, limit, type, tags, page, rowsPerPage, filter, field, order });
+		const data = await this.monitorService.getMonitorsWithChecksByTeamId({
+			teamId,
+			limit,
+			type,
+			tags,
+			group,
+			page,
+			rowsPerPage,
+			filter,
+			field,
+			order,
+		});
 		res.json({ success: true, msg: "Monitors retrieved successfully", data });
 	};
 
