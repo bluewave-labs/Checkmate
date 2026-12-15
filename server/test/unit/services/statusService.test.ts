@@ -7,6 +7,9 @@ import type { Check } from "../../../src/domain/checks/check.type.ts";
 import type { DockerContainerInfo } from "../../../src/domain/docker/docker.type.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { IMonitorStatsRepository } from "../../../src/domain/monitor-stats/monitor-stats.repository.interface.ts";
+import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
+import type { Incident } from "../../../src/domain/incidents/incident.type.ts";
+import { NETWORK_ERROR, THRESHOLD_BREACH } from "../../../src/types/network.ts";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -57,17 +60,25 @@ const createMonitorStatsRepo = () =>
 		updateByMonitorId: jest.fn(),
 	}) as unknown as jest.Mocked<IMonitorStatsRepository>;
 
+const createIncidentsRepo = () =>
+	({
+		findActiveByMonitorId: jest.fn().mockResolvedValue(null),
+	}) as unknown as jest.Mocked<IIncidentsRepository>;
+
 const createService = (overrides?: {
 	logger?: ReturnType<typeof createMockLogger>;
 	monitorsRepository?: ReturnType<typeof createMonitorsRepo>;
 	monitorStatsRepository?: ReturnType<typeof createMonitorStatsRepo>;
+	incidentsRepository?: ReturnType<typeof createIncidentsRepo>;
 }) => {
 	const logger = overrides?.logger ?? createMockLogger();
 	const monitorsRepository = overrides?.monitorsRepository ?? createMonitorsRepo();
 	const monitorStatsRepository = overrides?.monitorStatsRepository ?? createMonitorStatsRepo();
 
-	const service = new StatusService(logger as any, monitorsRepository, monitorStatsRepository);
-	return { service, logger, monitorsRepository, monitorStatsRepository };
+	const incidentsRepository = overrides?.incidentsRepository ?? createIncidentsRepo();
+
+	const service = new StatusService(logger as any, monitorsRepository, monitorStatsRepository, incidentsRepository);
+	return { service, logger, monitorsRepository, monitorStatsRepository, incidentsRepository };
 };
 
 const makeMonitor = (overrides?: Partial<Monitor>): Monitor =>
@@ -1517,5 +1528,142 @@ describe("StatusService", () => {
 			});
 			expect(r.breaches.temp).toBe(true);
 		});
+	});
+});
+
+describe("StatusService: the first check after a hold", () => {
+	const HOLD_STATUSES = ["initializing", "maintenance"] as const;
+
+	const setup = (monitor: Monitor, incident: Partial<Incident> | null) => {
+		const deps = createService();
+		(deps.monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+		(deps.incidentsRepository.findActiveByMonitorId as jest.Mock).mockResolvedValue(incident);
+		return deps;
+	};
+
+	const downIncident = { id: "inc-1", status: true, statusCode: 503 };
+	const networkErrorIncident = { id: "inc-1", status: true, statusCode: NETWORK_ERROR };
+	const breachIncident = { id: "inc-1", status: true, statusCode: THRESHOLD_BREACH };
+
+	describe.each(HOLD_STATUSES)("from '%s'", (holdStatus) => {
+		it("reports no change when an outage that began before the hold continues", async () => {
+			const monitor = makeMonitor({ status: holdStatus });
+			const { service } = setup(monitor, downIncident);
+
+			const result = await service.updateMonitorStatus(makeCheck({ status: false }), monitor);
+
+			expect(result.monitor.status).toBe("down");
+			expect(result.statusChanged).toBe(false);
+		});
+
+		it("reports a recovery from 'down' when the monitor came back during the hold", async () => {
+			const monitor = makeMonitor({ status: holdStatus });
+			const { service } = setup(monitor, downIncident);
+
+			const result = await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+			expect(result.monitor.status).toBe("up");
+			expect(result.statusChanged).toBe(true);
+			expect(result.prevStatus).toBe("down");
+		});
+
+		it("reports a change to 'down' when no incident is open", async () => {
+			const monitor = makeMonitor({ status: holdStatus });
+			const { service } = setup(monitor, null);
+
+			const result = await service.updateMonitorStatus(makeCheck({ status: false }), monitor);
+
+			expect(result.monitor.status).toBe("down");
+			expect(result.statusChanged).toBe(true);
+			expect(result.prevStatus).toBe(holdStatus);
+		});
+
+		it("reports no change when no incident is open and the check passes", async () => {
+			const monitor = makeMonitor({ status: holdStatus });
+			const { service } = setup(monitor, null);
+
+			const result = await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+			expect(result.monitor.status).toBe("up");
+			expect(result.statusChanged).toBe(false);
+			expect(result.prevStatus).toBe(holdStatus);
+		});
+	});
+
+	it("treats an incident opened by a network error as an outage, not a breach", async () => {
+		const monitor = makeMonitor({ status: "initializing" });
+		const { service } = setup(monitor, networkErrorIncident);
+
+		const result = await service.updateMonitorStatus(makeCheck({ status: false }), monitor);
+
+		expect(result.monitor.status).toBe("down");
+		expect(result.statusChanged).toBe(false);
+	});
+
+	it("keeps a breached monitor 'breached' on a passing check until the breach is evaluated", async () => {
+		const monitor = makeMonitor({ status: "maintenance", type: "hardware" });
+		const { service } = setup(monitor, breachIncident);
+
+		const result = await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+		expect(result.monitor.status).toBe("breached");
+		expect(result.statusChanged).toBe(false);
+		expect(result.prevStatus).toBe("breached");
+	});
+
+	it("reports a change to 'down' when a breached monitor is unreachable after the hold", async () => {
+		const monitor = makeMonitor({ status: "maintenance", type: "hardware" });
+		const { service } = setup(monitor, breachIncident);
+
+		const result = await service.updateMonitorStatus(makeCheck({ status: false }), monitor);
+
+		expect(result.monitor.status).toBe("down");
+		expect(result.statusChanged).toBe(true);
+	});
+
+	it("reports no change when a resumed monitor's first check passes but its window still says down", async () => {
+		const monitor = makeMonitor({
+			status: "initializing",
+			statusWindow: [false, false, false, false, false],
+			statusWindowSize: 5,
+			statusWindowThreshold: 60,
+		});
+		const { service } = setup(monitor, downIncident);
+
+		const result = await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+		expect(result.monitor.status).toBe("down");
+		expect(result.statusChanged).toBe(false);
+	});
+
+	it("looks the incident up by monitor and team", async () => {
+		const monitor = makeMonitor({ status: "initializing" });
+		const { service, incidentsRepository } = setup(monitor, null);
+
+		await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+		expect(incidentsRepository.findActiveByMonitorId).toHaveBeenCalledWith("mon-1", "team-1");
+	});
+
+	it.each(["up", "down", "breached", "paused"] as const)("does not look for an incident when the monitor is '%s'", async (status) => {
+		const monitor = makeMonitor({ status });
+		const { service, incidentsRepository } = setup(monitor, downIncident);
+
+		await service.updateMonitorStatus(makeCheck({ status: true }), monitor);
+
+		expect(incidentsRepository.findActiveByMonitorId).not.toHaveBeenCalled();
+	});
+
+	it("treats the monitor as new and logs a warning when the incident lookup fails", async () => {
+		const monitor = makeMonitor({ status: "maintenance" });
+		const { service, logger, incidentsRepository } = setup(monitor, null);
+		(incidentsRepository.findActiveByMonitorId as jest.Mock).mockRejectedValue(new Error("db down"));
+
+		const result = await service.updateMonitorStatus(makeCheck({ status: false }), monitor);
+
+		expect(result.monitor.status).toBe("down");
+		expect(result.statusChanged).toBe(true);
+		expect(result.prevStatus).toBe("maintenance");
+		expect(logger.warn).toHaveBeenCalled();
 	});
 });
