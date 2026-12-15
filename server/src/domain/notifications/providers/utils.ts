@@ -15,3 +15,6 @@ export const buildTestEmail = async (emailService: IEmailService) => {
 export const getTestMessage = () => {
 	return "This is a test notification from Checkmate";
 };
+
+export const escapeHtml = (text: string): string =>
+	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");

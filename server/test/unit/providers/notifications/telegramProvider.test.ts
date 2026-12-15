@@ -157,6 +157,26 @@ describe("TelegramProvider", () => {
 			expect(text).toContain("<b>Monitor Details:</b>");
 		});
 
+		it("escapes an apostrophe as a numeric entity, which Telegram accepts", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.monitor.name = "Bob's API";
+			await provider.sendMessage(makeNotification() as any, msg);
+			const text = mockGotPost.mock.calls[0][1].json.text as string;
+			expect(text).toContain("Bob&#039;s API");
+			expect(text).not.toContain("&apos;");
+		});
+
+		it("does not cut a character in half when truncating a long value", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.details = ["x".repeat(499) + "😀" + "y".repeat(50)];
+			await provider.sendMessage(makeNotification() as any, msg);
+			const text = mockGotPost.mock.calls[0][1].json.text as string;
+			expect(text).toContain(`${"x".repeat(499)}😀…`);
+			expect(text.isWellFormed()).toBe(true);
+		});
+
 		it("truncates very long values and keeps the message within Telegram's limit", async () => {
 			const { provider } = createProvider();
 			const msg = makeMessageWithIncident();
