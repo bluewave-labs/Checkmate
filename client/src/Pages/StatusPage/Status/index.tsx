@@ -30,6 +30,7 @@ import { HeaderStatusPageControls } from "@/Pages/StatusPage/Status/Components/H
 import { StatusPageThemeProvider } from "@/Pages/StatusPage/Status/themes/StatusPageThemeProvider";
 import {
 	BaseStatusPage,
+	type ChartMode,
 	type ThemeConfig,
 } from "@/Pages/StatusPage/Status/themes/shared/BaseStatusPage";
 import { BrowserFrame } from "@/Pages/StatusPage/Status/themes/BrowserFrame";
@@ -97,12 +98,24 @@ const StatusPageView = () => {
 		setSearchParams(updated, { replace: true });
 	};
 
+	const onChartModeChange = (next: ChartMode) => {
+		const updated = new URLSearchParams(searchParams);
+		if (next === "heatmap") {
+			updated.delete("view");
+		} else {
+			updated.set("view", next);
+		}
+		setSearchParams(updated, { replace: true });
+	};
+
 	const onCustomDomainHost = isCustomDomainHost();
 	const isPublic =
 		onCustomDomainHost || location.pathname.startsWith(PUBLIC_STATUS_PAGE_PREFIX);
 
 	const rawRange = searchParams.get("range");
 	const range = isStatusPageRange(rawRange) ? rawRange : "latest";
+	const rawView = searchParams.get("view");
+	const chartMode: ChartMode = rawView === "histogram" ? "histogram" : "heatmap";
 
 	const apiUrl = buildStatusPageApiPath({
 		url,
@@ -173,6 +186,8 @@ const StatusPageView = () => {
 					config={themeConfig}
 					range={range}
 					onRangeChange={onRangeChange}
+					chartMode={chartMode}
+					onChartModeChange={onChartModeChange}
 					bucketTimezone={data.bucketTimezone ?? "UTC"}
 					checkTTLDays={data.checkTTLDays}
 				/>
