@@ -2,21 +2,24 @@ import { type UpdateQuery } from "mongoose";
 import { ISettingsRepository } from "@/domain/app-settings/app-settings-repository.interface.js";
 import type { Settings, SettingsUpdate } from "@/domain/app-settings/app-settings.type.js";
 import { AppSettingsModel, type AppSettingsDocument } from "@/domain/app-settings/app-settings.model.js";
+import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { randomUUID } from "crypto";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
-class MongoSettingsRepository implements ISettingsRepository {
+class MongoSettingsRepository extends MongoRepository implements ISettingsRepository {
 	private toEntity = (doc: AppSettingsDocument): Settings => {
 		return {
 			id: toStringId(doc._id),
 			checkTTL: doc.checkTTL,
+			rollupTTL: doc.rollupTTL ?? ROLLUP_TTL_DEFAULT_DAYS,
 			language: doc.language,
 			jwtSecret: doc.jwtSecret ?? undefined,
-			pagespeedApiKey: doc.pagespeedApiKey ?? undefined,
+			pagespeedKeySet: doc.pagespeedKeySet ?? false,
 			systemEmailHost: doc.systemEmailHost ?? undefined,
 			systemEmailPort: doc.systemEmailPort ?? undefined,
 			systemEmailAddress: doc.systemEmailAddress ?? undefined,
-			systemEmailPassword: doc.systemEmailPassword ?? undefined,
+			emailPasswordSet: doc.emailPasswordSet ?? false,
 			systemEmailUser: doc.systemEmailUser ?? undefined,
 			systemEmailConnectionHost: doc.systemEmailConnectionHost ?? undefined,
 			systemEmailTLSServername: doc.systemEmailTLSServername ?? undefined,
@@ -35,6 +38,7 @@ class MongoSettingsRepository implements ISettingsRepository {
 			egressCheckEnabled: doc.egressCheckEnabled ?? false,
 			egressCheckTargets: doc.egressCheckTargets ?? [],
 			telemetryInstanceId: doc.telemetryInstanceId ?? undefined,
+			mcpEnabled: doc.mcpEnabled ?? false,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
@@ -57,6 +61,16 @@ class MongoSettingsRepository implements ISettingsRepository {
 		await AppSettingsModel.updateOne({ singleton: true, telemetryInstanceId: { $exists: false } }, { $set: { telemetryInstanceId: randomUUID() } });
 		const doc = await AppSettingsModel.findOne({ singleton: true }, { telemetryInstanceId: 1 }).lean();
 		return doc?.telemetryInstanceId ?? null;
+	};
+
+	findPagespeedApiKey = async () => {
+		const doc = await AppSettingsModel.findOne({ singleton: true }, { pagespeedApiKey: 1 }).lean();
+		return doc?.pagespeedApiKey ?? null;
+	};
+
+	findSystemEmailPassword = async () => {
+		const doc = await AppSettingsModel.findOne({ singleton: true }, { systemEmailPassword: 1 }).lean();
+		return doc?.systemEmailPassword ?? null;
 	};
 
 	update = async (settings: SettingsUpdate) => {

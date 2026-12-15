@@ -1,5 +1,12 @@
 // Components
-import { BasePage, Tabs, Tab, DockerStateLabel } from "@/Components/design-elements";
+import {
+	BasePage,
+	Tabs,
+	Tab,
+	TabIcon,
+	DockerStateLabel,
+} from "@/Components/design-elements";
+import { LayoutDashboard, ScrollText } from "lucide-react";
 import { TabOverview } from "@/Pages/Docker/ContainerDetails/TabOverview";
 import { TabLogs } from "@/Pages/Docker/ContainerDetails/TabLogs";
 
@@ -10,8 +17,8 @@ import { useTranslation } from "react-i18next";
 import { useGet } from "@/Hooks/UseApi";
 import type { DockerContainerResponse } from "@/Types/Monitor";
 import { DockerContainerStatusBoxes } from "@/Pages/Docker/ContainerDetails/Components/StatBoxes";
-import type { DateRange } from "@/Types/Query";
-import { HeaderTimeRange } from "@/Components/common";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 interface DockerContainerDetailsProps {
 	open?: "overview" | "logs";
 }
@@ -61,13 +68,21 @@ const DockerDetailsPage = ({ open = "overview" }: DockerContainerDetailsProps) =
 			<HeaderTimeRange
 				dateRange={dateRange}
 				setDateRange={setDateRange}
+				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 			<Tabs
 				value={activeTab}
 				onChange={(_, newValue: number) => setActiveTab(newValue)}
 			>
-				<Tab label={t("pages.docker.container.tabs.overview")} />
-				<Tab label={t("pages.docker.container.tabs.logs")} />
+				<Tab
+					label={t("pages.docker.container.tabs.overview")}
+					icon={<TabIcon icon={LayoutDashboard} />}
+				/>
+				<Tab
+					label={t("pages.docker.container.tabs.logs")}
+					icon={<TabIcon icon={ScrollText} />}
+				/>
 			</Tabs>
 			{activeTab === 0 && (
 				<TabOverview

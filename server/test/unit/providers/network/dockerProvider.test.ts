@@ -199,19 +199,13 @@ describe("DockerProvider", () => {
 		it("requests all containers and normalizes Capture metrics", async () => {
 			const httpHandle = jest.fn().mockResolvedValue(makeCaptureResponse());
 			const { provider, DockerLib } = setup({ httpHandle });
-			const monitor = makeMonitor({
-				url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=false",
-				secret: "capture-secret",
-			});
+			const monitor = makeMonitor({ url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=false" });
 
-			const result = await provider.handle(monitor);
+			const result = await provider.handle(monitor, { secret: "capture-secret" });
 
 			expect(httpHandle).toHaveBeenCalledWith(
-				expect.objectContaining({
-					url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=true",
-					secret: "capture-secret",
-				}),
-				undefined
+				expect.objectContaining({ url: "https://capture.example.com/api/v1/metrics/docker?site=west&all=true" }),
+				{ secret: "capture-secret" }
 			);
 			expect(DockerLib).not.toHaveBeenCalled();
 			expect(result).toMatchObject({
@@ -462,6 +456,52 @@ describe("DockerProvider", () => {
 			await provider.handle(makeMonitor(), ctx);
 
 			expect(encryptionService.decrypt).not.toHaveBeenCalled();
+		});
+	});
+
+	// ── Plain TCP host urls ──────────────────────────────────────────────
+
+	describe("plain tcp host urls", () => {
+		const optionsPassedTo = (DockerLib: jest.Mock) => DockerLib.mock.calls[0]?.[0] as Record<string, unknown>;
+		const makePlainMonitor = (overrides?: Partial<Monitor>) => makeMonitor({ url: "tcp://host", dockerTlsEnabled: false, ...overrides });
+
+		it("parses tcp:// into an http connection on the default plain port when TLS is off", async () => {
+			const { provider, DockerLib, encryptionService } = setup();
+
+			await provider.handle(makePlainMonitor());
+
+			expect(encryptionService.decrypt).not.toHaveBeenCalled();
+			const options = optionsPassedTo(DockerLib);
+			expect(options).toMatchObject({ host: "host", port: 2375, protocol: "http", ...TIMEOUTS });
+			expect(options.agent).toBeUndefined();
+		});
+
+		it("keeps an explicit port", async () => {
+			const { provider, DockerLib } = setup();
+
+			await provider.handle(makePlainMonitor({ url: "tcp://host:2380/" }));
+
+			expect(optionsPassedTo(DockerLib)).toMatchObject({ host: "host", port: 2380, protocol: "http" });
+		});
+
+		it("passes explicit undefined for every field docker-modem would otherwise fill from the environment", async () => {
+			const { provider, DockerLib } = setup();
+
+			await provider.handle(makePlainMonitor());
+
+			const options = optionsPassedTo(DockerLib);
+			for (const field of ["ca", "cert", "key", "socketPath", "username", "sshOptions"]) {
+				expect(options).toHaveProperty(field, undefined);
+			}
+		});
+
+		it("still uses TLS for an https:// url even when TLS is off", async () => {
+			const { provider, DockerLib } = setup();
+
+			const result = await provider.handle(makePlainMonitor({ url: "https://host" }));
+
+			expect(result).toMatchObject({ status: false, message: "Docker TLS key is missing" });
+			expect(DockerLib).not.toHaveBeenCalled();
 		});
 	});
 

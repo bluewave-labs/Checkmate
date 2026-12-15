@@ -34,9 +34,7 @@
 
 <p align="center"><strong>Open source приложение для мониторинга доступности и инфраструктуры</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
-<img width="1703" height="1041" alt="image" src="https://github.com/user-attachments/assets/0f4dcf38-9b42-4b84-8633-ff34778df1a8" />
+<img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
 
@@ -44,6 +42,10 @@
 В этом репозитории находятся как frontend, так и backend Checkmate — open-source-инструмента самостоятельного хостинга для отслеживания оборудования серверов, времени работы, времени отклика и инцидентов в реальном времени с наглядными визуализациями. Checkmate регулярно проверяет, доступен ли сервер/сайт и работает ли он оптимально, предоставляя оповещения и отчёты о доступности, простое и времени отклика отслеживаемых сервисов в реальном времени.
 
 У Checkmate также есть агент под названием [Capture](https://github.com/bluewave-labs/capture) для получения данных с удалённых серверов. Capture не является обязательным для работы Checkmate, но даёт дополнительную информацию о состоянии CPU, RAM, диска и температуры ваших серверов. Capture работает на Linux, Windows, Mac, Raspberry Pi и любом устройстве, способном запускать Go.
+
+Пользуетесь Home Assistant? [Интеграция Checkmate для Home Assistant](https://github.com/bluewave-labs/ha-checkmate) переносит ваши мониторы в Home Assistant, чтобы их можно было выводить на панели и использовать в автоматизациях.
+
+**Не хватает какой-то функции?** Голосуйте за идеи или предлагайте новые на [доске запросов функций](https://checkmate.so/requests). Аккаунт GitHub не нужен.
 
 Checkmate прошёл нагрузочное тестирование с 1000+ активных мониторов без каких-либо заметных проблем или просадок производительности.
 
@@ -82,13 +84,13 @@ Checkmate прошёл нагрузочное тестирование с 1000+ 
 
 Инструкции по установке смотрите на [портале документации Checkmate](https://checkmate.so/docs).
 
-В качестве альтернативы вы можете использовать [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](../../charts/helm/checkmate/INSTALLATION.md), [Sive Host](https://sive.host) (ЮАР), [Cloudzy](https://cloudzy.com/marketplace/checkmate) или [Pikapods](https://www.pikapods.com/), чтобы быстро поднять инстанс Checkmate. Если вы хотите мониторить серверную инфраструктуру, потребуется агент [Capture](https://github.com/bluewave-labs/capture). В репозитории Capture также есть инструкции по установке.
+В качестве альтернативы вы можете использовать [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (ЮАР), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (нужна собственная MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) или [Pikapods](https://www.pikapods.com/), чтобы быстро поднять инстанс Checkmate. Если вы хотите мониторить серверную инфраструктуру, потребуется агент [Capture](https://checkmate.so/docs/infrastructure/installing-capture). В репозитории Capture также есть инструкции по установке.
 
 ### Использование собственного УЦ
 
-Если нужно мониторить внутренние HTTPS-эндпоинты с сертификатами от приватных УЦ (например, Smallstep), смотрите наше [руководство по доверию собственным УЦ](../custom-ca-trust.md) с параметрами конфигурации Docker.
+Если нужно мониторить внутренние HTTPS-эндпоинты с сертификатами от приватных УЦ (например, Smallstep), смотрите наше [руководство по доверию собственным УЦ](https://checkmate.so/docs/settings/custom-ca-trust) с параметрами конфигурации Docker.
 
-Дополнительная документация — в [каталоге docs](../).
+Дополнительная документация — на [портале документации Checkmate](https://checkmate.so/docs).
 
 <a id="performance"></a>
 ## Производительность
@@ -107,6 +109,7 @@ Checkmate прошёл нагрузочное тестирование с 1000+ 
 Если у вас есть вопросы, предложения или комментарии — есть несколько вариантов:
 
 - [Канал в Discord](https://discord.gg/NAb6H3UTjK) (предпочтительно)
+- [Доска запросов функций](https://checkmate.so/requests) — голосуйте и предлагайте новые функции
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (заглядываем туда время от времени)
 
 Смело задавайте вопросы и делитесь идеями — мы будем рады услышать вас!
@@ -114,16 +117,17 @@ Checkmate прошёл нагрузочное тестирование с 1000+ 
 <a id="features"></a>
 ## Возможности
 
-- Полностью open source, можно развернуть на собственных серверах или домашних устройствах (например, Raspberry Pi 4 или 5)
+- Полностью open source, можно развернуть на собственных серверах или домашних устройствах (например, Raspberry Pi 5)
 - Несколько вариантов мониторинга: доступность, Docker, ping, SSL, порт, игровой сервер
 - Мониторинг скорости загрузки страниц
 - Мониторинг инфраструктуры (память, использование диска, производительность CPU, сеть и т. д.) — требуется агент [Capture](https://github.com/bluewave-labs/capture)
   - Выборочный мониторинг дисков с выбором точек монтирования
 - Инциденты в одном месте
 - Страницы статуса с 4 красивыми темами
-- Уведомления по e-mail, через вебхуки, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Уведомления по e-mail, через вебхуки, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Запланированное обслуживание
 - Мониторинг JSON-запросов
+- [Checkmate Connect](https://checkmate.so/docs/connect) (необязательно): удалённый доступ без открытия входящих портов, зашифрованные облачные резервные копии с расписанием и восстановлением, а также сторож, который сообщает по почте, когда сервер перестаёт выходить на связь
 - Многоязычная поддержка: арабский, китайский (упрощённый), китайский (традиционный, Тайвань), чешский, английский, финский, французский, немецкий, японский, португальский (Бразилия), русский, испанский, тайский, турецкий, украинский и вьетнамский
 
 
@@ -140,16 +144,19 @@ Checkmate прошёл нагрузочное тестирование с 1000+ 
 ## Скриншоты
 
 <p>
-<img width="1628" alt="image" src="https://github.com/user-attachments/assets/2eff6464-0738-4a32-9312-26e1e8e86275" />
+<img alt="Uptime monitors" src="https://checkmate.so/img/readme/uptime-list.webp" />
 </p>
 <p>
-  <img width="1656" alt="image" src="https://github.com/user-attachments/assets/616c3563-c2a7-4ee4-af6c-7e6068955d1a" />
+<img alt="Uptime monitor details" src="https://checkmate.so/img/readme/uptime-details.webp" />
 </p>
 <p>
-</p><img width="1652" alt="image" src="https://github.com/user-attachments/assets/7912d7cf-0d0e-4f26-aa5c-2ad7170b5c99" />
+<img alt="Infrastructure monitor details" src="https://checkmate.so/img/readme/infrastructure-details.webp" />
 </p>
 <p>
-<img width="1652" alt="image" src="https://github.com/user-attachments/assets/08c2c6ac-3a2f-44d1-a229-d1746a3f9d16" />
+<img alt="PageSpeed monitor details" src="https://checkmate.so/img/readme/pagespeed-details.webp" />
+</p>
+<p>
+<img alt="Public status page" src="https://checkmate.so/img/readme/status-page.webp" />
 </p>
 
 
@@ -184,7 +191,7 @@ Checkmate прошёл нагрузочное тестирование с 1000+ 
 Как внести вклад:
 
 0. Поставьте звезду этому репозиторию :)
-1. Прочтите [руководство контрибьютора](https://github.com/bluewave-labs/Checkmate/blob/develop/CONTRIBUTING.md). Новичкам советуем посмотреть метку `good-first-issue`.
+1. Прочтите [руководство контрибьютора](https://checkmate.so/docs/getting-started/contributing). Новичкам советуем посмотреть метку `good-first-issue`.
 2. Если хотите глубже погрузиться в архитектуру — прочтите подробное описание [Checkmate](https://deepwiki.com/bluewave-labs/Checkmate).
 3. Откройте issue, если столкнулись с багом.
 4. Если вы новичок — ищите `good-first-issue`.

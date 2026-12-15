@@ -13,8 +13,9 @@ export const useProxiesForm = ({ data }: UseProxiesFormOptions) => {
 			protocol: data?.protocol ?? "http",
 			host: data?.host ?? "",
 			port: data?.port ?? 8080,
-			username: "",
+			username: data?.username ?? "",
 			password: "",
+			clearPassword: false,
 		};
 
 		return { schema: proxySchema, defaults };

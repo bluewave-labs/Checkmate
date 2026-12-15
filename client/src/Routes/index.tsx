@@ -21,7 +21,7 @@ import PageSpeedDetails from "@/Pages/PageSpeed/Details/";
 
 // Infrastructure
 import Infrastructure from "@/Pages/Infrastructure/Monitors";
-import InfrastructureDetails from "@/Pages/Infrastructure/Details";
+import InfrastructureMetrics from "@/Pages/Infrastructure/Details";
 
 // Docker
 import Docker from "@/Pages/Docker/Monitors";
@@ -44,11 +44,10 @@ import Notifications from "@/Pages/Notifications";
 import CreateNotifications from "@/Pages/Notifications/create";
 
 // Tags
-import Tags from "@/Pages/Tags";
 import CreateTags from "@/Pages/Tags/create";
+import CreateApiKey from "@/Pages/ApiKeys/create";
 
 // Proxies
-import Proxies from "@/Pages/Proxies";
 import CreateProxies from "@/Pages/Proxies/create";
 
 // Settings
@@ -108,7 +107,11 @@ const Routes = () => {
 
 				<Route
 					path="/uptime/create"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="/uptime/:monitorId/"
@@ -116,7 +119,11 @@ const Routes = () => {
 				/>
 				<Route
 					path="/uptime/configure/:monitorId/"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
@@ -125,7 +132,11 @@ const Routes = () => {
 				/>
 				<Route
 					path="pagespeed/create"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="pagespeed/:monitorId"
@@ -133,7 +144,11 @@ const Routes = () => {
 				/>
 				<Route
 					path="pagespeed/configure/:monitorId"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="infrastructure"
@@ -141,27 +156,44 @@ const Routes = () => {
 				/>
 				<Route
 					path="infrastructure/create"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="/infrastructure/configure/:monitorId"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="infrastructure/:monitorId"
-					element={<InfrastructureDetails />}
+					element={<InfrastructureMetrics />}
 				/>
+
 				<Route
 					path="docker"
 					element={<Docker />}
 				/>
 				<Route
 					path="docker/create"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="/docker/configure/:monitorId"
-					element={<CreateMonitor />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateMonitor />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="docker/host/:monitorId/container/:containerName"
@@ -192,12 +224,20 @@ const Routes = () => {
 
 				<Route
 					path="status/create"
-					element={<CreateStatus />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateStatus />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
 					path="status/configure/:url"
-					element={<CreateStatus />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateStatus />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
@@ -206,37 +246,90 @@ const Routes = () => {
 				/>
 				<Route
 					path="notifications/create"
-					element={<CreateNotifications />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateNotifications />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
 					path="notifications/configure/:notificationId"
-					element={<CreateNotifications />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateNotifications />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="tags"
-					element={<Tags />}
+					element={
+						<Navigate
+							to="/settings?tab=tags"
+							replace
+						/>
+					}
 				/>
 				<Route
 					path="tags/create"
-					element={<CreateTags />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateTags />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="tags/configure/:tagId"
-					element={<CreateTags />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateTags />
+						</RoleProtectedRoute>
+					}
+				/>
+
+				<Route
+					path="api-keys"
+					element={
+						<Navigate
+							to="/settings?tab=apiKeys"
+							replace
+						/>
+					}
+				/>
+				<Route
+					path="api-keys/create"
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateApiKey />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
 					path="proxies"
-					element={<Proxies />}
+					element={
+						<Navigate
+							to="/settings?tab=proxies"
+							replace
+						/>
+					}
 				/>
+
 				<Route
 					path="proxies/create"
-					element={<CreateProxies />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateProxies />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="proxies/configure/:proxyId"
-					element={<CreateProxies />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateProxies />
+						</RoleProtectedRoute>
+					}
 				/>
 
 				<Route
@@ -245,7 +338,11 @@ const Routes = () => {
 				/>
 				<Route
 					path="/maintenance/create/:maintenanceWindowId?"
-					element={<CreateNewMaintenanceWindow />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateNewMaintenanceWindow />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="settings"
@@ -258,11 +355,19 @@ const Routes = () => {
 				/>
 				<Route
 					path="account/password"
-					element={<Account open={"password"} />}
+					element={
+						<RoleProtectedRoute roles={["user", "admin", "superadmin"]}>
+							<Account open={"password"} />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="account/team"
-					element={<Account open={"team"} />}
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<Account open={"team"} />
+						</RoleProtectedRoute>
+					}
 				/>
 				<Route
 					path="account/team/:userId"

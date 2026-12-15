@@ -34,9 +34,7 @@
 
 <p align="center"><strong>開源的可用性與基礎架構監控應用程式</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
-<img width="1703" height="1041" alt="image" src="https://github.com/user-attachments/assets/0f4dcf38-9b42-4b84-8633-ff34778df1a8" />
+<img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
 
@@ -44,6 +42,10 @@
 本儲存庫同時包含 Checkmate 的前端與後端程式碼。Checkmate 是一款開源、可自我託管的監控工具,透過美觀的視覺化即時追蹤伺服器硬體、運作時間、回應時間以及事件。Checkmate 會定期檢查伺服器或網站是否可存取且運作正常,並針對被監控服務的可用性、停機時間和回應時間提供即時警報與報告。
 
 Checkmate 還提供一個名為 [Capture](https://github.com/bluewave-labs/capture) 的代理程式,用以從遠端伺服器擷取資料。Capture 並非執行 Checkmate 的必要元件,但能提供伺服器 CPU、記憶體、磁碟與溫度的額外資訊。Capture 可在 Linux、Windows、Mac、Raspberry Pi 或任何能執行 Go 的裝置上運行。
+
+在用 Home Assistant 嗎？[Checkmate 的 Home Assistant 整合](https://github.com/bluewave-labs/ha-checkmate) 會把你的監控項目帶進 Home Assistant，讓你在儀表板上顯示，並在自動化中使用。
+
+**缺少某個功能？** 在[功能需求看板](https://checkmate.so/requests)上為想法投票或提出新想法，不需要 GitHub 帳號。
 
 Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生任何明顯問題或效能瓶頸。
 
@@ -82,13 +84,13 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
 
 安裝說明請參閱 [Checkmate 文件入口](https://checkmate.so/docs)。
 
-你也可以使用 [Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](../../charts/helm/checkmate/INSTALLATION.md)、[Sive Host](https://sive.host)(南非)、[Cloudzy](https://cloudzy.com/marketplace/checkmate) 或 [Pikapods](https://www.pikapods.com/) 來快速啟動一個 Checkmate 實例。若要監控伺服器基礎架構,需要 [Capture 代理程式](https://github.com/bluewave-labs/capture),Capture 儲存庫中也提供了安裝說明。
+你也可以使用 [Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)(南非)、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)(需自備 MongoDB)、[Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) 或 [Pikapods](https://www.pikapods.com/) 來快速啟動一個 Checkmate 實例。若要監控伺服器基礎架構,需要 [Capture 代理程式](https://checkmate.so/docs/infrastructure/installing-capture),Capture 儲存庫中也提供了安裝說明。
 
 ### 使用自訂 CA
 
-如果你需要使用私有 CA(例如 Smallstep)發行的憑證來監控內部 HTTPS 端點,請參考我們的 [自訂 CA 信任指南](../custom-ca-trust.md),其中介紹了 Docker 的設定選項。
+如果你需要使用私有 CA(例如 Smallstep)發行的憑證來監控內部 HTTPS 端點,請參考我們的 [自訂 CA 信任指南](https://checkmate.so/docs/settings/custom-ca-trust),其中介紹了 Docker 的設定選項。
 
-更多文件請參閱 [docs 目錄](../)。
+更多文件請參閱 [Checkmate 文件入口網站](https://checkmate.so/docs)。
 
 <a id="performance"></a>
 ## 效能
@@ -107,6 +109,7 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
 若有任何問題、建議或意見,歡迎透過以下方式聯繫我們:
 
 - [Discord 頻道](https://discord.gg/NAb6H3UTjK)(建議使用)
+- [功能需求看板](https://checkmate.so/requests)：為功能投票並提出建議
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions)(我們會不定期查看)
 
 歡迎隨時提問或分享你的想法 — 我們很期待聽到你的聲音!
@@ -114,16 +117,17 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
 <a id="features"></a>
 ## 功能
 
-- 完全開源,可部署到自己的伺服器或家用裝置(例如 Raspberry Pi 4 / 5)
+- 完全開源,可部署到自己的伺服器或家用裝置(例如 Raspberry Pi 5)
 - 多種監控選項:可用性、Docker、Ping、SSL、連接埠、遊戲伺服器
 - 頁面速度監控
 - 基礎架構監控(記憶體、磁碟使用量、CPU 效能、網路等) — 需要 [Capture](https://github.com/bluewave-labs/capture) 代理程式
   - 透過掛載點選擇進行的選擇性磁碟監控
 - 一目了然的事件檢視
 - 提供 4 套精美主題的狀態頁
-- 透過電子郵件、Webhook、Discord、Slack、PagerDuty、Matrix、Microsoft Teams、Telegram、Pushover、Twilio (SMS) 傳送通知
+- 透過電子郵件、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) 傳送通知
 - 排程維護
 - JSON 查詢監控
+- [Checkmate Connect](https://checkmate.so/docs/connect)（選用）：無需開放入站連接埠即可遠端存取，支援排程執行與還原的加密雲端備份，以及在伺服器停止回報時寄送電子郵件通知的看門狗
 - 多語言支援:阿拉伯文、簡體中文、繁體中文(台灣)、捷克文、英文、芬蘭文、法文、德文、日文、葡萄牙文(巴西)、俄文、西班牙文、泰文、土耳其文、烏克蘭文與越南文
 
 
@@ -140,16 +144,19 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
 ## 螢幕截圖
 
 <p>
-<img width="1628" alt="image" src="https://github.com/user-attachments/assets/2eff6464-0738-4a32-9312-26e1e8e86275" />
+<img alt="Uptime monitors" src="https://checkmate.so/img/readme/uptime-list.webp" />
 </p>
 <p>
-  <img width="1656" alt="image" src="https://github.com/user-attachments/assets/616c3563-c2a7-4ee4-af6c-7e6068955d1a" />
+<img alt="Uptime monitor details" src="https://checkmate.so/img/readme/uptime-details.webp" />
 </p>
 <p>
-</p><img width="1652" alt="image" src="https://github.com/user-attachments/assets/7912d7cf-0d0e-4f26-aa5c-2ad7170b5c99" />
+<img alt="Infrastructure monitor details" src="https://checkmate.so/img/readme/infrastructure-details.webp" />
 </p>
 <p>
-<img width="1652" alt="image" src="https://github.com/user-attachments/assets/08c2c6ac-3a2f-44d1-a229-d1746a3f9d16" />
+<img alt="PageSpeed monitor details" src="https://checkmate.so/img/readme/pagespeed-details.webp" />
+</p>
+<p>
+<img alt="Public status page" src="https://checkmate.so/img/readme/status-page.webp" />
 </p>
 
 
@@ -184,7 +191,7 @@ Checkmate 已在 1000+ 個活躍監控項目下進行過壓力測試,未發生�
 如何貢獻:
 
 0. 給本儲存庫點亮 ⭐ :)
-1. 閱讀 [貢獻者指南](https://github.com/bluewave-labs/Checkmate/blob/develop/CONTRIBUTING.md)。新手建議先查看 `good-first-issue` 標籤。
+1. 閱讀 [貢獻者指南](https://checkmate.so/docs/getting-started/contributing)。新手建議先查看 `good-first-issue` 標籤。
 2. 如果想深入了解架構,請閱讀 [Checkmate 的詳細結構介紹](https://deepwiki.com/bluewave-labs/Checkmate)。
 3. 若你認為遇到了 bug,請開啟一個 issue。
 4. 如果你是新手,建議從 `good-first-issue` 開始。

@@ -1,3 +1,4 @@
+import type { MonitorHeader } from "@/domain/monitors/monitor.type.js";
 import type {
 	CheckCaptureInfo,
 	CheckCpuInfo,
@@ -6,6 +7,7 @@ import type {
 	CheckHostInfo,
 	CheckMemoryInfo,
 	CheckNetworkInterfaceInfo,
+	CheckRaidInfo,
 	CheckTimings,
 	ILighthouseAudit,
 } from "@/domain/checks/check.type.js";
@@ -15,7 +17,7 @@ import type { DnsRecordType, HardwareBreaches, Monitor, MonitorMatchMethod, Moni
 import type { QueryResult } from "gamedig";
 
 export const NETWORK_ERROR = 5000;
-
+export const THRESHOLD_BREACH = 9999;
 export interface MonitorStatusResponse<
 	T =
 		| HttpStatusPayload
@@ -89,11 +91,12 @@ export interface PageSpeedStatusPayload {
 }
 
 export interface HardwareStatusMetrics {
-	cpu?: CheckCpuInfo;
-	memory?: CheckMemoryInfo;
-	disk?: CheckDiskInfo[];
-	host?: CheckHostInfo;
-	net?: CheckNetworkInterfaceInfo[];
+	cpu?: CheckCpuInfo | null;
+	memory?: CheckMemoryInfo | null;
+	disk?: CheckDiskInfo[] | null;
+	host?: CheckHostInfo | null;
+	net?: CheckNetworkInterfaceInfo[] | null;
+	raid?: CheckRaidInfo[] | null;
 }
 
 export interface HardwareStatusPayload {
@@ -190,5 +193,7 @@ export type MonitorStatusResponseOverrides<T> = Partial<Omit<MonitorStatusRespon
 
 export type CheckContext = {
 	proxyUrl?: string;
+	secret?: string;
+	headers?: MonitorHeader[];
 	dockerTlsKey?: string;
 };

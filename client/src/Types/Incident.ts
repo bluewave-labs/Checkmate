@@ -48,3 +48,7 @@ export interface IncidentSummary {
 	topMonitor: IncidentSummaryTopMonitor | null;
 	latestIncidents: IncidentSummaryItem[];
 }
+
+export interface UnseenIncidentCount {
+	count: number;
+}

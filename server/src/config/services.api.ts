@@ -4,6 +4,7 @@ import { IMaintenanceWindowService, MaintenanceWindowService } from "@/domain/ma
 import { IMonitorService, MonitorService } from "@/domain/monitors/monitor.service.js";
 import { IStatusPageService, StatusPageService } from "@/domain/status-pages/status-page.service.js";
 import { ITagsService, TagsService } from "@/domain/tags/tag.service.js";
+import { IApiKeysService, ApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { IUserService, UserService } from "@/domain/users/user.service.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
 import { ProxiesService, IProxiesService } from "@/domain/proxies/proxy.service.js";
@@ -11,6 +12,9 @@ import { EgressStateService, IEgressStateService } from "@/domain/egress/egress-
 import { HeartbeatService, IHeartbeatService } from "@/domain/heartbeat/heartbeat.service.js";
 import { TeamService, ITeamService } from "@/domain/teams/team.service.js";
 import { AppVersionService, IAppVersionService } from "@/domain/app-version/app-version.service.js";
+import { ConnectService, IConnectService } from "@/domain/connect/connect.service.js";
+import { ConnectTunnel } from "@/domain/connect/connect-tunnel.js";
+import { ConnectApiService } from "@/domain/connect/connect-api.service.js";
 import { SharedServices } from "@/config/services.shared.js";
 
 // Third-party
@@ -18,6 +22,7 @@ import jwt from "jsonwebtoken";
 import got from "got";
 import crypto from "crypto";
 import { games } from "gamedig";
+import WebSocket from "ws";
 
 export interface ApiServices extends SharedServices {
 	worker: IJobScheduler; // control-plane handle only (DBQueueWorker in all-in-one, bare JobScheduler in API-only)
@@ -33,17 +38,19 @@ export interface ApiServices extends SharedServices {
 	heartbeatService: IHeartbeatService;
 	teamService: ITeamService;
 	appVersionService: IAppVersionService;
+	connectService: IConnectService;
+	apiKeysService: IApiKeysService;
 }
 
 export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): ApiServices => {
 	const {
 		logger,
-		db,
 		settingsService,
 		checkService,
 		emailService,
 		monitorsRepository,
 		checksRepository,
+		checkRollupsRepository,
 		geoChecksRepository,
 		dockerLogsRepository,
 		monitorStatsRepository,
@@ -59,7 +66,10 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		jobsRepository,
 		proxiesRepository,
 		queueWorkersRepository,
+		connectRepository,
+		diagnosticsRepository,
 		encryptionService,
+		apiKeysRepository,
 	} = shared;
 
 	const userService = new UserService({
@@ -87,6 +97,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		games,
 		monitorsRepository,
 		checksRepository,
+		checkRollupsRepository,
 		geoChecksRepository,
 		dockerLogsRepository,
 		monitorStatsRepository,
@@ -110,7 +121,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 
 	const statusPageService = new StatusPageService(statusPagesRepository, settingsService, monitorsRepository, checksRepository, incidentsRepository);
 	const tagsService = new TagsService(tagsRepository, monitorsRepository);
-	const diagnosticService = new DiagnosticService(db);
+	const diagnosticService = new DiagnosticService(diagnosticsRepository, logger);
 	const proxiesService = new ProxiesService(proxiesRepository, monitorsRepository, settingsService);
 	const egressStateService = new EgressStateService(queueWorkersRepository, settingsService);
 	const heartbeatService = new HeartbeatService({
@@ -127,6 +138,19 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 	});
 	const teamService = new TeamService({ logger, teamsRepository, encryptionService });
 	const appVersionService = new AppVersionService(got, logger);
+	const connectTunnel = new ConnectTunnel(WebSocket, got, settingsService, logger);
+	const connectApiService = new ConnectApiService(got, settingsService, logger);
+	const connectService = new ConnectService(
+		connectRepository,
+		encryptionService,
+		settingsService,
+		connectTunnel,
+		connectApiService,
+		queueWorkersRepository,
+		jobScheduler,
+		logger
+	);
+	const apiKeysService = new ApiKeysService(apiKeysRepository, encryptionService);
 	return {
 		...shared,
 		worker: jobScheduler,
@@ -142,5 +166,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		heartbeatService,
 		teamService,
 		appVersionService,
+		connectService,
+		apiKeysService,
 	};
 };

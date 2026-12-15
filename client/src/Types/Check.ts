@@ -1,6 +1,7 @@
 import type { EgressStatus } from "@/Types/Egress";
 
 export const CHECK_TTL_SENTINEL = 366;
+export const ROLLUP_TTL_DEFAULT_DAYS = 365;
 
 export interface CheckMetadata {
 	monitorId: string;
@@ -17,27 +18,27 @@ export interface CheckMetadata {
 }
 
 export interface CheckCpuInfo {
-	physical_core?: number;
-	logical_core?: number;
-	frequency?: number;
-	current_frequency?: number;
-	temperature?: number[];
-	free_percent?: number;
-	usage_percent?: number;
+	physical_core?: number | null;
+	logical_core?: number | null;
+	frequency?: number | null;
+	current_frequency?: number | null;
+	temperature?: number[] | null;
+	free_percent?: number | null;
+	usage_percent?: number | null;
 }
 
 export interface CheckMemoryInfo {
-	total_bytes?: number;
-	available_bytes?: number;
-	used_bytes?: number;
-	usage_percent?: number;
+	total_bytes?: number | null;
+	available_bytes?: number | null;
+	used_bytes?: number | null;
+	usage_percent?: number | null;
 }
 
 export interface CheckHostInfo {
-	os?: string;
-	platform?: string;
-	kernel_version?: string;
-	pretty_name?: string;
+	os?: string | null;
+	platform?: string | null;
+	kernel_version?: string | null;
+	pretty_name?: string | null;
 }
 
 export interface CheckCaptureInfo {
@@ -48,18 +49,18 @@ export interface CheckCaptureInfo {
 export interface CheckDiskInfo {
 	device?: string;
 	mountpoint?: string;
-	total_bytes?: number;
-	free_bytes?: number;
-	used_bytes?: number;
-	usage_percent?: number;
-	total_inodes?: number;
-	free_inodes?: number;
-	used_inodes?: number;
-	inodes_usage_percent?: number;
-	read_bytes?: number;
-	write_bytes?: number;
-	read_time?: number;
-	write_time?: number;
+	total_bytes?: number | null;
+	free_bytes?: number | null;
+	used_bytes?: number | null;
+	usage_percent?: number | null;
+	total_inodes?: number | null;
+	free_inodes?: number | null;
+	used_inodes?: number | null;
+	inodes_usage_percent?: number | null;
+	read_bytes?: number | null;
+	write_bytes?: number | null;
+	read_time?: number | null;
+	write_time?: number | null;
 }
 
 export interface CheckErrorInfo {
@@ -285,43 +286,6 @@ export interface ChecksQueryResult {
 export interface PageSpeedChecksResult {
 	monitorType: "pagespeed";
 	checks: Check[];
-}
-
-export interface HardwareChecksResult {
-	monitorType: "hardware";
-	aggregateData: {
-		totalChecks: number;
-	};
-	upChecks: {
-		totalChecks: number;
-	};
-	checks: Array<{
-		bucketDate: string;
-		avgCpuUsage: number;
-		avgMemoryUsage: number;
-		avgTemperature: number[];
-		disks: Array<{
-			name: string;
-			readSpeed: number;
-			writeSpeed: number;
-			totalBytes: number;
-			freeBytes: number;
-			usagePercent: number;
-		}>;
-		net: Array<{
-			name: string;
-			bytesSentPerSecond: number;
-			deltaBytesRecv: number;
-			deltaPacketsSent: number;
-			deltaPacketsRecv: number;
-			deltaErrIn: number;
-			deltaErrOut: number;
-			deltaDropIn: number;
-			deltaDropOut: number;
-			deltaFifoIn: number;
-			deltaFifoOut: number;
-		}>;
-	}>;
 }
 
 export interface UptimeChecksResult {

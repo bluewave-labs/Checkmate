@@ -4,7 +4,10 @@ import { DurationUnits } from "@/domain/maintenance-windows/maintenance-window.t
 import { SortOrders } from "@/types/query.js";
 import { maintenanceWindowSchema } from "@/domain/maintenance-windows/maintenance-window.schema.js";
 
-const dateToString = z.coerce.date().transform((d) => d.toISOString());
+const dateToString = z
+	.string()
+	.pipe(z.coerce.date())
+	.transform((d) => d.toISOString());
 
 //****************************************
 // Maintenance Window Validations

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { createProxyBodyValidation, editProxyBodyValidation } from "../../../src/api/validation/proxyValidation.ts";
-import { proxyResponseSchema } from "../../../src/domain/proxies/proxy.schema.ts";
+import { proxyResponseSchema, proxySchema } from "../../../src/domain/proxies/proxy.schema.ts";
 
 const validBody = {
 	name: "Egress proxy",
@@ -66,6 +66,39 @@ describe("proxyValidation", () => {
 		it("rejects non-boolean clear flags", () => {
 			expect(() => editProxyBodyValidation.parse({ ...validBody, clearPassword: "yes" })).toThrow();
 		});
+
+		it("accepts a password without clearPassword", () => {
+			const parsed = editProxyBodyValidation.parse({ ...validBody, password: "next" });
+
+			expect(parsed.password).toBe("next");
+		});
+
+		it("accepts clearPassword with an empty or blank password", () => {
+			for (const password of ["", "   "]) {
+				expect(() => editProxyBodyValidation.parse({ ...validBody, password, clearPassword: true })).not.toThrow();
+			}
+		});
+
+		it("accepts a password with clearPassword false", () => {
+			expect(() => editProxyBodyValidation.parse({ ...validBody, password: "next", clearPassword: false })).not.toThrow();
+		});
+
+		it("rejects a password sent with clearPassword", () => {
+			const result = editProxyBodyValidation.safeParse({ ...validBody, password: "next", clearPassword: true });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues).toEqual([
+				expect.objectContaining({ path: ["clearPassword"], message: "Send password or clearPassword, not both" }),
+			]);
+		});
+
+		it("accepts a username sent with clearUsername", () => {
+			expect(() => editProxyBodyValidation.parse({ ...validBody, username: "user", clearUsername: true })).not.toThrow();
+		});
+
+		it("keeps its fields readable as an object schema", () => {
+			expect(Object.keys(editProxyBodyValidation.shape)).toEqual(expect.arrayContaining(["name", "password", "clearPassword", "clearUsername"]));
+		});
 	});
 
 	describe("proxyResponseSchema", () => {
@@ -76,7 +109,7 @@ describe("proxyValidation", () => {
 			protocol: "http",
 			host: "proxy.internal",
 			port: 3128,
-			hasPassword: false,
+			passwordSet: false,
 			createdAt: "2026-01-01T00:00:00Z",
 			updatedAt: "2026-01-01T00:00:00Z",
 		};
@@ -85,14 +118,44 @@ describe("proxyValidation", () => {
 			expect(() => proxyResponseSchema.parse(validResponse)).not.toThrow();
 		});
 
-		it("requires hasPassword", () => {
-			const { hasPassword: _hasPassword, ...withoutFlag } = validResponse;
+		it("requires passwordSet", () => {
+			const { passwordSet: _passwordSet, ...withoutFlag } = validResponse;
 
 			expect(() => proxyResponseSchema.parse(withoutFlag)).toThrow();
 		});
 
+		it("is the entity schema without the password", () => {
+			const entityFields = Object.keys(proxySchema.shape).filter((field) => field !== "password");
+
+			expect(Object.keys(proxyResponseSchema.shape)).toEqual(entityFields);
+		});
+
 		it("does not declare a password field", () => {
 			expect(Object.keys(proxyResponseSchema.shape)).not.toContain("password");
+		});
+	});
+
+	describe("proxySchema", () => {
+		const validProxy = {
+			id: "proxy-1",
+			teamId: "team-1",
+			name: "Egress proxy",
+			protocol: "http",
+			host: "proxy.internal",
+			port: 3128,
+			passwordSet: true,
+			createdAt: "2026-01-01T00:00:00Z",
+			updatedAt: "2026-01-01T00:00:00Z",
+		};
+
+		it("accepts a proxy without a password", () => {
+			expect(() => proxySchema.parse(validProxy)).not.toThrow();
+		});
+
+		it("requires passwordSet", () => {
+			const { passwordSet: _passwordSet, ...withoutFlag } = validProxy;
+
+			expect(() => proxySchema.parse(withoutFlag)).toThrow();
 		});
 	});
 });

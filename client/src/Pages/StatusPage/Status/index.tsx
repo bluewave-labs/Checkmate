@@ -10,8 +10,10 @@ import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import { useLocation, useParams } from "react-router-dom";
 import { useGet } from "@/Hooks/UseApi";
 import {
+	isStatusPageChartMode,
 	isStatusPageRange,
 	resolveStatusPageTheme,
+	type StatusPageChartMode,
 	type StatusPageRange,
 } from "@/Types/StatusPage";
 import {
@@ -46,6 +48,7 @@ import { editorialStyles } from "@/Pages/StatusPage/Status/themes/editorial/styl
 import { EditorialHeader } from "@/Pages/StatusPage/Status/themes/editorial/EditorialHeader";
 import { EditorialHero } from "@/Pages/StatusPage/Status/themes/editorial/EditorialHero";
 import { minimalStyles } from "@/Pages/StatusPage/Status/themes/minimal/styles";
+import { LAYOUT } from "@/Utils/Theme/constants";
 
 const THEME_CONFIGS: Record<StatusPageTheme, ThemeConfig<any>> = {
 	refined: {
@@ -96,12 +99,24 @@ const StatusPageView = () => {
 		setSearchParams(updated, { replace: true });
 	};
 
+	const onChartModeChange = (next: StatusPageChartMode) => {
+		const updated = new URLSearchParams(searchParams);
+		if (next === "heatmap") {
+			updated.delete("view");
+		} else {
+			updated.set("view", next);
+		}
+		setSearchParams(updated, { replace: true });
+	};
+
 	const onCustomDomainHost = isCustomDomainHost();
 	const isPublic =
 		onCustomDomainHost || location.pathname.startsWith(PUBLIC_STATUS_PAGE_PREFIX);
 
 	const rawRange = searchParams.get("range");
 	const range = isStatusPageRange(rawRange) ? rawRange : "latest";
+	const rawView = searchParams.get("view");
+	const chartMode = isStatusPageChartMode(rawView) ? rawView : "heatmap";
 
 	const apiUrl = buildStatusPageApiPath({
 		url,
@@ -134,7 +149,7 @@ const StatusPageView = () => {
 					<BaseFallback>
 						<Typography
 							variant="h1"
-							marginY={theme.spacing(4)}
+							marginY={theme.spacing(LAYOUT.XS)}
 							color={theme.palette.text.secondary}
 						>
 							{t("pages.statusPages.details.empty.title")}
@@ -172,7 +187,9 @@ const StatusPageView = () => {
 					config={themeConfig}
 					range={range}
 					onRangeChange={onRangeChange}
-					bucketTimezone={data.bucketTimezone ?? "Etc/UTC"}
+					chartMode={chartMode}
+					onChartModeChange={onChartModeChange}
+					bucketTimezone={data.bucketTimezone ?? "UTC"}
 					checkTTLDays={data.checkTTLDays}
 				/>
 			</StatusPageThemeProvider>

@@ -7,6 +7,8 @@ import type {
 	CheckSnapshot,
 	MonitorScheduleFields,
 	DashboardByTeamIdResult,
+	MonitorStatusSummary,
+	MonitorHeader,
 } from "@/domain/monitors/monitor.type.js";
 
 export interface TeamQueryConfig {
@@ -44,10 +46,15 @@ export interface IMonitorsRepository {
 	findAllForScheduling(): Promise<MonitorScheduleFields[]>;
 	findByTeamId(teamId: string, config: TeamQueryConfig, options?: { includeRecentChecks?: boolean }): Promise<Monitor[]>;
 	findByTeamIdWithStats(teamId: string, config: TeamQueryConfig): Promise<Monitor[]>;
-	findByIds(monitorIds: string[], options?: { recentChecks?: RecentChecksMode }): Promise<Monitor[]>;
+	findByIds(monitorIds: string[], options?: { teamId?: string; recentChecks?: RecentChecksMode }): Promise<Monitor[]>;
 
 	// update
-	updateById(monitorId: string, teamId: string, updates: Partial<Monitor>, options?: { unsetProxyId?: boolean }): Promise<Monitor>;
+	updateById(
+		monitorId: string,
+		teamId: string,
+		updates: Partial<Monitor>,
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
+	): Promise<Monitor>;
 	updateByIds(monitorIds: string[], teamId: string, updates: Partial<Monitor>, excludeStatuses?: MonitorStatus[]): Promise<number>;
 	updateStatusWindowAndChecks(
 		monitorId: string,
@@ -66,20 +73,30 @@ export interface IMonitorsRepository {
 	deleteByTeamId(teamId: string): Promise<{ monitors: Monitor[]; deletedCount: number }>;
 
 	// counts
+	countByIdsAndTeamId(monitorIds: string[], teamId: string): Promise<number>;
 	findMonitorCountByTeamIdAndType(teamId: string, config: TeamQueryConfig): Promise<number>;
 	findMonitorCountByProxyId(proxyId: string): Promise<number>;
 	findMonitorTypeCount(): Promise<MonitorTypeCount>;
 
+	// Secret (Capture)
+	findSecretById(monitorId: string): Promise<string | null>;
+	findSecretsByTeamId(teamId: string): Promise<{ id: string; secret: string }[]>;
+
+	findHeadersById(monitorId: string): Promise<MonitorHeader[]>;
+	findHeadersByTeamId(teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]>;
+
 	// Docker TLS
 	findDockerTlsKeyById(monitorId: string): Promise<string | null>;
 	findAllDockerTlsKeys(): Promise<{ id: string; dockerTlsKey: string }[]>;
+	findDockerTlsKeysByTeamId(teamId: string): Promise<{ id: string; dockerTlsKey: string }[]>;
 	updateDockerTlsKey(monitorId: string, dockerTlsKey: string): Promise<void>; // Needed for worker to rotate keys, no teamId/userId
 
 	// other
 	findMonitorsSummaryByTeamId(teamId: string, config?: SummaryConfig): Promise<MonitorsSummary>;
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
-	removeNotificationFromMonitors(notificationId: string): Promise<void>;
-	removeTagFromMonitors(tagId: string): Promise<void>;
+	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
+	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
+	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;
 	deleteByTeamIdsNotIn(teamIds: string[]): Promise<number>;
 	findAllMonitorIds(): Promise<string[]>;

@@ -77,7 +77,7 @@ export function createHeartbeatTestHarness(): HeartbeatTestHarness {
 	const logger = createMockLogger() as any;
 	const bufferStub = { addToBuffer: jest.fn(), addGeoCheckToBuffer: jest.fn(), scheduleNextFlush: jest.fn() };
 
-	const statusService = new StatusService(logger, monitorsRepo as any, createStubMonitorStatsRepo() as any);
+	const statusService = new StatusService(logger, monitorsRepo as any, createStubMonitorStatsRepo() as any, incidentsRepo);
 
 	const messageBuilder = { buildThresholdBreachMessage: jest.fn().mockReturnValue("") };
 	const incidentService = new IncidentService(logger, incidentsRepo, monitorsRepo as any, { findById: jest.fn() } as any, messageBuilder as any);
@@ -97,7 +97,7 @@ export function createHeartbeatTestHarness(): HeartbeatTestHarness {
 	};
 	// The real mapper, so the stored check carries the hardware/docker payload the evaluator reads.
 	// Only toCheck is reached; the repositories are never touched.
-	const checkService = new CheckService(monitorsRepo as any, logger, {} as any);
+	const checkService = new CheckService(monitorsRepo as any, logger, {} as any, {} as any, {} as any);
 
 	const setNextResponse = (status: boolean, code: number) => {
 		nextResponse = null;

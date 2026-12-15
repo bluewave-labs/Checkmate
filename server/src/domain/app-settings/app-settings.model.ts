@@ -1,6 +1,6 @@
 import { Schema, model, type Types } from "mongoose";
 import type { Settings, SettingsThresholds } from "@/domain/app-settings/app-settings.type.js";
-
+import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 interface AppSettingsDocument extends Omit<Settings, "id" | "createdAt" | "updatedAt"> {
 	_id: Types.ObjectId;
 	createdAt: Date;
@@ -20,14 +20,17 @@ const thresholdsSchema = new Schema<SettingsThresholds>(
 const AppSettingsSchema = new Schema<AppSettingsDocument>(
 	{
 		checkTTL: { type: Number, default: 30 },
+		rollupTTL: { type: Number, default: ROLLUP_TTL_DEFAULT_DAYS },
 		language: { type: String, default: "gb" },
 		jwtSecret: { type: String },
-		pagespeedApiKey: { type: String },
+		pagespeedApiKey: { type: String, select: false },
+		pagespeedKeySet: { type: Boolean, default: false },
 		systemEmailHost: { type: String },
 		systemEmailPort: { type: Number },
 		systemEmailAddress: { type: String },
 		systemEmailDisplayName: { type: String },
-		systemEmailPassword: { type: String },
+		systemEmailPassword: { type: String, select: false },
+		emailPasswordSet: { type: Boolean, default: false },
 		systemEmailUser: { type: String },
 		systemEmailConnectionHost: { type: String, default: "localhost" },
 		systemEmailTLSServername: { type: String },
@@ -45,6 +48,7 @@ const AppSettingsSchema = new Schema<AppSettingsDocument>(
 		egressCheckEnabled: { type: Boolean, default: false },
 		egressCheckTargets: { type: [String], default: () => [] },
 		telemetryInstanceId: { type: String },
+		mcpEnabled: { type: Boolean, default: false },
 	},
 	{ timestamps: true }
 );

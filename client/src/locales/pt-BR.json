@@ -52,7 +52,6 @@
 			"flushQueue": "Limpar fila",
 			"notFound": "Ir para o painel principal",
 			"resetPassword": "Redefinir senha",
-			"reset": "Redefinir",
 			"clear": "Limpar",
 			"addDemo": "Adicionar monitores demo",
 			"removeMonitors": "Remover monitores",
@@ -66,6 +65,7 @@
 		"charts": {
 			"labels": {
 				"averageResponseTime": "Tempo médio de resposta",
+				"checkCount": "Verificações",
 				"cpuUsage": "Uso de CPU",
 				"downtime": "Tempo inativo",
 				"high": "alto",
@@ -166,6 +166,24 @@
 			"copy": "Copiar para a área de transferência",
 			"copied": "Copiado para a área de transferência",
 			"copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente."
+		},
+		"filters": {
+			"any": "Qualquer",
+			"state": "Estado"
+		},
+		"fallback": {
+			"error": {
+				"title": "Algo deu errado",
+				"description": "Tente novamente mais tarde"
+			}
+		},
+		"secret": {
+			"stored": "Há um valor salvo.",
+			"replace": "Substituir",
+			"remove": "Remover",
+			"keep": "Manter o valor salvo",
+			"willBeRemoved": "Será removido ao salvar.",
+			"undo": "Desfazer"
 		}
 	},
 	"components": {
@@ -192,6 +210,10 @@
 				"invalidFileFormat": "Formato de arquivo não suportado!"
 			}
 		},
+		"multiSelect": {
+			"selectedCount_one": "{{count}} selecionado",
+			"selectedCount_other": "{{count}} selecionados"
+		},
 		"headerStatusPageControls": {
 			"publicLink": "Link público"
 		},
@@ -200,14 +222,20 @@
 				"day": "Dia",
 				"month": "Mês",
 				"recent": "Recente",
-				"week": "Semana"
+				"week": "Semana",
+				"year": "Ano",
+				"all": "Tudo"
 			},
 			"description": {
 				"recent": "Exibindo estatísticas das últimas 2 horas.",
 				"day": "Exibindo estatísticas das últimas 24 horas.",
 				"week": "Exibindo estatísticas dos últimos 7 dias.",
-				"month": "Exibindo estatísticas dos últimos 30 dias."
-			}
+				"month": "Exibindo estatísticas dos últimos 30 dias.",
+				"year": "Exibindo estatísticas dos últimos 365 dias.",
+				"all": "Exibindo estatísticas de todo o período."
+			},
+			"rangeExceedsRetention": "O histórico é mantido por {{days}} dias, portanto este intervalo mostra no máximo os últimos {{days}} dias.",
+			"retentionSettingsLink": "Alterar retenção"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Não foi possível conectar ao servidor",
@@ -228,8 +256,6 @@
 				"infrastructure": "Infraestrutura",
 				"docker": "Docker",
 				"notifications": "Notificações",
-				"tags": "Tags",
-				"proxies": "Proxies",
 				"checks": "Verificações",
 				"incidents": "Incidentes",
 				"statusPages": "Páginas de status",
@@ -272,11 +298,167 @@
 			"toggle": {
 				"collapse": "Recolher a barra lateral",
 				"expand": "Expandir a barra lateral"
+			},
+			"cards": {
+				"forExample": "Por exemplo",
+				"readDocs": "Ler a documentação",
+				"dashboard": {
+					"description": "Sua página inicial. Os cartões mostram o status dos monitores, quais estão fora do ar agora e o uptime dos seus monitores.",
+					"examples": {
+						"first": "Abra logo de manhã para ver se algo está fora do ar.",
+						"second": "Arraste os cartões para a ordem que quiser e oculte os que você não precisa."
+					}
+				},
+				"uptime": {
+					"description": "Monitores que verificam periodicamente se um serviço está acessível. Os tipos incluem HTTP, ping, porta, DNS, heartbeat, WebSocket, gRPC e servidores de jogos.",
+					"examples": {
+						"first": "Um monitor HTTP que verifica seu site a cada minuto e avisa quando ele para de responder.",
+						"second": "Um monitor heartbeat que seu backup noturno chama ao terminar, para você saber se a tarefa não rodar."
+					}
+				},
+				"docker": {
+					"description": "Um monitor por host Docker. O Checkmate acompanha cada contêiner do host, cada um com seus próprios gráficos de recursos e logs.",
+					"examples": {
+						"first": "Conecte o daemon Docker do seu servidor doméstico e abra qualquer contêiner para ver CPU, memória e logs.",
+						"second": "Veja de relance quais contêineres de um host estão parados."
+					}
+				},
+				"infrastructure": {
+					"description": "Métricas de CPU, memória, disco e rede dos seus servidores, coletadas pelo agente Capture que você instala em cada um.",
+					"examples": {
+						"first": "Receba um alerta quando o disco de um servidor passar de 90% de uso.",
+						"second": "Acompanhe em um gráfico a temperatura da CPU de um pequeno servidor doméstico."
+					}
+				},
+				"pagespeed": {
+					"description": "Executa o Google Lighthouse em uma página periodicamente e registra as pontuações de Desempenho, Acessibilidade, Práticas recomendadas e SEO.",
+					"examples": {
+						"first": "Acompanhe a pontuação de Desempenho da sua página inicial para encontrar a versão que a deixou mais lenta.",
+						"second": "Audite sua landing page como um visitante móvel para ver como ela se sai em celulares."
+					}
+				},
+				"incidents": {
+					"description": "Períodos em que um monitor ficou fora do ar. Um incidente abre quando o monitor cai e fecha quando ele se recupera ou alguém o resolve.",
+					"examples": {
+						"first": "Veja quando sua API caiu ontem à noite, quanto tempo durou e quando voltou.",
+						"second": "Resolva um incidente manualmente e deixe um comentário sobre o que o corrigiu."
+					}
+				},
+				"notifications": {
+					"description": "Para onde vão os alertas: e-mail, Slack, Discord, Telegram, PagerDuty, webhooks e mais. Configure um canal uma vez e vincule-o a quantos monitores quiser.",
+					"examples": {
+						"first": "Configure uma notificação do Slack e vincule-a a todos os monitores de produção.",
+						"second": "Envie uma mensagem de teste para verificar o token de um bot do Telegram antes de vinculá-lo a um monitor."
+					}
+				},
+				"maintenance": {
+					"description": "Períodos planejados em que os monitores escolhidos não são verificados, para que paradas previstas não gerem incidentes nem alertas. Rodam uma vez ou se repetem diária ou semanalmente.",
+					"examples": {
+						"first": "Uma janela semanal todo domingo às 2h enquanto é feito o backup do seu banco de dados.",
+						"second": "Uma janela única de duas horas no sábado à noite para migrar um servidor."
+					}
+				},
+				"status": {
+					"description": "Páginas públicas que mostram o status dos monitores que você escolher. Os que você não adicionar continuam privados.",
+					"examples": {
+						"first": "Uma página que seus clientes podem consultar durante uma queda em vez de escrever para o suporte.",
+						"second": "Adicione seu logotipo e a cor da sua marca para que a página pareça parte do seu site."
+					}
+				},
+				"checks": {
+					"description": "Todos os resultados registrados pelos seus monitores: se cada verificação passou, quanto tempo levou e qualquer erro. As verificações alimentam o uptime, os gráficos e os incidentes.",
+					"examples": {
+						"first": "Filtre as verificações de um monitor pelas falhas da última semana para ver o erro de cada uma.",
+						"second": "Restrinja a lista a um monitor e ao último dia para ver exatamente quando as falhas começaram."
+					}
+				},
+				"logs": {
+					"description": "A saúde do próprio Checkmate: logs da aplicação, a fila de tarefas e diagnósticos do servidor. Somente administradores.",
+					"examples": {
+						"first": "Quando os monitores param de atualizar, veja se a fila de tarefas ainda está processando verificações.",
+						"second": "Filtre os logs da aplicação por erros para descobrir por que algo falhou."
+					}
+				},
+				"settings": {
+					"description": "Suas preferências e a configuração de toda a instância, como limites de alerta padrão, retenção de verificações, e-mail e integrações.",
+					"examples": {
+						"first": "Altere por quanto tempo o histórico de verificações é mantido ou adicione uma chave de API do Google PageSpeed para que as auditorias não sejam limitadas.",
+						"second": "Informe o servidor SMTP que o Checkmate usa para enviar alertas por e-mail."
+					}
+				}
 			}
 		},
 		"starPrompt": {
 			"title": "Dê uma estrela ao Checkmate",
 			"description": "Veja os últimos lançamentos e ajude a comunidade a crescer no GitHub"
+		},
+		"whatsNew": {
+			"eyebrow": "Novidades no Checkmate {{version}}",
+			"stepCount": "{{current}} de {{total}}",
+			"goToStep": "Ir para a etapa {{step}}",
+			"skip": "Pular",
+			"done": "Concluir",
+			"connectTag": "Checkmate Connect",
+			"connectHint": "Um superadmin registra este servidor em {{settings}}.",
+			"connectAskSuperadmin": "Peça a um superadmin para configurar isso em {{settings}}.",
+			"connectCta": "Configurar o Checkmate Connect",
+			"steps": {
+				"dashboard": {
+					"title": "O painel é a sua nova página inicial",
+					"description": "O Checkmate abre em um painel que mostra o status dos monitores, quais estão fora do ar e a disponibilidade de cada um. Admins também veem a fila de tarefas e o diagnóstico do Checkmate. Coloque os cartões na ordem que quiser com {{arrange}}. Oculte os que você não precisa com {{editCards}}."
+				},
+				"heartbeat": {
+					"title": "Monitores heartbeat para tarefas agendadas",
+					"description": "Tarefas cron, backups e scripts enviam um ping ao Checkmate a cada execução. Se nenhum ping chegar dentro da janela de alerta, o monitor fica fora do ar e suas notificações são disparadas."
+				},
+				"remoteAccess": {
+					"title": "Abra o Checkmate de qualquer lugar sem abrir portas",
+					"description": "Com o Checkmate Connect, este servidor mantém um túnel de saída aberto. Você o acessa pelo endereço do Connect sem abrir portas de entrada nem configurar uma VPN."
+				},
+				"backups": {
+					"title": "Agende backups criptografados na nuvem",
+					"description": "Faça backup no Checkmate Connect a cada 1, 3 ou 7 dias, do banco de dados completo ou só da configuração. Este servidor criptografa os dados antes do envio. Você pode restaurar um backup em {{settings}}."
+				},
+				"intervals": {
+					"title": "Verifique monitores a cada hora ou uma vez por dia",
+					"description": "Agora um monitor pode rodar a cada 1, 2, 6 ou 12 horas, ou uma vez por dia. Se o intervalo que você quer não estiver na lista, digite-o. Intervalos longos servem para monitores que não precisam de verificação a cada minuto, como o PageSpeed."
+				}
+			},
+			"scene": {
+				"heartbeat": {
+					"monitorName": "Backup noturno",
+					"subtitle": "{{type}} · janela de alerta {{window}}",
+					"downTitle": "{{name}} está fora do ar",
+					"pingNotReceived": "Ping não recebido"
+				},
+				"remote": {
+					"network": "Sua rede",
+					"server": "Servidor do Checkmate",
+					"tunnel": "Túnel de saída",
+					"noInbound": "Nenhuma porta de entrada aberta",
+					"laptop": "Seu notebook"
+				},
+				"backup": {
+					"encrypted": "Criptografado aqui antes do envio. A nuvem guarda só texto cifrado.",
+					"database": "Banco de dados",
+					"connect": "Connect"
+				},
+				"interval": {
+					"createMonitor": "Criar monitor",
+					"checksInADay": "Verificações por dia",
+					"checksPerDay_one": "{{formatted}} verificação por dia",
+					"checksPerDay_many": "{{formatted}} verificações por dia",
+					"checksPerDay_other": "{{formatted}} verificações por dia",
+					"nextCheck": "Próxima verificação em {{interval}}"
+				}
+			}
+		},
+		"notifications": {
+			"title": "Notificações",
+			"empty": "Você está em dia",
+			"showRecent": "Mostrar a última semana",
+			"emptyRecent": "Nenhum incidente na última semana",
+			"newIncidents": "Novos incidentes: {{count}}"
 		}
 	},
 	"pages": {
@@ -319,12 +501,10 @@
 					"option": {
 						"username": {
 							"label": "Nome de usuário",
-							"placeholder": "Usuário do proxy",
-							"labelSet": "O nome de usuário está definido. Clique em Redefinir para alterá-lo."
+							"placeholder": "Usuário do proxy"
 						},
 						"password": {
-							"label": "Senha",
-							"labelSet": "A senha está definida. Clique em Redefinir para alterá-la."
+							"label": "Senha"
 						}
 					}
 				}
@@ -569,6 +749,7 @@
 				},
 				"statBoxes": {
 					"activeFor": "Ativo há",
+					"checkingEvery": "Verificando a cada {{interval}}",
 					"certificateExpiry": "Validade do certificado",
 					"domainExpiry": "Validade do domínio",
 					"lastCheck": "Última verificação",
@@ -664,6 +845,9 @@
 					"title": "Frequência de verificação"
 				},
 				"general": {
+					"url": {
+						"alert": "As próximas verificações usarão a nova URL. Os dados históricos deste monitor são mantidos, mas foram coletados da URL antiga."
+					},
 					"option": {
 						"dockerHost": {
 							"label": "Host Docker",
@@ -759,6 +943,21 @@
 						"heartbeat": "Adicione um nome de exibição claro que aparece no painel. A URL de ping é exibida na página de detalhes do monitor depois de salvar."
 					},
 					"heartbeatAutoCreate": "Os jobs também podem criar monitores de heartbeat sozinhos: adicione <code>?create=true</code> à URL de ping."
+				},
+				"headers": {
+					"title": "Cabeçalhos da requisição",
+					"description": "Cabeçalhos personalizados enviados em cada requisição deste monitor. Eles são descartados se a requisição for redirecionada para outra origem, portanto use a URL final.",
+					"option": {
+						"name": {
+							"placeholder": "Nome do cabeçalho"
+						},
+						"value": {
+							"placeholder": "Valor do cabeçalho",
+							"stored": "Salvo, deixe em branco para manter"
+						},
+						"addButton": "Adicionar cabeçalho",
+						"removeAriaLabel": "Remover cabeçalho"
+					}
 				},
 				"ignoreTls": {
 					"description": "Configure a validação de certificados TLS/SSL para conexões HTTPS.",
@@ -883,12 +1082,15 @@
 						},
 						"key": {
 							"label": "Chave do cliente",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Há uma chave armazenada. Deixe em branco para mantê-la."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ignorar erros de TLS/SSL",
 							"description": "Ignora a verificação do certificado do daemon, tornando o certificado da CA opcional. O certificado e a chave do cliente continuam obrigatórios, pois o daemon os verifica."
+						},
+						"useTls": {
+							"label": "Usar TLS",
+							"plainWarning": "Sem TLS, o Checkmate se conecta por TCP simples (porta padrão 2375). A conexão não é criptografada nem autenticada, então use apenas em uma rede confiável."
 						}
 					}
 				},
@@ -1088,11 +1290,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Uso de disco",
-					"netBytesRecv": "{{name}} - Bytes recebidos",
-					"netBytesSent": "{{name}} - Bytes enviados",
 					"loopbackOnlyNotice": "O Capture está vendo apenas as interfaces de rede do container, e nenhuma delas está transportando tráfego real. Isso é normal quando o Capture é executado dentro de um container que só consegue observar seu próprio namespace de rede — interfaces com nomes semelhantes aos do host (eth0, ens3) são interfaces virtuais do container, não do host. Execute o Capture diretamente no host para ver a atividade real da rede.",
-					"temp": "Temperatura da CPU"
+					"temp": "Temperatura da CPU",
+					"sensor": "Sensor {{number}}",
+					"available": "Disponível"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Uso de inodes",
+				"space": "Espaço",
+				"inodes": "Inodes",
+				"throughput": "Taxa de leitura e gravação",
+				"queueDepth": "Profundidade da fila de E/S",
+				"read": "Leitura",
+				"write": "Gravação"
+			},
+			"network": {
+				"throughput": "Taxa de transferência",
+				"packets": "Pacotes por segundo",
+				"errors": "Erros e descartes",
+				"sent": "Enviado",
+				"received": "Recebido",
+				"errIn": "Erros de entrada",
+				"errOut": "Erros de saída",
+				"dropIn": "Descartes de entrada",
+				"dropOut": "Descartes de saída",
+				"fifoIn": "Erros FIFO de entrada",
+				"fifoOut": "Erros FIFO de saída"
+			},
+			"raid": {
+				"state": "Estado",
+				"level": "Nível",
+				"disks": "Discos",
+				"degradedDisks": "Discos degradados",
+				"syncAction": "Ação de sincronização",
+				"syncProgress": "Progresso da sincronização",
+				"member": "Membro",
+				"time": "Hora"
+			},
+			"agentErrors": {
+				"title": "Valores que o agente não conseguiu ler"
 			},
 			"gauges": {
 				"cpu": {
@@ -1102,23 +1339,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Livre",
-					"title": "Uso do disco {{idx}}",
 					"upperLabel": "Usado"
 				},
 				"memory": {
-					"lowerLabel": "Livre",
 					"title": "Uso de memória",
 					"upperLabel": "Usado"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Temperatura média da CPU",
 				"cpuFrequency": "Frequência da CPU",
 				"cpuLogical": "CPU (Lógica)",
 				"cpuPhysical": "CPU (Física)",
-				"disk": "Disco",
 				"memory": "Memória",
-				"os": "SO"
+				"os": "SO",
+				"host": "Host",
+				"kernel": "Kernel",
+				"agent": "Agente",
+				"maxFrequency": "Frequência máxima"
 			},
 			"table": {
 				"headers": {
@@ -1130,7 +1367,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Rede",
-					"overview": "Visão geral"
+					"overview": "Visão geral",
+					"disks": "Discos",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -1141,6 +1380,78 @@
 			"header": {
 				"title": "Monitores de infraestrutura",
 				"description": "Acompanhe o desempenho dos servidores, identifique gargalos e garanta confiabilidade com monitoramento em tempo real."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Ainda não há chaves de API",
+				"description": "Crie uma chave de API para permitir que outra ferramenta, como o Home Assistant, leia ou gerencie este Checkmate.",
+				"actionButton": "Criar uma chave de API"
+			},
+			"table": {
+				"headers": {
+					"access": "Acesso",
+					"created": "Criada",
+					"lastUsed": "Último uso",
+					"expires": "Expira"
+				},
+				"never": "Nunca"
+			},
+			"access": {
+				"read": {
+					"label": "Somente leitura",
+					"description": "Pode visualizar e não altera nada."
+				},
+				"readWrite": {
+					"label": "Leitura e gravação",
+					"description": "Também pode criar, alterar e excluir."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Vê o que qualquer membro da equipe vê: monitores, verificações, incidentes, janelas de manutenção, canais de notificação, páginas de status e tags."
+				},
+				"admin": {
+					"description": "Também vê o que só administradores veem: diagnósticos do servidor, logs de contêineres Docker e a exportação de monitores, que contém segredos dos monitores. Necessária para alterar qualquer coisa."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nome",
+					"description": "Um nome para reconhecer esta chave, como a ferramenta que a utiliza.",
+					"optionName": "Nome",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Escopo",
+					"description": "Se esta chave pode apenas ler ou também alterar."
+				},
+				"role": {
+					"title": "Função",
+					"description": "A visão que esta chave tem."
+				}
+			},
+			"created": {
+				"title": "Sua nova chave de API",
+				"description": "Use esta chave como token bearer nas requisições à API do Checkmate.",
+				"keyLabel": "Chave de API",
+				"copyNow": "Copie esta chave agora. Ela é exibida uma única vez e não pode ser lida novamente.",
+				"done": "Concluir"
+			},
+			"mcp": {
+				"title": "Conectar um agente de IA",
+				"descriptionWithKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente; ela já inclui esta chave.",
+				"descriptionWithoutKey": "Você pode conectar um agente de IA pelo nosso servidor MCP. Copie a configuração para o seu agente. Se você não salvou sua chave de API, crie uma nova.",
+				"urlLabel": "URL do servidor MCP",
+				"claudeCodeLabel": "Claude Code: execute este comando",
+				"codexLabel": "Codex: adicione isto a ~/.codex/config.toml",
+				"enable": {
+					"title": "Servidor MCP",
+					"description": "Permita que agentes de IA como o Claude leiam e gerenciem seus monitores. Cada agente se conecta com uma chave de API."
+				}
+			},
+			"delete": {
+				"description": "Tudo o que usa esta chave deixará de funcionar imediatamente. Isso não pode ser desfeito."
 			}
 		},
 		"tags": {
@@ -1255,10 +1566,10 @@
 					"heapAllocation": "Alocação de heap",
 					"heapUsage": "Uso do heap",
 					"heapUtilization": "Utilização do heap",
-					"instantCpuUsage": "Uso instantâneo de CPU",
+					"instantCpuUsage": "Uso de CPU",
 					"availableMemoryPercentage": "% de memória disponível",
 					"allocatedPercentage": "% alocado",
-					"usedSPercentage": "% de 1s usado pela CPU",
+					"usedSPercentage": "% de um núcleo de CPU",
 					"total": "Total",
 					"used": "Usado"
 				}
@@ -1407,6 +1718,7 @@
 						"discord": "Discord",
 						"webhook": "Webhook",
 						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
 						"pager_duty": "PagerDuty",
 						"matrix": "Matrix",
 						"teams": "Teams",
@@ -1423,7 +1735,9 @@
 					"optionBotToken": "Token do bot",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "ID do chat",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "ID do tópico (opcional)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Configuração do Pushover",
@@ -1514,7 +1828,11 @@
 				"monitoring": "Monitoramento",
 				"email": "E-mail",
 				"integrations": "Integrações",
-				"data": "Dados"
+				"tags": "Tags",
+				"proxies": "Proxies",
+				"apiKeys": "Chaves de API",
+				"data": "Dados",
+				"connect": "Checkmate Connect"
 			},
 			"form": {
 				"timezone": {
@@ -1569,11 +1887,10 @@
 				},
 				"pagespeed": {
 					"title": "Chave de API do Google PageSpeed",
-					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed. Clique em Redefinir para atualizar a chave.",
+					"description": "Digite sua chave de API do Google PageSpeed para ativar o monitoramento PageSpeed.",
 					"option": {
 						"apiKey": {
 							"label": "Chave de API PageSpeed",
-							"labelSet": "Chave de API definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua chave de API do Google PageSpeed"
 						}
 					}
@@ -1601,12 +1918,18 @@
 					}
 				},
 				"retention": {
-					"title": "Retenção de verificações",
-					"description": "Defina por quanto tempo os dados de verificação são retidos antes de serem limpos automaticamente.",
+					"title": "Retenção de dados",
+					"description": "A retenção de verificações é por quanto tempo as verificações individuais são mantidas, para os gráficos recentes, a lista de verificações e as páginas de status. O histórico de longo prazo é por quanto tempo as médias diárias são mantidas, para os gráficos de semana, mês, ano e todo o período.",
 					"option": {
 						"days": {
-							"label": "Período de retenção (dias)",
+							"label": "Retenção de verificações (dias)",
 							"unlimited": "Ilimitado"
+						},
+						"summaryDays": {
+							"label": "Histórico de longo prazo (dias)",
+							"validation": {
+								"belowChecks": "O histórico de longo prazo não pode ser menor que a retenção de verificações"
+							}
 						}
 					}
 				},
@@ -1660,7 +1983,6 @@
 						},
 						"password": {
 							"label": "Senha de e-mail - Senha para autenticação",
-							"labelSet": "Senha definida. Clique em Redefinir para alterá-la.",
 							"placeholder": "Digite sua senha"
 						},
 						"tlsServername": {
@@ -1725,7 +2047,183 @@
 				},
 				"importExportMonitors": {
 					"title": "Importar / Exportar monitores",
-					"description": "Importe ou exporte os dados dos seus monitores como um arquivo JSON para backup ou transferência."
+					"description": "Importe ou exporte os dados dos seus monitores como um arquivo JSON para backup ou transferência.",
+					"backupNotice": "Este arquivo JSON contém apenas seus monitores, portanto não é um backup completo. Para fazer backup ou restaurar seus dados do Checkmate, use o Checkmate Connect.",
+					"connectTabLink": "Abrir a aba Checkmate Connect",
+					"connectSiteLink": "Visitar o site do Checkmate Connect"
+				},
+				"connect": {
+					"superadminOnly": "Somente um superadmin pode registrar este servidor, alterar o acesso remoto, executar ou restaurar backups ou remover o registro. Saia e entre novamente se sua função mudou recentemente.",
+					"clickToConfirm": "Clique novamente para confirmar",
+					"status": {
+						"title": "Status",
+						"description": "Estado da conexão desta instalação.",
+						"enrolled": "Registrada",
+						"notEnrolled": "Não registrada",
+						"connected": "Túnel conectado",
+						"disconnected": "Túnel desconectado",
+						"connecting": "Conectando o túnel",
+						"remoteAccessOff": "Acesso remoto desativado",
+						"agentId": "ID do agente",
+						"lastConnected": "Última conexão",
+						"siteLink": "Abrir {{site}}"
+					},
+					"getStarted": {
+						"title": "Primeiros passos",
+						"description": "O Checkmate Connect permite acessar esta instalação de qualquer lugar e mantém backups criptografados dela na nuvem.",
+						"steps": {
+							"account": {
+								"title": "Crie uma conta do Connect",
+								"body": "Cadastre-se em {{site}} com um e-mail e uma senha."
+							},
+							"server": {
+								"title": "Adicione seu servidor",
+								"body": "Dê um nome a ele no painel do Connect para obter um bloco de credenciais. Ele é exibido só uma vez, então copie-o na hora."
+							},
+							"paste": {
+								"title": "Cole aqui",
+								"body": "Cole o bloco de credenciais na caixa abaixo e clique em Registrar."
+							},
+							"remoteAccess": {
+								"title": "Ative o acesso remoto",
+								"body": "Seu endereço do Connect fica ativo assim que o túnel se conecta."
+							}
+						},
+						"button": "Ir para {{site}}"
+					},
+					"enroll": {
+						"title": "Registrar instalação",
+						"description": "Cole o bloco de credenciais do seu painel do Checkmate Connect. A credencial é armazenada criptografada no banco de dados desta instalação e só sai dele para autenticar com o Checkmate Connect.",
+						"button": "Registrar"
+					},
+					"remoteAccess": {
+						"title": "Acesso remoto",
+						"description": "Mantém um túnel de saída aberto para que você possa acessar esta instalação pelo seu endereço do Connect. Nenhuma porta de entrada é aberta."
+					},
+					"tooltips": {
+						"enroll": "Conectar este servidor à sua conta",
+						"unenroll": "Desconectar este servidor do Connect",
+						"generateKey": "Criar a chave que desbloqueia seus backups",
+						"lostKey": "Recomeçar com uma nova chave",
+						"runFull": "Fazer backup de todo o banco de dados agora",
+						"runConfig": "Fazer backup de tudo, exceto o histórico de verificações",
+						"importKey": "Usar a chave do seu servidor original",
+						"useKey": "Testar esta chave com seus backups",
+						"replaceKey": "Trocar para outra chave de recuperação",
+						"restore": "Substituir os dados deste servidor por este backup"
+					},
+					"backup": {
+						"title": "Backups na nuvem",
+						"description": "Backups criptografados do banco de dados desta instalação, enviados para o Checkmate Connect. Os dados são criptografados aqui antes do envio; a nuvem só armazena texto cifrado.",
+						"needsKey": "Configure uma chave de recuperação abaixo para começar a fazer backups.",
+						"generateKey": "Gerar chave de recuperação",
+						"existingBackups": "Esta conta já tem backups na nuvem. Digite a chave de recuperação do seu servidor original para restaurá-los.",
+						"lostKey": "Perdi minha chave",
+						"lostKeyWarning": "Seus backups na nuvem existentes não podem ser restaurados sem a chave original. Eles são mantidos por 30 dias após seu primeiro backup com uma nova chave, para que você possa voltar atrás se encontrar a original.",
+						"importKey": "Já tenho uma chave de recuperação",
+						"importKeyHelp": "Cole a chave de 64 caracteres do seu servidor original. O Checkmate descriptografa um dos seus backups na nuvem para verificar a chave antes de salvá-la.",
+						"replaceKey": "Usar outra chave de recuperação",
+						"replaceKeyHelp": "Cole a chave de 64 caracteres que você quer usar no lugar. O Checkmate descriptografa seus backups na nuvem para verificar a chave e mantém a chave atual se nenhum deles abrir.",
+						"replaceKeyWarning": "Backups feitos com sua chave atual não poderão ser restaurados após a troca.",
+						"importKeyConfirm": "Usar esta chave",
+						"verifyOutcome": {
+							"ok": "Chave de recuperação salva",
+							"wrong-key": "Esta chave não descriptografa seus backups na nuvem",
+							"no-backups": "Não há backups na nuvem para verificar esta chave",
+							"failed": "Não foi possível verificar a chave: {{error}}"
+						},
+						"keyTitle": "Chave de recuperação",
+						"keyWarning": "Guarde esta chave em um lugar seguro, longe deste servidor. Ela é exibida apenas uma vez. Se você perdê-la, seus backups na nuvem não poderão ser restaurados e ninguém poderá recuperá-la para você.",
+						"keyCopy": "Copiar chave",
+						"keyLabel": "Sua chave de recuperação",
+						"keyContinue": "Já salvei",
+						"keyDone": "Guardei a chave",
+						"keyShowAgain": "Mostrar a chave novamente",
+						"keyVerifyHelp": "Abra o local onde você salvou a chave e cole-a aqui para confirmar que tem uma cópia válida.",
+						"keyPlaceholder": "Chave de recuperação",
+						"keyAcknowledge": "Entendo que, se eu perder esta chave, não poderei restaurar meus backups na nuvem.",
+						"keyMismatch": "Isso não corresponde à sua chave de recuperação. Mostre a chave novamente e salve uma nova cópia.",
+						"keyAckRequired": "Marque a caixa para confirmar que você entendeu.",
+						"toolsMissing": "Os backups na nuvem precisam do mongodump e do mongorestore, que não foram encontrados neste servidor.",
+						"toolsMac": "No macOS, execute: brew install mongodb/brew/mongodb-database-tools",
+						"toolsLink": "Baixar o MongoDB Database Tools para Linux",
+						"toolsPath": "Se estiverem instalados em outro lugar, defina CONNECT_MONGODUMP_BIN e CONNECT_MONGORESTORE_BIN. Esta mensagem desaparece em até um minuto depois que as ferramentas forem encontradas.",
+						"runFull": "Fazer backup agora",
+						"runConfig": "Fazer backup só da configuração",
+						"kind": {
+							"full": "Banco de dados completo",
+							"config": "Somente configuração"
+						},
+						"progress": {
+							"idle": "Ocioso",
+							"finished": {
+								"backup": {
+									"ok": "Backup concluído",
+									"failed": "Falha no backup"
+								},
+								"restore": {
+									"ok": "Restauração concluída",
+									"failed": "Falha na restauração"
+								},
+								"verify": {
+									"ok": "Chave de recuperação salva",
+									"failed": "Falha na verificação da chave"
+								}
+							},
+							"queued": {
+								"backup": "Job de backup na fila",
+								"restore": "Job de restauração na fila"
+							},
+							"checking": "Verificando sua chave…",
+							"restore": {
+								"downloading": "Etapa 1 de 3: baixando o backup",
+								"decrypting": "Etapa 2 de 3: descriptografando o backup",
+								"restoring": "Etapa 3 de 3: restaurando seu banco de dados"
+							},
+							"verify": {
+								"downloading": "Verificando sua chave: baixando o backup {{attempt}} de {{attempts}}",
+								"decrypting": "Verificando sua chave: descriptografando o backup {{attempt}} de {{attempts}}"
+							},
+							"backup": {
+								"dumping": "Etapa 1 de 3: lendo e criptografando seu banco de dados",
+								"uploading": "Etapa 2 de 3: enviando o backup criptografado",
+								"saving": "Etapa 3 de 3: salvando o backup na sua conta"
+							}
+						},
+						"progressWithPercent": "{{step}} ({{percent}}%)",
+						"progressWithSize": "{{step}} ({{size}})",
+						"lastBackupSucceeded": "Último backup ({{date}}): concluído com sucesso",
+						"lastBackupSucceededSize": "Último backup ({{date}}): concluído com sucesso · {{size}}",
+						"lastBackupFailed": "Último backup ({{date}}): falhou — {{error}}",
+						"lastRestoreSucceeded": "Última restauração ({{date}}): concluída com sucesso",
+						"lastRestoreFailed": "Última restauração ({{date}}): falhou — {{error}}",
+						"restore": {
+							"title": "Restaurar um backup",
+							"description": "Baixa o backup selecionado, verifica e descriptografa neste servidor e, em seguida, substitui o banco de dados atual.",
+							"empty": "Ainda não há backups na nuvem verificados.",
+							"button": "Restaurar",
+							"confirmTitle": "Restaurar o backup de {{date}} ({{kind}})?",
+							"confirmBody": "Isso substitui o banco de dados atual e não pode ser desfeito. As contas de usuário também são substituídas, então depois entre com uma conta do backup.",
+							"differentKey": "Chave diferente",
+							"expires": "Removido após {{date}}"
+						}
+					},
+					"schedule": {
+						"title": "Backups agendados",
+						"description": "Executa automaticamente um backup criptografado na nuvem. O primeiro começa assim que você ativar esta opção, e um backup agendado que vencer enquanto outro backup ou restauração estiver em andamento é ignorado até o próximo intervalo.",
+						"interval": "Fazer backup a cada",
+						"kind": "Tipo de backup"
+					},
+					"recoveryKey": {
+						"title": "Chave de recuperação",
+						"description": "Criptografa seus backups na nuvem neste servidor. Ela nunca sai deste servidor e, sem ela, seus backups não podem ser restaurados.",
+						"set": "Há uma chave de recuperação definida neste servidor."
+					},
+					"unenroll": {
+						"title": "Remover registro",
+						"description": "Desconecta esta instalação do Checkmate Connect e exclui a credencial local. O monitoramento local não é afetado.",
+						"button": "Remover registro"
+					}
 				},
 				"about": {
 					"title": "Sobre",
@@ -1755,7 +2253,6 @@
 		"statusPages": {
 			"deleteSuccess": "Página de status excluída com sucesso",
 			"rangeSelectorAria": "Período do histórico",
-			"rangeExceedsRetention": "A retenção do histórico de verificações está definida como {{days}} dias. Aumente o período de retenção para exibir mais dados.",
 			"range": {
 				"latest": "Mais recente",
 				"30d": "30 dias",
@@ -1801,6 +2298,13 @@
 				"uptime": {
 					"title": "Uptime",
 					"responseTime": "Tempo de resposta"
+				},
+				"incidents": {
+					"modalTitle": "Incidentes de {{date}}",
+					"loading": "Carregando...",
+					"noIncidents": "Nenhum incidente registrado neste dia.",
+					"ongoing": "Em andamento",
+					"errorLoading": "Falha ao carregar os incidentes."
 				}
 			},
 			"statusBar": {

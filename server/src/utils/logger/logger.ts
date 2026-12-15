@@ -51,6 +51,8 @@ const SECRET_KEYS = [
 	"password",
 	"newPassword",
 	"accessToken",
+	"webhookUrl",
+	"topic",
 	"secret",
 	"jwtSecret",
 	"systemEmailPassword",
@@ -59,6 +61,7 @@ const SECRET_KEYS = [
 	"heartbeatKey",
 	"heartbeatKeyHash",
 	"token",
+	"recoveryKey",
 ];
 const REDACT_PATHS = SECRET_KEYS.flatMap((key) => [key, `*.${key}`, `*.*.${key}`]);
 

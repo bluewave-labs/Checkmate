@@ -1,14 +1,14 @@
 import { type MonitorStatsDocument, MonitorStatsModel } from "@/domain/monitor-stats/monitor-stats.model.js";
 import type { CheckResultInput, MonitorStats } from "@/domain/monitor-stats/monitor-stats.type.js";
 import { IMonitorStatsRepository } from "@/domain/monitor-stats/monitor-stats.repository.interface.js";
-import mongoose from "mongoose";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { monitorStatsErrors } from "@/domain/monitor-stats/monitor-stats.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MonitorStatsRepository";
 
-class MongoMonitorStatsRepository implements IMonitorStatsRepository {
+class MongoMonitorStatsRepository extends MongoRepository implements IMonitorStatsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: MonitorStatsDocument): MonitorStats => {
@@ -36,13 +36,13 @@ class MongoMonitorStatsRepository implements IMonitorStatsRepository {
 
 	// Stats are created when a monitor's first check is evaluated, so a new monitor has none yet
 	findByMonitorId = async (monitorId: string): Promise<MonitorStats | null> => {
-		const monitorStats = await MonitorStatsModel.findOne({ monitorId: new mongoose.Types.ObjectId(monitorId) });
+		const monitorStats = await MonitorStatsModel.findOne({ monitorId: this.toObjectId(monitorId) });
 		return monitorStats ? this.toEntity(monitorStats) : null;
 	};
 
 	updateByMonitorId = async (monitorId: string, result: CheckResultInput): Promise<MonitorStats> => {
 		const { status, responseTime, now } = result;
-		const objectId = new mongoose.Types.ObjectId(monitorId);
+		const objectId = this.toObjectId(monitorId);
 		const upDelta = status ? 1 : 0;
 		const downDelta = status ? 0 : 1;
 		const pipeline = [
@@ -90,7 +90,7 @@ class MongoMonitorStatsRepository implements IMonitorStatsRepository {
 	};
 
 	deleteByMonitorId = async (monitorId: string) => {
-		const deleted = await MonitorStatsModel.findOneAndDelete({ monitorId: new mongoose.Types.ObjectId(monitorId) });
+		const deleted = await MonitorStatsModel.findOneAndDelete({ monitorId: this.toObjectId(monitorId) });
 		if (!deleted) {
 			throw new AppError(monitorStatsErrors.notFound, { service: SERVICE_NAME });
 		}
@@ -98,13 +98,13 @@ class MongoMonitorStatsRepository implements IMonitorStatsRepository {
 	};
 
 	deleteByMonitorIds = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await MonitorStatsModel.deleteMany({ monitorId: { $in: objectIds } });
 		return result.deletedCount ?? 0;
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await MonitorStatsModel.deleteMany({ monitorId: { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};

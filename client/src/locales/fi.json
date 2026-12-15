@@ -32,6 +32,8 @@
 			"pause": "Keskeytä",
 			"resume": "Jatka",
 			"save": "Tallenna",
+			"next": "Seuraava",
+			"back": "Takaisin",
 			"sendInvite": "Lähetä kutsu",
 			"test": "Testaa",
 			"testNotifications": "Testaa ilmoitukset",
@@ -39,7 +41,6 @@
 			"flushQueue": "Tyhjennä jono",
 			"notFound": "Siirry pääsivulle",
 			"resetPassword": "Nollaa salasana",
-			"reset": "Palauta",
 			"clear": "Tyhjennä",
 			"addDemo": "Lisää demomonitorit",
 			"removeMonitors": "Poista monitorit",
@@ -47,19 +48,38 @@
 			"exportToJSON": "Vie JSON-muotoon",
 			"importFromJSON": "Tuo JSON-muodosta",
 			"clearFilters": "Tyhjennä suodattimet",
-			"removeUser": "Poista käyttäjä"
+			"removeUser": "Poista käyttäjä",
+			"removeItem": "Poista: {{item}}"
 		},
 		"charts": {
 			"labels": {
 				"averageResponseTime": "Keskimääräinen vasteaika",
+				"checkCount": "Tarkistukset",
+				"cpuUsage": "CPU-käyttö",
 				"downtime": "Käyttökatko",
 				"high": "Korkea",
 				"low": "Matala",
+				"memoryUsage": "Muistin käyttö",
+				"responseTime": "Vasteaika",
+				"timingPhases": "Pyynnön vaiheet",
+				"totalResponseTime": "Kokonaisvasteaika",
 				"uptime": "Käytettävyys"
 			},
 			"histogram": {
 				"avg": "Keskim.: {{value}}",
-				"max": "Maks.: {{value}}"
+				"max": "Maks.: {{value}}",
+				"responseTime": "Vasteaika: {{value}}",
+				"total": "Yhteensä: {{value}}",
+				"avgCpuUsage": "Keskimääräinen CPU-käyttö: {{value}}",
+				"avgMemoryUsage": "Keskimääräinen muistin käyttö: {{value}}"
+			},
+			"phases": {
+				"dns": "DNS",
+				"tcp": "TCP",
+				"tls": "TLS",
+				"request": "Pyyntö",
+				"firstByte": "Ensimmäinen tavu",
+				"download": "Lataus"
 			}
 		},
 		"dialogs": {
@@ -74,10 +94,17 @@
 			"na": "Ei saatavilla",
 			"resolved": "Ratkaistu",
 			"responseTime": "Vasteaika",
+			"state": "Tila",
+			"uptime": "Käyntiaika",
+			"health": "Kunto",
+			"restarts": "Uudelleenkäynnistykset",
 			"idle": "Toimeton",
 			"running": "Käynnissä"
 		},
 		"form": {
+			"autocomplete": {
+				"placeholder": "Kirjoita hakeaksesi"
+			},
 			"role": {
 				"option": {
 					"role": {
@@ -120,7 +147,8 @@
 				"url": "Osoite",
 				"interval": "Aikaväli",
 				"active": "Aktiivinen",
-				"responseTime": "Vasteaika"
+				"responseTime": "Vasteaika",
+				"tags": "Tunnisteet"
 			}
 		},
 		"statusCode": {
@@ -138,6 +166,24 @@
 			"copy": "Kopioi leikepöydälle",
 			"copied": "Kopioitu leikepöydälle",
 			"copyFailed": "Kopiointi epäonnistui. Valitse teksti ja kopioi se käsin."
+		},
+		"filters": {
+			"any": "Mikä tahansa",
+			"state": "Tila"
+		},
+		"fallback": {
+			"error": {
+				"title": "Jokin meni vikaan",
+				"description": "Yritä myöhemmin uudelleen"
+			}
+		},
+		"secret": {
+			"stored": "Arvo on tallennettu.",
+			"replace": "Korvaa",
+			"remove": "Poista",
+			"keep": "Säilytä tallennettu arvo",
+			"willBeRemoved": "Poistetaan, kun tallennat.",
+			"undo": "Kumoa"
 		}
 	},
 	"components": {
@@ -152,6 +198,10 @@
 				"invalidFileFormat": "Tiedostomuotoa ei tueta!"
 			}
 		},
+		"multiSelect": {
+			"selectedCount_one": "{{count}} valittu",
+			"selectedCount_other": "{{count}} valittu"
+		},
 		"headerStatusPageControls": {
 			"publicLink": "Julkinen linkki"
 		},
@@ -160,14 +210,20 @@
 				"day": "Päivä",
 				"month": "Kuukausi",
 				"recent": "Viimeisimmät",
-				"week": "Viikko"
+				"week": "Viikko",
+				"year": "Vuosi",
+				"all": "Kaikki"
 			},
 			"description": {
 				"recent": "Näytetään tilastot viimeisiltä 2 tunnilta.",
 				"day": "Näytetään tilastot viimeisiltä 24 tunnilta.",
 				"week": "Näytetään tilastot viimeisiltä 7 päivältä.",
-				"month": "Näytetään tilastot viimeisiltä 30 päivältä."
-			}
+				"month": "Näytetään tilastot viimeisiltä 30 päivältä.",
+				"year": "Näytetään tilastot viimeisiltä 365 päivältä.",
+				"all": "Näytetään tilastot koko ajalta."
+			},
+			"rangeExceedsRetention": "Historiaa säilytetään {{days}} päivää, joten tämä aikaväli näyttää enintään viimeiset {{days}} päivää.",
+			"retentionSettingsLink": "Muuta säilytysaikaa"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "Palvelimeen ei saada yhteyttä",
@@ -230,6 +286,94 @@
 			"toggle": {
 				"collapse": "Kutista sivupalkki",
 				"expand": "Laajenna sivupalkki"
+			},
+			"cards": {
+				"forExample": "Esimerkiksi",
+				"readDocs": "Lue dokumentaatio",
+				"dashboard": {
+					"description": "Aloitussivusi. Kortit näyttävät monitorien tilan, mitkä monitorit ovat juuri nyt alhaalla ja monitoriesi käytettävyyden.",
+					"examples": {
+						"first": "Avaa se aamulla ensimmäisenä ja näet heti, onko jokin alhaalla.",
+						"second": "Vedä kortit haluamaasi järjestykseen ja piilota ne, joita et tarvitse."
+					}
+				},
+				"uptime": {
+					"description": "Monitorit, jotka tarkistavat aikataulun mukaan, onko palvelu tavoitettavissa. Tyyppejä ovat HTTP, ping, portti, DNS, heartbeat, WebSocket, gRPC ja pelipalvelimet.",
+					"examples": {
+						"first": "HTTP-monitori, joka tarkistaa verkkosivusi minuutin välein ja hälyttää, kun se lakkaa vastaamasta.",
+						"second": "Heartbeat-monitori, jolle yöllinen varmuuskopio lähettää pingin valmistuttuaan, joten tiedät, jos ajo jää tekemättä."
+					}
+				},
+				"docker": {
+					"description": "Yksi monitori Docker-isäntää kohden. Checkmate seuraa jokaista isännän konttia, ja jokaisella on omat resurssikaaviot ja lokit.",
+					"examples": {
+						"first": "Yhdistä kotipalvelimesi Docker-daemon ja avaa mikä tahansa kontti nähdäksesi sen suorittimen, muistin ja lokit.",
+						"second": "Näe yhdellä silmäyksellä, mitkä isännän kontit ovat pysähtyneet."
+					}
+				},
+				"infrastructure": {
+					"description": "Palvelimiesi suoritin-, muisti-, levy- ja verkkomittarit, jotka kerää jokaiselle palvelimelle asennettava Capture-agentti.",
+					"examples": {
+						"first": "Saat hälytyksen, kun palvelimen levy on yli 90-prosenttisesti täynnä.",
+						"second": "Näytä pienen kotipalvelimen suorittimen lämpötila kaaviona."
+					}
+				},
+				"pagespeed": {
+					"description": "Ajaa Google Lighthousen sivulle aikataulun mukaan ja tallentaa sen Suorituskyky-, Saavutettavuus-, Parhaat käytännöt- ja SEO-pisteet.",
+					"examples": {
+						"first": "Seuraa etusivusi Suorituskyky-pisteitä ja löydä julkaisu, joka hidasti sitä.",
+						"second": "Auditoi laskeutumissivusi mobiilikävijänä ja näe, miten se pärjää puhelimilla."
+					}
+				},
+				"incidents": {
+					"description": "Ajanjaksot, jolloin monitori oli alhaalla. Häiriö alkaa, kun monitori menee alas, ja päättyy, kun se palautuu tai joku ratkaisee sen.",
+					"examples": {
+						"first": "Näe, milloin API:si meni alas viime yönä, kauanko häiriö kesti ja milloin se palautui.",
+						"second": "Ratkaise häiriö käsin ja jätä kommentti siitä, mikä sen korjasi."
+					}
+				},
+				"notifications": {
+					"description": "Minne hälytykset menevät: sähköposti, Slack, Discord, Telegram, PagerDuty, webhookit ja muut. Määritä kanava kerran ja liitä se mihin tahansa määrään monitoreja.",
+					"examples": {
+						"first": "Määritä yksi Slack-ilmoitus ja liitä se jokaiseen tuotantomonitoriin.",
+						"second": "Lähetä testiviesti ja tarkista Telegram-botin tunnus ennen kuin liität sen monitoriin."
+					}
+				},
+				"maintenance": {
+					"description": "Suunniteltu aika, jolloin valitsemiasi monitoreja ei tarkisteta, joten suunniteltu katko ei aiheuta häiriöitä tai hälytyksiä. Ikkunat ovat kertaluonteisia tai toistuvat päivittäin tai viikoittain.",
+					"examples": {
+						"first": "Viikoittainen ikkuna joka sunnuntai klo 2, kun tietokantasi varmuuskopioidaan.",
+						"second": "Kertaluonteinen kahden tunnin ikkuna lauantai-iltana palvelinsiirtoa varten."
+					}
+				},
+				"status": {
+					"description": "Julkiset sivut, jotka näyttävät valitsemiesi monitorien tilan. Monitorit, joita et lisää, pysyvät yksityisinä.",
+					"examples": {
+						"first": "Sivu, jolta asiakkaasi voivat tarkistaa tilanteen katkon aikana sen sijaan, että lähettäisivät viestiä tukeen.",
+						"second": "Lisää logosi ja brändivärisi, jotta sivu näyttää osalta sivustoasi."
+					}
+				},
+				"checks": {
+					"description": "Jokainen monitoriesi tallentama tulos: menikö tarkistus läpi, kauanko se kesti ja mahdollinen virhe. Tarkistuksista lasketaan käytettävyys, kaaviot ja häiriöt.",
+					"examples": {
+						"first": "Suodata monitorin tarkistukset viime viikon epäonnistumisiin ja näe kunkin palauttama virhe.",
+						"second": "Rajaa luettelo yhteen monitoriin ja viimeiseen vuorokauteen ja näe tarkalleen, milloin virheet alkoivat."
+					}
+				},
+				"logs": {
+					"description": "Itse Checkmaten tila: sovelluslokit, työjono ja palvelimen diagnostiikka. Vain ylläpitäjille.",
+					"examples": {
+						"first": "Kun monitorit lakkaavat päivittymästä, tarkista, käsitteleekö työjono yhä tarkistuksia.",
+						"second": "Suodata sovelluslokit virheisiin ja selvitä, miksi jokin epäonnistui."
+					}
+				},
+				"settings": {
+					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten oletushälytysrajat, tarkistusten säilytys, sähköposti ja integraatiot.",
+					"examples": {
+						"first": "Muuta, kuinka kauan tarkistushistoriaa säilytetään, tai lisää Google PageSpeed -API-avain, jotta auditointeja ei rajoiteta.",
+						"second": "Anna SMTP-palvelin, jonka kautta Checkmate lähettää sähköpostihälytykset."
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -247,9 +391,131 @@
 				"available": "{{version}} saatavilla",
 				"tooltip": "Checkmatesta on saatavilla uudempi versio. Näytä julkaisutiedot."
 			}
+		},
+		"whatsNew": {
+			"eyebrow": "Uutta Checkmatessa {{version}}",
+			"stepCount": "{{current}}/{{total}}",
+			"goToStep": "Siirry vaiheeseen {{step}}",
+			"skip": "Ohita",
+			"done": "Valmis",
+			"connectTag": "Checkmate Connect",
+			"connectHint": "Pääkäyttäjä rekisteröi tämän palvelimen kohdassa {{settings}}.",
+			"connectAskSuperadmin": "Pyydä pääkäyttäjää ottamaan tämä käyttöön kohdassa {{settings}}.",
+			"connectCta": "Ota Checkmate Connect käyttöön",
+			"steps": {
+				"dashboard": {
+					"title": "Koontinäyttö on uusi aloitussivusi",
+					"description": "Checkmate avautuu koontinäyttöön, joka näyttää monitorien tilan, alhaalla olevat monitorit ja kunkin käytettävyyden. Ylläpitäjät näkevät myös työjonon ja Checkmaten diagnostiikan. Järjestä kortit haluamaasi järjestykseen toiminnolla {{arrange}}. Piilota tarpeettomat kortit toiminnolla {{editCards}}."
+				},
+				"heartbeat": {
+					"title": "Heartbeat-monitorit ajastetuille töille",
+					"description": "Cron-työt, varmuuskopiot ja skriptit pingaavat Checkmatea jokaisella ajokerralla. Jos pingiä ei tule hälytysikkunan aikana, monitori merkitään alhaalla olevaksi ja ilmoituksesi lähtevät."
+				},
+				"remoteAccess": {
+					"title": "Avaa Checkmate mistä tahansa avaamatta portteja",
+					"description": "Checkmate Connectin kanssa tämä palvelin pitää lähtevän tunnelin auki. Pääset siihen sen Connect-osoitteesta avaamatta saapuvia portteja tai pystyttämättä VPN:ää."
+				},
+				"backups": {
+					"title": "Ajasta salatut pilvivarmuuskopiot",
+					"description": "Varmuuskopioi Checkmate Connectiin 1, 3 tai 7 päivän välein joko koko tietokanta tai pelkkä kokoonpano. Tämä palvelin salaa tiedot ennen lähetystä. Voit palauttaa varmuuskopion kohdassa {{settings}}."
+				},
+				"intervals": {
+					"title": "Tarkista monitorit tunneittain tai kerran päivässä",
+					"description": "Monitori voi nyt suorittaa tarkistuksen 1, 2, 6 tai 12 tunnin välein tai kerran päivässä. Jos haluamasi väli ei ole luettelossa, kirjoita se. Pitkät välit sopivat monitoreille, jotka eivät tarvitse tarkistusta joka minuutti, kuten PageSpeedille."
+				}
+			},
+			"scene": {
+				"heartbeat": {
+					"monitorName": "Yövarmuuskopio",
+					"subtitle": "{{type}} · hälytysikkuna {{window}}",
+					"downTitle": "{{name}} on alhaalla",
+					"pingNotReceived": "Pingiä ei vastaanotettu"
+				},
+				"remote": {
+					"network": "Verkkosi",
+					"server": "Checkmate-palvelin",
+					"tunnel": "Lähtevä tunneli",
+					"noInbound": "Ei avoimia saapuvia portteja",
+					"laptop": "Kannettavasi"
+				},
+				"backup": {
+					"encrypted": "Salattu täällä ennen lähetystä. Pilvi tallentaa vain salattua tekstiä.",
+					"database": "Tietokanta",
+					"connect": "Connect"
+				},
+				"interval": {
+					"createMonitor": "Luo monitori",
+					"checksInADay": "Tarkistuksia päivässä",
+					"checksPerDay_one": "{{formatted}} tarkistus päivässä",
+					"checksPerDay_other": "{{formatted}} tarkistusta päivässä",
+					"nextCheck": "Seuraava tarkistus: {{interval}}"
+				}
+			}
+		},
+		"notifications": {
+			"title": "Ilmoitukset",
+			"empty": "Olet ajan tasalla",
+			"showRecent": "Näytä viime viikko",
+			"emptyRecent": "Ei häiriöitä viime viikon aikana",
+			"newIncidents": "Uusia häiriöitä: {{count}}"
 		}
 	},
 	"pages": {
+		"proxies": {
+			"header": {
+				"title": "Välityspalvelimet",
+				"description": "Hallitse välityspalvelimia, joiden kautta HTTP-valvontaliikenne reititetään."
+			},
+			"fallback": {
+				"title": "Ei vielä välityspalvelimia",
+				"description": "Reititä HTTP-monitorien tarkistukset välityspalvelimen kautta. Kun olet luonut välityspalvelimen, voit valita sen yksittäisille monitoreille tai asettaa sen yleiseksi oletukseksi asetuksissa.",
+				"actionButton": "Luo välityspalvelin"
+			},
+			"form": {
+				"name": {
+					"title": "Välityspalvelimen nimi",
+					"description": "Helposti tunnistettava nimi tälle välityspalvelimelle",
+					"optionName": "Välityspalvelimen nimi",
+					"placeholder": "Oma välityspalvelin"
+				},
+				"server": {
+					"title": "Välityspalvelimen osoite",
+					"description": "Missä välityspalvelin on tavoitettavissa. Määritä protokolla, jolla Checkmate yhdistää siihen, sen isäntänimi tai IP-osoite sekä portti, jota se kuuntelee.",
+					"option": {
+						"protocol": {
+							"label": "Protokolla"
+						},
+						"host": {
+							"label": "Isäntänimi / IP-osoite",
+							"placeholder": "proxy.example.com"
+						},
+						"port": {
+							"label": "Portti"
+						}
+					}
+				},
+				"auth": {
+					"title": "Todennus",
+					"description": "Valinnainen. Tarvitaan vain, jos välityspalvelin vaatii perustodennuksen.",
+					"option": {
+						"username": {
+							"label": "Käyttäjänimi",
+							"placeholder": "Välityspalvelimen käyttäjänimi"
+						},
+						"password": {
+							"label": "Salasana"
+						}
+					}
+				}
+			},
+			"table": {
+				"headers": {
+					"protocol": "Protokolla",
+					"host": "Isäntä",
+					"port": "Portti"
+				}
+			}
+		},
 		"notFound": {
 			"title": "Voi ei! Sushisi putosi!",
 			"subtitle": "Joko URL-osoitetta ei ole olemassa tai sinulla ei ole pääsyä siihen."
@@ -471,7 +737,9 @@
 				},
 				"statBoxes": {
 					"activeFor": "Aktiivinen",
+					"checkingEvery": "Tarkistusväli: {{interval}}",
 					"certificateExpiry": "Varmenteen vanheneminen",
+					"domainExpiry": "Verkkotunnuksen vanheneminen",
 					"lastCheck": "Viimeisin tarkistus",
 					"lastResponseTime": "Viimeisin vasteaika",
 					"serviceIsDown": "Palvelu ei ole käytettävissä"
@@ -517,6 +785,13 @@
 				"advanced": {
 					"description": "Valinnaisia asetuksia edistyneille käyttötapauksille",
 					"option": {
+						"method": {
+							"label": "Pyyntömetodi",
+							"description": {
+								"GET": "GET hakee koko vastauksen rungon kanssa. Edistynyt vastaavuus on täysin tuettu",
+								"HEAD": "HEAD hakee vain vastauksen otsakkeet, mikä vähentää kohteen kuormitusta. Tukee tilakoodin vertailua mutta ei edistynyttä vastaavuutta, koska runkoa ei ole."
+							}
+						},
 						"advancedMatching": {
 							"label": "Käytä edistynyttä vastaavuutta"
 						},
@@ -532,6 +807,10 @@
 							"equal": "Yhtä suuri",
 							"include": "Sisältää",
 							"regex": "Säännöllinen lauseke"
+						},
+						"customUpCodes": {
+							"label": "Hyväksytyt tilakoodit",
+							"description": "Lisää muut kuin 2xx-koodit, jotka katsotaan myös onnistuneiksi."
 						}
 					},
 					"title": "Lisäasetukset"
@@ -565,6 +844,9 @@
 					"title": "Tarkistusväli"
 				},
 				"general": {
+					"url": {
+						"alert": "Tulevat tarkistukset käyttävät uutta URL-osoitetta. Tämän monitorin historiatiedot säilytetään, mutta ne on kerätty vanhasta URL-osoitteesta."
+					},
 					"option": {
 						"host": {
 							"label": "Isäntä",
@@ -581,6 +863,24 @@
 						"url": {
 							"label": "URL",
 							"placeholder": "https://www.google.com"
+						},
+						"proxyMode": {
+							"label": "Välityspalvelin",
+							"value": {
+								"inheritDirect": "Oletus (suora yhteys)",
+								"inheritGlobal": "Oletus ({{name}})",
+								"none": "Älä koskaan käytä välityspalvelinta",
+								"custom": "Mukautettu välityspalvelin"
+							},
+							"description": {
+								"inheritDirect": "Yleistä välityspalvelinta ei ole määritetty, yhteys muodostetaan suoraan. Jos yleinen välityspalvelin määritetään myöhemmin, tämä monitori käyttää sitä.",
+								"inheritGlobal": "Käytä yleistä välityspalvelinasetusta",
+								"none": "Yhdistää aina suoraan, vaikka yleinen välityspalvelin otettaisiin myöhemmin käyttöön.",
+								"custom": "Reititä tämän monitorin tarkistukset tietyn välityspalvelimen kautta. Ohittaa yleisen välityspalvelimen"
+							}
+						},
+						"proxy": {
+							"label": "Välityspalvelin"
 						},
 						"game": {
 							"label": "Valitse peli",
@@ -643,6 +943,21 @@
 					},
 					"heartbeatAutoCreate": "Työt voivat myös luoda heartbeat-valvojat itse: lisää <code>?create=true</code> ping-URL:iin."
 				},
+				"headers": {
+					"title": "Pyynnön otsakkeet",
+					"description": "Mukautetut otsakkeet, jotka lähetetään tämän monitorin jokaisen pyynnön mukana. Ne jätetään pois, jos pyyntö ohjataan toiseen alkuperään, joten käytä lopullista URL-osoitetta.",
+					"option": {
+						"name": {
+							"placeholder": "Otsakkeen nimi"
+						},
+						"value": {
+							"placeholder": "Otsakkeen arvo",
+							"stored": "Tallennettu, jätä tyhjäksi säilyttääksesi"
+						},
+						"addButton": "Lisää otsake",
+						"removeAriaLabel": "Poista otsake"
+					}
+				},
 				"ignoreTls": {
 					"description": "Määritä TLS/SSL-varmenteen vahvistus HTTPS-yhteyksiä varten.",
 					"option": {
@@ -667,6 +982,10 @@
 				"notifications": {
 					"description": "Valitse ilmoituskanavat, joita haluat käyttää",
 					"title": "Ilmoitukset"
+				},
+				"tags": {
+					"description": "Valitse tunnisteet, jotka haluat liittää tähän monitoriin",
+					"title": "Tunnisteet"
 				},
 				"type": {
 					"description": "Valitse suoritettavan tarkistuksen tyyppi",
@@ -774,12 +1093,15 @@
 						},
 						"key": {
 							"label": "Asiakasavain",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "Avain on tallennettu. Jätä tyhjäksi säilyttääksesi sen."
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "Ohita TLS/SSL-virheet",
 							"description": "Ohittaa demonin varmenteen tarkistuksen, joten CA-varmenne muuttuu valinnaiseksi. Asiakasvarmenne ja -avain vaaditaan silti, koska demoni tarkistaa ne."
+						},
+						"useTls": {
+							"label": "Käytä TLS:ää",
+							"plainWarning": "Ilman TLS:ää Checkmate yhdistää tavallisella TCP:llä (oletusportti 2375). Yhteys on salaamaton eikä sitä todenneta, joten käytä sitä vain luotetussa verkossa."
 						}
 					}
 				},
@@ -899,10 +1221,46 @@
 			"charts": {
 				"labels": {
 					"disk": "Levyn käyttö",
-					"netBytesRecv": "{{name}} - tavua vastaanotettu",
-					"netBytesSent": "{{name}} - tavua lähetetty",
-					"temp": "Lämpö"
+					"loopbackOnlyNotice": "Capture näkee vain säiliön verkkoliitännät, eikä mikään niistä välitä todellista liikennettä. Tämä on normaalia, kun Capture toimii säiliön sisällä, joka näkee vain oman verkkonimiavaruutensa — isäntää muistuttavilla nimillä (eth0, ens3) olevat liitännät ovat säiliön virtuaaliliitäntöjä, eivät isännän. Suorita Capture suoraan isännässä nähdäksesi todellisen verkkoliikenteen.",
+					"temp": "Lämpö",
+					"sensor": "Anturi {{number}}",
+					"available": "Käytettävissä"
 				}
+			},
+			"disks": {
+				"inodeUsage": "Inodien käyttö",
+				"space": "Tila",
+				"inodes": "Inodit",
+				"throughput": "Luku- ja kirjoitusnopeus",
+				"queueDepth": "I/O-jonon syvyys",
+				"read": "Luku",
+				"write": "Kirjoitus"
+			},
+			"network": {
+				"throughput": "Siirtonopeus",
+				"packets": "Paketteja sekunnissa",
+				"errors": "Virheet ja pudotetut paketit",
+				"sent": "Lähetetty",
+				"received": "Vastaanotettu",
+				"errIn": "Saapuvat virheet",
+				"errOut": "Lähtevät virheet",
+				"dropIn": "Saapuvat pudotetut",
+				"dropOut": "Lähtevät pudotetut",
+				"fifoIn": "Saapuvat FIFO-virheet",
+				"fifoOut": "Lähtevät FIFO-virheet"
+			},
+			"raid": {
+				"state": "Tila",
+				"level": "Taso",
+				"disks": "Levyt",
+				"degradedDisks": "Heikentyneet levyt",
+				"syncAction": "Synkronointitoiminto",
+				"syncProgress": "Synkronoinnin edistyminen",
+				"member": "Jäsen",
+				"time": "Aika"
+			},
+			"agentErrors": {
+				"title": "Arvot, joita agentti ei voinut lukea"
 			},
 			"gauges": {
 				"cpu": {
@@ -912,23 +1270,23 @@
 				},
 				"disk": {
 					"lowerLabel": "Vapaa",
-					"title": "Levy {{idx}} käyttö",
 					"upperLabel": "Käytetty"
 				},
 				"memory": {
-					"lowerLabel": "Vapaa",
 					"title": "Muistin käyttö",
 					"upperLabel": "Käytetty"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "Keskimääräinen CPU-lämpötila",
 				"cpuFrequency": "CPU-taajuus",
 				"cpuLogical": "CPU (looginen)",
 				"cpuPhysical": "CPU (fyysinen)",
-				"disk": "Levy",
 				"memory": "Muisti",
-				"os": "Käyttöjärjestelmä"
+				"os": "Käyttöjärjestelmä",
+				"host": "Isäntä",
+				"kernel": "Ydin",
+				"agent": "Agentti",
+				"maxFrequency": "Enimmäistaajuus"
 			},
 			"table": {
 				"headers": {
@@ -940,7 +1298,9 @@
 			"tabs": {
 				"labels": {
 					"network": "Verkko",
-					"overview": "Yleiskatsaus"
+					"overview": "Yleiskatsaus",
+					"disks": "Levyt",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -951,6 +1311,109 @@
 			"header": {
 				"title": "Infrastruktuurimonitorit",
 				"description": "Seuraa palvelinten suorituskykyä, tunnista pullonkauloja ja varmista luotettavuus reaaliaikaisella valvonnalla."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Ei vielä API-avaimia",
+				"description": "Luo API-avain, jotta toinen työkalu, kuten Home Assistant, voi lukea tai hallita tätä Checkmatea.",
+				"actionButton": "Luo API-avain"
+			},
+			"table": {
+				"headers": {
+					"access": "Käyttöoikeus",
+					"created": "Luotu",
+					"lastUsed": "Viimeksi käytetty",
+					"expires": "Vanhenee"
+				},
+				"never": "Ei koskaan"
+			},
+			"access": {
+				"read": {
+					"label": "Vain luku",
+					"description": "Voi katsella eikä muuta mitään."
+				},
+				"readWrite": {
+					"label": "Luku ja kirjoitus",
+					"description": "Voi myös luoda, muuttaa ja poistaa."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Näkee saman kuin kuka tahansa tiimin jäsen: monitorit, tarkistukset, häiriöt, huoltoikkunat, ilmoituskanavat, tilasivut ja tunnisteet."
+				},
+				"admin": {
+					"description": "Näkee lisäksi sen, minkä vain ylläpitäjät näkevät: palvelimen diagnostiikan, Docker-konttien lokit ja monitorien viennin, joka sisältää monitorien salaisuuksia. Tarvitaan minkä tahansa muuttamiseen."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Nimi",
+					"description": "Nimi, josta tunnistat tämän avaimen, esimerkiksi sitä käyttävä työkalu.",
+					"optionName": "Nimi",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Laajuus",
+					"description": "Saako tämä avain vain lukea vai myös muuttaa."
+				},
+				"role": {
+					"title": "Rooli",
+					"description": "Kenen näkymä tällä avaimella on."
+				}
+			},
+			"created": {
+				"title": "Uusi API-avaimesi",
+				"description": "Käytä tätä avainta bearer-tunnisteena Checkmaten API-pyynnöissä.",
+				"keyLabel": "API-avain",
+				"copyNow": "Kopioi avain nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
+				"done": "Valmis"
+			},
+			"mcp": {
+				"title": "Yhdistä tekoälyagentti",
+				"descriptionWithKey": "Voit yhdistää tekoälyagentin MCP-palvelimemme kautta. Kopioi asetukset agentillesi; ne sisältävät jo tämän avaimen.",
+				"descriptionWithoutKey": "Voit yhdistää tekoälyagentin MCP-palvelimemme kautta. Kopioi asetukset agentillesi. Jos et tallentanut API-avaintasi, luo uusi.",
+				"urlLabel": "MCP-palvelimen URL-osoite",
+				"claudeCodeLabel": "Claude Code: suorita tämä komento",
+				"codexLabel": "Codex: lisää tämä tiedostoon ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP-palvelin",
+					"description": "Anna tekoälyagenttien, kuten Clauden, lukea ja hallita monitorejasi. Jokainen agentti yhdistää API-avaimella."
+				}
+			},
+			"delete": {
+				"description": "Kaikki tätä avainta käyttävä lakkaa toimimasta heti. Tätä ei voi perua."
+			}
+		},
+		"tags": {
+			"header": {
+				"title": "Tunnisteet",
+				"description": "Järjestä monitorisi tunnisteilla"
+			},
+			"fallback": {
+				"title": "Ei vielä tunnisteita",
+				"description": "Järjestä monitorisi tunnisteilla. Kun luot tunnisteen ja liität sen monitoriin, voit suodattaa sen mukaan koko sovelluksessa ja nähdä tunnisteen tiedot täällä.",
+				"actionButton": "Luo tunniste"
+			},
+			"table": {
+				"headers": {
+					"color": "Väri",
+					"appearance": "Ulkoasu"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Tunnisteen nimi",
+					"description": "Valitse tunnisteelle nimi",
+					"optionName": "Tunnisteen nimi",
+					"placeholder": "esim. Ryhmä 1"
+				},
+				"color": {
+					"title": "Tunnisteen väri",
+					"description": "Valitse tunnisteelle väri",
+					"optionName": "Tunnisteen väri",
+					"placeholder": "esim. #13715B"
+				}
 			}
 		},
 		"logs": {
@@ -966,6 +1429,8 @@
 			"logLevelSelect": {
 				"label": "Lokitaso"
 			},
+			"workers": "Työntekijät",
+			"workersExplainers": "Näyttää työntekijäprosessit. Työntekijöiden ID:t on lyhennetty, näet koko ID:n viemällä osoittimen sen päälle",
 			"jobQueue": "Työnojono",
 			"jobQueueExplainer": "<highlight>Korostetut rivit</highlight> ovat työt, joita työntekijä käsittelee parhaillaan.",
 			"failedJobs": "Epäonnistuneet työt",
@@ -986,14 +1451,34 @@
 					"totalHeapSize": "Keon kokonaiskoko",
 					"osMemoryLimit": "Käyttöjärjestelmän muistiraja"
 				},
+				"mongoDBStats": {
+					"readyState": "Valmiustila",
+					"readsPerSecond": "Luvut/s",
+					"insertsPerSecond": "Lisäykset/s",
+					"updatesPerSecond": "Päivitykset/s",
+					"deletesPerSecond": "Poistot/s",
+					"writesPerSecond": "Kirjoitukset yhteensä/s",
+					"host": "Isäntä",
+					"port": "Portti",
+					"dbName": "Tietokannan nimi",
+					"storageSize": "Tallennustilan koko"
+				},
+				"mongoDBCollectionStats": {
+					"documents": "Dokumentit: {{count}}",
+					"bucketCount": "Bucketien määrä: {{count}}",
+					"storageSize": "Tallennustilan koko: {{size}}",
+					"indexSize": "Indeksin koko: {{size}}",
+					"totalSize": "Kokonaiskoko: {{size}}",
+					"dbUsageTooltip": "{{percentage}} % tietokannan tallennustilasta"
+				},
 				"gauges": {
 					"heapAllocation": "Keon varaus",
 					"heapUsage": "Keon käyttö",
 					"heapUtilization": "Keon hyödyntäminen",
-					"instantCpuUsage": "Hetkellinen CPU:n käyttö",
+					"instantCpuUsage": "CPU-käyttö",
 					"availableMemoryPercentage": "% vapaasta muistista",
 					"allocatedPercentage": "% varattu",
-					"usedSPercentage": "% sekunnista CPU:n käytössä",
+					"usedSPercentage": "% yhdestä CPU-ytimestä",
 					"total": "Yhteensä",
 					"used": "Käytetty"
 				},
@@ -1005,17 +1490,32 @@
 					"memoryCpu": {
 						"title": "Muisti ja CPU",
 						"description": "Miten prosessi käyttää sille varattua muistia ja isännän CPU:ta."
+					},
+					"mongoDBStats": {
+						"title": "MongoDB-tilastot",
+						"description": "Tilannekuva MongoDB:n mittareista"
+					},
+					"mongoDBCollectionStats": {
+						"title": "MongoDB-kokoelmien tilastot",
+						"description": "Tilastot MongoDB-kokoelmista"
 					}
 				}
 			},
 			"table": {
 				"headers": {
+					"host": "Isäntä",
+					"processId": "Prosessi-ID",
+					"workerId": "Työntekijä-ID",
+					"workerMode": "Työntekijätila",
+					"lastSeenAt": "Viimeksi nähty",
 					"timestamp": "Aikaleima",
 					"level": "Taso",
 					"service": "Palvelu",
 					"monitorId": "Monitorin tunnus",
 					"runCount": "Suorituskerrat",
 					"failCount": "Epäonnistumiskerrat",
+					"nextScheduledAt": "Seuraava suoritus",
+					"lockedBy": "Lukitsija",
 					"lastFinishedAt": "Viimeisin valmistuminen",
 					"lastFailedAt": "Viimeisin epäonnistuminen",
 					"failReason": "Epäonnistumisen syy",
@@ -1142,7 +1642,23 @@
 				"type": {
 					"description": "Valitse luotavan ilmoituskanavan tyyppi.",
 					"optionType": "Tyyppi",
-					"title": "Kanavan tyyppi"
+					"title": "Kanavan tyyppi",
+					"value": {
+						"email": "Sähköposti",
+						"slack": "Slack",
+						"discord": "Discord",
+						"webhook": "Webhook",
+						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
+						"pager_duty": "PagerDuty",
+						"matrix": "Matrix",
+						"teams": "Teams",
+						"telegram": "Telegram",
+						"pushover": "Pushover",
+						"signalgrid": "Signalgrid",
+						"twilio": "Twilio",
+						"ntfy": "ntfy"
+					}
 				},
 				"telegram": {
 					"title": "Telegram-määritykset",
@@ -1150,7 +1666,9 @@
 					"optionBotToken": "Bottitunniste",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "Chat-tunnus",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Aiheen tunnus (valinnainen)",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover-määritys",
@@ -1159,6 +1677,14 @@
 					"placeholderAppToken": "Anna sovellustunnus",
 					"optionUserKey": "Käyttäjäavain",
 					"placeholderUserKey": "Anna käyttäjäavain"
+				},
+				"signalgrid": {
+					"title": "Signalgrid-määritys",
+					"description": "Määritä Signalgrid vastaanottamaan push-ilmoituksia laitteillesi.",
+					"optionClientKey": "Asiakasavain",
+					"placeholderClientKey": "Signalgrid-asiakasavaimesi",
+					"optionChannel": "Kanava",
+					"placeholderChannel": "Signalgrid-kanavasi"
 				},
 				"twilio": {
 					"title": "Twilio-määritys",
@@ -1171,6 +1697,14 @@
 					"placeholderFromNumber": "+1234567890",
 					"optionToNumber": "Vastaanottajan numero",
 					"placeholderToNumber": "+1234567890"
+				},
+				"ntfy": {
+					"title": "ntfy-määritys",
+					"description": "Määritä ntfy-palvelin ja aihe push-ilmoituksia varten.",
+					"optionServerUrl": "Palvelimen URL",
+					"placeholderServerUrl": "https://ntfy.sh",
+					"optionTopic": "Aihe",
+					"placeholderTopic": "checkmate-alerts"
 				}
 			},
 			"table": {
@@ -1225,7 +1759,11 @@
 				"monitoring": "Valvonta",
 				"email": "Sähköposti",
 				"integrations": "Integraatiot",
-				"data": "Tiedot"
+				"tags": "Tunnisteet",
+				"proxies": "Välityspalvelimet",
+				"apiKeys": "API-avaimet",
+				"data": "Tiedot",
+				"connect": "Checkmate Connect"
 			},
 			"form": {
 				"timezone": {
@@ -1262,13 +1800,28 @@
 						}
 					}
 				},
+				"globalProxy": {
+					"title": "Yleinen välityspalvelin",
+					"description": "Reititä valvontatarkistukset oletuksena välityspalvelimen kautta. Koskee kaikkia HTTP-monitoreja, joiden välityspalvelinasetus on \"Oletus\"; monitorit, joiden asetus on \"Älä koskaan käytä välityspalvelinta\" tai mukautettu välityspalvelin, eivät muutu.",
+					"option": {
+						"enabled": {
+							"label": "Käytä yleistä välityspalvelinta"
+						},
+						"proxy": {
+							"label": "Valitse yleinen välityspalvelin"
+						},
+						"empty": {
+							"text": "Välityspalvelimia ei ole vielä määritetty.",
+							"link": "Luo ensin välityspalvelin"
+						}
+					}
+				},
 				"pagespeed": {
 					"title": "Google PageSpeed API -avain",
-					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin. Napsauta Palauta päivittääksesi avaimen.",
+					"description": "Syötä Google PageSpeed API -avaimesi ottaaksesi käyttöön Google PageSpeed -monitoroinnin.",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API -avain",
-							"labelSet": "API-avain on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä Google PageSpeed API -avaimesi"
 						}
 					}
@@ -1296,12 +1849,18 @@
 					}
 				},
 				"retention": {
-					"title": "Tarkistusten säilytys",
-					"description": "Aseta kuinka kauan tarkistustietoja säilytetään ennen automaattista poistoa.",
+					"title": "Tietojen säilytys",
+					"description": "Tarkistusten säilytys määrittää, kuinka kauan yksittäisiä tarkistuksia säilytetään viimeaikaisia kaavioita, tarkistusluetteloa ja tilasivuja varten. Pitkän aikavälin historia määrittää, kuinka kauan päivittäisiä keskiarvoja säilytetään viikon, kuukauden, vuoden ja koko historian kaavioita varten.",
 					"option": {
 						"days": {
-							"label": "Säilytysaika (päiviä)",
+							"label": "Tarkistusten säilytys (päivää)",
 							"unlimited": "Rajoittamaton"
+						},
+						"summaryDays": {
+							"label": "Pitkän aikavälin historia (päivää)",
+							"validation": {
+								"belowChecks": "Pitkän aikavälin historia ei voi olla lyhyempi kuin tarkistusten säilytys"
+							}
 						}
 					}
 				},
@@ -1351,7 +1910,6 @@
 						},
 						"password": {
 							"label": "Sähköpostin salasana - tunnistautumisen salasana",
-							"labelSet": "Salasana on asetettu. Napsauta Palauta muuttaaksesi sitä.",
 							"placeholder": "Syötä salasanasi"
 						},
 						"tlsServername": {
@@ -1420,7 +1978,183 @@
 				},
 				"importExportMonitors": {
 					"title": "Monitorien tuonti / vienti",
-					"description": "Tuo tai vie monitorien tiedot JSON-tiedostona varmuuskopiointia tai siirtoa varten."
+					"description": "Tuo tai vie monitorien tiedot JSON-tiedostona varmuuskopiointia tai siirtoa varten.",
+					"backupNotice": "Tämä JSON-tiedosto sisältää vain monitorisi, joten se ei ole täydellinen varmuuskopio. Käytä Checkmate Connect -palvelua Checkmate-tietojesi varmuuskopiointiin tai palauttamiseen.",
+					"connectTabLink": "Avaa Checkmate Connect -välilehti",
+					"connectSiteLink": "Siirry Checkmate Connect -sivustolle"
+				},
+				"connect": {
+					"superadminOnly": "Vain pääylläpitäjä voi rekisteröidä tämän palvelimen, muuttaa etäkäyttöä, tehdä tai palauttaa varmuuskopioita tai poistaa sen rekisteröinnin. Jos roolisi muuttui äskettäin, kirjaudu ulos ja takaisin sisään.",
+					"clickToConfirm": "Vahvista napsauttamalla uudelleen",
+					"status": {
+						"title": "Tila",
+						"description": "Tämän asennuksen yhteyden tila.",
+						"enrolled": "Rekisteröity",
+						"notEnrolled": "Ei rekisteröity",
+						"connected": "Tunneli yhdistetty",
+						"disconnected": "Tunnelin yhteys katkaistu",
+						"connecting": "Tunneli yhdistää",
+						"remoteAccessOff": "Etäkäyttö pois päältä",
+						"agentId": "Agentin ID",
+						"lastConnected": "Viimeksi yhdistetty",
+						"siteLink": "Avaa {{site}}"
+					},
+					"getStarted": {
+						"title": "Aloitus",
+						"description": "Checkmate Connectin avulla voit käyttää tätä asennusta mistä tahansa, ja se säilyttää asennuksesta salattuja varmuuskopioita pilvessä.",
+						"steps": {
+							"account": {
+								"title": "Luo Connect-tili",
+								"body": "Rekisteröidy osoitteessa {{site}} sähköpostiosoitteella ja salasanalla."
+							},
+							"server": {
+								"title": "Lisää palvelin",
+								"body": "Nimeä se Connect-hallintapaneelissa, niin saat tunnistetietolohkon. Se näytetään vain kerran, joten kopioi se heti."
+							},
+							"paste": {
+								"title": "Liitä se tähän",
+								"body": "Liitä tunnistetietolohko alla olevaan kenttään ja napsauta Rekisteröi."
+							},
+							"remoteAccess": {
+								"title": "Ota etäkäyttö käyttöön",
+								"body": "Connect-osoitteesi toimii heti, kun tunneli on yhdistetty."
+							}
+						},
+						"button": "Siirry osoitteeseen {{site}}"
+					},
+					"enroll": {
+						"title": "Rekisteröi asennus",
+						"description": "Liitä tunnistetietolohko Checkmate Connect -hallintapaneelista. Tunnistetieto tallennetaan salattuna tämän asennuksen tietokantaan, ja se lähtee sieltä vain tunnistautumista varten Checkmate Connect -palveluun.",
+						"button": "Rekisteröi"
+					},
+					"remoteAccess": {
+						"title": "Etäkäyttö",
+						"description": "Pitää lähtevän tunnelin auki, jotta voit käyttää tätä asennusta Connect-osoitteesi kautta. Saapuvia portteja ei avata."
+					},
+					"tooltips": {
+						"enroll": "Yhdistä tämä palvelin tiliisi",
+						"unenroll": "Irrota tämä palvelin Connect-palvelusta",
+						"generateKey": "Luo avain, joka avaa varmuuskopiosi",
+						"lostKey": "Aloita alusta uudella avaimella",
+						"runFull": "Varmuuskopioi koko tietokanta nyt",
+						"runConfig": "Varmuuskopioi kaikki paitsi tarkistushistoria",
+						"importKey": "Käytä alkuperäisen palvelimen avainta",
+						"useKey": "Tarkista tämä avain varmuuskopioitasi vasten",
+						"replaceKey": "Vaihda toiseen palautusavaimeen",
+						"restore": "Korvaa tämän palvelimen tiedot tällä varmuuskopiolla"
+					},
+					"backup": {
+						"title": "Pilvivarmuuskopiot",
+						"description": "Tämän asennuksen tietokannan salatut varmuuskopiot, jotka lähetetään Checkmate Connect -palveluun. Tiedot salataan täällä ennen lähetystä; pilveen tallennetaan vain salattua dataa.",
+						"needsKey": "Määritä palautusavain alla aloittaaksesi varmuuskopioinnin.",
+						"generateKey": "Luo palautusavain",
+						"existingBackups": "Tällä tilillä on jo pilvivarmuuskopioita. Syötä alkuperäisen palvelimesi palautusavain palauttaaksesi ne.",
+						"lostKey": "Kadotin avaimeni",
+						"lostKeyWarning": "Nykyisiä pilvivarmuuskopioitasi ei voi palauttaa ilman alkuperäistä avainta. Niitä säilytetään 30 päivää ensimmäisestä uudella avaimella tehdystä varmuuskopiosta, joten voit vaihtaa takaisin, jos löydät alkuperäisen.",
+						"importKey": "Minulla on jo palautusavain",
+						"importKeyHelp": "Liitä alkuperäisen palvelimesi 64-merkkinen avain. Checkmate purkaa yhden pilvivarmuuskopioistasi tarkistaakseen avaimen ennen sen tallentamista.",
+						"replaceKey": "Käytä toista palautusavainta",
+						"replaceKeyHelp": "Liitä 64-merkkinen avain, jota haluat käyttää nykyisen sijaan. Checkmate purkaa pilvivarmuuskopiosi tarkistaakseen avaimen ja säilyttää nykyisen avaimesi, jos mikään niistä ei aukea.",
+						"replaceKeyWarning": "Nykyisellä avaimellasi tehtyjä varmuuskopioita ei voi palauttaa vaihdon jälkeen.",
+						"importKeyConfirm": "Käytä tätä avainta",
+						"verifyOutcome": {
+							"ok": "Palautusavain tallennettu",
+							"wrong-key": "Tämä avain ei pura pilvivarmuuskopioitasi",
+							"no-backups": "Ei pilvivarmuuskopioita, joita vasten avaimen voisi tarkistaa",
+							"failed": "Avainta ei voitu tarkistaa: {{error}}"
+						},
+						"keyTitle": "Palautusavain",
+						"keyWarning": "Säilytä tämä avain turvallisessa paikassa erillään tästä palvelimesta. Se näytetään vain kerran. Jos kadotat sen, pilvivarmuuskopioitasi ei voi palauttaa eikä kukaan voi palauttaa avainta puolestasi.",
+						"keyCopy": "Kopioi avain",
+						"keyLabel": "Palautusavaimesi",
+						"keyContinue": "Olen tallentanut sen",
+						"keyDone": "Olen tallentanut avaimen",
+						"keyShowAgain": "Näytä avain uudelleen",
+						"keyVerifyHelp": "Avaa paikka, johon tallensit avaimen, ja liitä se tähän vahvistaaksesi, että sinulla on toimiva kopio.",
+						"keyPlaceholder": "Palautusavain",
+						"keyAcknowledge": "Ymmärrän, että jos kadotan tämän avaimen, en voi palauttaa pilvivarmuuskopioitani.",
+						"keyMismatch": "Tämä ei vastaa palautusavaintasi. Näytä avain uudelleen ja tallenna uusi kopio.",
+						"keyAckRequired": "Vahvista valitsemalla ruutu, että ymmärrät.",
+						"toolsMissing": "Pilvivarmuuskopiot tarvitsevat mongodump- ja mongorestore-työkalut, joita ei löytynyt tältä palvelimelta.",
+						"toolsMac": "Suorita macOS:ssä: brew install mongodb/brew/mongodb-database-tools",
+						"toolsLink": "Lataa MongoDB Database Tools (Linux)",
+						"toolsPath": "Jos ne on asennettu muualle, aseta CONNECT_MONGODUMP_BIN ja CONNECT_MONGORESTORE_BIN. Tämä viesti poistuu minuutin kuluessa siitä, kun työkalut löytyvät.",
+						"runFull": "Varmuuskopioi nyt",
+						"runConfig": "Varmuuskopioi vain asetukset",
+						"kind": {
+							"full": "Koko tietokanta",
+							"config": "Vain asetukset"
+						},
+						"progress": {
+							"idle": "Joutilas",
+							"finished": {
+								"backup": {
+									"ok": "Varmuuskopiointi valmis",
+									"failed": "Varmuuskopiointi epäonnistui"
+								},
+								"restore": {
+									"ok": "Palautus valmis",
+									"failed": "Palautus epäonnistui"
+								},
+								"verify": {
+									"ok": "Palautusavain tallennettu",
+									"failed": "Avaimen tarkistus epäonnistui"
+								}
+							},
+							"queued": {
+								"backup": "Varmuuskopiointityö lisätty jonoon",
+								"restore": "Palautustyö lisätty jonoon"
+							},
+							"checking": "Tarkistetaan avainta…",
+							"restore": {
+								"downloading": "Vaihe 1/3: ladataan varmuuskopiota",
+								"decrypting": "Vaihe 2/3: puretaan varmuuskopion salausta",
+								"restoring": "Vaihe 3/3: palautetaan tietokantaa"
+							},
+							"verify": {
+								"downloading": "Tarkistetaan avainta: ladataan varmuuskopiota {{attempt}}/{{attempts}}",
+								"decrypting": "Tarkistetaan avainta: puretaan varmuuskopiota {{attempt}}/{{attempts}}"
+							},
+							"backup": {
+								"dumping": "Vaihe 1/3: luetaan ja salataan tietokantaa",
+								"uploading": "Vaihe 2/3: lähetetään salattua varmuuskopiota",
+								"saving": "Vaihe 3/3: tallennetaan varmuuskopiota tilillesi"
+							}
+						},
+						"progressWithPercent": "{{step}} ({{percent}} %)",
+						"progressWithSize": "{{step}} ({{size}})",
+						"lastBackupSucceeded": "Viimeisin varmuuskopio ({{date}}): onnistui",
+						"lastBackupSucceededSize": "Viimeisin varmuuskopio ({{date}}): onnistui · {{size}}",
+						"lastBackupFailed": "Viimeisin varmuuskopio ({{date}}): epäonnistui — {{error}}",
+						"lastRestoreSucceeded": "Viimeisin palautus ({{date}}): onnistui",
+						"lastRestoreFailed": "Viimeisin palautus ({{date}}): epäonnistui — {{error}}",
+						"restore": {
+							"title": "Palauta varmuuskopio",
+							"description": "Lataa valitun varmuuskopion, tarkistaa ja purkaa sen tällä palvelimella ja korvaa sitten nykyisen tietokannan.",
+							"empty": "Ei vielä tarkistettuja pilvivarmuuskopioita.",
+							"button": "Palauta",
+							"confirmTitle": "Palautetaanko varmuuskopio ({{kind}}, päiväys: {{date}})?",
+							"confirmBody": "Tämä korvaa nykyisen tietokannan, eikä toimintoa voi kumota. Myös käyttäjätilit korvataan, joten kirjaudu sen jälkeen sisään varmuuskopiossa olevalla tilillä.",
+							"differentKey": "Eri avain",
+							"expires": "Poistetaan {{date}} jälkeen"
+						}
+					},
+					"schedule": {
+						"title": "Ajastetut varmuuskopiot",
+						"description": "Tee salattu pilvivarmuuskopio automaattisesti. Ensimmäinen alkaa heti, kun otat tämän käyttöön, ja ajastettu varmuuskopio, jonka vuoro tulee toisen varmuuskopioinnin tai palautuksen aikana, ohitetaan seuraavaan väliin asti.",
+						"interval": "Varmuuskopiointiväli",
+						"kind": "Varmuuskopion tyyppi"
+					},
+					"recoveryKey": {
+						"title": "Palautusavain",
+						"description": "Salaa pilvivarmuuskopiosi tällä palvelimella. Se ei koskaan poistu tältä palvelimelta, eikä varmuuskopioita voi palauttaa ilman sitä.",
+						"set": "Tälle palvelimelle on asetettu palautusavain."
+					},
+					"unenroll": {
+						"title": "Poista rekisteröinti",
+						"description": "Irrottaa tämän asennuksen Checkmate Connect -palvelusta ja poistaa paikallisen tunnistetiedon. Paikallinen valvonta ei muutu.",
+						"button": "Poista rekisteröinti"
+					}
 				},
 				"about": {
 					"title": "Tietoja",
@@ -1449,6 +2183,13 @@
 		},
 		"statusPages": {
 			"deleteSuccess": "Tilasivu poistettu onnistuneesti",
+			"rangeSelectorAria": "Historian aikaväli",
+			"range": {
+				"latest": "Viimeisin",
+				"30d": "30 päivää",
+				"60d": "60 päivää",
+				"90d": "90 päivää"
+			},
 			"fallback": {
 				"title": "Ei vielä tilasivuja",
 				"actionButton": "Luo tilasivu!",
@@ -1476,6 +2217,9 @@
 					"avg": "ka {{value}}",
 					"downTooltip": "Alhaalla",
 					"heatmapAria": "Vasteajan lämpökartta",
+					"dayAria": "{{date}}, käytettävyys {{uptime}}",
+					"dayUptime": "Käytettävyys: {{uptime}} (tarkistukset: {{upChecks}}/{{totalChecks}})",
+					"dayAvgResponse": "Keskim. vaste: {{value}}",
 					"max": "max {{value}}"
 				},
 				"status": {
@@ -1487,6 +2231,10 @@
 					"up": "Toiminnassa"
 				},
 				"incidents": {
+					"modalTitle": "Häiriöt: {{date}}",
+					"loading": "Ladataan...",
+					"noIncidents": "Tälle päivälle ei ole raportoitu häiriöitä.",
+					"ongoing": "Käynnissä",
 					"errorLoading": "Häiriöiden lataaminen epäonnistui."
 				}
 			},
@@ -1545,6 +2293,11 @@
 						"url": {
 							"label": "Tilasivusi osoite",
 							"placeholder": "my-status-page"
+						},
+						"customDomain": {
+							"label": "Mukautettu verkkotunnus",
+							"placeholder": "status.example.com",
+							"helper": "Valinnainen. Osoita DNS-tietue tähän Checkmate-instanssiin, niin tilasivu näkyy omassa verkkotunnuksessasi."
 						}
 					}
 				},
@@ -1611,6 +2364,10 @@
 							"description": "Antiikvaotsikot ja ohuet erottimet. Erottuva ja rauhallinen.",
 							"name": "Toimituksellinen"
 						},
+						"minimal": {
+							"name": "Minimaalinen",
+							"description": "Tasainen, keskittynyt ja tiivis, vain olennaiset asiat."
+						},
 						"modern": {
 							"description": "SaaS-tasoa sykkivällä tilapisteellä ja pehmeästi haalistuvilla korteilla.",
 							"name": "Moderni"
@@ -1627,11 +2384,24 @@
 					"dark": "Vain tumma",
 					"label": "Teematila",
 					"light": "Vain vaalea"
+				},
+				"customCSS": {
+					"title": "Mukautettu CSS",
+					"description": "Lisää mukautettua CSS:ää julkisen tilasivusi ulkoasun hienosäätöön.",
+					"option": {
+						"customCSS": {
+							"label": "Mukautettu CSS",
+							"placeholder": "footer { display: none; }"
+						}
+					}
 				}
 			},
 			"header": {
 				"title": "Tilasivut",
 				"description": "Julkaise julkisia sivuja, jotka näyttävät asiakkaille ja sidosryhmille reaaliaikaisen käytettävyyden ja tapaushistorian."
+			},
+			"preview": {
+				"title": "Tilasivun esikatselu"
 			},
 			"editorial": {
 				"allUp": "Kaikki järjestelmät toimivat normaalisti.",
@@ -1645,11 +2415,13 @@
 			"filters": {
 				"search": {
 					"placeholder": "Hae monitoreja..."
-				}
+				},
+				"activeTags": "Aktiiviset tunnisteet"
 			},
 			"table": {
 				"headers": {
-					"responseTime": "Vasteaika"
+					"responseTime": "Vasteaika",
+					"uptime": "Käytettävyys %"
 				}
 			},
 			"fallback": {

@@ -1,10 +1,12 @@
-import { type Monitor } from "@/domain/monitors/monitor.type.js";
+import { type Monitor, type MonitorEdit } from "@/domain/monitors/monitor.type.js";
 import type {
 	MonitorType,
 	MonitorsWithChecksByTeamIdResult,
 	DashboardByTeamIdResult,
+	MonitorStatusSummary,
 	UptimeDetailsResult,
-	HardwareDetailsResult,
+	UptimeDetailsSupportedType,
+	HardwareMetricsResult,
 	PageSpeedDetailsResult,
 	GamesMap,
 	GroupedGeoCheckResult,
@@ -13,14 +15,9 @@ import type {
 	DockerContainerLogsResult,
 } from "@/domain/monitors/monitor.type.js";
 import { supportsGeoCheck, supportsUptimeDetails } from "@/domain/monitors/monitor.type.js";
-import type {
-	UptimeChecksResult,
-	HardwareChecksResult,
-	PageSpeedChecksResult,
-	DockerChecksResult,
-	DockerContainerStatsBucket,
-} from "@/domain/checks/check.type.js";
+import type { UptimeChecksResult, PageSpeedChecksResult, DockerChecksResult, DockerContainerStatsBucket } from "@/domain/checks/check.type.js";
 import type { GeoContinent } from "@/domain/geo-checks/geo-check.type.js";
+import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import type { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
 import type { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
@@ -35,15 +32,16 @@ import { IJobScheduler } from "@/worker/worker.interface.js";
 import { DateRange, type SortOrder } from "@/types/query.js";
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
 import { IEncryptionService } from "@/service/encryption/encryptionService.js";
-import { isCaptureDockerUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerTlsUrl, usesDockerTls } from "@/utils/dockerHost.js";
 import { toHeartbeatSlug } from "@/utils/heartbeatSlug.js";
+import { usesRollups } from "@/utils/dataUtils.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { toSecretAction, type SecretAction } from "@/utils/secretField.js";
 
 const SERVICE_NAME = "MonitorService";
 
-const isUptimeChecksResult = (
-	result: UptimeChecksResult | HardwareChecksResult | PageSpeedChecksResult | DockerChecksResult
-): result is UptimeChecksResult => supportsUptimeDetails(result.monitorType);
+const isUptimeChecksResult = (result: UptimeChecksResult | PageSpeedChecksResult | DockerChecksResult): result is UptimeChecksResult =>
+	supportsUptimeDetails(result.monitorType);
 
 // Docker's RestartCount is cumulative and resets to 0 when a container is recreated, so restarts in the
 // date range are recovered from bucket min/max deltas; a drop between buckets means a recreate.
@@ -71,7 +69,7 @@ export interface IMonitorService {
 
 	// read
 	getUptimeDetailsById(args: { teamId: string; monitorId: string; dateRange: DateRange }): Promise<UptimeDetailsResult>;
-	getHardwareDetailsById(args: { teamId: string; monitorId: string; dateRange: DateRange }): Promise<HardwareDetailsResult>;
+	getHardwareMetricsById(args: { teamId: string; monitorId: string; dateRange: DateRange }): Promise<HardwareMetricsResult>;
 	getPageSpeedDetailsById(args: { teamId: string; monitorId: string; dateRange: DateRange }): Promise<PageSpeedDetailsResult>;
 	getDockerDetailsById(args: { teamId: string; monitorId: string; dateRange: DateRange }): Promise<DockerDetailsResult>;
 	getDockerContainerByName(args: {
@@ -118,10 +116,11 @@ export interface IMonitorService {
 		order?: "asc" | "desc";
 	}): Promise<MonitorsWithChecksByTeamIdResult>;
 	getDashboardByTeamId(args: { teamId: string; limit?: number; order?: SortOrder }): Promise<DashboardByTeamIdResult>;
+	getStatusSummariesByTeamId(args: { teamId: string }): Promise<MonitorStatusSummary[]>;
 	getAllGames(): GamesMap;
 
 	// update
-	editMonitor(args: { teamId: string; monitorId: string; body: Partial<Monitor> }): Promise<Monitor>;
+	editMonitor(args: { teamId: string; monitorId: string; body: MonitorEdit }): Promise<Monitor>;
 	pauseMonitor(args: { teamId: string; monitorId: string }): Promise<Monitor>;
 	bulkPauseMonitors(args: { teamId: string; monitorIds: string[]; pause: boolean }): Promise<{ monitors: Monitor[]; failedCount: number }>;
 
@@ -145,6 +144,7 @@ export class MonitorService implements IMonitorService {
 	private games: GamesMap;
 	private monitorsRepository: IMonitorsRepository;
 	private checksRepository: IChecksRepository;
+	private checkRollupsRepository: ICheckRollupsRepository;
 	private geoChecksRepository: IGeoChecksRepository;
 	private dockerLogsRepository: IDockerLogsRepository;
 	private monitorStatsRepository: IMonitorStatsRepository;
@@ -158,6 +158,7 @@ export class MonitorService implements IMonitorService {
 		games,
 		monitorsRepository,
 		checksRepository,
+		checkRollupsRepository,
 		geoChecksRepository,
 		dockerLogsRepository,
 		monitorStatsRepository,
@@ -170,6 +171,7 @@ export class MonitorService implements IMonitorService {
 		games: GamesMap;
 		monitorsRepository: IMonitorsRepository;
 		checksRepository: IChecksRepository;
+		checkRollupsRepository: ICheckRollupsRepository;
 		geoChecksRepository: IGeoChecksRepository;
 		dockerLogsRepository: IDockerLogsRepository;
 		monitorStatsRepository: IMonitorStatsRepository;
@@ -182,6 +184,7 @@ export class MonitorService implements IMonitorService {
 		this.games = games;
 		this.monitorsRepository = monitorsRepository;
 		this.checksRepository = checksRepository;
+		this.checkRollupsRepository = checkRollupsRepository;
 		this.geoChecksRepository = geoChecksRepository;
 		this.dockerLogsRepository = dockerLogsRepository;
 		this.monitorStatsRepository = monitorStatsRepository;
@@ -213,6 +216,9 @@ export class MonitorService implements IMonitorService {
 			body.dockerLogsEnabled = false;
 		}
 
+		this.flagSecret(body);
+		this.flagHeaders(body);
+
 		const monitor = await this.monitorsRepository.create(body, teamId, userId);
 		if (!monitor) {
 			throw new AppError(internalError, { message: "Failed to create monitor", service: SERVICE_NAME });
@@ -223,7 +229,13 @@ export class MonitorService implements IMonitorService {
 	};
 
 	createMonitors = async (monitors: Array<Monitor>): Promise<Monitor[] | null> => {
-		monitors.forEach((monitor) => this.applyHeartbeatDefaults(monitor));
+		monitors.forEach((monitor) => {
+			this.applyHeartbeatDefaults(monitor);
+			this.flagSecret(monitor);
+			this.flagHeaders(monitor);
+			this.encryptDockerTls(monitor, "create");
+		});
+
 		const createdMonitors = await this.monitorsRepository.createMonitors(monitors);
 		if (!createdMonitors || createdMonitors.length === 0) {
 			throw new AppError(internalError, { message: "Failed to create monitors", service: SERVICE_NAME });
@@ -249,6 +261,13 @@ export class MonitorService implements IMonitorService {
 		return demoMonitors;
 	};
 
+	private findUptimeChecks = async (monitorId: string, type: UptimeDetailsSupportedType, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findUptimeDateRange(monitorId, type, dateRange);
+		}
+		return this.checksRepository.findByDateRangeAndMonitorId(monitorId, dateRange, { type });
+	};
+
 	getUptimeDetailsById = async ({
 		teamId,
 		monitorId,
@@ -265,9 +284,15 @@ export class MonitorService implements IMonitorService {
 				service: SERVICE_NAME,
 			});
 		}
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+
+		if (!supportsUptimeDetails(monitor.type)) {
+			throw new AppError(monitorErrors.notUptimeMonitor, {
+				message: `${monitor.type} monitors are not supported for uptime details`,
+				service: SERVICE_NAME,
+			});
+		}
+
+		const checksData = await this.findUptimeChecks(monitor.id, monitor.type, dateRange);
 		const monitorStats = await this.monitorStatsRepository.findByMonitorId(monitor.id);
 
 		if (!isUptimeChecksResult(checksData)) {
@@ -290,7 +315,14 @@ export class MonitorService implements IMonitorService {
 		};
 	};
 
-	getHardwareDetailsById = async ({
+	private findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findHardwareMetrics(monitorId, dateRange, intervalMs);
+		}
+		return this.checksRepository.findHardwareMetrics(monitorId, dateRange, intervalMs);
+	};
+
+	getHardwareMetricsById = async ({
 		teamId,
 		monitorId,
 		dateRange,
@@ -298,7 +330,7 @@ export class MonitorService implements IMonitorService {
 		teamId: string;
 		monitorId: string;
 		dateRange: DateRange;
-	}): Promise<HardwareDetailsResult> => {
+	}): Promise<HardwareMetricsResult> => {
 		const monitor = await this.monitorsRepository.findById(monitorId, teamId);
 		if (!monitor) {
 			throw new AppError(monitorErrors.notFound, {
@@ -308,35 +340,24 @@ export class MonitorService implements IMonitorService {
 		}
 		if (monitor.type !== "hardware") {
 			throw new AppError(monitorErrors.notHardwareMonitor, {
-				message: `${monitor.type} monitors are not supported for hardware details`,
+				message: `${monitor.type} monitors are not supported for hardware metrics`,
 				service: SERVICE_NAME,
 			});
 		}
 
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+		const [metrics, monitorStats] = await Promise.all([
+			this.findHardwareMetrics(monitor.id, dateRange, monitor.interval),
+			this.monitorStatsRepository.findByMonitorId(monitor.id),
+		]);
 
-		if (checksData.monitorType !== "hardware") {
-			throw new AppError(internalError, {
-				message: "Unable to load hardware stats for this monitor",
-				service: SERVICE_NAME,
-			});
+		return { ...metrics, monitor, monitorStats };
+	};
+
+	private findPageSpeedChecks = async (monitorId: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findPageSpeedDateRange(monitorId, dateRange);
 		}
-
-		const stats = {
-			aggregateData: checksData.aggregateData,
-			upChecks: checksData.upChecks,
-			checks: checksData.checks,
-		};
-
-		const monitorStats = await this.monitorStatsRepository.findByMonitorId(monitor.id);
-
-		return {
-			monitor,
-			stats,
-			monitorStats,
-		};
+		return this.checksRepository.findByDateRangeAndMonitorId(monitorId, dateRange, { type: "pagespeed" });
 	};
 
 	getPageSpeedDetailsById = async ({
@@ -362,9 +383,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+		const checksData = await this.findPageSpeedChecks(monitor.id, dateRange);
 
 		if (checksData.monitorType !== "pagespeed") {
 			throw new AppError(internalError, {
@@ -383,6 +402,21 @@ export class MonitorService implements IMonitorService {
 			monitorStats,
 		};
 	};
+
+	private findDockerChecks = async (monitorId: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findDockerDateRange(monitorId, dateRange);
+		}
+		return this.checksRepository.findByDateRangeAndMonitorId(monitorId, dateRange, { type: "docker" });
+	};
+
+	private findDockerContainerChecks = async (monitorId: string, containerName: string, dateRange: DateRange) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findDockerContainerChecks(monitorId, containerName, dateRange);
+		}
+		return this.checksRepository.findDockerContainerChecks(monitorId, containerName, dateRange);
+	};
+
 	getDockerDetailsById = async ({
 		teamId,
 		monitorId,
@@ -406,9 +440,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const checksData = await this.checksRepository.findByDateRangeAndMonitorId(monitor.id, dateRange, {
-			type: monitor.type,
-		});
+		const checksData = await this.findDockerChecks(monitor.id, dateRange);
 
 		if (checksData.monitorType !== "docker") {
 			throw new AppError(internalError, {
@@ -456,7 +488,7 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		const { aggregate, latest } = await this.checksRepository.findDockerContainerChecks(monitor.id, containerName, dateRange);
+		const { aggregate, latest } = await this.findDockerContainerChecks(monitor.id, containerName, dateRange);
 
 		return {
 			monitor,
@@ -503,6 +535,13 @@ export class MonitorService implements IMonitorService {
 		return { logs, nextCursor };
 	};
 
+	private findGroupedGeoChecks = async (monitorId: string, dateRange: DateRange, continents?: GeoContinent[]) => {
+		if (usesRollups(dateRange)) {
+			return this.checkRollupsRepository.findGeoDateRange(monitorId, dateRange, continents);
+		}
+		return this.geoChecksRepository.findGroupedByMonitorIdAndDateRange(monitorId, dateRange, continents);
+	};
+
 	getGeoChecksByMonitorId = async ({
 		teamId,
 		monitorId,
@@ -526,8 +565,7 @@ export class MonitorService implements IMonitorService {
 			return { groupedGeoChecks: [] };
 		}
 
-		const groupedGeoChecks = await this.geoChecksRepository.findGroupedByMonitorIdAndDateRange(monitor.id, dateRange, continents);
-
+		const groupedGeoChecks = await this.findGroupedGeoChecks(monitor.id, dateRange, continents);
 		return { groupedGeoChecks };
 	};
 
@@ -610,11 +648,15 @@ export class MonitorService implements IMonitorService {
 		return await this.monitorsRepository.findDashboardByTeamId(teamId, { limit, order });
 	};
 
+	getStatusSummariesByTeamId = async ({ teamId }: { teamId: string }): Promise<MonitorStatusSummary[]> => {
+		return await this.monitorsRepository.findStatusSummariesByTeamId(teamId);
+	};
+
 	getAllGames = (): GamesMap => {
 		return this.games;
 	};
 
-	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: Partial<Monitor> }) => {
+	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: MonitorEdit }) => {
 		if (body.heartbeatSlug !== undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (stored.type !== "heartbeat") delete body.heartbeatSlug;
@@ -626,18 +668,24 @@ export class MonitorService implements IMonitorService {
 		}
 
 		// Handle Docker TLS
+		const unsetDockerTls = body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled);
 		this.encryptDockerTls(body, "edit");
+		if (body.type === "docker" && usesDockerTls(body.url, body.dockerTlsEnabled)) body.dockerTlsEnabled = true;
 		if (body.type === "docker" && isDockerTlsUrl(body.url) && body.dockerTlsKey === undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
-			if (!stored.dockerTlsKeySet) {
+			if (usesDockerTls(body.url, body.dockerTlsEnabled) && !stored.dockerTlsKeySet) {
 				throw new AppError(monitorErrors.dockerTlsKeyRequired, {
 					service: SERVICE_NAME,
 				});
 			}
 		}
 		await this.normalizeCaptureDocker(body, monitorId, teamId);
+		const unsetSecret = this.applySecretEdit(body);
+		await this.rejectHeadersOnNonHttp(body, monitorId, teamId);
+		await this.keepStoredHeaderValues(body, monitorId, teamId);
+		this.flagHeaders(body);
 		delete body.type; // Monitor types are fixed at creation
-		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId });
+		const editedMonitor = await this.monitorsRepository.updateById(monitorId, teamId, body, { unsetProxyId, unsetDockerTls, unsetSecret });
 		await this.scheduler.updateJob(editedMonitor);
 		return editedMonitor;
 	};
@@ -713,6 +761,9 @@ export class MonitorService implements IMonitorService {
 		await this.checksRepository.deleteByMonitorId(monitor.id).catch((err: unknown) => {
 			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error deleting checks for monitor");
 		});
+		await this.checkRollupsRepository.deleteByMonitorId(monitor.id).catch((err: unknown) => {
+			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error deleting check rollups for monitor");
+		});
 		await this.statusPagesRepository.removeMonitorFromStatusPages(monitor.id).catch((err: unknown) => {
 			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error removing monitor from status pages");
 		});
@@ -766,7 +817,24 @@ export class MonitorService implements IMonitorService {
 			});
 		}
 
-		return monitors;
+		const secrets = await this.monitorsRepository.findSecretsByTeamId(teamId);
+		const secretById = new Map(secrets.map(({ id, secret }) => [id, secret]));
+		const headerSets = await this.monitorsRepository.findHeadersByTeamId(teamId);
+		const headersById = new Map(headerSets.map(({ id, headers }) => [id, headers]));
+		const tlsKeys = await this.monitorsRepository.findDockerTlsKeysByTeamId(teamId);
+		if (tlsKeys.length > 0 && !this.encryptionService.isConfigured()) {
+			throw new AppError(monitorErrors.encryptionKeyMissing, {
+				message: "Exporting Docker TLS keys requires ENCRYPTION_KEY to be set on the server",
+				service: SERVICE_NAME,
+			});
+		}
+		const tlsKeyById = new Map(tlsKeys.map(({ id, dockerTlsKey }) => [id, this.encryptionService.decrypt(dockerTlsKey)]));
+		return monitors.map((monitor) => ({
+			...monitor,
+			secret: secretById.get(monitor.id),
+			headers: headersById.get(monitor.id),
+			dockerTlsKey: tlsKeyById.get(monitor.id),
+		}));
 	};
 
 	importMonitorsFromJSON = async ({
@@ -821,22 +889,30 @@ export class MonitorService implements IMonitorService {
 		return { imported: createdMonitors!.length, errors };
 	};
 
+	private willHaveSecret = (action: SecretAction, isStored: boolean): boolean => {
+		if (action === "replace") return true;
+		if (action === "clear") return false;
+		return isStored;
+	};
+
 	// Capture-backed Docker monitors authenticate with the API secret and never collect logs; socket and TLS hosts have no secret.
-	private normalizeCaptureDocker = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+	private normalizeCaptureDocker = async (body: MonitorEdit, monitorId: string, teamId: string) => {
 		if (body.type !== "docker") return;
 
 		if (body.url !== undefined && !isCaptureDockerUrl(body.url)) {
-			body.secret = "";
+			delete body.secret;
+			body.clearSecret = true;
 			return;
 		}
-		if (body.url === undefined && body.secret === undefined) return;
+
+		const action = toSecretAction(body.secret, body.clearSecret);
+		if (body.url === undefined && action === "keep") return;
 
 		const stored = await this.monitorsRepository.findById(monitorId, teamId);
 		if (body.url === undefined && !isCaptureDockerUrl(stored.url)) return;
 
 		body.dockerLogsEnabled = false;
-		const secret = body.secret === undefined ? stored.secret : body.secret.trim();
-		if (!secret) {
+		if (!this.willHaveSecret(action, stored.secretSet === true)) {
 			throw new AppError(monitorErrors.captureSecretRequired, { service: SERVICE_NAME });
 		}
 	};
@@ -844,7 +920,7 @@ export class MonitorService implements IMonitorService {
 	private encryptDockerTls = (body: Partial<Monitor>, mode: "create" | "edit") => {
 		if (body.type !== "docker" && mode === "create") return;
 
-		if (body.url !== undefined && !isDockerTlsUrl(body.url)) {
+		if (body.url !== undefined && !usesDockerTls(body.url, body.dockerTlsEnabled)) {
 			body.dockerTlsCa = undefined;
 			body.dockerTlsCert = undefined;
 			body.dockerTlsKey = undefined;
@@ -867,5 +943,50 @@ export class MonitorService implements IMonitorService {
 
 		body.dockerTlsKey = this.encryptionService.encrypt(body.dockerTlsKey);
 		body.dockerTlsKeySet = true;
+	};
+
+	private keepStoredHeaderValues = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.some(({ value }) => value === "")) return;
+		await this.monitorsRepository.findById(monitorId, teamId);
+		const stored = await this.monitorsRepository.findHeadersById(monitorId);
+		const storedValue = new Map(stored.map(({ key, value }) => [key.toLowerCase(), value]));
+		body.headers = body.headers.map((header) => {
+			if (header.value !== "") return header;
+			const value = storedValue.get(header.key.toLowerCase());
+			if (value === undefined) {
+				throw new AppError(monitorErrors.headerValueRequired, { message: `Header "${header.key}" needs a value`, service: SERVICE_NAME });
+			}
+			return { key: header.key, value };
+		});
+	};
+
+	private rejectHeadersOnNonHttp = async (body: Partial<Monitor>, monitorId: string, teamId: string) => {
+		if (!body.headers?.length) return;
+		const stored = await this.monitorsRepository.findById(monitorId, teamId);
+		if (stored.type === "http") return;
+		throw new AppError(monitorErrors.headersNotSupported, { service: SERVICE_NAME });
+	};
+
+	private flagHeaders = (body: Partial<Monitor>) => {
+		if (body.headers === undefined) return;
+		body.headerKeys = body.headers.map(({ key }) => key);
+	};
+
+	private flagSecret = (body: Partial<Monitor>) => {
+		if (body.secret === undefined) return;
+		body.secretSet = body.secret.trim() !== "";
+	};
+
+	private applySecretEdit = (body: MonitorEdit): boolean => {
+		const action = toSecretAction(body.secret, body.clearSecret);
+		delete body.clearSecret;
+		if (action === "replace") {
+			body.secretSet = true;
+			return false;
+		}
+		delete body.secret;
+		if (action === "keep") return false;
+		body.secretSet = false;
+		return true;
 	};
 }

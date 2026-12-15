@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { logger } from "@/Utils/logger";
 import { ALL_HTTP_STATUS_CODES } from "@/Utils/statusCode";
 import { useParams, useLocation, useNavigate } from "react-router";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "@mui/material";
 import Alert from "@mui/material/Alert";
@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import { Trans, useTranslation } from "react-i18next";
 import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
+import { Trash2 } from "lucide-react";
 import { HeaderDeleteControls } from "@/Components/monitors";
 import { GeoContinents } from "@/Types/GeoCheck";
 
@@ -19,10 +20,11 @@ import {
 	BasePage,
 	ColoredLabel,
 	ConfigBox,
+	Icon,
 	NoticeBanner,
 	StepProgress,
 } from "@/Components/design-elements";
-import { Button, Dialog } from "@/Components/inputs";
+import { Button, Dialog, IconButton } from "@/Components/inputs";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { useGet, usePost, usePatch, useDelete } from "@/Hooks/UseApi";
 import { useMonitorForm, getMonitorDefaults } from "@/Hooks/useMonitorForm";
@@ -42,6 +44,7 @@ import {
 	MonitorIntervalOptions,
 	HeartbeatIntervalOptions,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
 	DefaultMonitorMatchMethod,
 	MonitorMatchMethods,
 	GeoCheckIntervalOptions,
@@ -56,10 +59,13 @@ import {
 	monitorStepCount,
 	isCaptureDockerUrl,
 	isDockerTlsUrl,
+	isDockerTcpUrl,
+	usesDockerTls,
 	type MonitorFormData,
 } from "@/Validation/monitor";
 import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormRadioGroup } from "@/Components/inputs/forms/FormRadioGroupField";
 import { FormMultiSelectField } from "@/Components/inputs/forms/FormMultiSelectField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
@@ -80,10 +86,9 @@ const httpMethodOptions = HttpMethods.map((method) => ({
 
 const PEM_FIELD_ROWS = 6;
 
-// Hides the pasted key while the field is not focused. Ignored by browsers
-// without -webkit-text-security, which then show the key as plain text.
-const maskedInputSx = {
-	"&:not(.Mui-focused) textarea": { WebkitTextSecurity: "disc" },
+const withoutHeaderKeys = (data: MonitorFormData): MonitorFormData => {
+	if (!("headerKeys" in data)) return data;
+	return { ...data, headerKeys: undefined };
 };
 
 interface IntervalOption extends AutocompleteOption {
@@ -358,6 +363,15 @@ const CreateMonitorPage = () => {
 		defaultValues: defaults,
 	});
 	const { watch, handleSubmit, clearErrors, trigger, reset, setValue, formState } = form;
+	const {
+		fields: headerFields,
+		append: appendHeader,
+		remove: removeHeader,
+	} = useFieldArray({ control: form.control, name: "headers" });
+	const storedHeaderKeys = new Set(
+		(existingMonitor?.headerKeys ?? []).map((key) => key.toLowerCase())
+	);
+	const isStoredHeader = (key: string) => storedHeaderKeys.has(key.toLowerCase());
 
 	useEffect(() => {
 		reset(defaults);
@@ -371,6 +385,9 @@ const CreateMonitorPage = () => {
 	const watchedType = watch("type") as MonitorType;
 	const watchedUrl = watch("url") as string;
 	const isCaptureDocker = watchedType === "docker" && isCaptureDockerUrl(watchedUrl);
+	const watchedDockerTlsEnabled =
+		(watch("dockerTlsEnabled") as boolean | undefined) ?? true;
+	const showDockerTlsFields = usesDockerTls(watchedUrl, watchedDockerTlsEnabled);
 	const watchedMethod = watch("method") as HttpMethod | undefined;
 	const watchedProxyMode = watch("proxyMode") as ProxyMode | undefined;
 	const watchedUseAdvancedMatching = watch("useAdvancedMatching") as boolean;
@@ -459,12 +476,16 @@ const CreateMonitorPage = () => {
 		setIsDeleteDialogOpen(false);
 	};
 
-	const onSubmit = async (data: MonitorFormData) => {
+	const onSubmit = async (formData: MonitorFormData) => {
+		const data =
+			formData.type === "docker" && !isDockerTcpUrl(formData.url)
+				? { ...formData, dockerTlsEnabled: true }
+				: formData;
 		let result;
 		if (isEditMode && monitorId) {
-			result = await patch(`/monitors/${monitorId}`, data);
+			result = await patch(`/monitors/${monitorId}`, withoutHeaderKeys(data));
 		} else {
-			result = await post("/monitors", data);
+			result = await post("/monitors", withoutHeaderKeys(data));
 		}
 
 		if (result?.success) {
@@ -801,8 +822,9 @@ const CreateMonitorPage = () => {
 
 								{/* Capture API secret - used by hardware and Capture-backed Docker monitors */}
 								{(generalSettingsConfig.showSecret || isCaptureDocker) && (
-									<FormTextField
+									<FormSecretField
 										name="secret"
+										isSet={existingMonitor?.secretSet ?? false}
 										fieldLabel={t("pages.createMonitor.form.general.option.secret.label")}
 										placeholder={t(
 											"pages.createMonitor.form.general.option.secret.placeholder"
@@ -845,53 +867,73 @@ const CreateMonitorPage = () => {
 						subtitle={t("pages.createMonitor.form.dockerTls.description")}
 						rightContent={
 							<Stack spacing={theme.spacing(LAYOUT.MD)}>
-								<FormTextField
-									name="dockerTlsCa"
-									multiline
-									rows={PEM_FIELD_ROWS}
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.ca.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.ca.placeholder"
-									)}
-									slotProps={{ input: { sx: pemInputSx } }}
-								/>
-								<FormTextField
-									name="dockerTlsCert"
-									multiline
-									rows={PEM_FIELD_ROWS}
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.cert.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.cert.placeholder"
-									)}
-									slotProps={{ input: { sx: pemInputSx } }}
-								/>
-								<FormTextField
-									name="dockerTlsKey"
-									multiline
-									rows={PEM_FIELD_ROWS}
-									fieldLabel={t("pages.createMonitor.form.dockerTls.option.key.label")}
-									placeholder={t(
-										"pages.createMonitor.form.dockerTls.option.key.placeholder"
-									)}
-									helperText={
-										existingMonitor?.dockerTlsKeySet
-											? t("pages.createMonitor.form.dockerTls.option.key.stored")
-											: undefined
-									}
-									autoComplete="off"
-									slotProps={{ input: { sx: { ...pemInputSx, ...maskedInputSx } } }}
-								/>
-								<FormSwitchField
-									name="ignoreTlsErrors"
-									label={t("pages.createMonitor.form.dockerTls.option.ignoreTls.label")}
-								/>
-								<Typography
-									component="span"
-									color={theme.palette.text.secondary}
-									sx={{ opacity: 0.8 }}
-								>
-									{t("pages.createMonitor.form.dockerTls.option.ignoreTls.description")}
-								</Typography>
+								{isDockerTcpUrl(watchedUrl) && (
+									<FormSwitchField
+										name="dockerTlsEnabled"
+										label={t("pages.createMonitor.form.dockerTls.option.useTls.label")}
+									/>
+								)}
+								{!showDockerTlsFields && (
+									<Alert
+										severity="warning"
+										sx={{ alignItems: "center" }}
+									>
+										{t("pages.createMonitor.form.dockerTls.option.useTls.plainWarning")}
+									</Alert>
+								)}
+								{showDockerTlsFields && (
+									<>
+										<FormTextField
+											name="dockerTlsCa"
+											multiline
+											rows={PEM_FIELD_ROWS}
+											fieldLabel={t("pages.createMonitor.form.dockerTls.option.ca.label")}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.ca.placeholder"
+											)}
+											slotProps={{ input: { sx: pemInputSx } }}
+										/>
+										<FormTextField
+											name="dockerTlsCert"
+											multiline
+											rows={PEM_FIELD_ROWS}
+											fieldLabel={t(
+												"pages.createMonitor.form.dockerTls.option.cert.label"
+											)}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.cert.placeholder"
+											)}
+											slotProps={{ input: { sx: pemInputSx } }}
+										/>
+										<FormSecretField
+											name="dockerTlsKey"
+											fieldLabel={t(
+												"pages.createMonitor.form.dockerTls.option.key.label"
+											)}
+											placeholder={t(
+												"pages.createMonitor.form.dockerTls.option.key.placeholder"
+											)}
+											isSet={existingMonitor?.dockerTlsKeySet ?? false}
+											multiline
+											rows={PEM_FIELD_ROWS}
+										/>
+										<FormSwitchField
+											name="ignoreTlsErrors"
+											label={t(
+												"pages.createMonitor.form.dockerTls.option.ignoreTls.label"
+											)}
+										/>
+										<Typography
+											component="span"
+											color={theme.palette.text.secondary}
+											sx={{ opacity: 0.8 }}
+										>
+											{t(
+												"pages.createMonitor.form.dockerTls.option.ignoreTls.description"
+											)}
+										</Typography>
+									</>
+								)}
 							</Stack>
 						}
 					/>
@@ -1044,6 +1086,7 @@ const CreateMonitorPage = () => {
 						rightContent={
 							<FormMultiSelectField
 								name="tags"
+								display="chips"
 								options={tags ?? []}
 								renderRow={(tag) => (
 									<Box flexGrow={1}>
@@ -1145,6 +1188,7 @@ const CreateMonitorPage = () => {
 
 								<FormMultiSelectField
 									name="customUpCodes"
+									display="chips"
 									options={ALL_HTTP_STATUS_CODES}
 									fieldLabel={t(
 										"pages.createMonitor.form.advanced.option.customUpCodes.label"
@@ -1211,6 +1255,74 @@ const CreateMonitorPage = () => {
 						}
 					/>
 				)}
+
+				{showStep(2) && watchedType === "http" && (
+					<ConfigBox
+						title={t("pages.createMonitor.form.headers.title")}
+						subtitle={t("pages.createMonitor.form.headers.description")}
+						rightContent={
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								{headerFields.map((field, index) => (
+									<Stack
+										key={field.id}
+										direction={{ xs: "column", md: "row" }}
+										alignItems={{ xs: "stretch", md: "flex-start" }}
+										spacing={theme.spacing(LAYOUT.SM)}
+									>
+										<FormTextField
+											name={`headers.${index}.key`}
+											placeholder={t(
+												"pages.createMonitor.form.headers.option.name.placeholder"
+											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.name.placeholder"
+													),
+												},
+											}}
+										/>
+										<FormTextField
+											name={`headers.${index}.value`}
+											placeholder={t(
+												isStoredHeader(watch(`headers.${index}.key`) ?? "")
+													? "pages.createMonitor.form.headers.option.value.stored"
+													: "pages.createMonitor.form.headers.option.value.placeholder"
+											)}
+											slotProps={{
+												htmlInput: {
+													"aria-label": t(
+														"pages.createMonitor.form.headers.option.value.placeholder"
+													),
+												},
+											}}
+										/>
+										<IconButton
+											size="small"
+											onClick={() => removeHeader(index)}
+											aria-label={t(
+												"pages.createMonitor.form.headers.option.removeAriaLabel"
+											)}
+										>
+											<Icon icon={Trash2} />
+										</IconButton>
+									</Stack>
+								))}
+								<Button
+									type="button"
+									variant="outlined"
+									color="secondary"
+									disabled={headerFields.length >= MONITOR_HEADERS_MAX}
+									onClick={() => appendHeader({ key: "", value: "" })}
+									sx={{ alignSelf: "flex-start" }}
+								>
+									{t("pages.createMonitor.form.headers.option.addButton")}
+								</Button>
+							</Stack>
+						}
+					/>
+				)}
+
 				{showStep(2) && supportsGeoCheck(watchedType) && (
 					<ConfigBox
 						title={t("pages.createMonitor.form.geoChecks.title")}
@@ -1225,6 +1337,7 @@ const CreateMonitorPage = () => {
 									<Stack spacing={theme.spacing(LAYOUT.MD)}>
 										<FormMultiSelectField
 											name="geoCheckLocations"
+											display="chips"
 											options={locationOptions}
 											fieldLabel={t(
 												"pages.createMonitor.form.geoChecks.option.locations.label"

@@ -17,14 +17,15 @@ import { AuthFooter } from "@/Components/sidebar/Authfooter";
 import { useNavigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useTheme, useMediaQuery } from "@mui/material";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/Types/state";
 import { setCollapsed } from "@/Features/UI/uiSlice";
 
 const URL_MAP: Record<string, string> = {
 	support: "https://discord.com/invite/NAb6H3UTjK",
 	discussions: "https://github.com/bluewave-labs/checkmate/discussions",
 	docs: "https://checkmate.so/docs",
-	changelog: "https://github.com/bluewave-labs/checkmate/releases",
+	changelog: "https://checkmate.so/changelog",
 };
 
 export const Sidebar = () => {
@@ -35,8 +36,9 @@ export const Sidebar = () => {
 	const { width, transition, transitionTiming, collapsed } = useSidebar();
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
-	const menu = getMenu(t);
-	const accountMenu = getAccountMenu(t);
+	const userRoles = useSelector((state: RootState) => state.auth.user?.role) ?? [];
+	const menu = getMenu(t, userRoles);
+	const accountMenu = getAccountMenu(t, userRoles);
 
 	useEffect(() => {
 		dispatch(setCollapsed({ collapsed: isSmall }));
@@ -108,7 +110,11 @@ export const Sidebar = () => {
 								<Typography
 									variant="eyebrow"
 									component="div"
-									color={theme.palette.text.disabled}
+									color={
+										group.groupKey
+											? theme.palette.sidebar.groups[group.groupKey].text
+											: theme.palette.neutral.tertiary
+									}
 									fontSize={typographyLevels.s}
 									paddingLeft={theme.spacing(LAYOUT.XS)}
 									paddingTop={theme.spacing(LAYOUT.SM)}
@@ -133,12 +139,16 @@ export const Sidebar = () => {
 								/>
 							</Box>
 							{group.items.map((item) => {
-								const selected = location.pathname.startsWith(`/${item.path}`);
+								const selected = [item.path, ...(item.activePaths ?? [])].some((path) =>
+									location.pathname.startsWith(`/${path}`)
+								);
 								return (
 									<NavItem
 										key={item.path}
 										item={item}
+										path={item.path}
 										selected={selected}
+										groupKey={group.groupKey}
 										onClick={() => handleNavClick(item.path)}
 									/>
 								);

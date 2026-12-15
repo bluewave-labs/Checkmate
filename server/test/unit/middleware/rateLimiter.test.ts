@@ -4,13 +4,13 @@ import type { NextFunction, Request, Response } from "express";
 import type { Options } from "express-rate-limit";
 import type { AddressInfo } from "node:net";
 import {
+	apiKeyRateLimitKey,
 	heartbeatApiLimiter,
 	heartbeatCreateLimiter,
 	heartbeatCreateRateLimitKey,
 	heartbeatRateLimitKey,
 	tooManyRequests,
 } from "../../../src/api/middleware/rateLimiter.ts";
-import { HEARTBEAT_CREATE_LIMIT_PER_HOUR } from "../../../src/domain/heartbeat/heartbeat.type.ts";
 
 const makeRes = (): Response => {
 	const res = {} as Response;
@@ -99,7 +99,7 @@ describe("heartbeatCreateLimiter", () => {
 	it("caps create=true requests per key across slugs, and leaves other requests alone", async () => {
 		const { ping, close } = await setupCreateApp();
 		try {
-			for (let i = 0; i < HEARTBEAT_CREATE_LIMIT_PER_HOUR; i++) expect(await ping(`/key-create/slug-${i}?create=true`)).toBe(200);
+			for (let i = 0; i < 20; i++) expect(await ping(`/key-create/slug-${i}?create=true`)).toBe(200);
 			expect(await ping("/key-create/one-more?create=true")).toBe(429);
 			expect(await ping("/key-create/one-more")).toBe(200);
 			expect(await ping("/key-create/one-more?create=false")).toBe(200);
@@ -107,5 +107,18 @@ describe("heartbeatCreateLimiter", () => {
 		} finally {
 			await close();
 		}
+	});
+});
+
+describe("apiKeyRateLimitKey", () => {
+	it("keys a request by its API key", () => {
+		expect(apiKeyRateLimitKey({ apiKey: { id: "key-1" }, ip: "203.0.113.7" } as Request)).toBe("key-1");
+	});
+
+	it("gives two keys from one address separate limits", () => {
+		const first = apiKeyRateLimitKey({ apiKey: { id: "key-1" }, ip: "203.0.113.7" } as Request);
+		const second = apiKeyRateLimitKey({ apiKey: { id: "key-2" }, ip: "203.0.113.7" } as Request);
+
+		expect(first).not.toBe(second);
 	});
 });

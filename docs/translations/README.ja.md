@@ -34,9 +34,7 @@
 
 <p align="center"><strong>オープンソースの稼働状況とインフラ監視アプリケーション</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
-<img width="1703" height="1041" alt="image" src="https://github.com/user-attachments/assets/0f4dcf38-9b42-4b84-8633-ff34778df1a8" />
+<img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
 
@@ -44,6 +42,10 @@
 このリポジトリには、Checkmate のフロントエンドとバックエンドの両方が含まれています。Checkmate は、サーバーのハードウェア、稼働状況、応答時間、インシデントを美しい可視化でリアルタイムに追跡する、オープンソースかつセルフホスト型の監視ツールです。Checkmate はサーバーや Web サイトにアクセスできるか、最適に動作しているかを定期的にチェックし、監視対象サービスの可用性・ダウンタイム・応答時間に関するリアルタイムのアラートとレポートを提供します。
 
 Checkmate には、リモートサーバーからデータを取得するためのエージェントとして [Capture](https://github.com/bluewave-labs/capture) もあります。Capture は Checkmate の動作に必須ではありませんが、サーバーの CPU、RAM、ディスク、温度の状態について追加の情報を提供します。Capture は Linux、Windows、Mac、Raspberry Pi、その他 Go を実行できるあらゆるデバイスで動作します。
+
+Home Assistant をお使いですか？[Home Assistant 用 Checkmate インテグレーション](https://github.com/bluewave-labs/ha-checkmate) を使うと、モニターを Home Assistant に取り込み、ダッシュボードに表示したりオートメーションで使ったりできます。
+
+**欲しい機能がありませんか？** [機能リクエストボード](https://checkmate.so/requests)でアイデアに投票したり、新しいアイデアを提案したりできます。GitHub アカウントは不要です。
 
 Checkmate は 1000 以上のアクティブなモニターでストレステストされており、目立った問題や性能のボトルネックは発生していません。
 
@@ -82,13 +84,13 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 
 インストール手順は [Checkmate ドキュメントポータル](https://checkmate.so/docs) を参照してください。
 
-代わりに、[Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](../../charts/helm/checkmate/INSTALLATION.md)、[Sive Host](https://sive.host)（南アフリカ）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Pikapods](https://www.pikapods.com/) を使って Checkmate インスタンスをすばやく立ち上げることもできます。サーバーインフラを監視したい場合は、[Capture エージェント](https://github.com/bluewave-labs/capture) が必要です。Capture リポジトリにもインストール手順が記載されています。
+代わりに、[Coolify](https://coolify.io/)、[Elestio](https://elest.io/open-source/checkmate)、[K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm)、[Sive Host](https://sive.host)（南アフリカ）、[Cloudzy](https://cloudzy.com/marketplace/checkmate)、[Ryvord](https://ryvord.com/run/checkmate)、[ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate)（MongoDB は別途必要）、[Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate)、[Pikapods](https://www.pikapods.com/) を使って Checkmate インスタンスをすばやく立ち上げることもできます。サーバーインフラを監視したい場合は、[Capture エージェント](https://checkmate.so/docs/infrastructure/installing-capture) が必要です。Capture リポジトリにもインストール手順が記載されています。
 
 ### カスタム CA の利用
 
-プライベート認証局（Smallstep など）が発行した証明書で内部 HTTPS エンドポイントを監視する必要がある場合は、Docker 設定のオプションを記載した [カスタム CA 信頼ガイド](../custom-ca-trust.md) をご覧ください。
+プライベート認証局（Smallstep など）が発行した証明書で内部 HTTPS エンドポイントを監視する必要がある場合は、Docker 設定のオプションを記載した [カスタム CA 信頼ガイド](https://checkmate.so/docs/settings/custom-ca-trust) をご覧ください。
 
-その他のドキュメントは [docs ディレクトリ](../) を参照してください。
+その他のドキュメントは [Checkmate ドキュメントポータル](https://checkmate.so/docs) を参照してください。
 
 <a id="performance"></a>
 ## パフォーマンス
@@ -107,6 +109,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 質問・提案・コメントがあれば、いくつかの選択肢があります:
 
 - [Discord チャンネル](https://discord.gg/NAb6H3UTjK)（推奨）
+- [機能リクエストボード](https://checkmate.so/requests)（機能への投票と提案）
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions)（時々確認しています）
 
 質問やアイデアの共有はお気軽にどうぞ — お声をお聞かせいただけると嬉しいです！
@@ -114,16 +117,17 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 <a id="features"></a>
 ## 機能
 
-- 完全にオープンソース、自身のサーバーや家庭用デバイス（例: Raspberry Pi 4 / 5）にデプロイ可能
+- 完全にオープンソース、自身のサーバーや家庭用デバイス（例: Raspberry Pi 5）にデプロイ可能
 - 複数の監視オプション: 稼働状況、Docker、Ping、SSL、ポート、ゲームサーバー
 - ページスピード監視
 - インフラ監視（メモリ、ディスク使用量、CPU 性能、ネットワークなど） — [Capture](https://github.com/bluewave-labs/capture) エージェントが必要
   - マウントポイントを選択した選択的なディスク監視
 - インシデントを一目で確認
 - 4 種類の美しいテーマを備えたステータスページ
-- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Microsoft Teams、Telegram、Pushover、Twilio (SMS) による通知
+- メール、Webhook、Discord、Slack、PagerDuty、Matrix、Rocket.Chat、Mattermost、Microsoft Teams、Telegram、Pushover、ntfy、SignalGrid、Twilio (SMS) による通知
 - メンテナンスのスケジューリング
 - JSON クエリ監視
+- [Checkmate Connect](https://checkmate.so/docs/connect)（任意）：受信ポートを開かずにリモートアクセス、スケジュール実行と復元に対応した暗号化クラウドバックアップ、サーバーからの報告が途絶えるとメールで通知するウォッチドッグ
 - 多言語対応: アラビア語、中国語（簡体字）、中国語（繁体字・台湾）、チェコ語、英語、フィンランド語、フランス語、ドイツ語、日本語、ポルトガル語（ブラジル）、ロシア語、スペイン語、タイ語、トルコ語、ウクライナ語、ベトナム語
 
 
@@ -140,16 +144,19 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 ## スクリーンショット
 
 <p>
-<img width="1628" alt="image" src="https://github.com/user-attachments/assets/2eff6464-0738-4a32-9312-26e1e8e86275" />
+<img alt="Uptime monitors" src="https://checkmate.so/img/readme/uptime-list.webp" />
 </p>
 <p>
-  <img width="1656" alt="image" src="https://github.com/user-attachments/assets/616c3563-c2a7-4ee4-af6c-7e6068955d1a" />
+<img alt="Uptime monitor details" src="https://checkmate.so/img/readme/uptime-details.webp" />
 </p>
 <p>
-</p><img width="1652" alt="image" src="https://github.com/user-attachments/assets/7912d7cf-0d0e-4f26-aa5c-2ad7170b5c99" />
+<img alt="Infrastructure monitor details" src="https://checkmate.so/img/readme/infrastructure-details.webp" />
 </p>
 <p>
-<img width="1652" alt="image" src="https://github.com/user-attachments/assets/08c2c6ac-3a2f-44d1-a229-d1746a3f9d16" />
+<img alt="PageSpeed monitor details" src="https://checkmate.so/img/readme/pagespeed-details.webp" />
+</p>
+<p>
+<img alt="Public status page" src="https://checkmate.so/img/readme/status-page.webp" />
 </p>
 
 
@@ -184,7 +191,7 @@ Checkmate は 1000 以上のアクティブなモニターでストレステス�
 コントリビュートの方法:
 
 0. このリポジトリにスターを付ける :)
-1. [コントリビューションガイド](https://github.com/bluewave-labs/Checkmate/blob/develop/CONTRIBUTING.md) を読む。初参加の方には `good-first-issue` タグの確認をおすすめします。
+1. [コントリビューションガイド](https://checkmate.so/docs/getting-started/contributing) を読む。初参加の方には `good-first-issue` タグの確認をおすすめします。
 2. アーキテクチャを深く知りたい場合は、[Checkmate の詳細構成](https://deepwiki.com/bluewave-labs/Checkmate) を読む。
 3. バグを発見したと思ったら issue を開く。
 4. はじめての方は `good-first-issue` を探す。

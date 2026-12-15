@@ -5,9 +5,10 @@ import { AppError, internalError } from "@/utils/AppError.js";
 import { middlewareErrors } from "@/api/middleware/middleware.errors.js";
 import type { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import type { User } from "@/domain/users/user.type.js";
+import { API_KEY_PREFIX } from "@/domain/api-keys/api-key.type.js";
 
 const SERVICE_NAME = "verifyJWT";
-const TOKEN_PREFIX = "Bearer ";
+export const TOKEN_PREFIX = "Bearer ";
 
 const isUser = (payload: unknown): payload is User => {
 	return typeof payload === "object" && payload !== null && "id" in payload && "teamId" in payload && "role" in payload;
@@ -30,6 +31,13 @@ export const createVerifyJWT = (settingsService: ISettingsService) => {
 		}
 
 		const parsedToken = token.slice(TOKEN_PREFIX.length, token.length);
+
+		// Check and see if this is an API key, reject if it is
+		if (parsedToken.startsWith(API_KEY_PREFIX)) {
+			next(new AppError(middlewareErrors.forbidden, { message: "API keys cannot be used on this endpoint", service: SERVICE_NAME }));
+			return;
+		}
+
 		// Verify the token's authenticity
 		const { jwtSecret } = settingsService.getSettings();
 		if (!jwtSecret) {

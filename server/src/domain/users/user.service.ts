@@ -40,6 +40,7 @@ export interface IUserService {
 	getUserById(roles: UserRole[], userId: string): Promise<UserResponse>;
 	editUserById(userId: string, patch: Partial<User>): Promise<void>;
 	setPasswordByUserId(userId: string, password: string): Promise<UserResponse>;
+	markNotificationsSeen(userId: string): Promise<UserResponse>;
 }
 
 export class UserService implements IUserService {
@@ -116,7 +117,7 @@ export class UserService implements IUserService {
 			const invite = await this.invitesRepository.findByTokenAndDelete(inviteToken);
 			user.role = invite.role ?? ["user"];
 			user.teamId = invite.teamId;
-			user.email = invite.email;
+			user.email = invite.email.toLowerCase();
 		} else {
 			// This is the first account, create JWT secret to use if one is not supplied by env
 			const jwtSecret = this.crypto.randomBytes(64).toString("hex");
@@ -353,5 +354,9 @@ export class UserService implements IUserService {
 		const hashedPassword = this.hashPassword(password);
 		const updatedUser = await this.usersRepository.updateById(userId, { password: hashedPassword }, null);
 		return updatedUser;
+	};
+
+	markNotificationsSeen = async (userId: string) => {
+		return await this.usersRepository.updateById(userId, { notificationsSeenAt: new Date().toISOString() });
 	};
 }

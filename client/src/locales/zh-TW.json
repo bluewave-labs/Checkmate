@@ -32,6 +32,8 @@
 			"pause": "暫停",
 			"resume": "恢復",
 			"save": "儲存",
+			"next": "下一步",
+			"back": "返回",
 			"sendInvite": "發送邀請",
 			"test": "測試",
 			"testNotifications": "測試通知",
@@ -39,7 +41,6 @@
 			"flushQueue": "清除佇列",
 			"notFound": "前往主儀表板",
 			"resetPassword": "重設密碼",
-			"reset": "重設",
 			"clear": "清除",
 			"addDemo": "新增示範監控",
 			"removeMonitors": "移除監控",
@@ -47,19 +48,38 @@
 			"exportToJSON": "匯出為 JSON",
 			"importFromJSON": "從 JSON 匯入",
 			"clearFilters": "清除篩選條件",
-			"removeUser": "移除使用者"
+			"removeUser": "移除使用者",
+			"removeItem": "移除 {{item}}"
 		},
 		"charts": {
 			"labels": {
 				"averageResponseTime": "平均回應時間",
+				"checkCount": "檢查次數",
+				"cpuUsage": "CPU 使用率",
 				"downtime": "停機時間",
 				"high": "高",
 				"low": "低",
+				"memoryUsage": "記憶體使用率",
+				"responseTime": "回應時間",
+				"timingPhases": "耗時階段",
+				"totalResponseTime": "總回應時間",
 				"uptime": "正常運行時間"
 			},
 			"histogram": {
 				"avg": "平均：{{value}}",
-				"max": "最大：{{value}}"
+				"max": "最大：{{value}}",
+				"responseTime": "回應時間：{{value}}",
+				"total": "總計：{{value}}",
+				"avgCpuUsage": "平均 CPU 使用率：{{value}}",
+				"avgMemoryUsage": "平均記憶體使用率：{{value}}"
+			},
+			"phases": {
+				"dns": "DNS",
+				"tcp": "TCP",
+				"tls": "TLS",
+				"request": "請求",
+				"firstByte": "第一個位元組",
+				"download": "下載"
 			}
 		},
 		"dialogs": {
@@ -74,10 +94,17 @@
 			"na": "N/A",
 			"resolved": "已解決",
 			"responseTime": "回應時間",
+			"state": "狀態",
+			"uptime": "正常運行時間",
+			"health": "健康狀態",
+			"restarts": "重新啟動次數",
 			"idle": "閒置",
 			"running": "執行中"
 		},
 		"form": {
+			"autocomplete": {
+				"placeholder": "輸入以搜尋"
+			},
 			"role": {
 				"option": {
 					"role": {
@@ -120,7 +147,8 @@
 				"url": "URL",
 				"interval": "間隔",
 				"active": "啟用中",
-				"responseTime": "回應時間"
+				"responseTime": "回應時間",
+				"tags": "標籤"
 			}
 		},
 		"statusCode": {
@@ -138,6 +166,24 @@
 			"copy": "複製到剪貼簿",
 			"copied": "已複製到剪貼簿",
 			"copyFailed": "無法複製。請選取文字並手動複製。"
+		},
+		"filters": {
+			"any": "全部",
+			"state": "狀態"
+		},
+		"fallback": {
+			"error": {
+				"title": "發生錯誤",
+				"description": "請稍後再試"
+			}
+		},
+		"secret": {
+			"stored": "已儲存一個值。",
+			"replace": "取代",
+			"remove": "移除",
+			"keep": "保留已儲存的值",
+			"willBeRemoved": "儲存時將會移除。",
+			"undo": "復原"
 		}
 	},
 	"components": {
@@ -152,6 +198,9 @@
 				"invalidFileFormat": "不支援的檔案格式！"
 			}
 		},
+		"multiSelect": {
+			"selectedCount_other": "已選擇 {{count}} 項"
+		},
 		"headerStatusPageControls": {
 			"publicLink": "公開連結"
 		},
@@ -160,14 +209,20 @@
 				"day": "日",
 				"month": "月",
 				"recent": "最近",
-				"week": "週"
+				"week": "週",
+				"year": "年",
+				"all": "全部"
 			},
 			"description": {
 				"recent": "顯示過去 2 小時的統計資料。",
 				"day": "顯示過去 24 小時的統計資料。",
 				"week": "顯示過去 7 天的統計資料。",
-				"month": "顯示過去 30 天的統計資料。"
-			}
+				"month": "顯示過去 30 天的統計資料。",
+				"year": "顯示過去 365 天的統計資料。",
+				"all": "顯示全部時間的統計資料。"
+			},
+			"rangeExceedsRetention": "歷史記錄保留 {{days}} 天，因此此範圍最多顯示最近 {{days}} 天。",
+			"retentionSettingsLink": "變更保留時間"
 		},
 		"offlineBanner": {
 			"serverUnreachable": "無法連線至伺服器",
@@ -230,6 +285,94 @@
 			"toggle": {
 				"collapse": "收合側邊欄",
 				"expand": "展開側邊欄"
+			},
+			"cards": {
+				"forExample": "例如",
+				"readDocs": "閱讀文件",
+				"dashboard": {
+					"description": "你的首頁。卡片顯示監控器狀態、目前停機的監控器，以及所有監控器的正常運行時間。",
+					"examples": {
+						"first": "早上第一件事打開它，看看有沒有服務停機。",
+						"second": "將卡片拖曳到你想要的順序，並隱藏不需要的卡片。"
+					}
+				},
+				"uptime": {
+					"description": "依排程檢查服務是否可連線的監控器。類型包括 HTTP、ping、連接埠、DNS、心跳、WebSocket、gRPC 和遊戲伺服器。",
+					"examples": {
+						"first": "一個每分鐘檢查你的網站、在其停止回應時提醒你的 HTTP 監控器。",
+						"second": "一個心跳監控器，夜間備份工作完成時會向它傳送 ping；如果工作沒有執行，你就會收到通知。"
+					}
+				},
+				"docker": {
+					"description": "每個 Docker 主機一個監控器。Checkmate 會追蹤主機上的每個容器，每個容器都有自己的資源圖表和日誌。",
+					"examples": {
+						"first": "連接家用伺服器的 Docker 常駐程式，開啟任一容器查看其 CPU、記憶體和日誌。",
+						"second": "一眼看出某台主機上哪些容器已停止。"
+					}
+				},
+				"infrastructure": {
+					"description": "伺服器的 CPU、記憶體、磁碟和網路指標，由你在每台伺服器上安裝的 Capture 代理程式收集。",
+					"examples": {
+						"first": "當伺服器磁碟使用率超過 90% 時收到警示。",
+						"second": "以圖表查看一台小型家用伺服器的 CPU 溫度。"
+					}
+				},
+				"pagespeed": {
+					"description": "依排程對頁面執行 Google Lighthouse，並記錄效能、無障礙、最佳做法和 SEO 分數。",
+					"examples": {
+						"first": "追蹤首頁的效能分數，找出讓它變慢的那次發布。",
+						"second": "以行動裝置訪客身分稽核到達網頁，看看它在手機上的分數。"
+					}
+				},
+				"incidents": {
+					"description": "監控器停機的期間。監控器停機時開啟事件，恢復或有人手動解決時關閉。",
+					"examples": {
+						"first": "查看你的 API 昨晚何時停機、持續多久以及何時恢復。",
+						"second": "手動解決事件，並留下留言說明是什麼修正了問題。"
+					}
+				},
+				"notifications": {
+					"description": "警示的傳送位置：電子郵件、Slack、Discord、Telegram、PagerDuty、Webhook 等。管道只需設定一次，即可連結到任意數量的監控器。",
+					"examples": {
+						"first": "設定一個 Slack 通知，並連結到所有正式環境監控器。",
+						"second": "在連結到任何監控器之前，先傳送測試訊息檢查 Telegram 機器人權杖。"
+					}
+				},
+				"maintenance": {
+					"description": "計畫內的時段，所選監控器在此期間不會被檢查，因此計畫停機不會產生事件或警示。可以只執行一次，也可以每天或每週重複。",
+					"examples": {
+						"first": "每週日凌晨 2 點在資料庫備份期間生效的每週維護時段。",
+						"second": "週六晚上為伺服器搬遷設定的一次性兩小時維護時段。"
+					}
+				},
+				"status": {
+					"description": "公開頁面，顯示你所選監控器的狀態。未加入的監控器保持私密。",
+					"examples": {
+						"first": "一個讓客戶在故障期間自行查看、而不必聯絡客服的頁面。",
+						"second": "加入你的標誌和品牌顏色，讓頁面看起來像你網站的一部分。"
+					}
+				},
+				"checks": {
+					"description": "監控器記錄的每一筆結果：檢查是否通過、耗時多久以及任何錯誤。檢查資料用於計算正常運行時間、繪製圖表和產生事件。",
+					"examples": {
+						"first": "將某個監控器的檢查篩選為過去一週的失敗紀錄，查看每次回傳的錯誤。",
+						"second": "將清單縮小到一個監控器和最近一天，準確查看它從何時開始失敗。"
+					}
+				},
+				"logs": {
+					"description": "Checkmate 本身的運作狀況：應用程式日誌、工作佇列和伺服器診斷。僅限管理員。",
+					"examples": {
+						"first": "當監控器停止更新時，查看工作佇列是否仍在處理檢查。",
+						"second": "將應用程式日誌篩選為錯誤，找出某項操作失敗的原因。"
+					}
+				},
+				"settings": {
+					"description": "你的個人偏好以及整個執行個體的設定，例如預設警示門檻、檢查資料保留期、電子郵件和整合。",
+					"examples": {
+						"first": "變更檢查歷史的保留時間，或新增 Google PageSpeed API 金鑰以避免稽核被限流。",
+						"second": "填寫 Checkmate 用來傳送電子郵件警示的 SMTP 伺服器。"
+					}
+				}
 			}
 		},
 		"starPrompt": {
@@ -247,9 +390,130 @@
 				"available": "{{version}} 可用",
 				"tooltip": "Checkmate 有新版本可用。查看版本說明。"
 			}
+		},
+		"whatsNew": {
+			"eyebrow": "Checkmate {{version}} 新功能",
+			"stepCount": "{{current}} / {{total}}",
+			"goToStep": "前往第 {{step}} 步",
+			"skip": "略過",
+			"done": "完成",
+			"connectTag": "Checkmate Connect",
+			"connectHint": "由超級管理員在{{settings}}中註冊此伺服器。",
+			"connectAskSuperadmin": "請超級管理員在{{settings}}中完成設定。",
+			"connectCta": "設定 Checkmate Connect",
+			"steps": {
+				"dashboard": {
+					"title": "儀表板現在是你的首頁",
+					"description": "Checkmate 開啟後會顯示儀表板，呈現監控狀態、哪些監控已停止運作，以及每個監控的正常運作時間。管理員還能看到工作佇列和 Checkmate 診斷。使用「{{arrange}}」將卡片拖成任意順序，使用「{{editCards}}」隱藏不需要的卡片。"
+				},
+				"heartbeat": {
+					"title": "適用於排程工作的心跳監控",
+					"description": "cron 工作、備份和指令碼每次執行時都會向 Checkmate 傳送 ping。如果在警示時間範圍內沒有收到 ping，監控會變為停止運作並傳送你的通知。"
+				},
+				"remoteAccess": {
+					"title": "不必開放連接埠，隨時隨地開啟 Checkmate",
+					"description": "使用 Checkmate Connect，這台伺服器會保持一條對外通道。你可以透過它的 Connect 位址連線，不必開放對內連接埠，也不必設定 VPN。"
+				},
+				"backups": {
+					"title": "排程加密備份到雲端",
+					"description": "每 1、3 或 7 天備份到 Checkmate Connect，可以備份完整資料庫或僅備份設定。這台伺服器會在上傳前加密資料。你可以在{{settings}}中還原備份。"
+				},
+				"intervals": {
+					"title": "每小時或每天檢查一次監控",
+					"description": "監控現在可以每 1、2、6 或 12 小時執行一次，也可以每天一次。如果清單中沒有你需要的間隔，直接輸入即可。較長的間隔適合不需要每分鐘檢查的監控，例如 PageSpeed。"
+				}
+			},
+			"scene": {
+				"heartbeat": {
+					"monitorName": "夜間備份",
+					"subtitle": "{{type}} · 警示時間範圍 {{window}}",
+					"downTitle": "{{name}} 已停止運作",
+					"pingNotReceived": "未收到 ping"
+				},
+				"remote": {
+					"network": "你的網路",
+					"server": "Checkmate 伺服器",
+					"tunnel": "對外通道",
+					"noInbound": "未開放對內連接埠",
+					"laptop": "你的筆記型電腦"
+				},
+				"backup": {
+					"encrypted": "上傳前在此加密。雲端只儲存密文。",
+					"database": "資料庫",
+					"connect": "Connect"
+				},
+				"interval": {
+					"createMonitor": "建立監控",
+					"checksInADay": "每天的檢查次數",
+					"checksPerDay_other": "每天 {{formatted}} 次檢查",
+					"nextCheck": "{{interval}}後進行下次檢查"
+				}
+			}
+		},
+		"notifications": {
+			"title": "通知",
+			"empty": "沒有新通知",
+			"showRecent": "顯示最近一週",
+			"emptyRecent": "最近一週沒有事件",
+			"newIncidents": "新事件：{{count}}"
 		}
 	},
 	"pages": {
+		"proxies": {
+			"header": {
+				"title": "代理伺服器",
+				"description": "管理用於轉送 HTTP 監控流量的代理伺服器。"
+			},
+			"fallback": {
+				"title": "尚無代理伺服器",
+				"description": "透過代理伺服器轉送 HTTP 監控的檢查。建立代理伺服器後，您可以在個別監控中選擇它，或在設定中將其設為全域預設值。",
+				"actionButton": "建立代理伺服器"
+			},
+			"form": {
+				"name": {
+					"title": "代理伺服器名稱",
+					"description": "用來識別此代理伺服器的易記名稱",
+					"optionName": "代理伺服器名稱",
+					"placeholder": "我的代理伺服器"
+				},
+				"server": {
+					"title": "代理伺服器",
+					"description": "代理伺服器的連線位置。設定 Checkmate 連線時使用的通訊協定、主機名稱或 IP 位址，以及它監聽的連接埠。",
+					"option": {
+						"protocol": {
+							"label": "通訊協定"
+						},
+						"host": {
+							"label": "主機名稱 / IP 位址",
+							"placeholder": "proxy.example.com"
+						},
+						"port": {
+							"label": "連接埠"
+						}
+					}
+				},
+				"auth": {
+					"title": "驗證",
+					"description": "選填。僅在代理伺服器需要基本驗證時才需填寫。",
+					"option": {
+						"username": {
+							"label": "使用者名稱",
+							"placeholder": "代理伺服器使用者名稱"
+						},
+						"password": {
+							"label": "密碼"
+						}
+					}
+				}
+			},
+			"table": {
+				"headers": {
+					"protocol": "通訊協定",
+					"host": "主機",
+					"port": "連接埠"
+				}
+			}
+		},
 		"notFound": {
 			"title": "哎呀！您的壽司掉了！",
 			"subtitle": "該 URL 不存在，或您沒有存取權限。"
@@ -471,7 +735,9 @@
 				},
 				"statBoxes": {
 					"activeFor": "已啟用",
+					"checkingEvery": "每 {{interval}} 檢查一次",
 					"certificateExpiry": "憑證到期",
+					"domainExpiry": "網域到期",
 					"lastCheck": "最後檢查",
 					"lastResponseTime": "最後回應時間",
 					"serviceIsDown": "服務已停止"
@@ -517,6 +783,13 @@
 				"advanced": {
 					"description": "進階使用案例的選用設定",
 					"option": {
+						"method": {
+							"label": "請求方法",
+							"description": {
+								"GET": "GET 會取得包含本文在內的完整回應，完全支援進階配對。",
+								"HEAD": "HEAD 只取得回應標頭，以減輕目標的負載。支援狀態碼配對，但因為沒有本文，不支援進階配對。"
+							}
+						},
 						"advancedMatching": {
 							"label": "使用進階配對"
 						},
@@ -532,6 +805,10 @@
 							"equal": "等於",
 							"include": "包含",
 							"regex": "正規表達式"
+						},
+						"customUpCodes": {
+							"label": "接受的狀態碼",
+							"description": "新增任何也應視為成功的非 2xx 狀態碼。"
 						}
 					},
 					"title": "進階設定"
@@ -565,6 +842,9 @@
 					"title": "檢查頻率"
 				},
 				"general": {
+					"url": {
+						"alert": "之後的檢查將使用新的 URL。此監控的歷史資料會保留，但這些資料是從舊 URL 收集的。"
+					},
 					"option": {
 						"host": {
 							"label": "主機",
@@ -581,6 +861,24 @@
 						"url": {
 							"label": "URL",
 							"placeholder": "https://www.google.com"
+						},
+						"proxyMode": {
+							"label": "代理伺服器",
+							"value": {
+								"inheritDirect": "預設（直接連線）",
+								"inheritGlobal": "預設（{{name}}）",
+								"none": "永不使用代理伺服器",
+								"custom": "自訂代理伺服器"
+							},
+							"description": {
+								"inheritDirect": "尚未設定全域代理伺服器，將直接連線。若之後設定了全域代理伺服器，此監控將會使用它。",
+								"inheritGlobal": "使用全域代理伺服器設定",
+								"none": "即使之後啟用了全域代理伺服器，也一律直接連線。",
+								"custom": "透過指定的代理伺服器轉送此監控的檢查。會覆寫全域代理伺服器"
+							}
+						},
+						"proxy": {
+							"label": "代理伺服器"
 						},
 						"game": {
 							"label": "選擇遊戲",
@@ -643,6 +941,21 @@
 					},
 					"heartbeatAutoCreate": "工作也可以自行建立心跳監控：在 ping URL 中加入 <code>?create=true</code>。"
 				},
+				"headers": {
+					"title": "請求標頭",
+					"description": "隨此監控的每次請求一併傳送的自訂標頭。如果請求被重新導向至其他來源，這些標頭將被捨棄，因此請使用最終 URL。",
+					"option": {
+						"name": {
+							"placeholder": "標頭名稱"
+						},
+						"value": {
+							"placeholder": "標頭值",
+							"stored": "已儲存，留空則保持不變"
+						},
+						"addButton": "新增標頭",
+						"removeAriaLabel": "移除標頭"
+					}
+				},
 				"ignoreTls": {
 					"description": "設定 HTTPS 連線的 TLS/SSL 憑證驗證。",
 					"option": {
@@ -667,6 +980,10 @@
 				"notifications": {
 					"description": "選擇您要使用的通知頻道",
 					"title": "通知"
+				},
+				"tags": {
+					"description": "選擇要套用到此監控的標籤",
+					"title": "標籤"
 				},
 				"type": {
 					"description": "選擇要執行的檢查類型",
@@ -774,12 +1091,15 @@
 						},
 						"key": {
 							"label": "用戶端金鑰",
-							"placeholder": "-----BEGIN PRIVATE KEY-----",
-							"stored": "已儲存金鑰。留空即保留原金鑰。"
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
 						},
 						"ignoreTls": {
 							"label": "忽略 TLS/SSL 錯誤",
 							"description": "略過對守護程序憑證的驗證，因此 CA 憑證變為選填。用戶端憑證與金鑰仍為必填，因為守護程序會驗證它們。"
+						},
+						"useTls": {
+							"label": "使用 TLS",
+							"plainWarning": "不使用 TLS 時，Checkmate 會透過一般 TCP 連線（預設連接埠 2375）。此連線既未加密也未經驗證，請僅在受信任的網路中使用。"
 						}
 					}
 				},
@@ -899,10 +1219,46 @@
 			"charts": {
 				"labels": {
 					"disk": "磁碟使用率",
-					"netBytesRecv": "{{name}} - 接收位元組",
-					"netBytesSent": "{{name}} - 發送位元組",
-					"temp": "溫度"
+					"loopbackOnlyNotice": "Capture 只看得到容器的網路介面，而且這些介面都沒有承載實際流量。當 Capture 在只能觀察自身網路命名空間的容器中執行時，這是正常現象——名稱類似主機的介面（eth0、ens3）是容器的虛擬介面，而非主機的介面。請直接在主機上執行 Capture 以查看實際的網路活動。",
+					"temp": "溫度",
+					"sensor": "感測器 {{number}}",
+					"available": "可用"
 				}
+			},
+			"disks": {
+				"inodeUsage": "inode 使用率",
+				"space": "空間",
+				"inodes": "inode",
+				"throughput": "讀寫速率",
+				"queueDepth": "I/O 佇列深度",
+				"read": "讀取",
+				"write": "寫入"
+			},
+			"network": {
+				"throughput": "輸送量",
+				"packets": "每秒封包數",
+				"errors": "錯誤和丟棄封包",
+				"sent": "傳送",
+				"received": "接收",
+				"errIn": "輸入錯誤",
+				"errOut": "輸出錯誤",
+				"dropIn": "輸入丟棄",
+				"dropOut": "輸出丟棄",
+				"fifoIn": "輸入 FIFO 錯誤",
+				"fifoOut": "輸出 FIFO 錯誤"
+			},
+			"raid": {
+				"state": "狀態",
+				"level": "層級",
+				"disks": "磁碟",
+				"degradedDisks": "降級磁碟",
+				"syncAction": "同步動作",
+				"syncProgress": "同步進度",
+				"member": "成員",
+				"time": "時間"
+			},
+			"agentErrors": {
+				"title": "代理程式無法讀取的值"
 			},
 			"gauges": {
 				"cpu": {
@@ -912,23 +1268,23 @@
 				},
 				"disk": {
 					"lowerLabel": "可用",
-					"title": "磁碟 {{idx}} 使用率",
 					"upperLabel": "已使用"
 				},
 				"memory": {
-					"lowerLabel": "可用",
 					"title": "記憶體使用率",
 					"upperLabel": "已使用"
 				}
 			},
 			"statBoxes": {
-				"avgCpuTemperature": "平均 CPU 溫度",
 				"cpuFrequency": "CPU 頻率",
 				"cpuLogical": "CPU (邏輯核心)",
 				"cpuPhysical": "CPU (實體核心)",
-				"disk": "磁碟",
 				"memory": "記憶體",
-				"os": "作業系統"
+				"os": "作業系統",
+				"host": "主機",
+				"kernel": "核心",
+				"agent": "代理程式",
+				"maxFrequency": "最大頻率"
 			},
 			"table": {
 				"headers": {
@@ -940,7 +1296,9 @@
 			"tabs": {
 				"labels": {
 					"network": "網路",
-					"overview": "概覽"
+					"overview": "概覽",
+					"disks": "磁碟",
+					"raid": "RAID"
 				}
 			},
 			"fallback": {
@@ -951,6 +1309,109 @@
 			"header": {
 				"title": "基礎設施監視器",
 				"description": "追蹤伺服器效能、找出瓶頸，透過即時基礎設施監控確保可靠性。"
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "尚無 API 金鑰",
+				"description": "建立 API 金鑰，讓 Home Assistant 等其他工具可以讀取或管理此 Checkmate。",
+				"actionButton": "建立 API 金鑰"
+			},
+			"table": {
+				"headers": {
+					"access": "存取權限",
+					"created": "建立時間",
+					"lastUsed": "上次使用",
+					"expires": "到期時間"
+				},
+				"never": "永不"
+			},
+			"access": {
+				"read": {
+					"label": "唯讀",
+					"description": "可以檢視，不會變更任何內容。"
+				},
+				"readWrite": {
+					"label": "讀寫",
+					"description": "還可以建立、變更和刪除。"
+				}
+			},
+			"role": {
+				"user": {
+					"description": "可以看到任何團隊成員都能看到的內容：監控、檢查、事件、維護時段、通知頻道、狀態頁面和標籤。"
+				},
+				"admin": {
+					"description": "還可以看到僅管理員可見的內容：伺服器診斷、Docker 容器記錄以及包含監控密鑰的監控匯出。變更任何內容都需要此角色。"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "名稱",
+					"description": "用來辨識此金鑰的名稱，例如使用它的工具。",
+					"optionName": "名稱",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "範圍",
+					"description": "此金鑰只能讀取，還是也能變更。"
+				},
+				"role": {
+					"title": "角色",
+					"description": "此金鑰擁有誰的視角。"
+				}
+			},
+			"created": {
+				"title": "您的新 API 金鑰",
+				"description": "向 Checkmate API 發送請求時，請將此金鑰作為 bearer 權杖使用。",
+				"keyLabel": "API 金鑰",
+				"copyNow": "請立即複製此金鑰。它只會顯示一次，之後無法再次檢視。",
+				"done": "完成"
+			},
+			"mcp": {
+				"title": "連接 AI 代理",
+				"descriptionWithKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定；其中已包含此金鑰。",
+				"descriptionWithoutKey": "您可以透過我們的 MCP 伺服器連接 AI 代理。複製適用於您的代理的設定。如果您沒有儲存 API 金鑰，請建立新的金鑰。",
+				"urlLabel": "MCP 伺服器 URL",
+				"claudeCodeLabel": "Claude Code：執行此指令",
+				"codexLabel": "Codex：將此內容新增至 ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP 伺服器",
+					"description": "允許 Claude 等 AI 代理讀取和管理您的監控。每個代理使用 API 金鑰進行連線。"
+				}
+			},
+			"delete": {
+				"description": "使用此金鑰的所有項目將立即停止運作。此操作無法復原。"
+			}
+		},
+		"tags": {
+			"header": {
+				"title": "標籤",
+				"description": "使用標籤整理您的監控"
+			},
+			"fallback": {
+				"title": "尚無標籤",
+				"description": "使用標籤整理您的監控。建立標籤並指派給監控後，您就能在整個應用程式中依該標籤篩選，並在此查看標籤詳細資訊。",
+				"actionButton": "建立標籤"
+			},
+			"table": {
+				"headers": {
+					"color": "顏色",
+					"appearance": "外觀"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "標籤名稱",
+					"description": "為您的標籤選擇名稱",
+					"optionName": "標籤名稱",
+					"placeholder": "例如：群組 1"
+				},
+				"color": {
+					"title": "標籤顏色",
+					"description": "為您的標籤選擇顏色",
+					"optionName": "標籤顏色",
+					"placeholder": "例如：#13715B"
+				}
 			}
 		},
 		"logs": {
@@ -966,6 +1427,8 @@
 			"logLevelSelect": {
 				"label": "日誌等級"
 			},
+			"workers": "背景工作程序",
+			"workersExplainers": "顯示背景工作程序。工作程序 ID 已截斷，將游標移至上方可查看完整 ID",
 			"jobQueue": "工作佇列",
 			"jobQueueExplainer": "<highlight>反白的列</highlight>是目前正由工作程序處理的工作。",
 			"failedJobs": "失敗的工作",
@@ -986,14 +1449,34 @@
 					"totalHeapSize": "堆積總大小",
 					"osMemoryLimit": "作業系統記憶體限制"
 				},
+				"mongoDBStats": {
+					"readyState": "就緒狀態",
+					"readsPerSecond": "讀取/秒",
+					"insertsPerSecond": "插入/秒",
+					"updatesPerSecond": "更新/秒",
+					"deletesPerSecond": "刪除/秒",
+					"writesPerSecond": "總寫入/秒",
+					"host": "主機",
+					"port": "連接埠",
+					"dbName": "資料庫名稱",
+					"storageSize": "儲存空間大小"
+				},
+				"mongoDBCollectionStats": {
+					"documents": "文件數：{{count}}",
+					"bucketCount": "儲存桶數：{{count}}",
+					"storageSize": "儲存空間大小：{{size}}",
+					"indexSize": "索引大小：{{size}}",
+					"totalSize": "總大小：{{size}}",
+					"dbUsageTooltip": "佔資料庫儲存空間的 {{percentage}}%"
+				},
 				"gauges": {
 					"heapAllocation": "堆積配置",
 					"heapUsage": "堆積使用率",
 					"heapUtilization": "堆積利用率",
-					"instantCpuUsage": "即時 CPU 使用率",
+					"instantCpuUsage": "CPU 使用率",
 					"availableMemoryPercentage": "可用記憶體百分比",
 					"allocatedPercentage": "已配置百分比",
-					"usedSPercentage": "CPU 使用 1 秒百分比",
+					"usedSPercentage": "單一 CPU 核心的百分比",
 					"total": "總計",
 					"used": "已使用"
 				},
@@ -1005,17 +1488,32 @@
 					"memoryCpu": {
 						"title": "記憶體與 CPU",
 						"description": "程序如何使用其分配的記憶體和主機 CPU。"
+					},
+					"mongoDBStats": {
+						"title": "MongoDB 統計資料",
+						"description": "MongoDB 指標快照"
+					},
+					"mongoDBCollectionStats": {
+						"title": "MongoDB 集合統計資料",
+						"description": "MongoDB 集合的統計資料"
 					}
 				}
 			},
 			"table": {
 				"headers": {
+					"host": "主機",
+					"processId": "處理程序 ID",
+					"workerId": "工作程序 ID",
+					"workerMode": "工作程序模式",
+					"lastSeenAt": "最後活動時間",
 					"timestamp": "時間戳",
 					"level": "等級",
 					"service": "服務",
 					"monitorId": "監控 ID",
 					"runCount": "執行次數",
 					"failCount": "失敗次數",
+					"nextScheduledAt": "下次執行時間",
+					"lockedBy": "鎖定者",
 					"lastFinishedAt": "最後完成於",
 					"lastFailedAt": "最後失敗於",
 					"failReason": "失敗原因",
@@ -1142,7 +1640,23 @@
 				"type": {
 					"description": "選擇要建立的通知頻道類型。",
 					"optionType": "類型",
-					"title": "頻道類型"
+					"title": "頻道類型",
+					"value": {
+						"email": "電子郵件",
+						"slack": "Slack",
+						"discord": "Discord",
+						"webhook": "Webhook",
+						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
+						"pager_duty": "PagerDuty",
+						"matrix": "Matrix",
+						"teams": "Teams",
+						"telegram": "Telegram",
+						"pushover": "Pushover",
+						"signalgrid": "Signalgrid",
+						"twilio": "Twilio",
+						"ntfy": "ntfy"
+					}
 				},
 				"telegram": {
 					"title": "Telegram 設定",
@@ -1150,7 +1664,9 @@
 					"optionBotToken": "機器人令牌",
 					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
 					"optionChatId": "聊天室 ID",
-					"placeholderChatId": "-1001234567890"
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "話題 ID（選填）",
+					"placeholderThreadId": "42"
 				},
 				"pushover": {
 					"title": "Pushover 設定",
@@ -1159,6 +1675,14 @@
 					"placeholderAppToken": "輸入應用程式權杖",
 					"optionUserKey": "使用者金鑰",
 					"placeholderUserKey": "輸入使用者金鑰"
+				},
+				"signalgrid": {
+					"title": "Signalgrid 設定",
+					"description": "設定 Signalgrid 以在您的裝置上接收推播通知。",
+					"optionClientKey": "用戶端金鑰",
+					"placeholderClientKey": "您的 Signalgrid 用戶端金鑰",
+					"optionChannel": "頻道",
+					"placeholderChannel": "您的 Signalgrid 頻道"
 				},
 				"twilio": {
 					"title": "Twilio 設定",
@@ -1171,6 +1695,14 @@
 					"placeholderFromNumber": "+1234567890",
 					"optionToNumber": "接收號碼",
 					"placeholderToNumber": "+1234567890"
+				},
+				"ntfy": {
+					"title": "ntfy 設定",
+					"description": "設定用於推播通知的 ntfy 伺服器和主題。",
+					"optionServerUrl": "伺服器 URL",
+					"placeholderServerUrl": "https://ntfy.sh",
+					"optionTopic": "主題",
+					"placeholderTopic": "checkmate-alerts"
 				}
 			},
 			"table": {
@@ -1225,7 +1757,11 @@
 				"monitoring": "監控",
 				"email": "郵件",
 				"integrations": "整合",
-				"data": "資料"
+				"tags": "標籤",
+				"proxies": "代理",
+				"apiKeys": "API 金鑰",
+				"data": "資料",
+				"connect": "Checkmate Connect"
 			},
 			"form": {
 				"timezone": {
@@ -1262,13 +1798,28 @@
 						}
 					}
 				},
+				"globalProxy": {
+					"title": "全域代理伺服器",
+					"description": "預設透過代理伺服器轉送監控檢查。適用於代理伺服器設定為「預設」的所有 HTTP 監控；設定為「永不使用代理伺服器」或自訂代理伺服器的監控不受影響。",
+					"option": {
+						"enabled": {
+							"label": "使用全域代理伺服器"
+						},
+						"proxy": {
+							"label": "選擇全域代理伺服器"
+						},
+						"empty": {
+							"text": "尚未設定任何代理伺服器。",
+							"link": "請先建立一個"
+						}
+					}
+				},
 				"pagespeed": {
 					"title": "Google PageSpeed API 金鑰",
-					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。點擊重設以更新金鑰。",
+					"description": "輸入您的 Google PageSpeed API 金鑰以啟用 Google PageSpeed 監控。",
 					"option": {
 						"apiKey": {
 							"label": "PageSpeed API 金鑰",
-							"labelSet": "API 金鑰已設定。點擊重設以變更。",
 							"placeholder": "輸入您的 Google PageSpeed API 金鑰"
 						}
 					}
@@ -1296,12 +1847,18 @@
 					}
 				},
 				"retention": {
-					"title": "檢查資料保留",
-					"description": "設定檢查資料在自動清除之前的保留時間。",
+					"title": "資料保留",
+					"description": "檢查保留時間是單次檢查的保留時長，用於近期圖表、檢查清單和狀態頁。長期歷史是每日平均值的保留時長，用於週、月、年和全部時間圖表。",
 					"option": {
 						"days": {
-							"label": "保留期間（天）",
+							"label": "檢查保留時間（天）",
 							"unlimited": "無限制"
+						},
+						"summaryDays": {
+							"label": "長期歷史（天）",
+							"validation": {
+								"belowChecks": "長期歷史不能短於檢查保留時間"
+							}
 						}
 					}
 				},
@@ -1351,7 +1908,6 @@
 						},
 						"password": {
 							"label": "電子郵件密碼 - 用於驗證的密碼",
-							"labelSet": "密碼已設定。點擊重設以變更。",
 							"placeholder": "輸入您的密碼"
 						},
 						"tlsServername": {
@@ -1420,7 +1976,183 @@
 				},
 				"importExportMonitors": {
 					"title": "匯入/匯出監控",
-					"description": "將監控資料匯入或匯出為 JSON 檔案以進行備份或轉移。"
+					"description": "將監控資料匯入或匯出為 JSON 檔案以進行備份或轉移。",
+					"backupNotice": "此 JSON 檔案僅包含您的監控，並非完整備份。如需備份或還原 Checkmate 資料，請使用 Checkmate Connect。",
+					"connectTabLink": "開啟 Checkmate Connect 分頁",
+					"connectSiteLink": "前往 Checkmate Connect 網站"
+				},
+				"connect": {
+					"superadminOnly": "只有超級管理員可以註冊此伺服器、變更遠端存取、執行或還原備份，以及移除其註冊。如果您的角色最近有變更，請登出後重新登入。",
+					"clickToConfirm": "再按一次以確認",
+					"status": {
+						"title": "狀態",
+						"description": "此安裝的連線狀態。",
+						"enrolled": "已註冊",
+						"notEnrolled": "未註冊",
+						"connected": "通道已連線",
+						"disconnected": "通道已中斷",
+						"connecting": "通道連線中",
+						"remoteAccessOff": "遠端存取已關閉",
+						"agentId": "代理程式 ID",
+						"lastConnected": "上次連線",
+						"siteLink": "開啟 {{site}}"
+					},
+					"getStarted": {
+						"title": "開始使用",
+						"description": "Checkmate Connect 讓你能隨時隨地存取此安裝，並在雲端保存其加密備份。",
+						"steps": {
+							"account": {
+								"title": "建立 Connect 帳戶",
+								"body": "在 {{site}} 使用電子郵件地址和密碼註冊。"
+							},
+							"server": {
+								"title": "新增伺服器",
+								"body": "在 Connect 控制台中為它命名，即可取得憑證區塊。憑證區塊只會顯示一次，請立即複製。"
+							},
+							"paste": {
+								"title": "貼到這裡",
+								"body": "將憑證區塊貼到下方的方塊中，然後點選「註冊」。"
+							},
+							"remoteAccess": {
+								"title": "開啟遠端存取",
+								"body": "通道連線後，你的 Connect 位址即可使用。"
+							}
+						},
+						"button": "前往 {{site}}"
+					},
+					"enroll": {
+						"title": "註冊此安裝",
+						"description": "貼上 Checkmate Connect 主控台中的憑證區塊。憑證會加密儲存在此安裝的資料庫中，只有在向 Checkmate Connect 進行驗證時才會傳送出去。",
+						"button": "註冊"
+					},
+					"remoteAccess": {
+						"title": "遠端存取",
+						"description": "保持一條對外通道開啟，讓您可以透過 Connect 位址存取此安裝。不會開放任何對內連接埠。"
+					},
+					"tooltips": {
+						"enroll": "將此伺服器連結到您的帳戶",
+						"unenroll": "中斷此伺服器與 Connect 的連結",
+						"generateKey": "建立用來解鎖備份的金鑰",
+						"lostKey": "使用新金鑰重新開始",
+						"runFull": "立即備份整個資料庫",
+						"runConfig": "備份檢查歷史以外的所有內容",
+						"importKey": "使用原伺服器上的金鑰",
+						"useKey": "以您的備份驗證此金鑰",
+						"replaceKey": "改用另一組復原金鑰",
+						"restore": "以此備份取代此伺服器的資料"
+					},
+					"backup": {
+						"title": "雲端備份",
+						"description": "此安裝資料庫的加密備份，上傳至 Checkmate Connect。資料在上傳前於本機加密，雲端只會儲存密文。",
+						"needsKey": "請在下方設定復原金鑰以開始備份。",
+						"generateKey": "產生復原金鑰",
+						"existingBackups": "此帳戶已有雲端備份。請輸入原伺服器上的復原金鑰以還原這些備份。",
+						"lostKey": "我遺失了金鑰",
+						"lostKeyWarning": "沒有原金鑰，就無法還原現有的雲端備份。這些備份會在您以新金鑰完成首次備份後保留 30 天，若您找回原金鑰，可以切換回去。",
+						"importKey": "我已有復原金鑰",
+						"importKeyHelp": "貼上原伺服器上的 64 個字元金鑰。Checkmate 會解密您的其中一個雲端備份來驗證金鑰，然後才儲存。",
+						"replaceKey": "使用其他復原金鑰",
+						"replaceKeyHelp": "貼上您要改用的 64 個字元金鑰。Checkmate 會解密您的雲端備份來驗證金鑰；若都無法開啟，則保留目前的金鑰。",
+						"replaceKeyWarning": "切換後，以目前金鑰建立的備份將無法還原。",
+						"importKeyConfirm": "使用此金鑰",
+						"verifyOutcome": {
+							"ok": "復原金鑰已儲存",
+							"wrong-key": "此金鑰無法解密您的雲端備份",
+							"no-backups": "沒有可用來驗證此金鑰的雲端備份",
+							"failed": "無法驗證金鑰：{{error}}"
+						},
+						"keyTitle": "復原金鑰",
+						"keyWarning": "請將此金鑰存放在遠離此伺服器的安全位置。它只會顯示一次。若遺失，您的雲端備份將無法還原，也沒有人能幫您找回。",
+						"keyCopy": "複製金鑰",
+						"keyLabel": "您的復原金鑰",
+						"keyContinue": "我已儲存",
+						"keyDone": "我已妥善保存金鑰",
+						"keyShowAgain": "再次顯示金鑰",
+						"keyVerifyHelp": "開啟您儲存金鑰的位置並貼到此處，以確認您有一份可用的副本。",
+						"keyPlaceholder": "復原金鑰",
+						"keyAcknowledge": "我了解，若遺失此金鑰，將無法還原我的雲端備份。",
+						"keyMismatch": "與您的復原金鑰不符。請再次顯示金鑰並重新儲存一份。",
+						"keyAckRequired": "請勾選此方塊以確認您已了解。",
+						"toolsMissing": "雲端備份需要 mongodump 和 mongorestore，但在此伺服器上找不到。",
+						"toolsMac": "在 macOS 上執行：brew install mongodb/brew/mongodb-database-tools",
+						"toolsLink": "下載適用於 Linux 的 MongoDB Database Tools",
+						"toolsPath": "若它們安裝在其他位置，請設定 CONNECT_MONGODUMP_BIN 和 CONNECT_MONGORESTORE_BIN。找到工具後，此訊息會在一分鐘內消失。",
+						"runFull": "立即備份",
+						"runConfig": "僅備份設定",
+						"kind": {
+							"full": "完整資料庫",
+							"config": "僅設定"
+						},
+						"progress": {
+							"idle": "閒置",
+							"finished": {
+								"backup": {
+									"ok": "備份已完成",
+									"failed": "備份失敗"
+								},
+								"restore": {
+									"ok": "還原已完成",
+									"failed": "還原失敗"
+								},
+								"verify": {
+									"ok": "復原金鑰已儲存",
+									"failed": "金鑰驗證失敗"
+								}
+							},
+							"queued": {
+								"backup": "備份工作已加入佇列",
+								"restore": "還原工作已加入佇列"
+							},
+							"checking": "正在驗證您的金鑰…",
+							"restore": {
+								"downloading": "第 1 步，共 3 步：正在下載備份",
+								"decrypting": "第 2 步，共 3 步：正在解密備份",
+								"restoring": "第 3 步，共 3 步：正在還原資料庫"
+							},
+							"verify": {
+								"downloading": "正在驗證金鑰：正在下載第 {{attempt}} 個備份，共 {{attempts}} 個",
+								"decrypting": "正在驗證金鑰：正在解密第 {{attempt}} 個備份，共 {{attempts}} 個"
+							},
+							"backup": {
+								"dumping": "第 1 步，共 3 步：正在讀取並加密資料庫",
+								"uploading": "第 2 步，共 3 步：正在上傳加密備份",
+								"saving": "第 3 步，共 3 步：正在將備份儲存到您的帳戶"
+							}
+						},
+						"progressWithPercent": "{{step}}（{{percent}}%）",
+						"progressWithSize": "{{step}}（{{size}}）",
+						"lastBackupSucceeded": "上次備份（{{date}}）：成功",
+						"lastBackupSucceededSize": "上次備份（{{date}}）：成功 · {{size}}",
+						"lastBackupFailed": "上次備份（{{date}}）：失敗 — {{error}}",
+						"lastRestoreSucceeded": "上次還原（{{date}}）：成功",
+						"lastRestoreFailed": "上次還原（{{date}}）：失敗 — {{error}}",
+						"restore": {
+							"title": "還原備份",
+							"description": "下載所選的備份，在此伺服器上驗證並解密，然後取代目前的資料庫。",
+							"empty": "尚無已驗證的雲端備份。",
+							"button": "還原",
+							"confirmTitle": "要還原 {{date}} 的備份（{{kind}}）嗎？",
+							"confirmBody": "此操作會取代目前的資料庫，且無法復原。使用者帳戶也會被取代，因此之後請使用備份中的帳戶登入。",
+							"differentKey": "不同的金鑰",
+							"expires": "將於 {{date}} 後移除"
+						}
+					},
+					"schedule": {
+						"title": "排程備份",
+						"description": "自動執行加密雲端備份。開啟後會立即開始第一次備份；若排程備份到期時另一個備份或還原正在執行，則會略過，等待下一個週期。",
+						"interval": "備份頻率",
+						"kind": "備份類型"
+					},
+					"recoveryKey": {
+						"title": "復原金鑰",
+						"description": "在此伺服器上加密您的雲端備份。它絕不會離開此伺服器，沒有它，您的備份將無法還原。",
+						"set": "此伺服器已設定復原金鑰。"
+					},
+					"unenroll": {
+						"title": "移除註冊",
+						"description": "中斷此安裝與 Checkmate Connect 的連結，並刪除本機憑證。本機監控不受影響。",
+						"button": "移除註冊"
+					}
 				},
 				"about": {
 					"title": "關於",
@@ -1449,6 +2181,13 @@
 		},
 		"statusPages": {
 			"deleteSuccess": "狀態頁面已成功刪除",
+			"rangeSelectorAria": "歷史範圍",
+			"range": {
+				"latest": "最新",
+				"30d": "30 天",
+				"60d": "60 天",
+				"90d": "90 天"
+			},
 			"fallback": {
 				"title": "尚無狀態頁面",
 				"actionButton": "建立狀態頁面！",
@@ -1476,6 +2215,9 @@
 					"avg": "平均 {{value}}",
 					"downTooltip": "停機",
 					"heatmapAria": "回應時間熱圖",
+					"dayAria": "{{date}}，正常運行率 {{uptime}}",
+					"dayUptime": "正常運行率：{{uptime}}（{{upChecks}}/{{totalChecks}} 次檢查）",
+					"dayAvgResponse": "平均回應：{{value}}",
 					"max": "最大 {{value}}"
 				},
 				"status": {
@@ -1487,6 +2229,10 @@
 					"up": "運行中"
 				},
 				"incidents": {
+					"modalTitle": "{{date}} 的事件",
+					"loading": "載入中...",
+					"noIncidents": "當天沒有回報的事件。",
+					"ongoing": "進行中",
 					"errorLoading": "無法載入事件。"
 				}
 			},
@@ -1545,6 +2291,11 @@
 						"url": {
 							"label": "您的狀態頁面地址",
 							"placeholder": "my-status-page"
+						},
+						"customDomain": {
+							"label": "自訂網域",
+							"placeholder": "status.example.com",
+							"helper": "選填。將 DNS 記錄指向此 Checkmate 執行個體，即可在您自己的網域上提供狀態頁面。"
 						}
 					}
 				},
@@ -1611,6 +2362,10 @@
 							"description": "襯線標題和細分隔線。獨特而平靜。",
 							"name": "編輯風格"
 						},
+						"minimal": {
+							"name": "極簡",
+							"description": "扁平、專注且精簡，只保留必要內容。"
+						},
 						"modern": {
 							"description": "SaaS級品質，帶有脈動狀態點和柔和淡出的卡片。",
 							"name": "現代"
@@ -1627,11 +2382,24 @@
 					"dark": "僅深色",
 					"label": "主題模式",
 					"light": "僅淺色"
+				},
+				"customCSS": {
+					"title": "自訂 CSS",
+					"description": "新增自訂 CSS 以微調公開狀態頁面的外觀。",
+					"option": {
+						"customCSS": {
+							"label": "自訂 CSS",
+							"placeholder": "footer { display: none; }"
+						}
+					}
 				}
 			},
 			"header": {
 				"title": "狀態頁面",
 				"description": "發佈公開頁面，向客戶和利害關係人顯示即時的運行狀態與事件歷史。"
+			},
+			"preview": {
+				"title": "狀態頁面預覽"
 			},
 			"editorial": {
 				"allUp": "所有系統運作正常。",
@@ -1645,11 +2413,13 @@
 			"filters": {
 				"search": {
 					"placeholder": "搜尋監控..."
-				}
+				},
+				"activeTags": "已選標籤"
 			},
 			"table": {
 				"headers": {
-					"responseTime": "回應時間"
+					"responseTime": "回應時間",
+					"uptime": "正常運行率 %"
 				}
 			},
 			"fallback": {

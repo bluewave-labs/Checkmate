@@ -34,9 +34,7 @@
 
 <p align="center"><strong>Un'applicazione open source per il monitoraggio di uptime e infrastruttura</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
-<img width="1703" height="1041" alt="image" src="https://github.com/user-attachments/assets/0f4dcf38-9b42-4b84-8633-ff34778df1a8" />
+<img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
 
@@ -44,6 +42,10 @@
 Questo repository contiene sia il frontend che il backend di Checkmate, uno strumento di monitoraggio open source e self-hosted per tenere sotto controllo l'hardware dei server, l'uptime, i tempi di risposta e gli incidenti in tempo reale, con visualizzazioni accattivanti. Checkmate verifica regolarmente se un server o un sito web è raggiungibile e funziona in modo ottimale, fornendo avvisi e report in tempo reale su disponibilità, tempi di inattività e tempi di risposta dei servizi monitorati.
 
 Checkmate dispone anche di un agente, chiamato [Capture](https://github.com/bluewave-labs/capture), per raccogliere dati dai server remoti. Anche se Capture non è necessario per far funzionare Checkmate, offre informazioni aggiuntive su CPU, RAM, disco e temperatura dei tuoi server. Capture può essere eseguito su Linux, Windows, Mac, Raspberry Pi o qualsiasi altro dispositivo in grado di eseguire Go.
+
+Usi Home Assistant? L'[integrazione di Checkmate per Home Assistant](https://github.com/bluewave-labs/ha-checkmate) porta i tuoi monitor in Home Assistant, così puoi mostrarli nelle dashboard e usarli nelle automazioni.
+
+**Ti manca una funzionalità?** Vota le idee o proponine una nuova sulla [bacheca delle richieste di funzionalità](https://checkmate.so/requests). Non serve un account GitHub.
 
 Checkmate è stato sottoposto a stress test con oltre 1000 monitor attivi senza problemi particolari né colli di bottiglia nelle prestazioni.
 
@@ -82,13 +84,13 @@ Le istruzioni per l'uso sono disponibili [qui](https://checkmate.so/docs).
 
 Consulta le istruzioni di installazione nel [portale della documentazione di Checkmate](https://checkmate.so/docs). 
 
-In alternativa, puoi usare [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](../../charts/helm/checkmate/INSTALLATION.md), [Sive Host](https://sive.host) (Sudafrica), [Cloudzy](https://cloudzy.com/marketplace/checkmate) o [Pikapods](https://www.pikapods.com/) per creare rapidamente un'istanza di Checkmate. Se desideri monitorare l'infrastruttura dei tuoi server, ti servirà l'[agente Capture](https://github.com/bluewave-labs/capture). Anche il repository di Capture contiene le istruzioni di installazione.
+In alternativa, puoi usare [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (Sudafrica), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (richiede un tuo MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) o [Pikapods](https://www.pikapods.com/) per creare rapidamente un'istanza di Checkmate. Se desideri monitorare l'infrastruttura dei tuoi server, ti servirà l'[agente Capture](https://checkmate.so/docs/infrastructure/installing-capture). Anche il repository di Capture contiene le istruzioni di installazione.
 
 ### Usare una CA personalizzata
 
-Se hai bisogno di monitorare endpoint HTTPS interni con certificati emessi da Autorità di Certificazione (CA) private (come Smallstep), consulta la nostra [Guida all'attendibilità delle CA personalizzate](../custom-ca-trust.md) per le opzioni di configurazione di Docker.
+Se hai bisogno di monitorare endpoint HTTPS interni con certificati emessi da Autorità di Certificazione (CA) private (come Smallstep), consulta la nostra [Guida all'attendibilità delle CA personalizzate](https://checkmate.so/docs/settings/custom-ca-trust) per le opzioni di configurazione di Docker.
 
-Per ulteriore documentazione, consulta la [cartella docs](../).
+Per ulteriore documentazione, consulta il [portale di documentazione di Checkmate](https://checkmate.so/docs).
 
 <a id="performance"></a>
 ## Prestazioni
@@ -107,6 +109,7 @@ Puoi vedere il consumo di memoria di MongoDB e Redis sullo stesso server (398Mb 
 Se hai domande, suggerimenti o commenti, hai diverse opzioni: 
 
 - [Canale Discord](https://discord.gg/NAb6H3UTjK) (preferito)
+- [Bacheca delle richieste di funzionalità](https://checkmate.so/requests) per votare e proporre funzionalità
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (controlliamo di tanto in tanto)
 
 Non esitare a fare domande o a condividere le tue idee: ci farebbe piacere sentirti!
@@ -114,16 +117,17 @@ Non esitare a fare domande o a condividere le tue idee: ci farebbe piacere senti
 <a id="features"></a>
 ## Funzionalità
 
-- Completamente open source, distribuibile sui tuoi server o su dispositivi domestici (es. Raspberry Pi 4 o 5)
+- Completamente open source, distribuibile sui tuoi server o su dispositivi domestici (es. Raspberry Pi 5)
 - Diverse opzioni di monitoraggio: Uptime, Docker, Ping, SSL, Port, Game server
 - Monitoraggio della velocità delle pagine
 - Monitoraggio dell'infrastruttura (memoria, utilizzo del disco, prestazioni della CPU, rete, ecc.) - richiede l'agente [Capture](https://github.com/bluewave-labs/capture)
   - Monitoraggio selettivo dei dischi con selezione del mountpoint
 - Incidenti a colpo d'occhio
 - Pagine di stato con 4 temi curati
-- Notifiche via E-mail, Webhook, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Notifiche via E-mail, Webhook, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Manutenzione programmata
 - Monitoraggio tramite query JSON
+- [Checkmate Connect](https://checkmate.so/docs/connect) (opzionale): accesso remoto senza aprire porte in ingresso, backup cifrati nel cloud con esecuzioni pianificate e ripristino, e un watchdog che ti avvisa via e-mail quando il server smette di segnalare
 - Supporto multilingua per arabo, cinese (semplificato), cinese (tradizionale, Taiwan), ceco, inglese, finlandese, francese, tedesco, giapponese, portoghese (Brasile), russo, spagnolo, thailandese, turco, ucraino e vietnamita
 
 
@@ -140,16 +144,19 @@ Non esitare a fare domande o a condividere le tue idee: ci farebbe piacere senti
 ## Screenshot
 
 <p>
-<img width="1628" alt="image" src="https://github.com/user-attachments/assets/2eff6464-0738-4a32-9312-26e1e8e86275" />
+<img alt="Uptime monitors" src="https://checkmate.so/img/readme/uptime-list.webp" />
 </p>
 <p>
-  <img width="1656" alt="image" src="https://github.com/user-attachments/assets/616c3563-c2a7-4ee4-af6c-7e6068955d1a" />
+<img alt="Uptime monitor details" src="https://checkmate.so/img/readme/uptime-details.webp" />
 </p>
 <p>
-</p><img width="1652" alt="image" src="https://github.com/user-attachments/assets/7912d7cf-0d0e-4f26-aa5c-2ad7170b5c99" />
+<img alt="Infrastructure monitor details" src="https://checkmate.so/img/readme/infrastructure-details.webp" />
 </p>
 <p>
-<img width="1652" alt="image" src="https://github.com/user-attachments/assets/08c2c6ac-3a2f-44d1-a229-d1746a3f9d16" />
+<img alt="PageSpeed monitor details" src="https://checkmate.so/img/readme/pagespeed-details.webp" />
+</p>
+<p>
+<img alt="Public status page" src="https://checkmate.so/img/readme/status-page.webp" />
 </p>
 
 
@@ -184,7 +191,7 @@ Il nostro repository ha ricevuto una stella da dipendenti di **Google, Microsoft
 Ecco come puoi contribuire:
 
 0. Metti una stella a questo repository :)
-1. Consulta la [guida per i contributori](https://github.com/bluewave-labs/Checkmate/blob/develop/CONTRIBUTING.md). Chi è alle prime armi è incoraggiato a controllare il tag `good-first-issue`.
+1. Consulta la [guida per i contributori](https://checkmate.so/docs/getting-started/contributing). Chi è alle prime armi è incoraggiato a controllare il tag `good-first-issue`.
 2. Leggi una descrizione dettagliata della struttura di [Checkmate](https://deepwiki.com/bluewave-labs/Checkmate) se vuoi approfondire l'architettura.
 3. Apri una issue se pensi di aver trovato un bug.
 4. Se sei un nuovo arrivato, dai un'occhiata alle good-first-issue.

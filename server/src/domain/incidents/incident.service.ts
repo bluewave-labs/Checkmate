@@ -5,13 +5,15 @@ import { getDateForRange } from "@/utils/dataUtils.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
 import type { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import type { IUsersRepository } from "@/domain/users/user.repository.interface.js";
-import type { Incident, IncidentSummary } from "@/domain/incidents/incident.type.js";
+import type { Incident, IncidentSummary, IncidentSummaryItem } from "@/domain/incidents/incident.type.js";
 import type { UserResponse } from "@/domain/users/user.type.js";
 import type { MonitorActionDecision } from "@/worker/worker.interface.js";
 import type { INotificationMessageBuilder } from "@/domain/notifications/notification.message-builder.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 import { DateRange } from "@/types/query.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
+import { MS_PER_DAY } from "@/utils/time.js";
+import { THRESHOLD_BREACH } from "@/types/network.js";
 
 const SERVICE_NAME = "incidentService";
 export interface IIncidentService {
@@ -27,8 +29,10 @@ export interface IIncidentService {
 		monitorId: string | undefined,
 		resolutionType: string | undefined
 	): Promise<{ incidents: Incident[]; count: number }>;
-	getIncidentSummary(teamId: string, limit?: number): Promise<IncidentSummary>;
+	getIncidentSummary(teamId: string, limit: number): Promise<IncidentSummary>;
 	getIncidentById(incidentId: string, teamId: string): Promise<{ incident: Incident; monitor: Monitor; user: UserResponse | null }>;
+	getUnseenCount(teamId: string, userId: string): Promise<number>;
+	getUnseenIncidents(teamId: string, userId: string, days?: number): Promise<IncidentSummaryItem[]>;
 }
 
 export class IncidentService implements IIncidentService {
@@ -71,7 +75,7 @@ export class IncidentService implements IIncidentService {
 					teamId: monitor.teamId,
 					startTime: Date.now().toString(),
 					status: true,
-					statusCode: isBreach ? 9999 : check.statusCode,
+					statusCode: isBreach ? THRESHOLD_BREACH : check.statusCode,
 					message: isBreach ? this.notificationMessageBuilder.buildThresholdBreachMessage(monitor, check, decision.thresholdBreaches) : undefined,
 				});
 			}
@@ -151,11 +155,9 @@ export class IncidentService implements IIncidentService {
 		}
 	};
 
-	getIncidentSummary = async (teamId: string, limit?: number) => {
+	getIncidentSummary = async (teamId: string, limit: number) => {
 		try {
-			const parsedLimit = limit ?? 10;
-			const summary = await this.incidentsRepository.findSummaryByTeamId(teamId, parsedLimit);
-
+			const summary = await this.incidentsRepository.findSummaryByTeamId(teamId, limit);
 			return summary;
 		} catch (error: unknown) {
 			this.logger.error({ err: error, teamId }, "Failed to get incident summary");
@@ -176,5 +178,27 @@ export class IncidentService implements IIncidentService {
 			this.logger.error({ err: error, incidentId }, "Failed to get incident");
 			throw error;
 		}
+	};
+
+	private getSeenAt = async (userId: string): Promise<Date> => {
+		const user = await this.usersRepository.findById(userId);
+		return new Date(user.notificationsSeenAt ?? user.createdAt);
+	};
+
+	getUnseenCount = async (teamId: string, userId: string) => {
+		const since = await this.getSeenAt(userId);
+		return await this.incidentsRepository.countUnseenByTeamId(teamId, since);
+	};
+
+	private getListSince = async (userId: string, days?: number): Promise<Date> => {
+		if (days !== undefined) {
+			return new Date(Date.now() - days * MS_PER_DAY);
+		}
+		return await this.getSeenAt(userId);
+	};
+
+	getUnseenIncidents = async (teamId: string, userId: string, days?: number) => {
+		const since = await this.getListSince(userId, days);
+		return await this.incidentsRepository.findUnseenByTeamId(teamId, since);
 	};
 }

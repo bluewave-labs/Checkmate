@@ -1,12 +1,13 @@
 import type { HardwareMetricKey } from "@/domain/monitors/monitor.type.js";
 import type { z } from "zod";
-import type { notificationSchema } from "@/domain/notifications/notification.schema.js";
+import type { notificationFieldsSchema, notificationSchema, notificationResponseSchema } from "@/domain/notifications/notification.schema.js";
 export const NotificationChannels = [
 	"email",
 	"slack",
 	"discord",
 	"webhook",
 	"rocket_chat",
+	"mattermost",
 	"pager_duty",
 	"matrix",
 	"teams",
@@ -18,12 +19,25 @@ export const NotificationChannels = [
 ] as const;
 export type NotificationChannel = (typeof NotificationChannels)[number];
 
+export const WebhookUrlChannels = [
+	"webhook",
+	"slack",
+	"discord",
+	"teams",
+	"rocket_chat",
+	"mattermost",
+] as const satisfies readonly NotificationChannel[];
+export type WebhookUrlChannel = (typeof WebhookUrlChannels)[number];
+
 // ntfy servers accept either a bearer access token or HTTP basic credentials.
 // Both store their secret in `accessToken`; basic auth pairs it with `ntfyUsername`.
 export const NtfyAuthTypes = ["none", "token", "basic"] as const;
 export type NtfyAuthType = (typeof NtfyAuthTypes)[number];
 
 export type Notification = z.infer<typeof notificationSchema>;
+export type NotificationResponse = z.infer<typeof notificationResponseSchema>;
+export type NotificationCredentials = Pick<Notification, "accessToken" | "webhookUrl" | "topic">;
+export type NotificationEdit = Partial<z.infer<typeof notificationFieldsSchema>> & { type: NotificationChannel; clearAccessToken?: boolean };
 
 export interface AlertPagerDutyPayload {
 	routing_key?: string;

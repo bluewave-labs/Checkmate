@@ -1,11 +1,15 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { TriangleAlert } from "lucide-react";
+import { Info } from "lucide-react";
 
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Monitor } from "@/Types/Monitor";
-import type { StatusPage, StatusPageRange } from "@/Types/StatusPage";
+import type {
+	StatusPage,
+	StatusPageChartMode,
+	StatusPageRange,
+} from "@/Types/StatusPage";
 import {
 	getMonitorTypeLabel,
 	STATUS_PAGE_RANGE_DAYS,
@@ -97,6 +101,8 @@ interface Props {
 	config: ThemeConfig<any>;
 	range: StatusPageRange;
 	onRangeChange: (range: StatusPageRange) => void;
+	chartMode: StatusPageChartMode;
+	onChartModeChange: (mode: StatusPageChartMode) => void;
 	bucketTimezone: string;
 	checkTTLDays?: number;
 }
@@ -107,6 +113,8 @@ export const BaseStatusPage = ({
 	config,
 	range,
 	onRangeChange,
+	chartMode,
+	onChartModeChange,
 	bucketTimezone,
 	checkTTLDays,
 }: Props) => {
@@ -117,7 +125,6 @@ export const BaseStatusPage = ({
 		() => config.createStyles(tokens, mode === "dark"),
 		[config, tokens, mode]
 	);
-	const [chartMode, setChartMode] = useState<"heatmap" | "histogram">("heatmap");
 	const [selectedMonitorId, setSelectedMonitorId] = useState<string | null>(null);
 	const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
@@ -167,7 +174,7 @@ export const BaseStatusPage = ({
 								type="button"
 								role="radio"
 								aria-checked={chartMode === "heatmap"}
-								onClick={() => setChartMode("heatmap")}
+								onClick={() => onChartModeChange("heatmap")}
 								sx={styles.chartSwitchButton(chartMode === "heatmap")}
 							>
 								{t("pages.statusPages.monitorsList.chartTypeHeatmap")}
@@ -177,7 +184,7 @@ export const BaseStatusPage = ({
 								type="button"
 								role="radio"
 								aria-checked={chartMode === "histogram"}
-								onClick={() => setChartMode("histogram")}
+								onClick={() => onChartModeChange("histogram")}
 								sx={styles.chartSwitchButton(chartMode === "histogram")}
 							>
 								{t("pages.statusPages.monitorsList.chartTypeHistogram")}
@@ -216,12 +223,14 @@ export const BaseStatusPage = ({
 								gap={LAYOUT.XXS}
 							>
 								<Icon
-									icon={TriangleAlert}
+									icon={Info}
 									size={20}
-									color={theme.palette.warning.main}
+									color={theme.palette.info.main}
 								/>
 								<Typography>
-									{t("pages.statusPages.rangeExceedsRetention", { days: checkTTLDays })}
+									{t("components.headerTimeRange.rangeExceedsRetention", {
+										days: checkTTLDays,
+									})}
 								</Typography>
 							</Stack>
 						)}

@@ -41,7 +41,7 @@ class MongoStatusPagesRepository implements IStatusPagesRepository {
 			companyName: doc.companyName,
 			url: doc.url,
 			customDomain: doc.customDomain ?? null,
-			timezone: doc.timezone ?? undefined,
+			timezone: doc.timezone,
 			color: doc.color,
 			monitors: this.mapIdArray(doc.monitors),
 			subMonitors: this.mapIdArray(doc.subMonitors),
@@ -174,7 +174,10 @@ class MongoStatusPagesRepository implements IStatusPagesRepository {
 	};
 
 	removeMonitorFromStatusPages = async (monitorId: string): Promise<number> => {
-		const res = await StatusPageModel.updateMany({ monitors: monitorId }, { $pull: { monitors: monitorId } });
+		const res = await StatusPageModel.updateMany(
+			{ $or: [{ monitors: monitorId }, { subMonitors: monitorId }] },
+			{ $pull: { monitors: monitorId, subMonitors: monitorId } }
+		);
 		return res.modifiedCount;
 	};
 }

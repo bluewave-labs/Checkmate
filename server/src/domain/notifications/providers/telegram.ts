@@ -22,6 +22,7 @@ export class TelegramProvider extends NotificationProvider {
 			await got.post(`https://api.telegram.org/bot${notification.accessToken}/sendMessage`, {
 				json: {
 					chat_id: notification.address,
+					...this.buildThreadParams(notification),
 					text: getTestMessage(),
 					parse_mode: "HTML",
 				},
@@ -45,6 +46,7 @@ export class TelegramProvider extends NotificationProvider {
 			await got.post(`https://api.telegram.org/bot${notification.accessToken}/sendMessage`, {
 				json: {
 					chat_id: notification.address,
+					...this.buildThreadParams(notification),
 					text,
 					parse_mode: "HTML",
 				},
@@ -79,6 +81,11 @@ export class TelegramProvider extends NotificationProvider {
 			text = `${text.slice(0, MAX_FIELD_LENGTH)}…`;
 		}
 		return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  
+	// A forum supergroup takes the topic as message_thread_id. Without it, the message goes to the General topic.
+	private buildThreadParams(notification: Partial<Notification>): { message_thread_id?: number } {
+		return notification.telegramThreadId ? { message_thread_id: Number(notification.telegramThreadId) } : {};
 	}
 
 	private buildTelegramText(message: NotificationMessage): string {

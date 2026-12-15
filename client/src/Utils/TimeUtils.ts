@@ -12,6 +12,12 @@ export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
 export const MS_PER_WEEK = MS_PER_DAY * 7;
 
+const TOOLTIP_DATE_FORMATS: Record<string, DateFormat> = {
+	month: "date",
+	year: "date",
+	all: "date",
+};
+
 const resolveSystemTimezone = (): string => {
 	try {
 		return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -22,11 +28,28 @@ const resolveSystemTimezone = (): string => {
 
 export const SYSTEM_TIMEZONE = resolveSystemTimezone();
 
+export const toCanonicalTimezone = (timezone: string): string | undefined => {
+	try {
+		return new Intl.DateTimeFormat("en-US", { timeZone: timezone }).resolvedOptions()
+			.timeZone;
+	} catch {
+		return undefined;
+	}
+};
+
 export const resolveTimezone = (preferred?: string | null): string =>
 	preferred?.trim() || SYSTEM_TIMEZONE;
 
 export const tooltipDateFormatLookup = (range: string): DateFormat =>
-	range === "month" ? "date" : "dateTime";
+	TOOLTIP_DATE_FORMATS[range] ?? "dateTime";
+
+export const tooltipBucketDate = (bucketDate: string, range: string): Date => {
+	const bucketStart = new Date(bucketDate);
+	if (tooltipDateFormatLookup(range) !== "date") {
+		return bucketStart;
+	}
+	return new Date(bucketStart.getTime() + MS_PER_DAY / 2);
+};
 
 const DISPLAY_UNITS = [MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND];
 
@@ -155,6 +178,8 @@ export const DATE_FORMATS = {
 	dateShort: { month: "short", day: "numeric" },
 	// 14:19
 	time: { hour: "numeric", minute: "2-digit" },
+	// Wed
+	weekday: { weekday: "short" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 export type DateFormat = keyof typeof DATE_FORMATS;
 

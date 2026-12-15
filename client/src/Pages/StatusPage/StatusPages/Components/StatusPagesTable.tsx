@@ -1,10 +1,11 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Table, type Header, ValueLabel } from "@/Components/design-elements";
+import { Table, type Header, ValueLabel, Icon } from "@/Components/design-elements";
 import { Pagination } from "@/Components/design-elements/Table";
 import { ActionsMenu, type ActionMenuItem } from "@/Components/actions-menu";
 import { useClientPagination } from "@/Hooks/useClientPagination";
+import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import { ExternalLink } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
@@ -14,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { getStatusPagePublicPath, getStatusPagePublicUrl } from "@/Utils/statusPageUrl";
 
 import { type StatusPage } from "@/Types/StatusPage";
+import { LAYOUT } from "@/Utils/Theme/constants";
 
 interface StatusPagesTableProps {
 	data: StatusPage[];
@@ -27,6 +29,7 @@ export const StatusPagesTable = ({
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const navigate = useNavigate();
+	const isAdmin = useIsAdmin();
 	const { pagedRows, paginationProps } = useClientPagination(data);
 
 	const getActions = (row: StatusPage): ActionMenuItem[] => {
@@ -60,7 +63,7 @@ export const StatusPagesTable = ({
 	};
 
 	const getHeaders = (): Header<StatusPage>[] => {
-		return [
+		const headers: Header<StatusPage>[] = [
 			{
 				id: "name",
 				content: t("pages.statusPages.table.headers.name"),
@@ -80,9 +83,9 @@ export const StatusPagesTable = ({
 							direction="row"
 							alignItems="center"
 							justifyContent="center"
-							gap={theme.spacing(2)}
-							paddingLeft={theme.spacing(2)}
-							paddingRight={theme.spacing(2)}
+							gap={theme.spacing(LAYOUT.XXS)}
+							paddingLeft={theme.spacing(LAYOUT.XXS)}
+							paddingRight={theme.spacing(LAYOUT.XXS)}
 							onClick={(e) => handleUrlClick(e, row)}
 							sx={{
 								...(row.isPublished && {
@@ -95,7 +98,12 @@ export const StatusPagesTable = ({
 							}}
 						>
 							<Typography>{content}</Typography>
-							{row.isPublished && <ExternalLink size={18} />}
+							{row.isPublished && (
+								<Icon
+									icon={ExternalLink}
+									size={18}
+								/>
+							)}
 						</Stack>
 					);
 				},
@@ -129,6 +137,7 @@ export const StatusPagesTable = ({
 				},
 			},
 		];
+		return isAdmin ? headers : headers.filter((header) => header.id !== "actions");
 	};
 
 	const handleRowClick = (statusPage: StatusPage) => {

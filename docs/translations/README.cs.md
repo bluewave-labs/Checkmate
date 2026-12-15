@@ -37,9 +37,7 @@
 
 <p align="center"><strong>Open source aplikace pro monitorování dostupnosti a infrastruktury</strong></p>
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=checkmate)
-
-<img width="1703" height="1041" alt="image" src="https://github.com/user-attachments/assets/0f4dcf38-9b42-4b84-8633-ff34778df1a8" />
+<img alt="Checkmate dashboard" src="https://checkmate.so/img/readme/dashboard.webp" />
 
 <br>
 
@@ -47,6 +45,10 @@
 Tento repozitář obsahuje jak frontend, tak backend Checkmate, open source, samohostovatelného monitorovacího nástroje pro sledování hardwaru serveru, dostupnosti, doby odezvy a incidentů v reálném čase s krásnými vizualizacemi. Checkmate pravidelně kontroluje, zda je server/web dostupný a zda funguje optimálně, a poskytuje upozornění a zprávy o dostupnosti, výpadcích a době odezvy monitorovaných služeb v reálném čase.
 
 Checkmate má také agenta zvaného [Capture](https://github.com/bluewave-labs/capture), který získává data ze vzdálených serverů. Capture není pro běh Checkmate povinný, ale poskytuje další informace o stavu CPU, RAM, disku a teploty serverů. Capture lze provozovat na Linuxu, Windows, Macu, Raspberry Pi nebo jakémkoli zařízení, které dokáže spouštět Go.
+
+Používáte Home Assistant? [Integrace Checkmate pro Home Assistant](https://github.com/bluewave-labs/ha-checkmate) přenese vaše monitory do Home Assistantu, takže je můžete zobrazit na dashboardech a používat v automatizacích.
+
+**Chybí vám nějaká funkce?** Hlasujte o nápadech nebo navrhněte nový na [nástěnce požadavků na funkce](https://checkmate.so/requests). Účet na GitHubu není potřeba.
 
 Checkmate byl zátěžově otestován s více než 1000 aktivními monitory bez jakýchkoli problémů nebo výkonnostních úzkých míst.
 
@@ -85,13 +87,13 @@ Pokyny k použití najdete [zde](https://checkmate.so/docs).
 
 Pokyny k instalaci najdete v [dokumentačním portálu Checkmate](https://checkmate.so/docs).
 
-Případně můžete použít [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](../../charts/helm/checkmate/INSTALLATION.md), [Sive Host](https://sive.host) (Jižní Afrika), [Cloudzy](https://cloudzy.com/marketplace/checkmate) nebo [Pikapods](https://www.pikapods.com/) pro rychlé spuštění instance Checkmate. Pokud chcete monitorovat infrastrukturu serverů, budete potřebovat [agenta Capture](https://github.com/bluewave-labs/capture). Repozitář Capture obsahuje také pokyny k instalaci.
+Případně můžete použít [Coolify](https://coolify.io/), [Elestio](https://elest.io/open-source/checkmate), [K8s](https://checkmate.so/docs/getting-started/installation#option-3-kubernetes-with-helm), [Sive Host](https://sive.host) (Jižní Afrika), [Cloudzy](https://cloudzy.com/marketplace/checkmate), [Ryvord](https://ryvord.com/run/checkmate), [ZopDay](https://zop.dev/zopday/app/deploy?image=ghcr.io/bluewave-labs/checkmate:latest&port=52345&name=checkmate&utm_source=github&utm_medium=one_click&utm_content=checkmate) (vyžaduje vlastní MongoDB), [Caliber Node](https://calibernode.com/cloud-apps/checkmate), [Dokploy](https://dokploy.com/templates/checkmate), [Railway](https://railway.com/deploy/checkmate-production), [Zeabur](https://zeabur.com/templates/RX55P3), [Levelrail](https://levelrail.glinr.com/templates/checkmate/), [NodeRings](https://noderings.com/product/compute-instance/checkmate), [Appdonia](https://appdonia.com/self-host/checkmate), [Weeny Cloud](https://weeny.cloud/recipes/checkmate) nebo [Pikapods](https://www.pikapods.com/) pro rychlé spuštění instance Checkmate. Pokud chcete monitorovat infrastrukturu serverů, budete potřebovat [agenta Capture](https://checkmate.so/docs/infrastructure/installing-capture). Repozitář Capture obsahuje také pokyny k instalaci.
 
 ### Použití vlastní CA
 
-Pokud potřebujete monitorovat interní HTTPS endpointy s certifikáty od soukromých certifikačních autorit (jako je Smallstep), přečtěte si naši [příručku pro důvěřování vlastním CA](../custom-ca-trust.md) pro možnosti konfigurace Dockeru.
+Pokud potřebujete monitorovat interní HTTPS endpointy s certifikáty od soukromých certifikačních autorit (jako je Smallstep), přečtěte si naši [příručku pro důvěřování vlastním CA](https://checkmate.so/docs/settings/custom-ca-trust) pro možnosti konfigurace Dockeru.
 
-Další dokumentaci najdete v [adresáři docs](../).
+Další dokumentaci najdete na [portálu dokumentace Checkmate](https://checkmate.so/docs).
 
 <a id="performance"></a>
 ## Výkon
@@ -110,6 +112,7 @@ A zde paměťový otisk MongoDB a Redis na stejném serveru (398 MB, resp. 15 MB
 Pokud máte dotazy, návrhy nebo komentáře, máte několik možností:
 
 - [Discord kanál](https://discord.gg/NAb6H3UTjK) (preferováno)
+- [Nástěnka požadavků na funkce](https://checkmate.so/requests) pro hlasování a návrhy nových funkcí
 - [GitHub Discussions](https://github.com/bluewave-labs/Checkmate/discussions) (kontrolujeme čas od času)
 
 Neváhejte se ptát nebo sdílet své nápady — moc rádi vás slyšíme!
@@ -117,16 +120,17 @@ Neváhejte se ptát nebo sdílet své nápady — moc rádi vás slyšíme!
 <a id="features"></a>
 ## Funkce
 
-- Plně open source, nasaditelné na vlastních serverech nebo domácích zařízeních (např. Raspberry Pi 4 nebo 5)
+- Plně open source, nasaditelné na vlastních serverech nebo domácích zařízeních (např. Raspberry Pi 5)
 - Několik způsobů monitorování: dostupnost, Docker, ping, SSL, port, herní server
 - Monitorování rychlosti stránek
 - Monitorování infrastruktury (paměť, využití disku, výkon CPU, síť atd.) — vyžaduje agenta [Capture](https://github.com/bluewave-labs/capture)
   - Selektivní monitorování disků s výběrem přípojných bodů
 - Incidenty na první pohled
 - Stavové stránky se 4 elegantními tématy
-- Notifikace přes e-mail, webhooky, Discord, Slack, PagerDuty, Matrix, Microsoft Teams, Telegram, Pushover, Twilio (SMS)
+- Notifikace přes e-mail, webhooky, Discord, Slack, PagerDuty, Matrix, Rocket.Chat, Mattermost, Microsoft Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio (SMS)
 - Plánovaná údržba
 - Monitorování pomocí JSON dotazů
+- [Checkmate Connect](https://checkmate.so/docs/connect) (volitelné): vzdálený přístup bez otevírání příchozích portů, šifrované cloudové zálohy s plánováním a obnovou a hlídač, který vám pošle e-mail, když se server přestane hlásit
 - Vícejazyčná podpora pro arabštinu, čínštinu (zjednodušenou), čínštinu (tradiční, Tchaj-wan), češtinu, angličtinu, finštinu, francouzštinu, němčinu, japonštinu, portugalštinu (Brazílie), ruštinu, španělštinu, thajštinu, turečtinu, ukrajinštinu a vietnamštinu
 
 
@@ -143,16 +147,19 @@ Neváhejte se ptát nebo sdílet své nápady — moc rádi vás slyšíme!
 ## Snímky obrazovky
 
 <p>
-<img width="1628" alt="image" src="https://github.com/user-attachments/assets/2eff6464-0738-4a32-9312-26e1e8e86275" />
+<img alt="Uptime monitors" src="https://checkmate.so/img/readme/uptime-list.webp" />
 </p>
 <p>
-  <img width="1656" alt="image" src="https://github.com/user-attachments/assets/616c3563-c2a7-4ee4-af6c-7e6068955d1a" />
+<img alt="Uptime monitor details" src="https://checkmate.so/img/readme/uptime-details.webp" />
 </p>
 <p>
-</p><img width="1652" alt="image" src="https://github.com/user-attachments/assets/7912d7cf-0d0e-4f26-aa5c-2ad7170b5c99" />
+<img alt="Infrastructure monitor details" src="https://checkmate.so/img/readme/infrastructure-details.webp" />
 </p>
 <p>
-<img width="1652" alt="image" src="https://github.com/user-attachments/assets/08c2c6ac-3a2f-44d1-a229-d1746a3f9d16" />
+<img alt="PageSpeed monitor details" src="https://checkmate.so/img/readme/pagespeed-details.webp" />
+</p>
+<p>
+<img alt="Public status page" src="https://checkmate.so/img/readme/status-page.webp" />
 </p>
 
 
@@ -187,7 +194,7 @@ Náš repozitář mají označený zaměstnanci společností **Google, Microsof
 Jak přispět:
 
 0. Dejte tomuto repozitáři hvězdičku :)
-1. Přečtěte si [pokyny pro přispěvatele](https://github.com/bluewave-labs/Checkmate/blob/develop/CONTRIBUTING.md). Začátečníkům doporučujeme prohlédnout si štítek `good-first-issue`.
+1. Přečtěte si [pokyny pro přispěvatele](https://checkmate.so/docs/getting-started/contributing). Začátečníkům doporučujeme prohlédnout si štítek `good-first-issue`.
 2. Pokud chcete proniknout do architektury, přečtěte si podrobnou strukturu [Checkmate](https://deepwiki.com/bluewave-labs/Checkmate).
 3. Otevřete issue, pokud se domníváte, že jste narazili na chybu.
 4. Pokud jste nováček, podívejte se po `good-first-issue`.

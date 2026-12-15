@@ -1,12 +1,15 @@
 import { IJobsRepository, JobPageQuery } from "@/domain/jobs/job.repository.interface.js";
 import JobModel, { JobDocument } from "@/domain/jobs/job.model.js";
 import { JobType, Job, JobSeed, BACKOFF_MS, LOCK_MS, PARKED, jobId, PendingCheck } from "@/domain/jobs/job.type.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 // Cap for rearm interval, never want to wait more than 15s.
 const REARM_JITTER_MAX_MS = 15_000;
 
-class MongoJobsRepository implements IJobsRepository {
-	constructor(private readonly workerId: string) {}
+class MongoJobsRepository extends MongoRepository implements IJobsRepository {
+	constructor(private readonly workerId: string) {
+		super();
+	}
 
 	private toEntity(doc: JobDocument): Job {
 		return {
@@ -137,7 +140,7 @@ class MongoJobsRepository implements IJobsRepository {
 		return res.modifiedCount === 1;
 	};
 
-	recordOneShot = async (id: string, now: number) => {
+	recordOneShot = async (id: string, scheduledRunAt: number, now: number) => {
 		const res = await JobModel.updateOne(
 			{
 				_id: id,
@@ -146,9 +149,25 @@ class MongoJobsRepository implements IJobsRepository {
 			[
 				{
 					$set: {
-						// Re-arm if more checks were pushed while this run held the lease; otherwise park
 						nextScheduledAt: {
-							$cond: [{ $gt: [{ $size: { $ifNull: ["$pendingChecks", []] } }, 0] }, now, PARKED],
+							$switch: {
+								branches: [
+									// Checks were pushed while this run held the lease: run again now
+									{
+										case: {
+											$gt: [{ $size: { $ifNull: ["$pendingChecks", []] } }, 0],
+										},
+										then: now,
+									},
+									// The job was re-armed during the run, keep it
+									{
+										case: { $ne: ["$nextScheduledAt", scheduledRunAt] },
+										then: "$nextScheduledAt",
+									},
+								],
+								// Otherwise park until something re-arms it
+								default: PARKED,
+							},
 						},
 						lockedBy: null, // Remove lock
 						lockedUntil: null,
@@ -191,7 +210,7 @@ class MongoJobsRepository implements IJobsRepository {
 		} catch (error) {
 			// Two callers can race the first insert for the same monitor, so the
 			// loser hits a duplicate _id. Retry once, the row now exists, so this becomes the $min.
-			if (error && typeof error === "object" && (error as { code?: number }).code === 11000) {
+			if (this.isDuplicateKeyError(error)) {
 				const res = await JobModel.updateOne(filter, update, { upsert: true });
 				return res.acknowledged;
 			}
@@ -237,7 +256,7 @@ class MongoJobsRepository implements IJobsRepository {
 		return res.acknowledged;
 	};
 
-	upsertCleanupJob = async (job: JobSeed) => {
+	upsertJobAndSchedule = async (job: JobSeed) => {
 		const res = await JobModel.updateOne(
 			{ _id: job.id },
 			{
@@ -368,6 +387,13 @@ class MongoJobsRepository implements IJobsRepository {
 	findAll = async () => {
 		const docs = await JobModel.find().lean<JobDocument[]>();
 		return docs.map(this.toEntity);
+	};
+
+	findGlobalJob = async (type: JobType) => {
+		const doc = await JobModel.findOne({
+			_id: jobId(type, null),
+		}).lean<JobDocument>();
+		return doc ? this.toEntity(doc) : null;
 	};
 
 	countDueBacklog = async (now: number) => {

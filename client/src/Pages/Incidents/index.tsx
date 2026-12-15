@@ -1,7 +1,6 @@
 import { BasePage, EmptyState } from "@/Components/design-elements";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
 import { useTranslation } from "react-i18next";
 import {
 	SummaryCardActiveIncidents,
@@ -20,7 +19,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import type { Incident, IncidentsResponse, IncidentSummary } from "@/Types/Incident";
 import type { Monitor } from "@/Types/Monitor";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { useTheme } from "@mui/material";
 
 const IncidentsPage = () => {
@@ -159,11 +158,13 @@ const IncidentsPage = () => {
 
 	if (trulyEmpty) {
 		return (
-			<EmptyState
-				fullscreen
-				title={t("pages.incidents.fallback.title")}
-				description={t("pages.incidents.fallback.description")}
-			/>
+			<BasePage headerKey="incidents">
+				<EmptyState
+					fullscreen
+					title={t("pages.incidents.fallback.title")}
+					description={t("pages.incidents.fallback.description")}
+				/>
+			</BasePage>
 		);
 	}
 
@@ -171,7 +172,7 @@ const IncidentsPage = () => {
 		<BasePage headerKey="incidents">
 			<Stack
 				direction={{ xs: "column", md: "row" }}
-				gap={theme.spacing(8)}
+				gap={theme.spacing(LAYOUT.MD)}
 			>
 				<SummaryCardActiveIncidents summary={summaryData} />
 				<SummaryCardLatestIncidents summary={summaryData} />
@@ -206,7 +207,6 @@ const IncidentsPage = () => {
 						onOpenDetails={handleOpenDetails}
 						onResolve={handleResolve}
 					/>
-					<Divider />
 				</>
 			)}
 
@@ -222,6 +222,7 @@ const IncidentsPage = () => {
 				dateRange={dateRange}
 				setDateRange={setDateRange}
 				isLoading={isLoadingIncidents}
+				ranges={DateRangesWithLongRanges}
 			/>
 			<IncidentsTable
 				incidents={incidents}

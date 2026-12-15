@@ -29,8 +29,8 @@ describe("WebhookProvider", () => {
 			expect(await createProvider().provider.sendTestAlert(makeNotification())).toBe(true);
 		});
 
-		it("returns false when address is missing", async () => {
-			expect(await createProvider().provider.sendTestAlert(makeNotification({ address: "" }))).toBe(false);
+		it("returns false when the webhook URL is missing", async () => {
+			expect(await createProvider().provider.sendTestAlert(makeNotification({ webhookUrl: "" }))).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {
@@ -57,8 +57,8 @@ describe("WebhookProvider", () => {
 			expect(payload.monitor.id).toBe("mon-1");
 		});
 
-		it("returns false when address is missing", async () => {
-			expect(await createProvider().provider.sendMessage(makeNotification({ address: "" }) as any, makeMessage())).toBe(false);
+		it("returns false when the webhook URL is missing", async () => {
+			expect(await createProvider().provider.sendMessage(makeNotification({ webhookUrl: "" }) as any, makeMessage())).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {

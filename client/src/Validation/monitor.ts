@@ -7,6 +7,10 @@ import {
 	PageSpeedStrategies,
 	ProxyModes,
 	MIN_MONITOR_INTERVAL_MS,
+	MONITOR_HEADERS_MAX,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	ForbiddenMonitorHeaderNames,
 	type MonitorType,
 } from "@/Types/Monitor";
 import { ALL_HTTP_STATUS_CODES } from "@/Utils/statusCode";
@@ -69,6 +73,52 @@ const httpStatusCode = z.number().refine((code) => httpStatusCodeSet.has(code), 
 	message: "Must be a valid HTTP status code",
 });
 
+const forbiddenHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
+
+const headerName = z
+	.string()
+	.min(1, "Header name is required")
+	.max(
+		MONITOR_HEADER_NAME_MAX_LENGTH,
+		`Header name must be at most ${MONITOR_HEADER_NAME_MAX_LENGTH} characters`
+	)
+	.regex(
+		/^[!#$%&'*+\-.^_`|~0-9A-Za-z]*$/,
+		"Header name contains characters that are not allowed"
+	)
+	.refine((name) => !forbiddenHeaderNameSet.has(name.toLowerCase()), {
+		message: "This header is managed by the request and cannot be set",
+	});
+
+const headerValue = z
+	.string()
+	.max(
+		MONITOR_HEADER_VALUE_MAX_LENGTH,
+		`Header value must be at most ${MONITOR_HEADER_VALUE_MAX_LENGTH} characters`
+	)
+	.regex(/^[\t\x20-\x7e]*$/, "Header value must be printable ASCII");
+
+const refineUniqueHeaderNames = (headers: { key: string }[], ctx: z.RefinementCtx) => {
+	const seen = new Set<string>();
+	headers.forEach(({ key }, index) => {
+		const name = key.toLowerCase();
+		if (name === "") return;
+		if (seen.has(name)) {
+			ctx.addIssue({
+				code: "custom",
+				path: [index, "key"],
+				message: "Header name appears more than once",
+			});
+		}
+		seen.add(name);
+	});
+};
+
+const headersSchema = z
+	.array(z.object({ key: headerName, value: headerValue }))
+	.max(MONITOR_HEADERS_MAX, `A monitor can have at most ${MONITOR_HEADERS_MAX} headers`)
+	.superRefine(refineUniqueHeaderNames);
+
 const httpSchema = baseSchema.extend({
 	type: z.literal("http"),
 	url: urlSchema,
@@ -92,6 +142,8 @@ const httpSchema = baseSchema.extend({
 		.array(httpStatusCode)
 		.optional()
 		.register(monitorStepRegistry, { step: 2 }),
+	headers: headersSchema.optional().register(monitorStepRegistry, { step: 2 }),
+	headerKeys: z.array(z.string()).optional(),
 	...geoCheckFields,
 });
 
@@ -120,6 +172,14 @@ const dockerSocketUrlRegex = /^(?:unix:\/\/\/\S+|\/\S+)$/;
 export const isDockerTlsUrl = (url: string | undefined): boolean =>
 	dockerTlsUrlRegex.test(url?.trim() ?? "");
 
+export const isDockerTcpUrl = (url: string | undefined): boolean =>
+	dockerTlsUrlRegex.exec(url?.trim() ?? "")?.[1] === "tcp";
+
+export const usesDockerTls = (
+	url: string | undefined,
+	dockerTlsEnabled: boolean
+): boolean => isDockerTlsUrl(url) && (dockerTlsEnabled || !isDockerTcpUrl(url));
+
 export const isCaptureDockerUrl = (url: string | undefined): boolean => {
 	try {
 		const parsed = new URL(url?.trim() ?? "");
@@ -146,7 +206,9 @@ const dockerSchema = baseSchema.extend({
 			"Docker host must be a socket path, a TLS daemon URL, or a Capture /metrics/docker endpoint"
 		),
 	secret: z.string(),
+	secretSet: z.boolean(),
 	ignoreTlsErrors: z.boolean(),
+	dockerTlsEnabled: z.boolean(),
 	dockerTlsCa: z.string(),
 	dockerTlsCert: z.string(),
 	// blank on edit keeps the stored key.
@@ -192,7 +254,8 @@ const pagespeedSchema = baseSchema.extend({
 const hardwareSchema = baseSchema.extend({
 	type: z.literal("hardware"),
 	url: urlSchema,
-	secret: z.string({ message: "Secret is required" }).min(1, "Secret is required"),
+	secret: z.string(),
+	secretSet: z.boolean(),
 	cpuAlertThreshold: z
 		.number()
 		.min(0, "CPU threshold must be at least 0")
@@ -279,7 +342,33 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 		});
 	}
 
-	if (data.type === "docker" && isCaptureDockerUrl(data.url) && !data.secret.trim()) {
+	if (data.type === "http") {
+		const stored = new Set((data.headerKeys ?? []).map((key) => key.toLowerCase()));
+		data.headers?.forEach((header, index) => {
+			if (header.value === "" && !stored.has(header.key.toLowerCase())) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["headers", index, "value"],
+					message: "Header value is required",
+				});
+			}
+		});
+	}
+
+	if (data.type === "hardware" && !data.secretSet && !data.secret.trim()) {
+		ctx.addIssue({
+			code: "custom",
+			path: ["secret"],
+			message: "Secret is required",
+		});
+	}
+
+	if (
+		data.type === "docker" &&
+		isCaptureDockerUrl(data.url) &&
+		!data.secretSet &&
+		!data.secret.trim()
+	) {
 		ctx.addIssue({
 			code: "custom",
 			path: ["secret"],
@@ -287,7 +376,7 @@ export const monitorSchema = monitorSchemaUnion.superRefine((data, ctx) => {
 		});
 	}
 
-	if (data.type === "docker" && isDockerTlsUrl(data.url)) {
+	if (data.type === "docker" && usesDockerTls(data.url, data.dockerTlsEnabled)) {
 		if (!data.dockerTlsCert.trim()) {
 			ctx.addIssue({
 				code: "custom",

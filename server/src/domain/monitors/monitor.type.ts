@@ -7,12 +7,14 @@ import { isDockerSocketUrl } from "@/utils/dockerHost.js";
 import type { z } from "zod";
 import type {
 	dashboardByTeamIdResultSchema,
+	monitorStatusSummarySchema,
 	dashboardMonitorSchema,
 	dockerContainerDetailsResultSchema,
 	dockerDetailsResultSchema,
 	gameSchema,
 	gamesMapSchema,
-	hardwareDetailsResultSchema,
+	hardwareMetricsResultSchema,
+	monitorHeaderSchema,
 	monitorSchema,
 	monitorTypeCountSchema,
 	monitorsSummarySchema,
@@ -149,17 +151,36 @@ export type DnsRecordType = (typeof DnsRecordTypes)[number];
 export const HttpMethods = ["GET", "HEAD"] as const;
 export type HttpMethod = (typeof HttpMethods)[number];
 
+export const ForbiddenMonitorHeaderNames = [
+	"connection",
+	"content-length",
+	"expect",
+	"keep-alive",
+	"te",
+	"trailer",
+	"transfer-encoding",
+	"upgrade",
+	"__proto__",
+] as const;
+export const ForbiddenMonitorHeaderNameSet = new Set<string>(ForbiddenMonitorHeaderNames);
+
 export const MAX_RECENT_CHECKS = 50;
+export const MONITOR_HEADERS_MAX = 20;
+export const MONITOR_HEADER_NAME_MAX_LENGTH = 256;
+export const MONITOR_HEADER_VALUE_MAX_LENGTH = 4096;
 export const DASHBOARD_DEFAULT_LIMIT = 5;
 
 export type Monitor = z.infer<typeof monitorSchema>;
+export type MonitorEdit = Partial<Monitor> & { clearSecret?: boolean };
+export type MonitorHeader = z.infer<typeof monitorHeaderSchema>;
 export type MonitorsSummary = z.infer<typeof monitorsSummarySchema>;
 export type MonitorTypeCount = z.infer<typeof monitorTypeCountSchema>[];
 export type MonitorsWithChecksByTeamIdResult = z.infer<typeof monitorsWithChecksByTeamIdResultSchema>;
 export type DashboardMonitor = z.infer<typeof dashboardMonitorSchema>;
 export type DashboardByTeamIdResult = z.infer<typeof dashboardByTeamIdResultSchema>;
+export type MonitorStatusSummary = z.infer<typeof monitorStatusSummarySchema>;
 export type UptimeDetailsResult = z.infer<typeof uptimeDetailsResultSchema>;
-export type HardwareDetailsResult = z.infer<typeof hardwareDetailsResultSchema>;
+export type HardwareMetricsResult = z.infer<typeof hardwareMetricsResultSchema>;
 export type DockerDetailsResult = z.infer<typeof dockerDetailsResultSchema>;
 export type DockerContainerDetailsResult = z.infer<typeof dockerContainerDetailsResultSchema>;
 export type PageSpeedDetailsResult = z.infer<typeof pageSpeedDetailsResultSchema>;

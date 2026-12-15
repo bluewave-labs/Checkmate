@@ -29,6 +29,7 @@ import {
 	domainResponseSchema,
 	importMonitorsResponseSchema,
 	monitorListResponseSchema,
+	exportedMonitorListResponseSchema,
 	updateNotificationsResponseSchema,
 } from "@/api/validation/monitorValidation.js";
 import { updateNotificationsValidation } from "@/api/validation/notificationValidation.js";
@@ -37,9 +38,10 @@ import { groupedGeoCheckResultSchema } from "@/domain/geo-checks/geo-check.schem
 import {
 	dashboardByTeamIdResultSchema,
 	dockerContainerDetailsResultSchema,
+	statusSummariesByTeamIdResultSchema,
 	dockerDetailsResultSchema,
 	gamesMapSchema,
-	hardwareDetailsResultSchema,
+	hardwareMetricsResultSchema,
 	monitorResponseSchema,
 	monitorsWithChecksByTeamIdResultSchema,
 	pageSpeedDetailsResultSchema,
@@ -51,6 +53,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 	prefix: "/monitors",
 	tag: "monitors",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",
@@ -59,6 +62,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			summary: "List monitors for the caller's team",
 			query: getMonitorsByTeamIdQueryValidation,
 			response: monitorListResponseSchema,
+			mcp: {
+				name: "list_monitors",
+				description:
+					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, or by tag. Use this to find a monitor's id.",
+			},
 		},
 		{
 			method: "get",
@@ -78,6 +86,18 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 		},
 		{
 			method: "get",
+			path: "/team/status",
+			handler: "getStatusSummariesByTeamId",
+			summary: "List the status, uptime and response time of every monitor in the caller's team",
+			response: statusSummariesByTeamIdResultSchema,
+			mcp: {
+				name: "get_monitor_statuses",
+				description:
+					"Get the current status, uptime percentage and average response time of every monitor in the team. Use this for a quick health overview; it is lighter than list_monitors and takes no arguments.",
+			},
+		},
+		{
+			method: "get",
 			path: "/uptime/details/:monitorId",
 			handler: "getUptimeDetailsById",
 			summary: "Get uptime details for a monitor",
@@ -85,16 +105,21 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			params: getUptimeDetailsByIdParamValidation,
 			query: getUptimeDetailsByIdQueryValidation,
 			response: uptimeDetailsResultSchema,
+			mcp: {
+				name: "get_uptime_details",
+				description:
+					"Get uptime history and response-time statistics for one uptime monitor over a date range. Needs a monitorId from list_monitors. Only works for uptime monitor types such as http, ping and port.",
+			},
 		},
 		{
 			method: "get",
 			path: "/hardware/details/:monitorId",
-			handler: "getHardwareDetailsById",
-			summary: "Get hardware metrics detail for a monitor",
+			handler: "getHardwareMetricsById",
+			summary: "Get hardware metrics for a monitor",
 			errors: [monitorErrors.notHardwareMonitor, monitorErrors.notFound],
 			params: getHardwareDetailsByIdParamValidation,
 			query: getHardwareDetailsByIdQueryValidation,
-			response: hardwareDetailsResultSchema,
+			response: hardwareMetricsResultSchema,
 		},
 		{
 			method: "get",
@@ -165,6 +190,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: bulkPauseMonitorBodyValidation,
 			response: bulkPauseResponseSchema,
+			mcp: {
+				name: "pause_monitors",
+				description:
+					"Pause or resume one or more monitors. monitorIds takes up to 100 ids from list_monitors. Set pause to true to stop checking them or false to start again. A paused monitor raises no incidents.",
+			},
 		},
 		{
 			method: "get",
@@ -193,6 +223,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: updateNotificationsValidation,
 			response: updateNotificationsResponseSchema,
+			mcp: {
+				name: "update_monitor_notifications",
+				description:
+					"Attach or detach notification channels on several monitors at once. monitorIds come from list_monitors and notificationIds from list_notification_channels. action is add, remove or set; set replaces each monitor's channels with the ones given.",
+			},
 		},
 		{
 			method: "post",
@@ -203,6 +238,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			body: createMonitorBodyValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "create_monitor",
+				description:
+					"Create a monitor. name and type are required. Every type except heartbeat needs url; heartbeat needs heartbeatSlug instead. port monitors also need port, dns monitors take a plain domain as url, and game monitors need gameId. interval is in milliseconds and defaults to 60000. Leave _id out. Fields for other monitor types are ignored or rejected, so send only the ones for the chosen type. notifications takes notification channel ids. Checking starts as soon as the monitor is created.",
+			},
 			spec: (d) => ({ ...d, responses: { ...d.responses, "200": okJson(monitorResponseSchema, "Monitor created") } }),
 		},
 		{
@@ -225,16 +265,16 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			path: "/export/json",
 			handler: "exportMonitorsToJSON",
 			summary: "Export all team monitors as JSON (admin/superadmin)",
-			errors: [monitorErrors.nothingToExport],
+			errors: [monitorErrors.nothingToExport, monitorErrors.encryptionKeyMissing],
 			roles: ["admin", "superadmin"],
-			response: monitorListResponseSchema,
+			response: exportedMonitorListResponseSchema,
 		},
 		{
 			method: "post",
 			path: "/import/json",
 			handler: "importMonitorsFromJSON",
 			summary: "Import monitors from JSON (admin/superadmin)",
-			errors: [monitorErrors.heartbeatSlugTaken],
+			errors: [monitorErrors.heartbeatSlugTaken, monitorErrors.encryptionKeyMissing],
 			roles: ["admin", "superadmin"],
 			body: importMonitorsBodyValidation,
 			response: importMonitorsResponseSchema,
@@ -254,6 +294,10 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			errors: [monitorErrors.notFound],
 			params: getMonitorByIdParamValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "get_monitor",
+				description: "Get one monitor's full configuration and current status. Needs a monitorId from list_monitors.",
+			},
 		},
 		{
 			method: "patch",
@@ -264,6 +308,8 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 				monitorErrors.notFound,
 				monitorErrors.dockerTlsKeyRequired,
 				monitorErrors.captureSecretRequired,
+				monitorErrors.headerValueRequired,
+				monitorErrors.headersNotSupported,
 				monitorErrors.encryptionKeyMissing,
 				monitorErrors.heartbeatSlugTaken,
 			],
@@ -271,6 +317,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			params: getMonitorByIdParamValidation,
 			body: editMonitorBodyValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "edit_monitor",
+				description:
+					"Change a monitor's settings. Needs a monitorId from list_monitors. Send only the fields to change; the rest keep their values. A monitor's type cannot be changed. Any of dockerTlsEnabled, dockerTlsCa, dockerTlsCert or dockerTlsKey must be sent together with type and url. interval is in milliseconds. A secret that is left out or empty is kept; to remove a stored secret set clearSecret to true. To pause or resume a monitor use pause_monitors.",
+			},
 		},
 		{
 			method: "delete",
@@ -281,6 +332,11 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			roles: ["admin", "superadmin"],
 			params: getMonitorByIdParamValidation,
 			response: monitorResponseSchema,
+			mcp: {
+				name: "delete_monitor",
+				description:
+					"Delete a monitor for good, with its check history and incidents. This cannot be undone. Needs a monitorId from list_monitors. To stop checking a monitor without losing its history use pause_monitors.",
+			},
 		},
 	],
 };

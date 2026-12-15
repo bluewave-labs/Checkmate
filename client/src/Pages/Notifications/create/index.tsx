@@ -3,7 +3,7 @@ import { Button } from "@/Components/inputs";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
@@ -13,9 +13,11 @@ import { useNotificationForm } from "@/Hooks/useNotificationForm";
 import type { NotificationFormData } from "@/Validation/notifications";
 import type { Notification } from "@/Types/Notification";
 import { useTranslation } from "react-i18next";
-import { NotificationChannels } from "@/Types/Notification";
+import { NotificationChannels, WebhookUrlChannels } from "@/Types/Notification";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
+import { LAYOUT } from "@/Utils/Theme/constants";
 
 const NotificationsCreatePage = () => {
 	const { t } = useTranslation();
@@ -30,7 +32,10 @@ const NotificationsCreatePage = () => {
 
 	const { post, loading: isSubmitting } = usePost<NotificationFormData, Notification>();
 	const { patch, loading: isPatching } = usePatch<NotificationFormData, Notification>();
-	const { post: testPost, loading: isTesting } = usePost<NotificationFormData, void>();
+	const { post: testPost, loading: isTesting } = usePost<
+		NotificationFormData & { id?: string },
+		void
+	>();
 
 	const { schema, defaults } = useNotificationForm({ data: existingNotification });
 
@@ -39,7 +44,7 @@ const NotificationsCreatePage = () => {
 		defaultValues: defaults,
 	});
 
-	const { watch, reset, handleSubmit, clearErrors, trigger, getValues } = form;
+	const { watch, reset, handleSubmit, clearErrors, trigger, getValues, setValue } = form;
 
 	useEffect(() => {
 		reset(defaults);
@@ -49,32 +54,17 @@ const NotificationsCreatePage = () => {
 
 	useEffect(() => {
 		clearErrors();
-	}, [watchedType, clearErrors]);
+		setValue("accessToken", "");
+		setValue("webhookUrl", "");
+		setValue("topic", "");
+	}, [watchedType, clearErrors, setValue]);
 
-	const addressConfig = useMemo(() => {
-		if (watchedType === "pager_duty") {
-			return {
-				title: t("pages.notifications.form.pagerDuty.title"),
-				description: t("pages.notifications.form.pagerDuty.description"),
-				fieldLabel: t("pages.notifications.form.pagerDuty.optionIntegrationKey"),
-				placeholder: t("pages.notifications.form.pagerDuty.placeholder"),
-			};
-		}
-		if (watchedType === "email") {
-			return {
-				title: t("pages.notifications.form.address.title"),
-				description: t("pages.notifications.form.address.description"),
-				fieldLabel: t("pages.notifications.form.address.optionAddress"),
-				placeholder: t("pages.notifications.form.address.placeholderEmail"),
-			};
-		}
-		return {
-			title: t("pages.notifications.form.address.title"),
-			description: t("pages.notifications.form.address.description"),
-			fieldLabel: t("pages.notifications.form.address.optionAddress"),
-			placeholder: t("pages.notifications.form.address.placeholderWebhook"),
-		};
-	}, [watchedType, t]);
+	const isStoredType = existingNotification?.type === watchedType;
+	const isAccessTokenSet = Boolean(isStoredType && existingNotification?.accessTokenSet);
+	const isWebhookUrlSet = Boolean(isStoredType && existingNotification?.webhookUrlSet);
+	const isTopicSet = Boolean(isStoredType && existingNotification?.topicSet);
+
+	const usesWebhookUrl = (WebhookUrlChannels as readonly string[]).includes(watchedType);
 
 	const onSubmit = async (data: NotificationFormData) => {
 		const result = isEditMode
@@ -88,8 +78,7 @@ const NotificationsCreatePage = () => {
 	const handleTest = async () => {
 		const isValid = await trigger();
 		if (!isValid) return;
-		const data = getValues();
-		await testPost("/notifications/test", data);
+		await testPost("/notifications/test", { ...getValues(), id: notificationId });
 	};
 
 	return (
@@ -123,37 +112,61 @@ const NotificationsCreatePage = () => {
 						/>
 					}
 				/>
-				{watchedType !== "matrix" &&
-					watchedType !== "telegram" &&
-					watchedType !== "pushover" &&
-					watchedType !== "signalgrid" &&
-					watchedType !== "twilio" &&
-					watchedType !== "ntfy" && (
-						<ConfigBox
-							title={addressConfig.title}
-							subtitle={addressConfig.description}
-							rightContent={
-								<FormTextField
-									name="address"
-									fieldLabel={addressConfig.fieldLabel}
-									placeholder={addressConfig.placeholder}
-								/>
-							}
-						/>
-					)}
+				{watchedType === "email" && (
+					<ConfigBox
+						title={t("pages.notifications.form.address.title")}
+						subtitle={t("pages.notifications.form.address.description")}
+						rightContent={
+							<FormTextField
+								name="address"
+								fieldLabel={t("pages.notifications.form.address.optionAddress")}
+								placeholder={t("pages.notifications.form.address.placeholderEmail")}
+							/>
+						}
+					/>
+				)}
+				{usesWebhookUrl && (
+					<ConfigBox
+						title={t("pages.notifications.form.address.title")}
+						subtitle={t("pages.notifications.form.address.description")}
+						rightContent={
+							<FormSecretField
+								name="webhookUrl"
+								isSet={isWebhookUrlSet}
+								fieldLabel={t("pages.notifications.form.address.optionAddress")}
+								placeholder={t("pages.notifications.form.address.placeholderWebhook")}
+							/>
+						}
+					/>
+				)}
+				{watchedType === "pager_duty" && (
+					<ConfigBox
+						title={t("pages.notifications.form.pagerDuty.title")}
+						subtitle={t("pages.notifications.form.pagerDuty.description")}
+						rightContent={
+							<FormSecretField
+								name="accessToken"
+								isSet={isAccessTokenSet}
+								fieldLabel={t("pages.notifications.form.pagerDuty.optionIntegrationKey")}
+								placeholder={t("pages.notifications.form.pagerDuty.placeholder")}
+							/>
+						}
+					/>
+				)}
 				{watchedType === "ntfy" && (
 					<ConfigBox
 						title={t("pages.notifications.form.ntfy.title")}
 						subtitle={t("pages.notifications.form.ntfy.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
 								<FormTextField
 									name="address"
 									fieldLabel={t("pages.notifications.form.ntfy.optionServerUrl")}
 									placeholder={t("pages.notifications.form.ntfy.placeholderServerUrl")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="topic"
+									isSet={isTopicSet}
 									fieldLabel={t("pages.notifications.form.ntfy.optionTopic")}
 									placeholder={t("pages.notifications.form.ntfy.placeholderTopic")}
 								/>
@@ -166,9 +179,10 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.telegram.title")}
 						subtitle={t("pages.notifications.form.telegram.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
-								<FormTextField
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.telegram.optionBotToken")}
 									placeholder={t("pages.notifications.form.telegram.placeholderBotToken")}
 								/>
@@ -176,6 +190,11 @@ const NotificationsCreatePage = () => {
 									name="address"
 									fieldLabel={t("pages.notifications.form.telegram.optionChatId")}
 									placeholder={t("pages.notifications.form.telegram.placeholderChatId")}
+								/>
+								<FormTextField
+									name="telegramThreadId"
+									fieldLabel={t("pages.notifications.form.telegram.optionThreadId")}
+									placeholder={t("pages.notifications.form.telegram.placeholderThreadId")}
 								/>
 							</Stack>
 						}
@@ -186,9 +205,10 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.pushover.title")}
 						subtitle={t("pages.notifications.form.pushover.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
-								<FormTextField
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.pushover.optionAppToken")}
 									placeholder={t("pages.notifications.form.pushover.placeholderAppToken")}
 								/>
@@ -207,9 +227,10 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.signalgrid.title")}
 						subtitle={t("pages.notifications.form.signalgrid.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
-								<FormTextField
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.signalgrid.optionClientKey")}
 									placeholder={t(
 										"pages.notifications.form.signalgrid.placeholderClientKey"
@@ -232,14 +253,15 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.twilio.title")}
 						subtitle={t("pages.notifications.form.twilio.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
 								<FormTextField
 									name="accountSid"
 									fieldLabel={t("pages.notifications.form.twilio.optionAccountSid")}
 									placeholder={t("pages.notifications.form.twilio.placeholderAccountSid")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.twilio.optionAuthToken")}
 									placeholder={t("pages.notifications.form.twilio.placeholderAuthToken")}
 								/>
@@ -264,7 +286,7 @@ const NotificationsCreatePage = () => {
 						title={t("pages.notifications.form.matrix.title")}
 						subtitle={t("pages.notifications.form.matrix.description")}
 						rightContent={
-							<Stack spacing={theme.spacing(8)}>
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
 								<FormTextField
 									name="homeserverUrl"
 									fieldLabel={t("pages.notifications.form.homeServer.optionHomeServer")}
@@ -275,8 +297,9 @@ const NotificationsCreatePage = () => {
 									fieldLabel={t("pages.notifications.form.roomId.optionRoomId")}
 									placeholder={t("pages.notifications.form.roomId.placeholder")}
 								/>
-								<FormTextField
+								<FormSecretField
 									name="accessToken"
+									isSet={isAccessTokenSet}
 									fieldLabel={t("pages.notifications.form.accessToken.optionAccessToken")}
 									placeholder={t("pages.notifications.form.accessToken.placeholder")}
 								/>
@@ -287,7 +310,7 @@ const NotificationsCreatePage = () => {
 				<Stack
 					direction="row"
 					justifyContent="flex-end"
-					spacing={theme.spacing(2)}
+					spacing={theme.spacing(LAYOUT.XS)}
 				>
 					<Button
 						variant="contained"

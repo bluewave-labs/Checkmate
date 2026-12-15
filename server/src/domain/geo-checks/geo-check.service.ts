@@ -94,8 +94,6 @@ export class GeoChecksService implements IGeoChecksService {
 
 	private createGeoCheckDocument(monitor: Monitor, results: GeoCheckResult[]): GeoCheck {
 		const now = new Date();
-		const ttl = 90 * 24 * 60 * 60 * 1000; // 90 days in ms
-		const expiryDate = new Date(now.getTime() + ttl);
 
 		return {
 			id: new Types.ObjectId().toString(),
@@ -105,7 +103,6 @@ export class GeoChecksService implements IGeoChecksService {
 				type: monitor.type,
 			},
 			results,
-			expiry: expiryDate.toISOString(),
 			__v: 0,
 			createdAt: now.toISOString(),
 			updatedAt: now.toISOString(),

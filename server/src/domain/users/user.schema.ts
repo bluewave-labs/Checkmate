@@ -19,6 +19,8 @@ export const userSchema = z.object({
 	role: z.array(z.enum(UserRoles)),
 	teamId: z.string(),
 	checkTTL: z.number().optional(),
+	whatsNewSeen: z.string().optional(),
+	notificationsSeenAt: z.string().optional(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });

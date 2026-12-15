@@ -1,13 +1,47 @@
 import { Types } from "mongoose";
 import { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
+import { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
+import type { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import type { Check, CheckErrorInfo, ChecksQueryResult, ChecksSummary, ILighthouseAudit } from "@/domain/checks/check.type.js";
 import type { DockerStatusPayload, MonitorPayloadMap, MonitorStatusResponse } from "@/types/network.js";
 import type { HardwareStatusPayload, PageSpeedStatusPayload } from "@/types/network.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { CheckFilter, DateRange } from "@/types/query.js";
+import { CHECK_TTL_SENTINEL } from "@/domain/checks/check.type.js";
+import { SECONDS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "checkService";
+const CPU_USAGE_PATH = "cpu.usage_percent";
+const CPU_FREE_PATH = "cpu.free_percent";
+
+const unreadFieldPaths = (errors: CheckErrorInfo[] | undefined): Set<string> => {
+	const paths = new Set((errors ?? []).flatMap((error) => error?.metric ?? []));
+	if (paths.has(CPU_USAGE_PATH)) {
+		paths.add(CPU_FREE_PATH);
+	}
+	return paths;
+};
+
+const readValue = (path: string, value: unknown, unread: ReadonlySet<string>): unknown => {
+	if (unread.has(path)) {
+		return null;
+	}
+	return value;
+};
+
+const withUnreadAsNull = <T extends object>(section: string, values: T | null | undefined, unread: ReadonlySet<string>): T | undefined => {
+	if (!values) {
+		return undefined;
+	}
+	return Object.fromEntries(Object.entries(values).map(([field, value]) => [field, readValue(`${section}.${field}`, value, unread)])) as T;
+};
+
+const isRetentionDays = (days: number): boolean => Number.isInteger(days) && days >= 1;
+const toExpireAfterSeconds = (days: number): number | null => {
+	if (days === CHECK_TTL_SENTINEL) return null;
+	return days * SECONDS_PER_DAY;
+};
 
 export interface ICheckService {
 	createChecks(checks: Check[]): Promise<Check[]>;
@@ -33,7 +67,7 @@ export interface ICheckService {
 	getChecksSummaryByTeamId(params: { teamId: string; dateRange: DateRange; monitorId?: string }): Promise<ChecksSummary>;
 	deleteChecks(params: { monitorId: string; teamId: string }): Promise<number>;
 	deleteChecksByTeamId(params: { teamId: string }): Promise<number>;
-	deleteOlderThan(date: Date): Promise<number>;
+	applyRetention(checkTTLDays: number, rollupTTLDays: number): Promise<void>;
 }
 
 export class CheckService implements ICheckService {
@@ -41,11 +75,21 @@ export class CheckService implements ICheckService {
 
 	private monitorsRepository: IMonitorsRepository;
 	private checksRepository: IChecksRepository;
+	private checkRollupsRepository: ICheckRollupsRepository;
+	private geoChecksRepository: IGeoChecksRepository;
 	private logger: ILogger;
-	constructor(monitorsRepository: IMonitorsRepository, logger: ILogger, checksRepository: IChecksRepository) {
+	constructor(
+		monitorsRepository: IMonitorsRepository,
+		logger: ILogger,
+		checksRepository: IChecksRepository,
+		checkRollupsRepository: ICheckRollupsRepository,
+		geoChecksRepository: IGeoChecksRepository
+	) {
 		this.monitorsRepository = monitorsRepository;
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.checksRepository = checksRepository;
+		this.checkRollupsRepository = checkRollupsRepository;
+		this.geoChecksRepository = geoChecksRepository;
 	}
 
 	createChecks = async (checks: Check[]) => {
@@ -108,17 +152,19 @@ export class CheckService implements ICheckService {
 
 		if (type === "hardware") {
 			const hardwarePayload = payload as HardwareStatusPayload | undefined;
-			const { cpu, memory, disk, host, net } = hardwarePayload?.data ?? {};
+			const { cpu, memory, disk, host, net, raid } = hardwarePayload?.data ?? {};
 			const errorsSource = Array.isArray(hardwarePayload?.errors)
 				? hardwarePayload.errors
 				: (hardwarePayload?.errors as { errors?: CheckErrorInfo[] } | undefined)?.errors;
-			check.cpu = cpu;
-			check.memory = memory;
-			check.disk = disk;
-			check.host = host;
+			const unread = unreadFieldPaths(errorsSource);
+			check.cpu = withUnreadAsNull("cpu", cpu, unread);
+			check.memory = withUnreadAsNull("memory", memory, unread);
+			check.disk = disk ?? undefined;
+			check.host = withUnreadAsNull("host", host, unread);
 			check.errors = errorsSource;
 			check.capture = hardwarePayload?.capture;
-			check.net = net;
+			check.net = net ?? undefined;
+			check.raid = raid ?? undefined;
 		}
 
 		if (type === "docker") {
@@ -188,17 +234,55 @@ export class CheckService implements ICheckService {
 
 	deleteChecks = async ({ monitorId, teamId }: { monitorId: string; teamId: string }) => {
 		await this.monitorsRepository.findById(monitorId, teamId);
-
 		const deletedCount = await this.checksRepository.deleteByMonitorId(monitorId);
+		await this.checkRollupsRepository.deleteByMonitorId(monitorId);
 		return deletedCount;
 	};
 	deleteChecksByTeamId = async ({ teamId }: { teamId: string }) => {
 		const deletedCount = await this.checksRepository.deleteByTeamId(teamId);
+		await this.checkRollupsRepository.deleteByTeamId(teamId);
 		return deletedCount;
 	};
 
-	deleteOlderThan = async (date: Date) => {
-		const deletedCount = await this.checksRepository.deleteOlderThan(date);
-		return deletedCount;
+	private applyRawRetention = async (
+		repository: IChecksRepository | IGeoChecksRepository,
+		label: string,
+		expireAfterSeconds: number | null
+	): Promise<void> => {
+		try {
+			const ttlApplied = await repository.setExpireAfterSeconds(expireAfterSeconds);
+			if (ttlApplied || expireAfterSeconds === null) return;
+			await repository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
+		} catch (error: unknown) {
+			this.logger.error(
+				{ err: error },
+				`${label} retention not applied. If the database user lacks the collMod privilege, grant it or upgrade to MongoDB 7.0 or later`
+			);
+		}
+	};
+
+	applyRetention = async (checkTTLDays: number, rollupTTLDays: number): Promise<void> => {
+		if (!isRetentionDays(checkTTLDays)) {
+			this.logger.error({ checkTTL: checkTTLDays }, "Check retention not applied: checkTTL must be a whole number of days");
+			return;
+		}
+		const expireAfterSeconds = toExpireAfterSeconds(checkTTLDays);
+		await this.applyRawRetention(this.checksRepository, "Check", expireAfterSeconds);
+		await this.applyRawRetention(this.geoChecksRepository, "Geo check", expireAfterSeconds);
+
+		if (!isRetentionDays(rollupTTLDays)) {
+			this.logger.error({ rollupTTL: rollupTTLDays }, "Check rollup retention not applied: rollupTTL must be a whole number of days");
+			return;
+		}
+		await this.applyRollupsRetention(toExpireAfterSeconds(Math.max(checkTTLDays, rollupTTLDays)));
+	};
+
+	private applyRollupsRetention = async (expireAfterSeconds: number | null): Promise<void> => {
+		if (expireAfterSeconds === null) return;
+		try {
+			await this.checkRollupsRepository.deleteOlderThan(new Date(Date.now() - expireAfterSeconds * 1000));
+		} catch (error: unknown) {
+			this.logger.error({ err: error }, "Check rollup retention not applied");
+		}
 	};
 }

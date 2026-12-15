@@ -1,11 +1,21 @@
-import Tooltip from "@mui/material/Tooltip";
+import { useState } from "react";
+import { Tooltip } from "@/Components/design-elements";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { useTheme } from "@mui/material/styles";
-import { SPACING } from "@/Utils/Theme/constants";
+import { alpha, useTheme } from "@mui/material/styles";
+import { LAYOUT, SPACING } from "@/Utils/Theme/constants";
 import useSidebar from "@/Hooks/useSidebar";
+import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
+import { NavHoverCard } from "@/Components/sidebar/NavHoverCard";
+import type { NavCardPath } from "@/Components/sidebar/NavHoverCard";
+
+const NAV_HOVER_ALPHA = 0.08;
+const NAV_SELECTED_ALPHA = 0.16;
+const NAV_CARD_MAX_WIDTH = 280;
+const NAV_CARD_OPEN_DELAY_MS = 500;
+const NAV_CARD_COLLAPSED_OPEN_DELAY_MS = 100;
 
 export interface NavData {
 	name: string;
@@ -14,28 +24,67 @@ export interface NavData {
 
 export const NavItem = ({
 	item,
+	path,
 	selected,
 	onClick,
+	groupKey,
 }: {
 	item: NavData;
+	path: NavCardPath;
 	selected: boolean;
 	onClick: (event: React.MouseEvent) => void;
+	groupKey?: SidebarGroupKey;
 }) => {
 	const { collapsed, itemInset } = useSidebar();
 	const theme = useTheme();
-	const iconStroke = selected
-		? theme.palette.sidebar.accent
-		: theme.palette.text.secondary;
-	const buttonBgColor = selected ? theme.palette.action.selected : "transparent";
+	const [cardOpen, setCardOpen] = useState(false);
+	const openDelay = collapsed ? NAV_CARD_COLLAPSED_OPEN_DELAY_MS : NAV_CARD_OPEN_DELAY_MS;
+	const tone = groupKey ? theme.palette.sidebar.groups[groupKey] : null;
+
+	const iconStroke = tone
+		? tone.solid
+		: selected
+			? theme.palette.accent
+			: theme.palette.neutral.icon;
+
+	const iconHoverStroke = tone ? tone.solid : theme.palette.accent;
+
+	const selectedBg = tone
+		? alpha(tone.solid, NAV_SELECTED_ALPHA)
+		: theme.palette.neutral.selectedGreen;
+
+	const buttonBgColor = selected ? selectedBg : "transparent";
 	const buttonBgHoverColor = selected
-		? theme.palette.action.selectedHover
-		: theme.palette.action.rowHover;
-	const fontWeight = selected ? 600 : 400;
+		? selectedBg
+		: tone
+			? alpha(tone.solid, NAV_HOVER_ALPHA)
+			: theme.palette.neutral.hoverGreen;
+	const fontWeight = selected ? 500 : 400;
+	const labelColor = selected ? theme.palette.text.primary : theme.palette.text.secondary;
+
 	return (
 		<Tooltip
 			placement="right"
-			title={collapsed ? item.name : ""}
+			title={
+				<NavHoverCard
+					path={path}
+					name={item.name}
+				/>
+			}
+			open={cardOpen}
+			onOpen={() => setCardOpen(true)}
+			onClose={() => setCardOpen(false)}
+			enterDelay={openDelay}
+			enterNextDelay={openDelay}
+			describeChild
 			slotProps={{
+				tooltip: {
+					sx: {
+						maxWidth: NAV_CARD_MAX_WIDTH,
+						px: theme.spacing(LAYOUT.MD),
+						py: theme.spacing(LAYOUT.SM),
+					},
+				},
 				popper: {
 					modifiers: [
 						{
@@ -47,7 +96,6 @@ export const NavItem = ({
 					],
 				},
 			}}
-			disableInteractive
 		>
 			<ListItemButton
 				sx={{
@@ -60,12 +108,15 @@ export const NavItem = ({
 						backgroundImage: "none",
 					},
 					height: 32,
-					gap: theme.spacing(SPACING.MD),
+					gap: theme.spacing(LAYOUT.XS),
 					borderRadius: theme.shape.borderRadius,
 					px: theme.spacing(SPACING.MD),
 					pl: theme.spacing(itemInset),
 				}}
-				onClick={onClick}
+				onClick={(event) => {
+					setCardOpen(false);
+					onClick(event);
+				}}
 			>
 				<ListItemIcon
 					sx={{
@@ -73,7 +124,6 @@ export const NavItem = ({
 						"& svg": {
 							height: 16,
 							width: 16,
-							opacity: 0.81,
 							transition: "stroke 0.2s ease",
 						},
 						"& svg path, & svg line, & svg polyline, & svg rect, & svg circle": {
@@ -81,7 +131,7 @@ export const NavItem = ({
 						},
 						".MuiListItemButton-root:hover &": {
 							"& svg path, & svg line, & svg polyline, & svg rect, & svg circle": {
-								stroke: theme.palette.sidebar.accent,
+								stroke: iconHoverStroke,
 							},
 						},
 					}}
@@ -98,10 +148,8 @@ export const NavItem = ({
 				>
 					<Typography
 						variant="body1"
-						sx={{
-							fontWeight: fontWeight,
-							opacity: 0.9,
-						}}
+						fontWeight={fontWeight}
+						color={labelColor}
 					>
 						{item.name}
 					</Typography>

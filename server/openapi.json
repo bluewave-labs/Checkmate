@@ -34,7 +34,7 @@
 		},
 		{
 			"name": "notifications",
-			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Teams, Telegram, Pushover, Twilio) and test alerts."
+			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts."
 		},
 		{
 			"name": "maintenance-window",
@@ -79,6 +79,10 @@
 		{
 			"name": "heartbeat",
 			"description": "Unauthenticated ping endpoints for heartbeat (dead man's switch) monitors, addressed by token."
+		},
+		{
+			"name": "connect",
+			"description": "Checkmate Connect enrollment, remote access and cloud backups for this installation (admin to view, superadmin to change)."
 		}
 	],
 	"components": {
@@ -86,7 +90,8 @@
 			"bearerAuth": {
 				"type": "http",
 				"scheme": "bearer",
-				"bearerFormat": "JWT"
+				"bearerFormat": "JWT",
+				"description": "A session token from `POST /auth/login`, or an API key (`ckm_...`). An API key is accepted only on operations whose description names the scope it needs."
 			}
 		},
 		"schemas": {
@@ -189,6 +194,12 @@
 					},
 					"checkTTL": {
 						"type": "number"
+					},
+					"whatsNewSeen": {
+						"type": "string"
+					},
+					"notificationsSeenAt": {
+						"type": "string"
 					},
 					"createdAt": {
 						"type": "string"
@@ -308,28 +319,35 @@
 						"type": "object",
 						"properties": {
 							"physical_core": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"logical_core": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"frequency": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"current_frequency": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"temperature": {
 								"type": "array",
+								"nullable": true,
 								"items": {
 									"type": "number"
 								}
 							},
 							"free_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"usage_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -337,16 +355,20 @@
 						"type": "object",
 						"properties": {
 							"total_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"available_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"used_bytes": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"usage_percent": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							}
 						}
 					},
@@ -362,40 +384,52 @@
 									"type": "string"
 								},
 								"total_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"free_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"used_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"usage_percent": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"total_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"free_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"used_inodes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"inodes_usage_percent": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"read_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"write_bytes": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"read_time": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								},
 								"write_time": {
-									"type": "number"
+									"type": "number",
+									"nullable": true
 								}
 							}
 						}
@@ -404,16 +438,20 @@
 						"type": "object",
 						"properties": {
 							"os": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"platform": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"kernel_version": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							},
 							"pretty_name": {
-								"type": "string"
+								"type": "string",
+								"nullable": true
 							}
 						}
 					},
@@ -522,6 +560,55 @@
 								"fifo_in",
 								"fifo_out"
 							]
+						}
+					},
+					"raid": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"level": {
+									"type": "string"
+								},
+								"state": {
+									"type": "string"
+								},
+								"raid_disks": {
+									"type": "number",
+									"nullable": true
+								},
+								"degraded_disks": {
+									"type": "number",
+									"nullable": true
+								},
+								"sync_action": {
+									"type": "string",
+									"nullable": true
+								},
+								"sync_progress": {
+									"type": "number",
+									"nullable": true
+								},
+								"members": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"device": {
+												"type": "string"
+											},
+											"state": {
+												"type": "string"
+											}
+										},
+										"required": ["device", "state"]
+									}
+								}
+							},
+							"required": ["device", "level", "state", "raid_disks", "degraded_disks", "sync_action", "sync_progress", "members"]
 						}
 					},
 					"accessibility": {
@@ -786,7 +873,8 @@
 						"type": "object",
 						"properties": {
 							"usagePercentage": {
-								"type": "number"
+								"type": "number",
+								"description": "Process CPU usage as a fraction of one core (0.25 = 25%)"
 							}
 						},
 						"required": ["usagePercentage"]
@@ -814,24 +902,30 @@
 					},
 					"mongoStats": {
 						"type": "object",
+						"nullable": true,
 						"properties": {
 							"readyState": {
 								"type": "number"
 							},
 							"readsPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"insertsPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"updatesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"deletesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"writesPerSecond": {
-								"type": "number"
+								"type": "number",
+								"nullable": true
 							},
 							"host": {
 								"type": "string"
@@ -1274,8 +1368,14 @@
 							"type": "number"
 						}
 					},
-					"secret": {
-						"type": "string"
+					"secretSet": {
+						"type": "boolean"
+					},
+					"headerKeys": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
 					},
 					"heartbeatSlug": {
 						"type": "string"
@@ -1344,6 +1444,9 @@
 						"type": "boolean"
 					},
 					"dockerAlertOnUnhealthy": {
+						"type": "boolean"
+					},
+					"dockerTlsEnabled": {
 						"type": "boolean"
 					},
 					"dockerTlsCa": {
@@ -1526,25 +1629,31 @@
 									"type": "object",
 									"properties": {
 										"physical_core": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"logical_core": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"frequency": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"current_frequency": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"temperature": {
 											"type": "array",
+											"nullable": true,
 											"items": {
 												"type": "number"
 											}
 										},
 										"usage_percent": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										}
 									}
 								},
@@ -1552,13 +1661,16 @@
 									"type": "object",
 									"properties": {
 										"total_bytes": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"used_bytes": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										},
 										"usage_percent": {
-											"type": "number"
+											"type": "number",
+											"nullable": true
 										}
 									}
 								},
@@ -1571,13 +1683,16 @@
 												"type": "string"
 											},
 											"total_bytes": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											},
 											"used_bytes": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											},
 											"usage_percent": {
-												"type": "number"
+												"type": "number",
+												"nullable": true
 											}
 										}
 									}
@@ -1586,13 +1701,16 @@
 									"type": "object",
 									"properties": {
 										"os": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										},
 										"platform": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										},
 										"pretty_name": {
-											"type": "string"
+											"type": "string",
+											"nullable": true
 										}
 									}
 								},
@@ -1905,6 +2023,41 @@
 				},
 				"required": ["summary", "byType", "down", "uptime"]
 			},
+			"MonitorsStatus": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string",
+							"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+						},
+						"status": {
+							"type": "string",
+							"enum": ["up", "down", "paused", "initializing", "maintenance", "breached"]
+						},
+						"uptimePercentage": {
+							"type": "number"
+						},
+						"avgResponseTime": {
+							"type": "number"
+						},
+						"lastResponseTime": {
+							"type": "number"
+						},
+						"lastCheckTimestamp": {
+							"type": "number"
+						}
+					},
+					"required": ["id", "name", "type", "status"]
+				}
+			},
 			"UptimeDetails": {
 				"type": "object",
 				"properties": {
@@ -2076,140 +2229,473 @@
 					"updatedAt"
 				]
 			},
-			"HardwareDetails": {
+			"HardwareMetrics": {
 				"type": "object",
 				"properties": {
-					"monitor": {
-						"$ref": "#/components/schemas/Monitor"
-					},
-					"stats": {
+					"checks": {
 						"type": "object",
 						"properties": {
-							"aggregateData": {
+							"total": {
+								"type": "number"
+							},
+							"up": {
+								"type": "number"
+							}
+						},
+						"required": ["total", "up"]
+					},
+					"latest": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"checkedAt": {
+								"type": "string"
+							},
+							"host": {
 								"type": "object",
 								"properties": {
-									"totalChecks": {
-										"type": "number"
+									"os": {
+										"type": "string",
+										"nullable": true
+									},
+									"platform": {
+										"type": "string",
+										"nullable": true
+									},
+									"kernelVersion": {
+										"type": "string",
+										"nullable": true
+									},
+									"prettyName": {
+										"type": "string",
+										"nullable": true
 									}
 								},
-								"required": ["totalChecks"]
+								"required": ["os", "platform", "kernelVersion", "prettyName"]
 							},
-							"upChecks": {
+							"capture": {
 								"type": "object",
 								"properties": {
-									"totalChecks": {
-										"type": "number"
+									"version": {
+										"type": "string",
+										"nullable": true
+									},
+									"mode": {
+										"type": "string",
+										"nullable": true
 									}
 								},
-								"required": ["totalChecks"]
+								"required": ["version", "mode"]
 							},
-							"checks": {
+							"cpu": {
+								"type": "object",
+								"properties": {
+									"physicalCore": {
+										"type": "number",
+										"nullable": true
+									},
+									"logicalCore": {
+										"type": "number",
+										"nullable": true
+									},
+									"frequency": {
+										"type": "number",
+										"nullable": true
+									},
+									"currentFrequency": {
+										"type": "number",
+										"nullable": true
+									},
+									"usage": {
+										"type": "number",
+										"nullable": true
+									},
+									"temperature": {
+										"type": "array",
+										"nullable": true,
+										"items": {
+											"type": "number"
+										}
+									}
+								},
+								"required": ["physicalCore", "logicalCore", "frequency", "currentFrequency", "usage", "temperature"]
+							},
+							"memory": {
+								"type": "object",
+								"properties": {
+									"totalBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"usedBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"availableBytes": {
+										"type": "number",
+										"nullable": true
+									},
+									"usage": {
+										"type": "number",
+										"nullable": true
+									}
+								},
+								"required": ["totalBytes", "usedBytes", "availableBytes", "usage"]
+							},
+							"errors": {
 								"type": "array",
 								"items": {
 									"type": "object",
 									"properties": {
-										"bucketDate": {
+										"metric": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"err": {
 											"type": "string"
-										},
-										"avgCpuUsage": {
-											"type": "number"
-										},
-										"avgMemoryUsage": {
-											"type": "number"
-										},
-										"avgTemperature": {
-											"type": "array",
-											"items": {
-												"type": "number"
-											}
-										},
-										"disks": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"readSpeed": {
-														"type": "number"
-													},
-													"writeSpeed": {
-														"type": "number"
-													},
-													"totalBytes": {
-														"type": "number"
-													},
-													"freeBytes": {
-														"type": "number"
-													},
-													"usagePercent": {
-														"type": "number"
-													}
-												},
-												"required": ["name", "readSpeed", "writeSpeed", "totalBytes", "freeBytes", "usagePercent"]
-											}
-										},
-										"net": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"name": {
-														"type": "string"
-													},
-													"bytesSentPerSecond": {
-														"type": "number"
-													},
-													"deltaBytesRecv": {
-														"type": "number"
-													},
-													"deltaPacketsSent": {
-														"type": "number"
-													},
-													"deltaPacketsRecv": {
-														"type": "number"
-													},
-													"deltaErrIn": {
-														"type": "number"
-													},
-													"deltaErrOut": {
-														"type": "number"
-													},
-													"deltaDropIn": {
-														"type": "number"
-													},
-													"deltaDropOut": {
-														"type": "number"
-													},
-													"deltaFifoIn": {
-														"type": "number"
-													},
-													"deltaFifoOut": {
-														"type": "number"
-													}
-												},
-												"required": [
-													"name",
-													"bytesSentPerSecond",
-													"deltaBytesRecv",
-													"deltaPacketsSent",
-													"deltaPacketsRecv",
-													"deltaErrIn",
-													"deltaErrOut",
-													"deltaDropIn",
-													"deltaDropOut",
-													"deltaFifoIn",
-													"deltaFifoOut"
-												]
-											}
 										}
 									},
-									"required": ["bucketDate", "avgCpuUsage", "avgMemoryUsage", "avgTemperature", "disks", "net"]
+									"required": ["metric", "err"]
 								}
 							}
 						},
-						"required": ["aggregateData", "upChecks", "checks"]
+						"required": ["checkedAt", "host", "capture", "cpu", "memory", "errors"]
+					},
+					"buckets": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"bucketDate": {
+									"type": "string"
+								},
+								"cpu": {
+									"type": "object",
+									"properties": {
+										"usage": {
+											"type": "number",
+											"nullable": true
+										},
+										"currentFrequency": {
+											"type": "number",
+											"nullable": true
+										},
+										"temperature": {
+											"type": "array",
+											"items": {
+												"type": "number",
+												"nullable": true
+											}
+										}
+									},
+									"required": ["usage", "currentFrequency", "temperature"]
+								},
+								"memory": {
+									"type": "object",
+									"properties": {
+										"usedBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"availableBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usage": {
+											"type": "number",
+											"nullable": true
+										}
+									},
+									"required": ["usedBytes", "availableBytes", "usage"]
+								}
+							},
+							"required": ["bucketDate", "cpu", "memory"]
+						}
+					},
+					"disks": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"mountpoint": {
+									"type": "string"
+								},
+								"latest": {
+									"type": "object",
+									"nullable": true,
+									"properties": {
+										"totalBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usedBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"freeBytes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usage": {
+											"type": "number",
+											"nullable": true
+										},
+										"totalInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"usedInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"freeInodes": {
+											"type": "number",
+											"nullable": true
+										},
+										"inodesUsage": {
+											"type": "number",
+											"nullable": true
+										}
+									},
+									"required": ["totalBytes", "usedBytes", "freeBytes", "usage", "totalInodes", "usedInodes", "freeInodes", "inodesUsage"]
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"usedBytes": {
+												"type": "number",
+												"nullable": true
+											},
+											"freeBytes": {
+												"type": "number",
+												"nullable": true
+											},
+											"usage": {
+												"type": "number",
+												"nullable": true
+											},
+											"usedInodes": {
+												"type": "number",
+												"nullable": true
+											},
+											"freeInodes": {
+												"type": "number",
+												"nullable": true
+											},
+											"inodesUsage": {
+												"type": "number",
+												"nullable": true
+											},
+											"readBytesPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"writeBytesPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"readQueueDepth": {
+												"type": "number",
+												"nullable": true
+											},
+											"writeQueueDepth": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": [
+											"bucketDate",
+											"usedBytes",
+											"freeBytes",
+											"usage",
+											"usedInodes",
+											"freeInodes",
+											"inodesUsage",
+											"readBytesPerSecond",
+											"writeBytesPerSecond",
+											"readQueueDepth",
+											"writeQueueDepth"
+										]
+									}
+								}
+							},
+							"required": ["device", "mountpoint", "latest", "buckets"]
+						}
+					},
+					"interfaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"bytesSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"bytesRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsSentPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"packetsRecvPerSecond": {
+												"type": "number",
+												"nullable": true
+											},
+											"errIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"errOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"dropOut": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoIn": {
+												"type": "number",
+												"nullable": true
+											},
+											"fifoOut": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": [
+											"bucketDate",
+											"bytesSentPerSecond",
+											"bytesRecvPerSecond",
+											"packetsSentPerSecond",
+											"packetsRecvPerSecond",
+											"errIn",
+											"errOut",
+											"dropIn",
+											"dropOut",
+											"fifoIn",
+											"fifoOut"
+										]
+									}
+								}
+							},
+							"required": ["name", "buckets"]
+						}
+					},
+					"raid": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"device": {
+									"type": "string"
+								},
+								"latest": {
+									"type": "object",
+									"nullable": true,
+									"properties": {
+										"level": {
+											"type": "string",
+											"nullable": true
+										},
+										"state": {
+											"type": "string",
+											"nullable": true
+										},
+										"raidDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"degradedDisks": {
+											"type": "number",
+											"nullable": true
+										},
+										"syncAction": {
+											"type": "string",
+											"nullable": true
+										},
+										"syncProgress": {
+											"type": "number",
+											"nullable": true
+										},
+										"members": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"device": {
+														"type": "string"
+													},
+													"state": {
+														"type": "string"
+													}
+												},
+												"required": ["device", "state"]
+											}
+										}
+									},
+									"required": ["level", "state", "raidDisks", "degradedDisks", "syncAction", "syncProgress", "members"]
+								},
+								"buckets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"bucketDate": {
+												"type": "string"
+											},
+											"states": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"syncActions": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											},
+											"maxDegradedDisks": {
+												"type": "number",
+												"nullable": true
+											}
+										},
+										"required": ["bucketDate", "states", "syncActions", "maxDegradedDisks"]
+									}
+								}
+							},
+							"required": ["device", "latest", "buckets"]
+						}
+					},
+					"monitor": {
+						"$ref": "#/components/schemas/Monitor"
 					},
 					"monitorStats": {
 						"anyOf": [
@@ -2222,7 +2708,7 @@
 						]
 					}
 				},
-				"required": ["monitor", "stats", "monitorStats"]
+				"required": ["checks", "latest", "buckets", "disks", "interfaces", "raid", "monitor", "monitorStats"]
 			},
 			"PageSpeedDetails": {
 				"type": "object",
@@ -2544,6 +3030,7 @@
 							"discord",
 							"webhook",
 							"rocket_chat",
+							"mattermost",
 							"pager_duty",
 							"matrix",
 							"teams",
@@ -2560,6 +3047,9 @@
 					"address": {
 						"type": "string"
 					},
+					"webhookUrlSet": {
+						"type": "boolean"
+					},
 					"phone": {
 						"type": "string"
 					},
@@ -2569,8 +3059,8 @@
 					"roomId": {
 						"type": "string"
 					},
-					"accessToken": {
-						"type": "string"
+					"accessTokenSet": {
+						"type": "boolean"
 					},
 					"accountSid": {
 						"type": "string"
@@ -2578,14 +3068,17 @@
 					"twilioPhoneNumber": {
 						"type": "string"
 					},
-					"topic": {
-						"type": "string"
+					"topicSet": {
+						"type": "boolean"
 					},
 					"ntfyAuthType": {
 						"type": "string",
 						"enum": ["none", "token", "basic"]
 					},
 					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
 						"type": "string"
 					},
 					"createdAt": {
@@ -2595,616 +3088,215 @@
 						"type": "string"
 					}
 				},
-				"required": ["id", "userId", "teamId", "type", "notificationName", "createdAt", "updatedAt"]
+				"required": ["id", "userId", "teamId", "type", "notificationName", "webhookUrlSet", "accessTokenSet", "topicSet", "createdAt", "updatedAt"]
 			},
 			"NotificationChannelBody": {
-				"oneOf": [
-					{
-						"$ref": "#/components/schemas/EmailNotification"
-					},
-					{
-						"$ref": "#/components/schemas/WebhookNotification"
-					},
-					{
-						"$ref": "#/components/schemas/RocketChatNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SlackNotification"
-					},
-					{
-						"$ref": "#/components/schemas/DiscordNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PagerDutyNotification"
-					},
-					{
-						"$ref": "#/components/schemas/MatrixNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TeamsNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TelegramNotification"
-					},
-					{
-						"$ref": "#/components/schemas/PushoverNotification"
-					},
-					{
-						"$ref": "#/components/schemas/SignalgridNotification"
-					},
-					{
-						"$ref": "#/components/schemas/TwilioNotification"
-					},
-					{
-						"$ref": "#/components/schemas/NtfyNotification"
-					}
-				],
-				"discriminator": {
-					"propertyName": "type",
-					"mapping": {
-						"email": "#/components/schemas/EmailNotification",
-						"webhook": "#/components/schemas/WebhookNotification",
-						"rocket_chat": "#/components/schemas/RocketChatNotification",
-						"slack": "#/components/schemas/SlackNotification",
-						"discord": "#/components/schemas/DiscordNotification",
-						"pager_duty": "#/components/schemas/PagerDutyNotification",
-						"matrix": "#/components/schemas/MatrixNotification",
-						"teams": "#/components/schemas/TeamsNotification",
-						"telegram": "#/components/schemas/TelegramNotification",
-						"pushover": "#/components/schemas/PushoverNotification",
-						"signalgrid": "#/components/schemas/SignalgridNotification",
-						"twilio": "#/components/schemas/TwilioNotification",
-						"ntfy": "#/components/schemas/NtfyNotification"
-					}
-				}
-			},
-			"EmailNotification": {
 				"type": "object",
 				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
 					"type": {
 						"type": "string",
-						"enum": ["email"]
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
 					},
 					"address": {
-						"type": "string",
-						"format": "email"
+						"type": "string"
 					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Ops on-call email",
-					"type": "email",
-					"address": "alerts@example.com"
-				}
-			},
-			"WebhookNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["webhook"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Custom webhook",
-					"type": "webhook",
-					"address": "https://example.com/hooks/checkmate"
-				}
-			},
-			"RocketChatNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["rocket_chat"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Rocket.Chat alerts",
-					"type": "rocket_chat",
-					"address": "https://chat.example.com/hooks/integration-id/token"
-				}
-			},
-			"SlackNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["slack"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "#alerts",
-					"type": "slack",
-					"address": "https://hooks.slack.com/services/T000/B000/XXXX"
-				}
-			},
-			"DiscordNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["discord"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "#status",
-					"type": "discord",
-					"address": "https://discord.com/api/webhooks/123/abc"
-				}
-			},
-			"PagerDutyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pager_duty"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"homeserverUrl": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"roomId": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "PagerDuty primary",
-					"type": "pager_duty",
-					"address": "R01XXXXXXXXXXXXXXXXXXXXXXX"
-				}
-			},
-			"MatrixNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["matrix"]
-					},
-					"address": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
-					},
-					"homeserverUrl": {
-						"type": "string",
-						"format": "uri"
-					},
-					"roomId": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "homeserverUrl", "roomId", "accessToken"],
-				"example": {
-					"notificationName": "Matrix room",
-					"type": "matrix",
-					"homeserverUrl": "https://matrix.example.com",
-					"roomId": "!abc123:example.com",
-					"accessToken": "syt_xxx"
-				}
-			},
-			"TeamsNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["teams"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
-					}
-				},
-				"required": ["notificationName", "type", "address"],
-				"example": {
-					"notificationName": "Teams ops channel",
-					"type": "teams",
-					"address": "https://outlook.office.com/webhook/..."
-				}
-			},
-			"TelegramNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["telegram"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Telegram bot",
-					"type": "telegram",
-					"address": "-1001234567890",
-					"accessToken": "123456:ABC-DEF"
-				}
-			},
-			"PushoverNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["pushover"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Pushover personal",
-					"type": "pushover",
-					"address": "u1234567890abcdef",
-					"accessToken": "a1234567890abcdef"
-				}
-			},
-			"SignalgridNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["signalgrid"]
-					},
-					"address": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "address", "accessToken"],
-				"example": {
-					"notificationName": "Signalgrid",
-					"type": "signalgrid",
-					"address": "your-channel",
-					"accessToken": "your-client-key"
-				}
-			},
-			"TwilioNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["twilio"]
-					},
-					"accountSid": {
-						"type": "string",
-						"minLength": 1
-					},
-					"accessToken": {
-						"type": "string",
-						"minLength": 1
+					"webhookUrl": {
+						"type": "string"
 					},
 					"phone": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
 					},
 					"twilioPhoneNumber": {
-						"type": "string",
-						"minLength": 1
-					}
-				},
-				"required": ["notificationName", "type", "accountSid", "accessToken", "phone", "twilioPhoneNumber"],
-				"example": {
-					"notificationName": "Twilio SMS",
-					"type": "twilio",
-					"accountSid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-					"accessToken": "your-auth-token",
-					"phone": "+15551234567",
-					"twilioPhoneNumber": "+15557654321"
-				}
-			},
-			"NtfyNotification": {
-				"type": "object",
-				"properties": {
-					"notificationName": {
-						"type": "string",
-						"minLength": 1
-					},
-					"type": {
-						"type": "string",
-						"enum": ["ntfy"]
-					},
-					"address": {
-						"type": "string",
-						"format": "uri"
+						"type": "string"
 					},
 					"topic": {
-						"type": "string",
-						"minLength": 1
+						"type": "string"
 					},
 					"ntfyAuthType": {
 						"type": "string",
 						"enum": ["none", "token", "basic"]
 					},
 					"ntfyUsername": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+						"type": "string"
 					},
-					"accessToken": {
-						"anyOf": [
-							{
-								"type": "string"
-							},
-							{
-								"type": "string",
-								"enum": [""]
-							}
-						]
+					"telegramThreadId": {
+						"type": "string"
 					}
 				},
-				"required": ["notificationName", "type", "address", "topic"],
-				"example": {
-					"notificationName": "ntfy topic",
-					"type": "ntfy",
-					"address": "https://ntfy.sh",
-					"topic": "checkmate-alerts",
-					"ntfyAuthType": "token",
-					"accessToken": "tk_your-ntfy-access-token"
-				}
+				"required": ["type", "notificationName"]
+			},
+			"NotificationChannelTestBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"required": ["type"]
+			},
+			"NotificationChannelEditBody": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"email",
+							"slack",
+							"discord",
+							"webhook",
+							"rocket_chat",
+							"mattermost",
+							"pager_duty",
+							"matrix",
+							"teams",
+							"telegram",
+							"pushover",
+							"signalgrid",
+							"twilio",
+							"ntfy"
+						],
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+					},
+					"notificationName": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"webhookUrl": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"homeserverUrl": {
+						"type": "string"
+					},
+					"roomId": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"accountSid": {
+						"type": "string"
+					},
+					"twilioPhoneNumber": {
+						"type": "string"
+					},
+					"topic": {
+						"type": "string"
+					},
+					"ntfyAuthType": {
+						"type": "string",
+						"enum": ["none", "token", "basic"]
+					},
+					"ntfyUsername": {
+						"type": "string"
+					},
+					"telegramThreadId": {
+						"type": "string"
+					},
+					"clearAccessToken": {
+						"type": "boolean"
+					}
+				},
+				"required": ["type"]
 			},
 			"Proxy": {
 				"type": "object",
@@ -3231,17 +3323,17 @@
 					"username": {
 						"type": "string"
 					},
+					"passwordSet": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string"
 					},
 					"updatedAt": {
 						"type": "string"
-					},
-					"hasPassword": {
-						"type": "boolean"
 					}
 				},
-				"required": ["id", "teamId", "name", "protocol", "host", "port", "createdAt", "updatedAt", "hasPassword"]
+				"required": ["id", "teamId", "name", "protocol", "host", "port", "passwordSet", "createdAt", "updatedAt"]
 			},
 			"WorkerJobsPage": {
 				"type": "object",
@@ -3362,6 +3454,10 @@
 					"totalFailures": {
 						"type": "number"
 					},
+					"dueBacklog": {
+						"type": "number",
+						"description": "Active check jobs that are due but not claimed by any worker"
+					},
 					"workers": {
 						"type": "array",
 						"items": {
@@ -3369,7 +3465,7 @@
 						}
 					}
 				},
-				"required": ["jobs", "activeJobs", "failingJobs", "jobsWithFailures", "totalRuns", "totalFailures", "workers"]
+				"required": ["jobs", "activeJobs", "failingJobs", "jobsWithFailures", "totalRuns", "totalFailures", "dueBacklog", "workers"]
 			},
 			"QueueWorker": {
 				"type": "object",
@@ -3428,6 +3524,23 @@
 							}
 						},
 						"required": ["status", "checkedAt", "degradedSince", "lastProbeResults"]
+					},
+					"connectTools": {
+						"type": "object",
+						"properties": {
+							"missing": {
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": ["mongodump", "mongorestore"]
+								}
+							},
+							"checkedAt": {
+								"type": "number",
+								"description": "Epoch ms of the check behind this result"
+							}
+						},
+						"required": ["missing", "checkedAt"]
 					}
 				},
 				"required": ["workerId", "mode", "processesJobs", "lastSeenAt"]
@@ -3435,12 +3548,6 @@
 			"AppSettings": {
 				"type": "object",
 				"properties": {
-					"pagespeedKeySet": {
-						"type": "boolean"
-					},
-					"emailPasswordSet": {
-						"type": "boolean"
-					},
 					"globalProxy": {
 						"type": "object",
 						"nullable": true,
@@ -3469,8 +3576,14 @@
 							"checkTTL": {
 								"type": "number"
 							},
+							"rollupTTL": {
+								"type": "number"
+							},
 							"language": {
 								"type": "string"
+							},
+							"pagespeedKeySet": {
+								"type": "boolean"
 							},
 							"systemEmailHost": {
 								"type": "string"
@@ -3483,6 +3596,9 @@
 							},
 							"systemEmailDisplayName": {
 								"type": "string"
+							},
+							"emailPasswordSet": {
+								"type": "boolean"
 							},
 							"systemEmailUser": {
 								"type": "string"
@@ -3547,6 +3663,9 @@
 									"type": "string"
 								}
 							},
+							"mcpEnabled": {
+								"type": "boolean"
+							},
 							"createdAt": {
 								"type": "string"
 							},
@@ -3557,7 +3676,10 @@
 						"required": [
 							"id",
 							"checkTTL",
+							"rollupTTL",
 							"language",
+							"pagespeedKeySet",
+							"emailPasswordSet",
 							"systemEmailSecure",
 							"systemEmailPool",
 							"systemEmailIgnoreTLS",
@@ -3568,12 +3690,13 @@
 							"globalProxyEnabled",
 							"egressCheckEnabled",
 							"egressCheckTargets",
+							"mcpEnabled",
 							"createdAt",
 							"updatedAt"
 						]
 					}
 				},
-				"required": ["pagespeedKeySet", "emailPasswordSet", "globalProxy", "settings"]
+				"required": ["globalProxy", "settings"]
 			},
 			"AppVersion": {
 				"type": "object",
@@ -3694,6 +3817,7 @@
 					"companyName",
 					"url",
 					"customDomain",
+					"timezone",
 					"color",
 					"monitors",
 					"subMonitors",
@@ -3902,25 +4026,31 @@
 												"type": "object",
 												"properties": {
 													"physical_core": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"logical_core": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"frequency": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"current_frequency": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"temperature": {
 														"type": "array",
+														"nullable": true,
 														"items": {
 															"type": "number"
 														}
 													},
 													"usage_percent": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													}
 												}
 											},
@@ -3928,13 +4058,16 @@
 												"type": "object",
 												"properties": {
 													"total_bytes": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"used_bytes": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													},
 													"usage_percent": {
-														"type": "number"
+														"type": "number",
+														"nullable": true
 													}
 												}
 											},
@@ -3947,13 +4080,16 @@
 															"type": "string"
 														},
 														"total_bytes": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														},
 														"used_bytes": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														},
 														"usage_percent": {
-															"type": "number"
+															"type": "number",
+															"nullable": true
 														}
 													}
 												}
@@ -3962,13 +4098,16 @@
 												"type": "object",
 												"properties": {
 													"os": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													},
 													"platform": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													},
 													"pretty_name": {
-														"type": "string"
+														"type": "string",
+														"nullable": true
 													}
 												}
 											},
@@ -4170,6 +4309,391 @@
 					}
 				},
 				"required": ["heartbeatKey"]
+			},
+			"ConnectStatus": {
+				"type": "object",
+				"properties": {
+					"enrolled": {
+						"type": "boolean"
+					},
+					"agentId": {
+						"type": "string",
+						"nullable": true
+					},
+					"connectUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"apiUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"agentVersion": {
+						"type": "string"
+					},
+					"remoteAccess": {
+						"type": "object",
+						"properties": {
+							"enabled": {
+								"type": "boolean"
+							}
+						},
+						"required": ["enabled"]
+					},
+					"tunnel": {
+						"$ref": "#/components/schemas/ConnectTunnelStatus"
+					},
+					"backup": {
+						"type": "object",
+						"properties": {
+							"recoveryKeySet": {
+								"type": "boolean"
+							},
+							"schedule": {
+								"type": "object",
+								"properties": {
+									"enabled": {
+										"type": "boolean"
+									},
+									"intervalHours": {
+										"type": "number",
+										"enum": [24, 72, 168]
+									},
+									"kind": {
+										"type": "string",
+										"enum": ["full", "config"]
+									}
+								},
+								"required": ["enabled", "intervalHours", "kind"]
+							}
+						},
+						"required": ["recoveryKeySet", "schedule"]
+					}
+				},
+				"required": ["enrolled", "agentId", "connectUrl", "apiUrl", "agentVersion", "remoteAccess", "tunnel", "backup"]
+			},
+			"ConnectTunnelStatus": {
+				"type": "object",
+				"properties": {
+					"connected": {
+						"type": "boolean"
+					},
+					"lastConnectedAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"lastError": {
+						"type": "string",
+						"nullable": true
+					},
+					"closeCode": {
+						"type": "number",
+						"nullable": true
+					}
+				},
+				"required": ["connected", "lastConnectedAt", "lastError", "closeCode"]
+			},
+			"ConnectBackupStatus": {
+				"type": "object",
+				"properties": {
+					"operation": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": ["backup", "restore", "verify"]
+							},
+							"state": {
+								"type": "string",
+								"enum": ["queued", "running"]
+							},
+							"requestedAt": {
+								"type": "string"
+							}
+						},
+						"required": ["type", "state", "requestedAt"]
+					},
+					"progress": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"operation": {
+								"type": "string",
+								"enum": ["backup", "restore", "verify"]
+							},
+							"stage": {
+								"type": "string",
+								"enum": ["dumping", "uploading", "saving", "downloading", "decrypting", "restoring"]
+							},
+							"percent": {
+								"type": "number",
+								"nullable": true
+							},
+							"bytes": {
+								"type": "number",
+								"nullable": true
+							},
+							"attempt": {
+								"type": "number",
+								"nullable": true
+							},
+							"attempts": {
+								"type": "number",
+								"nullable": true
+							}
+						},
+						"required": ["operation", "stage", "percent", "bytes", "attempt", "attempts"]
+					},
+					"lastBackup": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"ok": {
+								"type": "boolean"
+							},
+							"at": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string",
+								"nullable": true,
+								"enum": ["full", "config", null]
+							},
+							"sizeBytes": {
+								"type": "number",
+								"nullable": true
+							},
+							"sha256": {
+								"type": "string",
+								"nullable": true
+							},
+							"backupId": {
+								"type": "string",
+								"nullable": true
+							},
+							"durationMs": {
+								"type": "number",
+								"nullable": true
+							},
+							"error": {
+								"type": "string",
+								"nullable": true
+							}
+						},
+						"required": ["ok", "at", "kind", "sizeBytes", "sha256", "backupId", "durationMs", "error"]
+					},
+					"lastRestore": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"ok": {
+								"type": "boolean"
+							},
+							"at": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string",
+								"nullable": true,
+								"enum": ["full", "config", null]
+							},
+							"sizeBytes": {
+								"type": "number",
+								"nullable": true
+							},
+							"sha256": {
+								"type": "string",
+								"nullable": true
+							},
+							"backupId": {
+								"type": "string",
+								"nullable": true
+							},
+							"durationMs": {
+								"type": "number",
+								"nullable": true
+							},
+							"error": {
+								"type": "string",
+								"nullable": true
+							}
+						},
+						"required": ["ok", "at", "kind", "sizeBytes", "sha256", "backupId", "durationMs", "error"]
+					},
+					"lastVerify": {
+						"type": "object",
+						"nullable": true,
+						"properties": {
+							"outcome": {
+								"type": "string",
+								"enum": ["ok", "wrong-key", "no-backups", "failed"]
+							},
+							"at": {
+								"type": "string"
+							},
+							"error": {
+								"type": "string",
+								"nullable": true
+							}
+						},
+						"required": ["outcome", "at", "error"]
+					},
+					"missingTools": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": ["mongodump", "mongorestore"]
+						}
+					}
+				},
+				"required": ["operation", "progress", "lastBackup", "lastRestore", "lastVerify", "missingTools"]
+			},
+			"ConnectBackupList": {
+				"type": "object",
+				"properties": {
+					"backups": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"kind": {
+									"type": "string"
+								},
+								"sizeBytes": {
+									"type": "number"
+								},
+								"status": {
+									"type": "string"
+								},
+								"createdAt": {
+									"type": "string"
+								},
+								"keyId": {
+									"type": "string",
+									"nullable": true
+								},
+								"expiresAt": {
+									"type": "string",
+									"nullable": true
+								},
+								"restorable": {
+									"type": "boolean"
+								}
+							},
+							"required": ["id", "kind", "sizeBytes", "status", "createdAt", "keyId", "expiresAt", "restorable"]
+						}
+					}
+				},
+				"required": ["backups"]
+			},
+			"ConnectRecoveryKey": {
+				"type": "object",
+				"properties": {
+					"recoveryKey": {
+						"type": "string"
+					},
+					"format": {
+						"type": "string",
+						"enum": ["CMKB1"]
+					}
+				},
+				"required": ["recoveryKey", "format"]
+			},
+			"ConnectQueued": {
+				"type": "object",
+				"properties": {
+					"queued": {
+						"type": "boolean",
+						"enum": [true]
+					}
+				},
+				"required": ["queued"]
+			},
+			"CreatedApiKey": {
+				"type": "object",
+				"properties": {
+					"apiKey": {
+						"$ref": "#/components/schemas/ApiKey"
+					},
+					"key": {
+						"type": "string"
+					}
+				},
+				"required": ["apiKey", "key"]
+			},
+			"ApiKey": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"createdBy": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"keyId": {
+						"type": "string"
+					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+						}
+					},
+					"expiresAt": {
+						"type": "string"
+					},
+					"lastUsedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "teamId", "createdBy", "name", "keyId", "role", "scopes", "createdAt", "updatedAt"]
+			},
+			"CurrentApiKey": {
+				"type": "object",
+				"properties": {
+					"version": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"role": {
+						"type": "string",
+						"enum": ["user", "admin"]
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+						}
+					}
+				},
+				"required": ["version", "teamId", "name", "role", "scopes"]
 			}
 		},
 		"parameters": {}
@@ -4179,6 +4703,7 @@
 			"post": {
 				"tags": ["tags"],
 				"summary": "Create a tag",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4240,6 +4765,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -4285,6 +4820,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "List the team's tags",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4327,6 +4863,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -4354,6 +4900,7 @@
 			"get": {
 				"tags": ["tags"],
 				"summary": "Get a tag",
+				"description": "Accepts an API key with the `tags:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4414,6 +4961,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Tag not found",
 						"content": {
@@ -4449,6 +5006,7 @@
 			"patch": {
 				"tags": ["tags"],
 				"summary": "Edit a tag",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4529,6 +5087,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Tag not found",
 						"content": {
@@ -4564,6 +5132,7 @@
 			"delete": {
 				"tags": ["tags"],
 				"summary": "Delete a tag",
+				"description": "Accepts an admin API key with the `tags:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -4617,6 +5186,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5996,7 +6575,20 @@
 										"pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/])[A-Za-z0-9!?@#$%^&*()\\-_=+[\\]{};:'\",.~`|\\\\/]+$"
 									},
 									"deleteProfileImage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"whatsNewSeen": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"profileImage": {
 										"type": "string",
@@ -6210,10 +6802,97 @@
 				}
 			}
 		},
+		"/auth/user/notifications-seen": {
+			"post": {
+				"tags": ["auth"],
+				"summary": "Mark the current user's notifications as seen",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/User"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/checks/team/summary": {
 			"get": {
 				"tags": ["checks"],
 				"summary": "Aggregate check summary for the caller's team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6223,7 +6902,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": false,
 						"name": "dateRange",
@@ -6295,6 +6974,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6322,6 +7011,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks across the team",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6349,7 +7039,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -6366,7 +7056,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -6447,6 +7145,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6472,6 +7180,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete all checks for the team (admin/superadmin)",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6554,6 +7263,7 @@
 			"get": {
 				"tags": ["checks"],
 				"summary": "List checks for a monitor",
+				"description": "Accepts an API key with the `checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6599,7 +7309,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -6616,7 +7326,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -6642,7 +7360,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -6725,6 +7451,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -6760,6 +7496,7 @@
 			"delete": {
 				"tags": ["checks"],
 				"summary": "Delete checks for a monitor (admin/superadmin)",
+				"description": "Accepts an admin API key with the `checks:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6873,6 +7610,7 @@
 			"get": {
 				"tags": ["diagnostic"],
 				"summary": "Get system diagnostics (admin/superadmin)",
+				"description": "Accepts an admin API key with the `diagnostic:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6949,6 +7687,7 @@
 			"get": {
 				"tags": ["geo-checks"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `geo-checks:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -6994,7 +7733,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -7011,7 +7750,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "ack",
@@ -7037,7 +7784,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -7120,6 +7875,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -7157,6 +7922,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "List incidents for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7175,7 +7941,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "all"
 						},
 						"required": false,
@@ -7203,7 +7969,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -7283,6 +8057,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7310,6 +8094,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Incident summary for the caller's team",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7319,7 +8104,8 @@
 					{
 						"schema": {
 							"type": "integer",
-							"minimum": 1
+							"minimum": 1,
+							"default": 10
 						},
 						"required": false,
 						"name": "limit",
@@ -7370,6 +8156,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -7397,6 +8193,7 @@
 			"get": {
 				"tags": ["incidents"],
 				"summary": "Get an incident by id",
+				"description": "Accepts an API key with the `incidents:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7476,8 +8273,201 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Incident not found, or monitor not found, or user not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/incidents/team/unseen-count": {
+			"get": {
+				"tags": ["incidents"],
+				"summary": "Number of incidents that started or ended since the caller last viewed their notifications",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "object",
+											"properties": {
+												"count": {
+													"type": "number"
+												}
+											},
+											"required": ["count"]
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/incidents/team/unseen": {
+			"get": {
+				"tags": ["incidents"],
+				"summary": "Incidents that started or ended since the caller last viewed their notifications",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 30
+						},
+						"required": false,
+						"name": "days",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/IncidentSummaryItem"
+											}
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "User not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -7513,6 +8503,7 @@
 			"put": {
 				"tags": ["incidents"],
 				"summary": "Manually resolve an incident (admin/superadmin)",
+				"description": "Accepts an admin API key with the `incidents:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7960,6 +8951,7 @@
 			"post": {
 				"tags": ["maintenance-window"],
 				"summary": "Create one or more maintenance windows (admin/superadmin)",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -7995,23 +8987,17 @@
 										"enum": ["seconds", "minutes", "hours", "days"]
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"repeat": {
 										"type": "number",
 										"minimum": 0
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									}
 								},
 								"required": ["monitors", "name", "duration", "durationUnit", "start", "end", "repeat"],
@@ -8102,6 +9088,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for the caller's team",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8110,7 +9097,15 @@
 				"parameters": [
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "active",
@@ -8208,6 +9203,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8235,6 +9240,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "List maintenance windows for a monitor",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8298,6 +9304,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8325,6 +9341,7 @@
 			"get": {
 				"tags": ["maintenance-window"],
 				"summary": "Get a maintenance window by id",
+				"description": "Accepts an API key with the `maintenance-window:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8385,6 +9402,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Maintenance window not found",
 						"content": {
@@ -8420,6 +9447,7 @@
 			"patch": {
 				"tags": ["maintenance-window"],
 				"summary": "Edit a maintenance window (admin/superadmin)",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8452,19 +9480,13 @@
 										"type": "number"
 									},
 									"start": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"end": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"expiry": {
-										"type": "string",
-										"nullable": true,
-										"format": "date-time"
+										"type": "string"
 									},
 									"monitors": {
 										"type": "array",
@@ -8550,6 +9572,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "End must be after start, or end must be in the future for one-time maintenance windows",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8575,6 +9607,7 @@
 			"delete": {
 				"tags": ["maintenance-window"],
 				"summary": "Delete a maintenance window (admin/superadmin)",
+				"description": "Accepts an admin API key with the `maintenance-window:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8683,6 +9716,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List monitors for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8791,6 +9825,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -8818,6 +9862,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List team monitors with their most recent checks (paginated)",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -8927,7 +9972,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "explain",
@@ -9026,6 +10079,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9053,6 +10116,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get aggregate dashboard data for the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9123,6 +10187,93 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/monitors/team/status": {
+			"get": {
+				"tags": ["monitors"],
+				"summary": "List the status, uptime and response time of every monitor in the caller's team",
+				"description": "Accepts an API key with the `monitors:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/MonitorsStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -9150,6 +10301,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get uptime details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9168,7 +10320,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"]
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"]
 						},
 						"required": true,
 						"name": "dateRange",
@@ -9219,6 +10371,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9255,7 +10417,8 @@
 		"/monitors/hardware/details/{monitorId}": {
 			"get": {
 				"tags": ["monitors"],
-				"summary": "Get hardware metrics detail for a monitor",
+				"summary": "Get hardware metrics for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9274,7 +10437,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9298,7 +10461,7 @@
 											"type": "string"
 										},
 										"data": {
-											"$ref": "#/components/schemas/HardwareDetails"
+											"$ref": "#/components/schemas/HardwareMetrics"
 										}
 									},
 									"required": ["success", "msg", "data"]
@@ -9318,6 +10481,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9363,6 +10536,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get PageSpeed detail for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9381,7 +10555,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9433,6 +10607,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9470,6 +10654,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get Docker host details for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9488,7 +10673,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9540,6 +10725,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9577,6 +10772,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get details for one container on a Docker host monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9604,7 +10800,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9656,6 +10852,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -9693,6 +10899,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get stored log lines for one container on a Docker host monitor, newest first (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9838,6 +11045,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get geo check results for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -9855,7 +11063,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "status",
@@ -9882,7 +11098,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"enum": ["recent", "hour", "day", "week", "month", "all"],
+							"enum": ["recent", "hour", "day", "week", "month", "year", "all"],
 							"default": "recent"
 						},
 						"required": false,
@@ -9991,6 +11207,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10028,6 +11254,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Toggle pause state for a monitor (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10135,6 +11362,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Pause or resume several monitors (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10257,6 +11485,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get SSL certificate info for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10324,6 +11553,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10361,6 +11600,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get domain registration expiry for a monitor",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10432,6 +11672,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -10469,6 +11719,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Bulk update notifications across monitors (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10592,6 +11843,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Create a new monitor (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -10700,6 +11952,27 @@
 									"secret": {
 										"type": "string"
 									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"maxLength": 256,
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 4096,
+													"pattern": "^[\\t\\x20-\\x7e]+$"
+												}
+											},
+											"required": ["key", "value"]
+										},
+										"maxItems": 20
+									},
 									"jsonPath": {
 										"anyOf": [
 											{
@@ -10807,6 +12080,9 @@
 										"type": "boolean"
 									},
 									"dockerAlertOnUnhealthy": {
+										"type": "boolean"
+									},
+									"dockerTlsEnabled": {
 										"type": "boolean"
 									},
 									"dockerTlsCa": {
@@ -10960,6 +12236,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete every monitor (superadmin)",
+				"description": "Not open to API keys.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11037,6 +12314,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Insert preconfigured demo monitors (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11113,6 +12391,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Export all team monitors as JSON (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11136,7 +12415,37 @@
 										"data": {
 											"type": "array",
 											"items": {
-												"$ref": "#/components/schemas/Monitor"
+												"allOf": [
+													{
+														"$ref": "#/components/schemas/Monitor"
+													},
+													{
+														"type": "object",
+														"properties": {
+															"secret": {
+																"type": "string"
+															},
+															"headers": {
+																"type": "array",
+																"items": {
+																	"type": "object",
+																	"properties": {
+																		"key": {
+																			"type": "string"
+																		},
+																		"value": {
+																			"type": "string"
+																		}
+																	},
+																	"required": ["key", "value"]
+																}
+															},
+															"dockerTlsKey": {
+																"type": "string"
+															}
+														}
+													}
+												]
 											}
 										}
 									},
@@ -11175,6 +12484,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -11202,6 +12521,7 @@
 			"post": {
 				"tags": ["monitors"],
 				"summary": "Import monitors from JSON (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11380,6 +12700,28 @@
 												"secret": {
 													"type": "string"
 												},
+												"headers": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"key": {
+																"type": "string",
+																"maxLength": 256,
+																"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+															},
+															"value": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 4096,
+																"pattern": "^[\\t\\x20-\\x7e]+$"
+															}
+														},
+														"required": ["key", "value"]
+													},
+													"maxItems": 20,
+													"default": []
+												},
 												"cpuAlertThreshold": {
 													"type": "number",
 													"default": 100
@@ -11487,6 +12829,42 @@
 													"type": "boolean",
 													"default": false
 												},
+												"dockerTlsEnabled": {
+													"type": "boolean"
+												},
+												"dockerTlsCa": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsCert": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
+												"dockerTlsKey": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "string",
+															"enum": [""]
+														}
+													]
+												},
 												"dnsServer": {
 													"type": "string",
 													"minLength": 1
@@ -11593,6 +12971,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "Docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -11620,6 +13008,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "List supported game-server types",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11693,6 +13082,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -11720,6 +13119,7 @@
 			"get": {
 				"tags": ["monitors"],
 				"summary": "Get a monitor by id",
+				"description": "Accepts an API key with the `monitors:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11780,6 +13180,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Monitor not found",
 						"content": {
@@ -11815,6 +13225,7 @@
 			"patch": {
 				"tags": ["monitors"],
 				"summary": "Edit a monitor (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -11850,14 +13261,12 @@
 									"statusWindowSize": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 20,
-										"default": 5
+										"maximum": 20
 									},
 									"statusWindowThreshold": {
 										"type": "number",
 										"minimum": 1,
-										"maximum": 100,
-										"default": 60
+										"maximum": 100
 									},
 									"description": {
 										"anyOf": [
@@ -11893,6 +13302,38 @@
 									},
 									"secret": {
 										"type": "string"
+									},
+									"clearSecret": {
+										"type": "boolean"
+									},
+									"headers": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"maxLength": 256,
+													"pattern": "^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"
+												},
+												"value": {
+													"anyOf": [
+														{
+															"type": "string",
+															"enum": [""]
+														},
+														{
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 4096,
+															"pattern": "^[\\t\\x20-\\x7e]+$"
+														}
+													]
+												}
+											},
+											"required": ["key", "value"]
+										},
+										"maxItems": 20
 									},
 									"ignoreTlsErrors": {
 										"type": "boolean"
@@ -12032,6 +13473,9 @@
 									"dockerAlertOnUnhealthy": {
 										"type": "boolean"
 									},
+									"dockerTlsEnabled": {
+										"type": "boolean"
+									},
 									"dockerTlsCa": {
 										"anyOf": [
 											{
@@ -12158,7 +13602,7 @@
 						}
 					},
 					"422": {
-						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or docker TLS credentials need ENCRYPTION_KEY set on the server",
+						"description": "A TLS Docker host needs a key, or a hardware monitor needs a Capture API secret, or a new request header needs a value, or request headers are only valid for http monitors, or docker TLS credentials need ENCRYPTION_KEY set on the server",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -12192,6 +13636,7 @@
 			"delete": {
 				"tags": ["monitors"],
 				"summary": "Delete a monitor (admin/superadmin)",
+				"description": "Accepts an admin API key with the `monitors:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12299,6 +13744,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Create a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12394,6 +13840,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through every notification channel for the team (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12507,6 +13954,7 @@
 			"post": {
 				"tags": ["notifications"],
 				"summary": "Send a test alert through a single notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12516,7 +13964,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelTestBody"
 							}
 						}
 					}
@@ -12575,6 +14023,16 @@
 							}
 						}
 					},
+					"404": {
+						"description": "Notification not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -12602,6 +14060,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "List notification channels for the caller's team",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12644,6 +14103,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -12671,6 +14140,7 @@
 			"get": {
 				"tags": ["notifications"],
 				"summary": "Get a notification channel by id",
+				"description": "Accepts an API key with the `notifications:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12731,6 +14201,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Notification not found",
 						"content": {
@@ -12766,6 +14246,7 @@
 			"delete": {
 				"tags": ["notifications"],
 				"summary": "Delete a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12872,6 +14353,7 @@
 			"patch": {
 				"tags": ["notifications"],
 				"summary": "Edit a notification channel (admin/superadmin)",
+				"description": "Accepts an admin API key with the `notifications:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -12892,7 +14374,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/NotificationChannelBody"
+								"$ref": "#/components/schemas/NotificationChannelEditBody"
 							}
 						}
 					}
@@ -13072,6 +14554,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"409": {
 						"description": "A proxy with that name already exists",
 						"content": {
@@ -13228,6 +14720,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -13307,6 +14809,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13403,6 +14915,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13549,6 +15071,16 @@
 					},
 					"401": {
 						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14123,13 +15655,20 @@
 										"minimum": 1,
 										"maximum": 366
 									},
+									"rollupTTL": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 366
+									},
 									"systemEmailPort": {
 										"type": "number",
 										"nullable": true
 									},
 									"pagespeedApiKey": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearPagespeedApiKey": {
+										"type": "boolean"
 									},
 									"language": {
 										"type": "string"
@@ -14151,8 +15690,10 @@
 										"maxLength": 100
 									},
 									"systemEmailPassword": {
-										"type": "string",
-										"nullable": true
+										"type": "string"
+									},
+									"clearSystemEmailPassword": {
+										"type": "boolean"
 									},
 									"systemEmailUser": {
 										"type": "string",
@@ -14227,6 +15768,9 @@
 											"maxLength": 253
 										},
 										"maxItems": 10
+									},
+									"mcpEnabled": {
+										"type": "boolean"
 									}
 								}
 							}
@@ -14288,7 +15832,7 @@
 						}
 					},
 					"422": {
-						"description": "Referenced proxy does not exist",
+						"description": "Referenced proxy does not exist, or summary retention cannot be shorter than check retention",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14568,6 +16112,7 @@
 			"get": {
 				"tags": ["status-page"],
 				"summary": "List status pages for the caller's team",
+				"description": "Accepts an API key with the `status-page:read` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14610,6 +16155,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -14637,6 +16192,7 @@
 			"post": {
 				"tags": ["status-page"],
 				"summary": "Create a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -14707,249 +16263,59 @@
 										"type": "boolean"
 									},
 									"isPublished": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showCharts": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showUptimePercentage": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showAdminLoginLink": {
-										"type": "boolean"
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
 									},
 									"showInfrastructure": {
-										"type": "boolean"
-									},
-									"customCSS": {
-										"type": "string",
-										"maxLength": 100000
-									},
-									"removeLogo": {
 										"anyOf": [
 											{
-												"type": "string",
-												"enum": ["true"]
+												"type": "boolean"
 											},
 											{
 												"type": "string",
-												"enum": ["false"]
+												"enum": ["true", "false"]
 											}
 										]
-									},
-									"theme": {
-										"type": "string",
-										"enum": ["refined", "modern", "bold", "editorial", "minimal"]
-									},
-									"themeMode": {
-										"type": "string",
-										"enum": ["auto", "light", "dark"]
-									},
-									"logo": {
-										"type": "string",
-										"format": "binary"
-									}
-								},
-								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage", "logo"]
-							}
-						}
-					}
-				},
-				"responses": {
-					"200": {
-						"description": "OK",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "object",
-									"properties": {
-										"success": {
-											"type": "boolean",
-											"enum": [true]
-										},
-										"msg": {
-											"type": "string"
-										},
-										"data": {
-											"$ref": "#/components/schemas/StatusPage"
-										}
-									},
-									"required": ["success", "msg", "data"]
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request, or the custom domain matches the instance host",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Unauthorized",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"403": {
-						"description": "Forbidden",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"413": {
-						"description": "File too large",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"415": {
-						"description": "Unsupported file type",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"429": {
-						"description": "Too many requests",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal server error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/status-page/{id}": {
-			"put": {
-				"tags": ["status-page"],
-				"summary": "Update a status page, logo upload optional (admin/superadmin)",
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				],
-				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"minLength": 1
-						},
-						"required": true,
-						"name": "id",
-						"in": "path"
-					}
-				],
-				"requestBody": {
-					"content": {
-						"multipart/form-data": {
-							"schema": {
-								"type": "object",
-								"properties": {
-									"type": {
-										"anyOf": [
-											{
-												"type": "string",
-												"enum": ["uptime", "infrastructure"]
-											},
-											{
-												"type": "array",
-												"items": {
-													"type": "string",
-													"enum": ["uptime", "infrastructure"]
-												}
-											}
-										]
-									},
-									"companyName": {
-										"type": "string",
-										"minLength": 1
-									},
-									"url": {
-										"type": "string",
-										"pattern": "^[a-zA-Z0-9_-]+$"
-									},
-									"customDomain": {
-										"anyOf": [
-											{
-												"type": "string",
-												"pattern": "^(?=.{1,253}$)([a-zA-Z0-9_](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$"
-											},
-											{
-												"nullable": true
-											}
-										]
-									},
-									"timezone": {
-										"type": "string"
-									},
-									"color": {
-										"type": "string"
-									},
-									"monitors": {
-										"type": "array",
-										"items": {
-											"type": "string",
-											"pattern": "^[0-9a-fA-F]{24}$"
-										},
-										"minItems": 1
-									},
-									"subMonitors": {
-										"type": "array",
-										"items": {
-											"type": "string",
-											"pattern": "^[0-9a-fA-F]{24}$"
-										}
-									},
-									"deleteSubmonitors": {
-										"type": "boolean"
-									},
-									"isPublished": {
-										"type": "boolean"
-									},
-									"showCharts": {
-										"type": "boolean"
-									},
-									"showUptimePercentage": {
-										"type": "boolean"
-									},
-									"showAdminLoginLink": {
-										"type": "boolean"
-									},
-									"showInfrastructure": {
-										"type": "boolean"
 									},
 									"customCSS": {
 										"type": "string",
@@ -15040,7 +16406,288 @@
 						}
 					},
 					"404": {
-						"description": "Status page not found",
+						"description": "Monitor not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "File too large",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"415": {
+						"description": "Unsupported file type",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/status-page/{id}": {
+			"put": {
+				"tags": ["status-page"],
+				"summary": "Update a status page, logo upload optional (admin/superadmin)",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"type": {
+										"anyOf": [
+											{
+												"type": "string",
+												"enum": ["uptime", "infrastructure"]
+											},
+											{
+												"type": "array",
+												"items": {
+													"type": "string",
+													"enum": ["uptime", "infrastructure"]
+												}
+											}
+										]
+									},
+									"companyName": {
+										"type": "string",
+										"minLength": 1
+									},
+									"url": {
+										"type": "string",
+										"pattern": "^[a-zA-Z0-9_-]+$"
+									},
+									"customDomain": {
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^(?=.{1,253}$)([a-zA-Z0-9_](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$"
+											},
+											{
+												"nullable": true
+											}
+										]
+									},
+									"timezone": {
+										"type": "string"
+									},
+									"color": {
+										"type": "string"
+									},
+									"monitors": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"pattern": "^[0-9a-fA-F]{24}$"
+										},
+										"minItems": 1
+									},
+									"subMonitors": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"pattern": "^[0-9a-fA-F]{24}$"
+										}
+									},
+									"deleteSubmonitors": {
+										"type": "boolean"
+									},
+									"isPublished": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"showCharts": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"showUptimePercentage": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"showAdminLoginLink": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"showInfrastructure": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"customCSS": {
+										"type": "string",
+										"maxLength": 100000
+									},
+									"removeLogo": {
+										"anyOf": [
+											{
+												"type": "string",
+												"enum": ["true"]
+											},
+											{
+												"type": "string",
+												"enum": ["false"]
+											}
+										]
+									},
+									"theme": {
+										"type": "string",
+										"enum": ["refined", "modern", "bold", "editorial", "minimal"]
+									},
+									"themeMode": {
+										"type": "string",
+										"enum": ["auto", "light", "dark"]
+									},
+									"logo": {
+										"type": "string",
+										"format": "binary"
+									}
+								},
+								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage", "logo"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/StatusPage"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request, or the custom domain matches the instance host",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Status page not found, or monitor not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15094,6 +16741,7 @@
 			"delete": {
 				"tags": ["status-page"],
 				"summary": "Delete a status page (admin/superadmin)",
+				"description": "Accepts an admin API key with the `status-page:write` scope.",
 				"security": [
 					{
 						"bearerAuth": []
@@ -15807,7 +17455,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -15936,7 +17592,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -16067,7 +17731,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -16196,7 +17868,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -16338,7 +18018,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -16478,7 +18166,15 @@
 					},
 					{
 						"schema": {
-							"type": "boolean"
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string",
+									"enum": ["true", "false"]
+								}
+							]
 						},
 						"required": false,
 						"name": "create",
@@ -16691,6 +18387,1590 @@
 					},
 					"404": {
 						"description": "Team not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/status": {
+			"get": {
+				"tags": ["connect"],
+				"summary": "Get this installation's Checkmate Connect enrollment status (admin/superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/enroll": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Enroll this installation with Checkmate Connect using a credential block (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"connectUrl": {
+										"type": "string",
+										"pattern": "^wss:\\/\\/[a-z0-9.-]+\\/api\\/tunnel$"
+									},
+									"agentId": {
+										"type": "string",
+										"pattern": "^[a-z0-9-]{1,64}$"
+									},
+									"token": {
+										"type": "string",
+										"pattern": "^cmk_[a-f0-9]{48}$"
+									},
+									"apiUrl": {
+										"type": "string",
+										"nullable": true,
+										"pattern": "^https:\\/\\/[a-z0-9.-]+$",
+										"default": null
+									}
+								},
+								"required": ["connectUrl", "agentId", "token"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request, or connect host not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Checkmate Connect needs ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/unenroll": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Remove this installation's Checkmate Connect enrollment (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/remote-access": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Turn Checkmate Connect remote access on or off (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"enabled": {
+										"type": "boolean"
+									}
+								},
+								"required": ["enabled"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Connect state is not available. If this continues, check ENCRYPTION_KEY and the server logs",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/status": {
+			"get": {
+				"tags": ["connect"],
+				"summary": "Get the state of this installation's Checkmate Connect cloud backups (admin/superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectBackupStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/list": {
+			"get": {
+				"tags": ["connect"],
+				"summary": "List this installation's Checkmate Connect cloud backups (admin/superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectBackupList"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Checkmate Connect could not be reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Connect state is not available. If this continues, check ENCRYPTION_KEY and the server logs",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/recovery-key": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Generate the recovery key that encrypts cloud backups; it is returned only once (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"discardExisting": {
+										"type": "boolean",
+										"default": false
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectRecoveryKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect, or recovery key already set, or cloud backups already exist. Enter the recovery key from your original server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Checkmate Connect needs ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Checkmate Connect could not be reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Connect state is not available. If this continues, check ENCRYPTION_KEY and the server logs",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/run": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Queue an encrypted Checkmate Connect cloud backup (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"kind": {
+										"type": "string",
+										"enum": ["full", "config"],
+										"default": "full"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectQueued"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect, or no recovery key set, or a backup or restore is already running",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/recovery-key/import": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Check a recovery key against the cloud backups and save it if one decrypts (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"recoveryKey": {
+										"type": "string",
+										"pattern": "^[a-fA-F0-9]{64}$"
+									},
+									"replaceExisting": {
+										"type": "boolean",
+										"default": false
+									}
+								},
+								"required": ["recoveryKey"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectQueued"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect, or recovery key already set, or this is already your recovery key, or a backup or restore is already running",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Checkmate Connect needs ENCRYPTION_KEY set on the server",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Connect state is not available. If this continues, check ENCRYPTION_KEY and the server logs",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/restore": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Queue a restore of a Checkmate Connect cloud backup; it replaces the current database (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"backupId": {
+										"type": "string",
+										"pattern": "^[0-9a-f-]{36}$"
+									}
+								},
+								"required": ["backupId"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectQueued"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect, or restores need the original recovery key, or a backup or restore is already running",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/connect/backup/schedule": {
+			"post": {
+				"tags": ["connect"],
+				"summary": "Turn scheduled Checkmate Connect backups on or off and set their interval and kind (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"enabled": {
+										"type": "boolean"
+									},
+									"intervalHours": {
+										"type": "number",
+										"enum": [24, 72, 168],
+										"default": 24
+									},
+									"kind": {
+										"type": "string",
+										"enum": ["full", "config"],
+										"default": "full"
+									}
+								},
+								"required": ["enabled"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/ConnectStatus"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "This installation is not enrolled with Checkmate Connect, or no recovery key set",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys": {
+			"post": {
+				"tags": ["api-keys"],
+				"summary": "Create an API key. The key is returned once and cannot be read again",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 100
+									},
+									"role": {
+										"type": "string",
+										"enum": ["user", "admin"]
+									},
+									"scopes": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"pattern": "^(\\*|[a-z][a-z-]*):(read|write)$"
+										},
+										"minItems": 1
+									},
+									"expiresAt": {
+										"type": "string",
+										"format": "date-time"
+									}
+								},
+								"required": ["name", "scopes"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/CreatedApiKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"tags": ["api-keys"],
+				"summary": "List the team's API keys",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ApiKey"
+											}
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys/{id}": {
+			"delete": {
+				"tags": ["api-keys"],
+				"summary": "Delete an API key",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										}
+									},
+									"required": ["success", "msg"]
+								},
+								"example": {
+									"success": true,
+									"msg": "OK"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "API key not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api-keys/current": {
+			"get": {
+				"tags": ["api-keys"],
+				"summary": "Describe the API key making the request, and the server version",
+				"description": "Accepts any API key.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/CurrentApiKey"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden, or this endpoint is for requests made with an API key",
 						"content": {
 							"application/json": {
 								"schema": {

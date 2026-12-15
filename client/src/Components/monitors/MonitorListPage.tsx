@@ -1,12 +1,16 @@
 import { HeaderCreate } from "@/Components/common";
-import { ColoredLabel, MonitorBasePageWithStates } from "@/Components/design-elements";
+import {
+	ColoredLabel,
+	MonitorBasePageWithStates,
+	Icon,
+} from "@/Components/design-elements";
 import { BulkActionsBar } from "@/Components/monitors/BulkActionsBar";
 import { ControlsFilter } from "@/Components/monitors/ControlsFilter";
 import { HeaderMonitorsSummary } from "@/Components/monitors/HeaderMonitorsSummary";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
 import type { MonitorListController } from "@/Hooks/useMonitorListController";
 import { useMediaQuery, useTheme } from "@mui/material";
-import { SPACING } from "@/Utils/Theme/constants";
+import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -59,6 +63,7 @@ export const MonitorListPage = ({
 			error={controller.error || extraError}
 			totalCount={controller.effectiveTotalCount}
 			page={page}
+			showActionButton={isAdmin}
 			actionLink={actionLink}
 			priorityFallback={priorityFallback}
 		>
@@ -74,7 +79,7 @@ export const MonitorListPage = ({
 			<Stack
 				direction={isSmall ? "column" : "row"}
 				justifyContent={isSmall ? "flex-start" : "space-between"}
-				gap={theme.spacing(4)}
+				gap={theme.spacing(LAYOUT.XS)}
 			>
 				<ControlsFilter
 					{...(showTypeFilter === false
@@ -124,21 +129,21 @@ export const MonitorListPage = ({
 					})}
 				</Stack>
 			)}
-			{bulkActions && !isLoading && (
+			{isAdmin && bulkActions && !isLoading && (
 				<BulkActionsBar
 					selectedCount={controller.selectedRows.length}
 					onCancel={controller.handleCancelSelection}
 				>
 					<Button
 						size="small"
-						startIcon={<Play size={16} />}
+						startIcon={<Icon icon={Play} />}
 						onClick={controller.handleBulkResume}
 					>
 						{t("common.buttons.resume")}
 					</Button>
 					<Button
 						size="small"
-						startIcon={<Pause size={16} />}
+						startIcon={<Icon icon={Pause} />}
 						onClick={controller.handleBulkPause}
 					>
 						{t("common.buttons.pause")}

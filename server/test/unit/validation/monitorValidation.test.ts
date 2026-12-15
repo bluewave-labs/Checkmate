@@ -6,6 +6,12 @@ import {
 	importMonitorsBodyValidation,
 	getDockerContainerLogsQueryValidation,
 } from "../../../src/api/validation/monitorValidation.ts";
+import {
+	ForbiddenMonitorHeaderNames,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	MONITOR_HEADERS_MAX,
+} from "../../../src/domain/monitors/monitor.type.ts";
 
 describe("getDockerContainerLogsQueryValidation", () => {
 	it("defaults limit to 20", () => {
@@ -740,6 +746,21 @@ describe("monitorValidation — Docker TLS credentials", () => {
 			expect(createMonitorBodyValidation.safeParse({ ...baseTlsBody, url: "unix:///var/run/docker.sock" }).success).toBe(true);
 		});
 
+		it("does not require TLS fields for a tcp url with TLS turned off", () => {
+			const parsed = createMonitorBodyValidation.parse({ ...baseTlsBody, url: "tcp://host:2375", dockerTlsEnabled: false });
+			expect(parsed.dockerTlsEnabled).toBe(false);
+		});
+
+		it("still requires TLS fields for a tcp url with TLS turned on", () => {
+			const issues = issuesFor(createMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsEnabled: true }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["dockerTlsCert", "dockerTlsKey", "dockerTlsCa"]));
+		});
+
+		it("rejects turning TLS off for an https url", () => {
+			const issues = issuesFor(createMonitorBodyValidation.safeParse({ ...fullTlsBody, url: "https://host:2376", dockerTlsEnabled: false }));
+			expect(issues).toEqual([{ path: "dockerTlsEnabled", message: "TLS can only be turned off for a tcp:// Docker host" }]);
+		});
+
 		it("requires the client certificate, key, and CA for a TLS url", () => {
 			const issues = issuesFor(createMonitorBodyValidation.safeParse(baseTlsBody));
 			expect(issues).toEqual(
@@ -809,6 +830,38 @@ describe("monitorValidation — Docker TLS credentials", () => {
 			expect(result.success).toBe(true);
 		});
 
+		it("does not require TLS fields when TLS is turned off", () => {
+			expect(editMonitorBodyValidation.safeParse({ ...baseTlsBody, dockerTlsEnabled: false }).success).toBe(true);
+		});
+
+		it.each([true, false])("requires type and url when dockerTlsEnabled is %s", (dockerTlsEnabled) => {
+			const issues = issuesFor(editMonitorBodyValidation.safeParse({ dockerTlsEnabled }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
+		});
+
+		it.each(["dockerTlsCa", "dockerTlsCert", "dockerTlsKey"])("requires type and url when %s is sent", (field) => {
+			const issues = issuesFor(editMonitorBodyValidation.safeParse({ [field]: "" }));
+			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["type", "url"]));
+		});
+
+		it("requires the url when credentials are sent with only the type", () => {
+			const issues = issuesFor(
+				editMonitorBodyValidation.safeParse({ type: "docker", dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT, dockerTlsKey: CLIENT_KEY })
+			);
+			expect(issues.map((issue) => issue.path)).toEqual(["url"]);
+		});
+
+		it("requires the type when credentials are sent with only the url", () => {
+			const issues = issuesFor(
+				editMonitorBodyValidation.safeParse({ url: "tcp://host:2376", dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT, dockerTlsKey: CLIENT_KEY })
+			);
+			expect(issues.map((issue) => issue.path)).toEqual(["type"]);
+		});
+
+		it("does not require type and url when no Docker TLS field is sent", () => {
+			expect(editMonitorBodyValidation.safeParse({ name: "renamed" }).success).toBe(true);
+		});
+
 		it("still requires the client certificate and CA", () => {
 			const issues = issuesFor(editMonitorBodyValidation.safeParse(baseTlsBody));
 			expect(issues.map((issue) => issue.path)).toEqual(expect.arrayContaining(["dockerTlsCert", "dockerTlsCa"]));
@@ -824,11 +877,40 @@ describe("monitorValidation — Docker TLS credentials", () => {
 	});
 
 	describe("importMonitorsBodyValidation", () => {
-		it("strips TLS credentials from imported monitors instead of validating them", () => {
+		it("keeps a CA, client certificate, and matching key on an imported monitor", () => {
 			const parsed = importMonitorsBodyValidation.parse({ monitors: [fullTlsBody] });
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsCa");
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsCert");
-			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsKey");
+			expect(parsed.monitors[0].dockerTlsCa).toBe(CA);
+			expect(parsed.monitors[0].dockerTlsCert).toBe(CLIENT_CERT);
+			expect(parsed.monitors[0].dockerTlsKey).toBe(CLIENT_KEY);
+		});
+
+		it("accepts a monitor in the shape the export returns", () => {
+			const exported = { ...fullTlsBody, id: "65f1c2a4d8b9e01234567892", dockerTlsKeySet: true, secretSet: false, status: "up", recentChecks: [] };
+
+			const parsed = importMonitorsBodyValidation.parse({ monitors: [exported] });
+
+			expect(parsed.monitors[0].dockerTlsKey).toBe(CLIENT_KEY);
+			expect(parsed.monitors[0]).not.toHaveProperty("dockerTlsKeySet");
+		});
+
+		it("rejects an imported TLS host without a key", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseTlsBody, dockerTlsCa: CA, dockerTlsCert: CLIENT_CERT }] });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues.map((issue) => issue.path.join("."))).toContain("monitors.0.dockerTlsKey");
+		});
+
+		it("rejects an imported key that does not match its certificate", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...fullTlsBody, dockerTlsKey: OTHER_KEY }] });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues.map((issue) => issue.path.join("."))).toContain("monitors.0.dockerTlsKey");
+		});
+
+		it("does not require TLS fields for an imported socket host", () => {
+			const result = importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseTlsBody, url: "unix:///var/run/docker.sock" }] });
+
+			expect(result.success).toBe(true);
 		});
 	});
 });
@@ -963,6 +1045,197 @@ describe("monitorValidation — heartbeat", () => {
 		it("keeps a valid slug and rejects a malformed one", () => {
 			expect(importMonitorsBodyValidation.parse({ monitors: [createBody] }).monitors[0]).toMatchObject({ heartbeatSlug: "nightly-backup" });
 			expect(issuePaths(importOne({ ...heartbeatBody, heartbeatSlug: "Not_A_Slug" }))).toContain("monitors.0.heartbeatSlug");
+		});
+	});
+});
+
+describe("monitorValidation — request headers", () => {
+	const baseHttpBody = { name: "HTTP check", type: "http" as const, url: "https://example.com" };
+	const headers = [{ key: "X-Api-Key", value: "abc 123" }];
+
+	it("keeps valid headers on create, edit and import", () => {
+		expect(createMonitorBodyValidation.parse({ ...baseHttpBody, headers }).headers).toEqual(headers);
+		expect(editMonitorBodyValidation.parse({ headers }).headers).toEqual(headers);
+		expect(importMonitorsBodyValidation.parse({ monitors: [{ ...baseHttpBody, headers }] }).monitors[0].headers).toEqual(headers);
+	});
+
+	it("treats headers as optional, defaulting to none on import", () => {
+		expect(createMonitorBodyValidation.parse(baseHttpBody).headers).toBeUndefined();
+		expect(importMonitorsBodyValidation.parse({ monitors: [baseHttpBody] }).monitors[0].headers).toEqual([]);
+	});
+
+	it.each(["", "X Api Key", "X-Api-Key:", "X-Api-Key\n", "Ünicode"])("rejects the header name %j", (key) => {
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key, value: "abc" }] }).success).toBe(false);
+	});
+
+	it.each(["abc\r\nX-Injected: 1", "café"])("rejects the header value %j", (value) => {
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.safeParse({ headers: [{ key: "X-Api-Key", value }] }).success).toBe(false);
+	});
+
+	it("requires a value on create and import, but lets an edit send a blank value to keep the stored one", () => {
+		const blank = [{ key: "X-Api-Key", value: "" }];
+		expect(createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: blank }).success).toBe(false);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseHttpBody, headers: blank }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.parse({ headers: blank }).headers).toEqual(blank);
+	});
+
+	const acceptedEverywhere = (candidate: { key: string; value: string }[]) => [
+		createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: candidate }).success,
+		editMonitorBodyValidation.safeParse({ headers: candidate }).success,
+		importMonitorsBodyValidation.safeParse({ monitors: [{ ...baseHttpBody, headers: candidate }] }).success,
+	];
+	const numberedHeaders = (count: number) => Array.from({ length: count }, (_, index) => ({ key: `X-Header-${index}`, value: "abc" }));
+
+	it("accepts the maximum number of headers and rejects one more", () => {
+		expect(acceptedEverywhere(numberedHeaders(MONITOR_HEADERS_MAX))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(numberedHeaders(MONITOR_HEADERS_MAX + 1))).toEqual([false, false, false]);
+	});
+
+	it("accepts a header name at the maximum length and rejects a longer one", () => {
+		const named = (length: number) => [{ key: "a".repeat(length), value: "abc" }];
+		expect(acceptedEverywhere(named(MONITOR_HEADER_NAME_MAX_LENGTH))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(named(MONITOR_HEADER_NAME_MAX_LENGTH + 1))).toEqual([false, false, false]);
+	});
+
+	it("accepts a header value at the maximum length and rejects a longer one", () => {
+		const valued = (length: number) => [{ key: "X-Api-Key", value: "a".repeat(length) }];
+		expect(acceptedEverywhere(valued(MONITOR_HEADER_VALUE_MAX_LENGTH))).toEqual([true, true, true]);
+		expect(acceptedEverywhere(valued(MONITOR_HEADER_VALUE_MAX_LENGTH + 1))).toEqual([false, false, false]);
+	});
+
+	it("rejects a header name that appears twice, ignoring case", () => {
+		const duplicated = [
+			{ key: "X-Api-Key", value: "abc" },
+			{ key: "x-api-key", value: "def" },
+		];
+		expect(acceptedEverywhere(duplicated)).toEqual([false, false, false]);
+	});
+
+	it("rejects headers on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com" };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(createMonitorBodyValidation.safeParse({ ...pingBody, headers }).success).toBe(false);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [{ ...pingBody, headers }] }).success).toBe(false);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers }).success).toBe(false);
+	});
+
+	it("accepts an empty header list on a monitor that is not an http monitor", () => {
+		const pingBody = { name: "Ping check", type: "ping" as const, url: "example.com", headers: [] };
+		expect(createMonitorBodyValidation.safeParse(pingBody).success).toBe(true);
+		expect(importMonitorsBodyValidation.safeParse({ monitors: [pingBody] }).success).toBe(true);
+		expect(editMonitorBodyValidation.safeParse({ type: "ping", headers: [] }).success).toBe(true);
+	});
+
+	it("points the header type error at the headers field", () => {
+		const result = editMonitorBodyValidation.safeParse({ type: "hardware", headers });
+		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers"]]);
+	});
+
+	it.each(ForbiddenMonitorHeaderNames)("rejects the request-managed header %s", (key) => {
+		expect(acceptedEverywhere([{ key, value: "abc" }])).toEqual([false, false, false]);
+	});
+
+	it("rejects a request-managed header whatever its case", () => {
+		expect(acceptedEverywhere([{ key: "Content-Length", value: "5" }])).toEqual([false, false, false]);
+		expect(acceptedEverywhere([{ key: "TRANSFER-ENCODING", value: "chunked" }])).toEqual([false, false, false]);
+	});
+
+	it("accepts a Host header", () => {
+		expect(acceptedEverywhere([{ key: "Host", value: "internal.example" }])).toEqual([true, true, true]);
+	});
+
+	it("reports a missing value, not an invalid one, for a blank header value on create", () => {
+		const result = createMonitorBodyValidation.safeParse({ ...baseHttpBody, headers: [{ key: "X-Api-Key", value: "" }] });
+		expect(result.error?.issues.map((issue) => issue.message)).toContain("Header value is required");
+	});
+
+	it("points the duplicate error at the repeated header", () => {
+		const result = editMonitorBodyValidation.safeParse({
+			headers: [
+				{ key: "X-Api-Key", value: "" },
+				{ key: "x-api-key", value: "" },
+			],
+		});
+		expect(result.error?.issues.map((issue) => issue.path)).toEqual([["headers", 1, "key"]]);
+	});
+});
+
+describe("monitorValidation — status window", () => {
+	describe("createMonitorBodyValidation", () => {
+		it("defaults the size to 5 and the threshold to 60", () => {
+			const parsed = createMonitorBodyValidation.parse({ name: "API", type: "http", url: "https://example.com" });
+
+			expect(parsed.statusWindowSize).toBe(5);
+			expect(parsed.statusWindowThreshold).toBe(60);
+		});
+	});
+
+	describe("editMonitorBodyValidation", () => {
+		it("leaves the size and the threshold out when the edit does not send them", () => {
+			const parsed = editMonitorBodyValidation.parse({ name: "API" });
+
+			expect(parsed).not.toHaveProperty("statusWindowSize");
+			expect(parsed).not.toHaveProperty("statusWindowThreshold");
+		});
+
+		it("keeps the size and the threshold an edit sends", () => {
+			const parsed = editMonitorBodyValidation.parse({ statusWindowSize: 10, statusWindowThreshold: 80 });
+
+			expect(parsed.statusWindowSize).toBe(10);
+			expect(parsed.statusWindowThreshold).toBe(80);
+		});
+
+		it.each([
+			["a size of 0", { statusWindowSize: 0 }],
+			["a size of 21", { statusWindowSize: 21 }],
+			["a threshold of 0", { statusWindowThreshold: 0 }],
+			["a threshold of 101", { statusWindowThreshold: 101 }],
+		])("rejects %s", (_label, body) => {
+			expect(() => editMonitorBodyValidation.parse(body)).toThrow();
+		});
+	});
+});
+
+describe("monitorValidation — secret", () => {
+	describe("editMonitorBodyValidation", () => {
+		it("accepts clearSecret alone", () => {
+			expect(editMonitorBodyValidation.parse({ clearSecret: true })).toEqual({ clearSecret: true });
+		});
+
+		it("accepts a secret alone", () => {
+			expect(editMonitorBodyValidation.parse({ secret: "new-secret" })).toEqual({ secret: "new-secret" });
+		});
+
+		it.each(["", "   "])("accepts clearSecret with the blank secret %j", (secret) => {
+			expect(editMonitorBodyValidation.safeParse({ secret, clearSecret: true }).success).toBe(true);
+		});
+
+		it("accepts a secret with clearSecret false", () => {
+			expect(editMonitorBodyValidation.safeParse({ secret: "new-secret", clearSecret: false }).success).toBe(true);
+		});
+
+		it("rejects a secret sent with clearSecret", () => {
+			const result = editMonitorBodyValidation.safeParse({ secret: "new-secret", clearSecret: true });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["clearSecret"], message: "Send secret or clearSecret, not both" })]);
+		});
+
+		it("rejects a clearSecret that is not a boolean", () => {
+			expect(editMonitorBodyValidation.safeParse({ clearSecret: "yes" }).success).toBe(false);
+		});
+
+		it("still reads its fields as an object schema", () => {
+			expect(Object.keys(editMonitorBodyValidation.shape)).toEqual(expect.arrayContaining(["secret", "clearSecret"]));
+		});
+	});
+
+	describe("createMonitorBodyValidation", () => {
+		it("drops a clearSecret sent on create", () => {
+			const parsed = createMonitorBodyValidation.parse({ name: "x", type: "http", url: "https://example.com", clearSecret: true });
+
+			expect(parsed).not.toHaveProperty("clearSecret");
 		});
 	});
 });

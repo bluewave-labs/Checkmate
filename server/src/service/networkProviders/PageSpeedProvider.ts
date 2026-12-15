@@ -24,12 +24,17 @@ export class PageSpeedProvider implements IStatusProvider<PageSpeedStatusPayload
 		return type === "pagespeed";
 	}
 
+	private resolveApiKey = async (): Promise<string | null> => {
+		const { pagespeedKeySet } = await this.settingsService.getCachedDBSettings();
+		if (!pagespeedKeySet) return null;
+		return this.settingsService.getPagespeedApiKey();
+	};
+
 	async handle(monitor: Monitor): Promise<MonitorStatusResponse<PageSpeedStatusPayload>> {
 		const { url, strategy } = monitor;
 		try {
 			if (!url) throw new Error("URL is required for PageSpeed monitor");
-			const dbSettings = await this.settingsService.getCachedDBSettings();
-			const apiKey = dbSettings?.pagespeedApiKey;
+			const apiKey = await this.resolveApiKey();
 			const resolvedStrategy = strategy ?? DefaultPageSpeedStrategy;
 			let pageSpeedUrl = `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
 				url

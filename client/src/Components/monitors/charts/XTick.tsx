@@ -2,12 +2,15 @@ import { type DateFormat } from "@/Utils/TimeUtils";
 import { Text } from "recharts";
 import { useTheme } from "@mui/material";
 import { useFormatDate } from "@/Hooks/useFormatDate";
+import { typographyLevels, fontWeights } from "@/Utils/Theme/Palette";
 
 const TICK_FORMATS: Record<string, DateFormat> = {
 	recent: "time",
 	day: "time",
 	week: "dateTimeShort",
 	month: "dateShort",
+	year: "date",
+	all: "date",
 };
 
 type XTickProps = {
@@ -25,9 +28,9 @@ export const XTick = ({ x, y, payload, range }: XTickProps) => {
 			x={x}
 			y={y + 10}
 			textAnchor="middle"
-			fill={theme.palette.text.secondary}
-			fontSize={11}
-			fontWeight={400}
+			fill={theme.palette.neutral.tertiary}
+			fontSize={typographyLevels.s}
+			fontWeight={fontWeights.regular}
 		>
 			{formatDate(payload?.value, TICK_FORMATS[range] ?? "dateTimeShort")}
 		</Text>

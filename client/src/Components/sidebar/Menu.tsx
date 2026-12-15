@@ -11,21 +11,41 @@ import {
 	Wrench,
 	ScrollText,
 	Settings,
-	HelpCircle,
-	MessageCircle,
-	Code,
 	User,
 	Lock,
 	Users,
-	Tag,
-	Waypoints,
 	Container,
 	LayoutDashboard,
 } from "lucide-react";
-export const getMenu = (t: Function) => {
-	return [
+import type { TFunction } from "i18next";
+import type { NavData } from "@/Components/sidebar/NavItem";
+import type { UserRole } from "@/Types/User";
+import type { SidebarGroupKey } from "@/Utils/Theme/Palette";
+import type { NavCardPath } from "@/Components/sidebar/NavHoverCard";
+export interface SidebarMenuItem extends NavData {
+	path: string;
+	roles?: UserRole[];
+	activePaths?: string[];
+}
+
+export interface SidebarNavItem extends SidebarMenuItem {
+	path: NavCardPath;
+}
+
+export interface SidebarMenuGroup {
+	group: string;
+	groupKey?: SidebarGroupKey;
+	items: SidebarNavItem[];
+}
+
+const isVisible = (item: SidebarMenuItem, userRoles: UserRole[]) =>
+	!item.roles || item.roles.some((role) => userRoles.includes(role));
+
+export const getMenu = (t: TFunction, userRoles: UserRole[]): SidebarMenuGroup[] => {
+	const menu: SidebarMenuGroup[] = [
 		{
 			group: t("components.sidebar.menu.groups.monitoring"),
+			groupKey: "monitoring",
 			items: [
 				{
 					name: t("components.sidebar.menu.dashboard"),
@@ -56,6 +76,7 @@ export const getMenu = (t: Function) => {
 		},
 		{
 			group: t("components.sidebar.menu.groups.alerting"),
+			groupKey: "alerting",
 			items: [
 				{
 					name: t("components.sidebar.menu.incidents"),
@@ -76,6 +97,7 @@ export const getMenu = (t: Function) => {
 		},
 		{
 			group: t("components.sidebar.menu.groups.reporting"),
+			groupKey: "reporting",
 			items: [
 				{
 					name: t("components.sidebar.menu.statusPages"),
@@ -91,6 +113,7 @@ export const getMenu = (t: Function) => {
 					name: t("components.sidebar.menu.logs"),
 					path: "logs",
 					icon: <Icon icon={ScrollText} />,
+					roles: ["admin", "superadmin"],
 				},
 			],
 		},
@@ -98,52 +121,25 @@ export const getMenu = (t: Function) => {
 			group: t("components.sidebar.menu.groups.configuration"),
 			items: [
 				{
-					name: t("components.sidebar.menu.tags"),
-					path: "tags",
-					icon: <Icon icon={Tag} />,
-				},
-				{
-					name: t("components.sidebar.menu.proxies"),
-					path: "proxies",
-					icon: <Icon icon={Waypoints} />,
-				},
-				{
 					name: t("components.sidebar.menu.settings"),
 					path: "settings",
 					icon: <Icon icon={Settings} />,
+					activePaths: ["tags", "proxies"],
 				},
 			],
 		},
 	];
+	return menu.map((group) => ({
+		...group,
+		items: group.items.filter((item) => isVisible(item, userRoles)),
+	}));
 };
 
-export const getBottomMenu = (t: Function) => {
-	return [
-		{
-			name: t("components.sidebar.bottomMenu.support"),
-			path: "support",
-			icon: <Icon icon={HelpCircle} />,
-		},
-		{
-			name: t("components.sidebar.bottomMenu.discussions"),
-			path: "discussions",
-			icon: <Icon icon={MessageCircle} />,
-		},
-		{
-			name: t("components.sidebar.bottomMenu.docs"),
-			path: "docs",
-			icon: <Icon icon={FileText} />,
-		},
-		{
-			name: t("components.sidebar.bottomMenu.changelog"),
-			path: "changelog",
-			icon: <Icon icon={Code} />,
-		},
-	];
-};
-
-export const getAccountMenu = (t: Function) => {
-	return [
+export const getAccountMenu = (
+	t: TFunction,
+	userRoles: UserRole[]
+): SidebarMenuItem[] => {
+	const menu: SidebarMenuItem[] = [
 		{
 			name: t("components.sidebar.accountMenu.profile"),
 			path: "account/profile",
@@ -153,11 +149,14 @@ export const getAccountMenu = (t: Function) => {
 			name: t("components.sidebar.accountMenu.password"),
 			path: "account/password",
 			icon: <Icon icon={Lock} />,
+			roles: ["user", "admin", "superadmin"],
 		},
 		{
 			name: t("components.sidebar.accountMenu.team"),
 			path: "account/team",
 			icon: <Icon icon={Users} />,
+			roles: ["admin", "superadmin"],
 		},
 	];
+	return menu.filter((item) => isVisible(item, userRoles));
 };

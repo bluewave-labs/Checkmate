@@ -7,26 +7,23 @@ import {
 	type DashboardByTeamIdResult,
 	type DashboardMonitor,
 	type Monitor,
+	type MonitorHeader,
 	type MonitorScheduleFields,
 	type MonitorStatus,
 	type MonitorsSummary,
+	type MonitorStatusSummary,
 	type MonitorTypeCount,
 } from "@/domain/monitors/monitor.type.js";
-import mongoose, { type FilterQuery, type PipelineStage } from "mongoose";
+import type { FilterQuery, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { IMonitorsRepository, TeamQueryConfig, SummaryConfig, RecentChecksMode } from "@/domain/monitors/monitor.repository.interface.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { toCheckSnapshot } from "@/domain/checks/check.snapshot.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "MonitorsRepository";
-
-const isSlugConflict = (error: unknown): boolean =>
-	typeof error === "object" &&
-	error !== null &&
-	(error as { code?: number }).code === 11000 &&
-	"heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
 
 const slugTaken = (slug: string | undefined) =>
 	new AppError(monitorErrors.heartbeatSlugTaken, {
@@ -49,8 +46,15 @@ type DashboardMonitorDocument = Pick<MonitorDocument, "_id" | "name" | "url" | "
 	lastCheckTimestamp?: number;
 };
 
-class MongoMonitorsRepository implements IMonitorsRepository {
+type MonitorStatusSummaryDocument = Pick<MonitorDocument, "_id" | "name" | "type" | "status"> & {
+	stats?: { uptimePercentage?: number; avgResponseTime?: number; lastResponseTime?: number; lastCheckTimestamp?: number };
+};
+
+class MongoMonitorsRepository extends MongoRepository implements IMonitorsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
+
+	private isSlugConflict = (error: unknown): boolean =>
+		this.isDuplicateKeyError(error) && "heartbeatSlug" in ((error as { keyPattern?: Record<string, unknown> }).keyPattern ?? {});
 
 	create = async (monitor: Monitor, teamId: string, userId: string) => {
 		try {
@@ -58,7 +62,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 			const saved = await monitorModel.save();
 			return this.toEntity(saved);
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(monitor.heartbeatSlug);
 			throw error;
 		}
 	};
@@ -119,7 +123,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
 		const { filter, field = "createdAt", type, tags } = config ?? {};
 
-		const query: FilterQuery<MonitorDocument> = { teamId: new mongoose.Types.ObjectId(teamId) };
+		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 
 		if (type !== undefined) {
 			query.type = Array.isArray(type) ? { $in: type } : type;
@@ -127,7 +131,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 
 		if (tags !== undefined) {
 			// Convert to ObjectIds: aggregation $match does no schema casting, so raw strings never match the ObjectId refs
-			const tagIds = (Array.isArray(tags) ? tags : [tags]).map((tag) => new mongoose.Types.ObjectId(tag));
+			const tagIds = (Array.isArray(tags) ? tags : [tags]).map((tag) => this.toObjectId(tag));
 			query.tags = { $in: tagIds };
 		}
 
@@ -214,20 +218,23 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		}
 	};
 
-	findByIds = async (monitorIds: string[], options?: { recentChecks?: "all" | "latestHardware" | "none" }): Promise<Monitor[]> => {
+	findByIds = async (monitorIds: string[], options?: { teamId?: string; recentChecks?: RecentChecksMode }): Promise<Monitor[]> => {
 		if (!monitorIds.length) {
 			return [];
 		}
 
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
-
-		const pipeline: PipelineStage[] = [
-			{ $match: { _id: { $in: objectIds } } },
-			...this.recentChecksStages(options?.recentChecks),
-			...this.uptimeStatsLookupStages,
-		];
+		const match: FilterQuery<MonitorDocument> = { _id: { $in: this.toObjectIds(monitorIds) } };
+		if (options && "teamId" in options) {
+			if (!options.teamId) return [];
+			match.teamId = this.toObjectId(options.teamId);
+		}
+		const pipeline: PipelineStage[] = [{ $match: match }, ...this.recentChecksStages(options?.recentChecks), ...this.uptimeStatsLookupStages];
 		const documents = await MonitorModel.aggregate(pipeline);
 		return documents.map((doc) => this.toEntity(doc));
+	};
+
+	countByIdsAndTeamId = async (monitorIds: string[], teamId: string): Promise<number> => {
+		return MonitorModel.countDocuments({ _id: { $in: this.toObjectIds(monitorIds) }, teamId: this.toObjectId(teamId) });
 	};
 
 	findMonitorCountByTeamIdAndType = async (teamId: string, config: TeamQueryConfig): Promise<number> => {
@@ -247,18 +254,38 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		return MonitorTypes.map((type) => ({ type, count: countsByType.get(type) ?? 0 }));
 	};
 
-	updateById = async (monitorId: string, teamId: string, patch: Partial<Monitor>, options?: { unsetProxyId?: boolean }) => {
+	updateById = async (
+		monitorId: string,
+		teamId: string,
+		patch: Partial<Monitor>,
+		options?: { unsetProxyId?: boolean; unsetDockerTls?: boolean; unsetSecret?: boolean }
+	) => {
 		const fields: Partial<Monitor> = { ...patch };
-		const update: Record<string, unknown> = { $set: fields };
+		const unset: Record<string, ""> = {};
 		if (options?.unsetProxyId) {
 			delete fields.proxyId;
-			update.$unset = { proxyId: "" };
+			unset.proxyId = "";
 		}
+		if (options?.unsetDockerTls) {
+			delete fields.dockerTlsCa;
+			delete fields.dockerTlsCert;
+			delete fields.dockerTlsKey;
+			unset.dockerTlsCa = "";
+			unset.dockerTlsCert = "";
+			unset.dockerTlsKey = "";
+		}
+
+		if (options?.unsetSecret) {
+			delete fields.secret;
+			unset.secret = "";
+		}
+
+		const update = { $set: fields, $unset: unset };
 		let updatedMonitor;
 		try {
 			updatedMonitor = await MonitorModel.findOneAndUpdate({ _id: monitorId, teamId }, update, { new: true, runValidators: true });
 		} catch (error) {
-			if (isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
+			if (this.isSlugConflict(error)) throw slugTaken(patch.heartbeatSlug);
 			throw error;
 		}
 		if (!updatedMonitor) {
@@ -268,7 +295,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	updateByIds = async (monitorIds: string[], teamId: string, updates: Partial<Monitor>, excludeStatuses?: MonitorStatus[]) => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const filter: Record<string, unknown> = { _id: { $in: objectIds }, teamId };
 		if (excludeStatuses && excludeStatuses.length > 0) {
 			filter.status = { $nin: excludeStatuses };
@@ -336,10 +363,10 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	bulkTogglePause = async (monitorIds: string[], teamId: string, pause: boolean): Promise<Monitor[]> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const filter = {
 			_id: { $in: objectIds },
-			teamId: new mongoose.Types.ObjectId(teamId),
+			teamId: this.toObjectId(teamId),
 			isActive: pause, // Only pause if active (true), only resume if inactive (false)
 		};
 		const nextStatus = pause ? "paused" : "initializing";
@@ -383,6 +410,26 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		return { monitors: this.mapDocuments(monitors), deletedCount };
 	};
 
+	findSecretById = async (monitorId: string): Promise<string | null> => {
+		const doc = await MonitorModel.findOne({ _id: monitorId }, { secret: 1 }).lean();
+		return doc?.secret ?? null;
+	};
+
+	findSecretsByTeamId = async (teamId: string): Promise<{ id: string; secret: string }[]> => {
+		const docs = await MonitorModel.find({ teamId, secretSet: true }, { secret: 1 }).lean();
+		return docs.flatMap((doc) => (doc.secret ? [{ id: doc._id.toString(), secret: doc.secret }] : []));
+	};
+
+	findHeadersById = async (monitorId: string): Promise<MonitorHeader[]> => {
+		const doc = await MonitorModel.findOne({ _id: monitorId }, { headers: 1 }).lean();
+		return (doc?.headers ?? []).map(({ key, value }) => ({ key, value }));
+	};
+
+	findHeadersByTeamId = async (teamId: string): Promise<{ id: string; headers: MonitorHeader[] }[]> => {
+		const docs = await MonitorModel.find({ teamId, "headerKeys.0": { $exists: true } }, { headers: 1 }).lean();
+		return docs.map((doc) => ({ id: doc._id.toString(), headers: (doc.headers ?? []).map(({ key, value }) => ({ key, value })) }));
+	};
+
 	findDockerTlsKeyById = async (monitorId: string): Promise<string | null> => {
 		const doc = await MonitorModel.findOne({ _id: monitorId }, { dockerTlsKey: 1 }).lean();
 		return doc?.dockerTlsKey ?? null;
@@ -390,6 +437,11 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 
 	findAllDockerTlsKeys = async (): Promise<{ id: string; dockerTlsKey: string }[]> => {
 		const docs = await MonitorModel.find({ dockerTlsKeySet: true }, { dockerTlsKey: 1 }).lean();
+		return docs.flatMap((doc) => (doc.dockerTlsKey ? [{ id: doc._id.toString(), dockerTlsKey: doc.dockerTlsKey }] : []));
+	};
+
+	findDockerTlsKeysByTeamId = async (teamId: string): Promise<{ id: string; dockerTlsKey: string }[]> => {
+		const docs = await MonitorModel.find({ teamId, dockerTlsKeySet: true }, { dockerTlsKey: 1 }).lean();
 		return docs.flatMap((doc) => (doc.dockerTlsKey ? [{ id: doc._id.toString(), dockerTlsKey: doc.dockerTlsKey }] : []));
 	};
 
@@ -461,7 +513,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		const direction: 1 | -1 = order === "asc" ? 1 : -1;
 
 		const pipeline: PipelineStage[] = [
-			{ $match: { teamId: new mongoose.Types.ObjectId(teamId) } },
+			{ $match: { teamId: this.toObjectId(teamId) } },
 			{ $project: { name: 1, url: 1, type: 1, status: 1 } },
 			{
 				$facet: {
@@ -502,12 +554,33 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		lastCheckTimestamp: doc.lastCheckTimestamp ?? undefined,
 	});
 
-	removeNotificationFromMonitors = async (notificationId: string): Promise<void> => {
-		await MonitorModel.updateMany({ notifications: notificationId }, { $pull: { notifications: notificationId } });
+	findStatusSummariesByTeamId = async (teamId: string): Promise<MonitorStatusSummary[]> => {
+		const documents = await MonitorModel.aggregate<MonitorStatusSummaryDocument>([
+			{ $match: { teamId: this.toObjectId(teamId) } },
+			{ $sort: { name: 1, _id: 1 } },
+			{ $lookup: { from: "monitorstats", localField: "_id", foreignField: "monitorId", as: "stats" } },
+			{ $project: { name: 1, type: 1, status: 1, stats: { $arrayElemAt: ["$stats", 0] } } },
+		]);
+		return documents.map(this.toMonitorStatusSummary);
 	};
 
-	removeTagFromMonitors = async (tagId: string): Promise<void> => {
-		await MonitorModel.updateMany({ tags: tagId }, { $pull: { tags: tagId } });
+	private toMonitorStatusSummary = (doc: MonitorStatusSummaryDocument): MonitorStatusSummary => ({
+		id: toStringId(doc._id),
+		name: doc.name,
+		type: doc.type,
+		status: doc.status ?? "initializing",
+		uptimePercentage: doc.stats?.uptimePercentage ?? undefined,
+		avgResponseTime: doc.stats?.avgResponseTime ?? undefined,
+		lastResponseTime: doc.stats?.lastResponseTime ?? undefined,
+		lastCheckTimestamp: doc.stats?.lastCheckTimestamp ?? undefined,
+	});
+
+	removeNotificationFromMonitors = async (notificationId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), notifications: notificationId }, { $pull: { notifications: notificationId } });
+	};
+
+	removeTagFromMonitors = async (tagId: string, teamId: string): Promise<void> => {
+		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), tags: tagId }, { $pull: { tags: tagId } });
 	};
 
 	updateNotifications = async (
@@ -519,12 +592,12 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 		let objectIds;
 		let notificationObjectIds;
 		try {
-			objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
-			notificationObjectIds = notificationIds.map((id) => new mongoose.Types.ObjectId(id));
+			objectIds = this.toObjectIds(monitorIds);
+			notificationObjectIds = this.toObjectIds(notificationIds);
 		} catch {
 			throw new AppError(monitorErrors.invalidNotificationIds, { service: SERVICE_NAME });
 		}
-		const filter = { _id: { $in: objectIds }, teamId: new mongoose.Types.ObjectId(teamId) };
+		const filter = { _id: { $in: objectIds }, teamId: this.toObjectId(teamId) };
 
 		let update;
 		switch (action) {
@@ -582,7 +655,8 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 			notifications: notificationIds,
 			tags: tagIds,
 			customUpCodes: doc.customUpCodes ?? [],
-			secret: doc.secret ?? undefined,
+			secretSet: doc.secretSet ?? false,
+			headerKeys: doc.headerKeys ?? [],
 			heartbeatSlug: doc.heartbeatSlug ?? undefined,
 			cpuAlertThreshold: doc.cpuAlertThreshold,
 			cpuAlertCounter: doc.cpuAlertCounter,
@@ -604,6 +678,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 			dockerLogsEnabled: doc.dockerLogsEnabled ?? false,
 			dockerAlertOnStopped: doc.dockerAlertOnStopped ?? false,
 			dockerAlertOnUnhealthy: doc.dockerAlertOnUnhealthy ?? false,
+			dockerTlsEnabled: doc.dockerTlsEnabled ?? true,
 			dockerTlsCa: doc.dockerTlsCa ?? undefined,
 			dockerTlsCert: doc.dockerTlsCert ?? undefined,
 			dockerTlsKeySet: doc.dockerTlsKeySet ?? false,
@@ -616,7 +691,7 @@ class MongoMonitorsRepository implements IMonitorsRepository {
 	};
 
 	deleteByTeamIdsNotIn = async (teamIds: string[]): Promise<number> => {
-		const objectIds = teamIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(teamIds);
 		const result = await MonitorModel.deleteMany({ teamId: { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};

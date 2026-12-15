@@ -5,6 +5,7 @@ import type { ILogger } from "@/utils/logger/logger.js";
 import type { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { DockerLog } from "@/domain/docker/docker-log.type.js";
 import { IDockerLogsService } from "@/domain/docker/docker-log.service.js";
+import { MS_PER_SECOND, MS_PER_MINUTE } from "@/utils/time.js";
 const SERVICE_NAME = "BufferService";
 
 export type CheckIngest = (checks: Check[]) => Promise<void>;
@@ -37,7 +38,7 @@ export class BufferService implements IBufferService {
 		settingsService: ISettingsService,
 		private ingest: CheckIngest
 	) {
-		this.BUFFER_TIMEOUT = settingsService.getSettings().nodeEnv === "development" ? 1000 : 1000 * 60 * 1; // 1 minute
+		this.BUFFER_TIMEOUT = settingsService.getSettings().nodeEnv === "development" ? MS_PER_SECOND : MS_PER_MINUTE;
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.geoChecksService = geoChecksService;
 		this.dockerLogsService = dockerLogsService;

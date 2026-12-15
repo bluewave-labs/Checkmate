@@ -13,7 +13,7 @@ export class PagerDutyProvider extends NotificationProvider {
 		try {
 			await got.post("https://events.pagerduty.com/v2/enqueue", {
 				json: {
-					routing_key: notification.address,
+					routing_key: notification.accessToken,
 					event_action: "trigger",
 					payload: {
 						summary: getTestMessage(),
@@ -36,7 +36,7 @@ export class PagerDutyProvider extends NotificationProvider {
 	 * New unified message format implementation
 	 */
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.accessToken) {
 			this.logger.warn("PagerDuty notification missing routing key");
 			return false;
 		}
@@ -106,7 +106,7 @@ export class PagerDutyProvider extends NotificationProvider {
 		}
 
 		return {
-			routing_key: notification.address,
+			routing_key: notification.accessToken,
 			dedup_key: dedupKey,
 			event_action: eventAction,
 			payload: {

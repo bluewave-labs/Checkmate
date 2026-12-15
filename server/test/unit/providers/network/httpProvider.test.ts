@@ -197,11 +197,11 @@ describe("HttpProvider", () => {
 			expect(result.payload).toBe("<html>test</html>");
 		});
 
-		it("passes Authorization header when secret is set", async () => {
+		it("passes Authorization header when the context carries a secret", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
-			await provider.handle(makeMonitor({ secret: "my-token" }));
+			await provider.handle(makeMonitor(), { secret: "my-token" });
 
 			expect(mockGot).toHaveBeenCalledWith(
 				"https://example.com",
@@ -233,11 +233,20 @@ describe("HttpProvider", () => {
 			expect((mockGot.mock.calls.at(-1) as any[])[1].ignoreInvalidCookies).toBe(true);
 		});
 
+		it("does not read a secret from the monitor", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor({ secret: "on-the-monitor" }));
+
+			expect(mockGot).toHaveBeenCalledWith("https://example.com", expect.objectContaining({ headers: undefined }));
+		});
+
 		it("passes undefined headers when no secret", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
-			await provider.handle(makeMonitor({ secret: undefined }));
+			await provider.handle(makeMonitor(), { secret: undefined });
 
 			expect(mockGot).toHaveBeenCalledWith(
 				"https://example.com",
@@ -627,6 +636,100 @@ describe("HttpProvider", () => {
 			expect(result.message).toBe("Body mismatch");
 			expect(result.payload).toEqual({ status: "down" });
 			expect(result.extracted).toBe("down");
+		});
+	});
+
+	describe("request headers", () => {
+		it("sends the headers from the check context", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor(), { headers: [{ key: "X-Api-Key", value: "abc" }] });
+
+			expect(mockGot).toHaveBeenCalledWith("https://example.com", expect.objectContaining({ headers: { "X-Api-Key": "abc" } }));
+		});
+
+		it("adds the secret as Authorization, overriding a configured header of that name", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [
+				{ key: "X-Custom", value: "val" },
+				{ key: "Authorization", value: "Bearer user-token" },
+			];
+
+			await provider.handle(makeMonitor(), { headers, secret: "secret-token" });
+
+			expect(mockGot).toHaveBeenCalledWith(
+				"https://example.com",
+				expect.objectContaining({ headers: { "X-Custom": "val", Authorization: "Bearer secret-token" } })
+			);
+		});
+
+		it("lets the secret replace a configured authorization header whatever its case", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [{ key: "authorization", value: "Bearer user-token" }];
+
+			await provider.handle(makeMonitor(), { headers, secret: "secret-token" });
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { headers: Record<string, string> }];
+			expect(options.headers).toEqual({ Authorization: "Bearer secret-token" });
+		});
+
+		it("sends a configured authorization header when there is no secret", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			const headers = [{ key: "authorization", value: "Bearer user-token" }];
+
+			await provider.handle(makeMonitor(), { headers });
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { headers: Record<string, string> }];
+			expect(options.headers).toEqual({ authorization: "Bearer user-token" });
+		});
+
+		const redirectHookFor = async (headers: { key: string; value: string }[]) => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+			await provider.handle(makeMonitor(), { headers });
+			const [, options] = mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: ((options: unknown) => void)[] } }];
+			return options.hooks.beforeRedirect[0];
+		};
+
+		it("drops the configured headers when a redirect leaves the monitored origin", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("https://other.example/login"), headers: { "x-api-key": "abc", accept: "*/*" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({ accept: "*/*" });
+		});
+
+		it("keeps the configured headers when a redirect stays on the monitored origin", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("https://example.com/next"), headers: { "x-api-key": "abc", accept: "*/*" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({ "x-api-key": "abc", accept: "*/*" });
+		});
+
+		it("drops the configured headers when a redirect changes scheme on the same host", async () => {
+			const hook = await redirectHookFor([{ key: "X-Api-Key", value: "abc" }]);
+			const redirect = { url: new URL("http://example.com/"), headers: { "x-api-key": "abc" } };
+
+			hook(redirect);
+
+			expect(redirect.headers).toEqual({});
+		});
+
+		it("registers no redirect hook for a monitor without headers", async () => {
+			mockGot.mockResolvedValue(makeGotResponse());
+			const { provider } = createProvider();
+
+			await provider.handle(makeMonitor());
+
+			const [, options] = mockGot.mock.calls.at(-1) as [string, Record<string, unknown>];
+			expect(options).not.toHaveProperty("hooks");
 		});
 	});
 

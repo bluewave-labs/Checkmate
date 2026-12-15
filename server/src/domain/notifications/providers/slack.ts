@@ -9,12 +9,12 @@ export class SlackProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	async sendTestAlert(notification: Partial<Notification>): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { text: getTestMessage() },
 				headers: {
 					"Content-Type": "application/json",
@@ -32,14 +32,14 @@ export class SlackProvider extends NotificationProvider {
 	 * New unified message format - builds Slack Block Kit payload from NotificationMessage
 	 */
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
 		const payload = this.buildSlackPayload(message);
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: payload,
 				headers: {
 					"Content-Type": "application/json",

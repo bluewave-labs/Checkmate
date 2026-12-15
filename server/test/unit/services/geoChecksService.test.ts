@@ -61,7 +61,6 @@ describe("GeoChecksService", () => {
 			expect(result!.results).toHaveLength(1);
 			expect(result!.results[0].continent).toBe("NA");
 			expect(result!.id).toBeDefined();
-			expect(result!.expiry).toBeDefined();
 		});
 
 		it("returns null and warns when monitor has no URL", async () => {

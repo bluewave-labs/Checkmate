@@ -1,15 +1,17 @@
 import { IncidentModel } from "@/domain/incidents/incident.model.js";
 import type { IncidentDocument } from "@/domain/incidents/incident.model.js";
-import type { Incident, IncidentSummary } from "@/domain/incidents/incident.type.js";
+import type { Incident, IncidentSummary, IncidentSummaryItem } from "@/domain/incidents/incident.type.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
-import mongoose from "mongoose";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { incidentErrors } from "@/domain/incidents/incident.errors.js";
+import { MS_PER_HOUR } from "@/utils/time.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
+import { PipelineStage } from "mongoose";
 
 const SERVICE_NAME = "IncidentsRepository";
 
-class MongoIncidentsRepository implements IIncidentsRepository {
+class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private buildMatchStage({
@@ -26,9 +28,9 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 		resolutionType?: string;
 	}): Record<string, unknown> {
 		const matchStage: Record<string, unknown> = {
-			teamId: new mongoose.Types.ObjectId(teamId),
+			teamId: this.toObjectId(teamId),
 			...(status !== undefined && { status }),
-			...(monitorId && { monitorId: new mongoose.Types.ObjectId(monitorId) }),
+			...(monitorId && { monitorId: this.toObjectId(monitorId) }),
 			...(resolutionType && { resolutionType }),
 		};
 
@@ -74,8 +76,8 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 
 	findById = async (incidentId: string, teamId: string): Promise<Incident> => {
 		const incident = await IncidentModel.findOne({
-			_id: new mongoose.Types.ObjectId(incidentId),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			_id: this.toObjectId(incidentId),
+			teamId: this.toObjectId(teamId),
 		});
 		if (!incident) {
 			throw new AppError(incidentErrors.notFound, { message: `Incident with id ${incidentId} not found`, service: SERVICE_NAME });
@@ -85,8 +87,8 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 
 	findActiveByIncidentId = async (incidentId: string, teamId: string): Promise<Incident | null> => {
 		const incident = await IncidentModel.findOne({
-			_id: new mongoose.Types.ObjectId(incidentId),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			_id: this.toObjectId(incidentId),
+			teamId: this.toObjectId(teamId),
 			status: true,
 		});
 		if (!incident) {
@@ -97,8 +99,8 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 
 	findActiveByMonitorId = async (monitorId: string, teamId: string): Promise<Incident | null> => {
 		const incident = await IncidentModel.findOne({
-			monitorId: new mongoose.Types.ObjectId(monitorId),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			monitorId: this.toObjectId(monitorId),
+			teamId: this.toObjectId(teamId),
 			status: true,
 		});
 		if (!incident) {
@@ -127,8 +129,8 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 
 	findByMonitorIdAndDate = async (monitorId: string, teamId: string, dateStart: Date, dateEnd: Date): Promise<Incident[]> => {
 		const matchStage = {
-			monitorId: new mongoose.Types.ObjectId(monitorId),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			monitorId: this.toObjectId(monitorId),
+			teamId: this.toObjectId(teamId),
 			startTime: { $lt: dateEnd },
 			$or: [{ endTime: null }, { endTime: { $gte: dateStart } }],
 		};
@@ -138,7 +140,7 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 
 	updateById = async (incidentId: string, teamId: string, patch: Partial<Incident>) => {
 		const updatedIncident = await IncidentModel.findOneAndUpdate(
-			{ _id: new mongoose.Types.ObjectId(incidentId), teamId: new mongoose.Types.ObjectId(teamId) },
+			{ _id: this.toObjectId(incidentId), teamId: this.toObjectId(teamId) },
 			{
 				$set: {
 					...patch,
@@ -163,8 +165,67 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 		return IncidentModel.countDocuments(matchStage);
 	};
 
+	countUnseenByTeamId = async (teamId: string, since: Date): Promise<number> => {
+		return IncidentModel.countDocuments({
+			teamId: this.toObjectId(teamId),
+			$or: [{ startTime: { $gt: since } }, { endTime: { $gt: since } }],
+		});
+	};
+
+	private findWithMonitorName = async (match: Record<string, unknown>, limit?: number): Promise<IncidentSummaryItem[]> => {
+		const pipeline: PipelineStage[] = [{ $match: match }, { $sort: { createdAt: -1 } }];
+		if (limit !== undefined) {
+			pipeline.push({ $limit: limit });
+		}
+		pipeline.push(
+			{
+				$lookup: {
+					from: "monitors",
+					localField: "monitorId",
+					foreignField: "_id",
+					as: "monitor",
+				},
+			},
+			{
+				$project: {
+					_id: 1,
+					monitorId: 1,
+					monitorName: { $arrayElemAt: ["$monitor.name", 0] },
+					status: 1,
+					startTime: 1,
+					endTime: 1,
+					resolutionType: 1,
+					message: 1,
+					statusCode: 1,
+					createdAt: 1,
+				},
+			}
+		);
+		const incidents = await IncidentModel.aggregate(pipeline);
+		return incidents.map((incident) => ({
+			id: toStringId(incident._id),
+			monitorId: toStringId(incident.monitorId),
+			monitorName: incident.monitorName ?? null,
+			status: incident.status,
+			startTime: toDateString(incident.startTime),
+			endTime: incident.endTime ? toDateString(incident.endTime) : null,
+			resolutionType: incident.resolutionType ?? null,
+			message: incident.message ?? null,
+			statusCode: incident.statusCode ?? null,
+			createdAt: toDateString(incident.createdAt),
+		}));
+	};
+
+	findUnseenByTeamId = async (teamId: string, since: Date): Promise<IncidentSummaryItem[]> => {
+		const match = {
+			teamId: this.toObjectId(teamId),
+			$or: [{ startTime: { $gt: since } }, { endTime: { $gt: since } }],
+		};
+		return await this.findWithMonitorName(match);
+	};
+
 	findSummaryByTeamId = async (teamId: string, limit: number): Promise<IncidentSummary> => {
-		const matchStage = { teamId: new mongoose.Types.ObjectId(teamId) };
+		const matchStage = { teamId: this.toObjectId(teamId) };
 
 		const counts = await IncidentModel.aggregate([
 			{ $match: matchStage },
@@ -202,7 +263,7 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 			{ $group: { _id: null, avgResolutionTime: { $avg: "$resolutionTime" } } },
 		]);
 		const avgResolutionTimeMs = resolutionTimeResult[0]?.avgResolutionTime || 0;
-		const avgResolutionTimeHours = Math.round((avgResolutionTimeMs / (1000 * 60 * 60) || 0) * 100) / 100;
+		const avgResolutionTimeHours = Math.round((avgResolutionTimeMs / MS_PER_HOUR || 0) * 100) / 100;
 
 		const monitorResult = await IncidentModel.aggregate([
 			{ $match: matchStage },
@@ -220,34 +281,7 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 			{ $project: { monitorId: "$_id", count: 1, monitorName: { $arrayElemAt: ["$monitor.name", 0] } } },
 		]);
 
-		const latestLimit = Math.max(1, Number.isFinite(Number(limit)) ? Number(limit) : 10);
-		const latestIncidents = await IncidentModel.aggregate([
-			{ $match: matchStage },
-			{ $sort: { createdAt: -1 } },
-			{ $limit: latestLimit },
-			{
-				$lookup: {
-					from: "monitors",
-					localField: "monitorId",
-					foreignField: "_id",
-					as: "monitor",
-				},
-			},
-			{
-				$project: {
-					_id: 1,
-					monitorId: 1,
-					monitorName: { $arrayElemAt: ["$monitor.name", 0] },
-					status: 1,
-					startTime: 1,
-					endTime: 1,
-					resolutionType: 1,
-					message: 1,
-					statusCode: 1,
-					createdAt: 1,
-				},
-			},
-		]);
+		const latestIncidents = await this.findWithMonitorName(matchStage, limit);
 
 		return {
 			total,
@@ -262,31 +296,20 @@ class MongoIncidentsRepository implements IIncidentsRepository {
 						incidentCount: monitorResult[0].count,
 					}
 				: null,
-			latestIncidents: latestIncidents.map((incident) => ({
-				id: toStringId(incident._id),
-				monitorId: toStringId(incident.monitorId),
-				monitorName: incident.monitorName ?? null,
-				status: incident.status,
-				startTime: toDateString(incident.startTime),
-				endTime: incident.endTime ? toDateString(incident.endTime) : null,
-				resolutionType: incident.resolutionType ?? null,
-				message: incident.message ?? null,
-				statusCode: incident.statusCode ?? null,
-				createdAt: toDateString(incident.createdAt),
-			})),
+			latestIncidents,
 		};
 	};
 
 	deleteByMonitorId = async (monitorId: string, teamId: string) => {
 		const result = await IncidentModel.deleteMany({
-			monitorId: new mongoose.Types.ObjectId(monitorId),
-			teamId: new mongoose.Types.ObjectId(teamId),
+			monitorId: this.toObjectId(monitorId),
+			teamId: this.toObjectId(teamId),
 		});
 		return result.deletedCount || 0;
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await IncidentModel.deleteMany({ monitorId: { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};
