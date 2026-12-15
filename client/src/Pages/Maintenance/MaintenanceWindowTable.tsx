@@ -14,10 +14,10 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/Types/state";
 import Box from "@mui/material/Box";
 import { setRowsPerPage } from "@/Features/UI/uiSlice";
-import dayjs from "dayjs";
 import { useState } from "react";
 import { useDelete, usePatch } from "@/Hooks/UseApi";
 import { formatDuration } from "@/Utils/TimeUtils";
+import { getTimeToNextWindow } from "@/Utils/maintenanceWindow";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
 
 interface MaintenanceWindowTableProps {
@@ -27,36 +27,6 @@ interface MaintenanceWindowTableProps {
 	setPage: (page: number) => void;
 	refetch: () => void;
 }
-
-const getTimeToNextWindow = (
-	startTime: string,
-	endTime: string,
-	repeat: number
-): string => {
-	const now = dayjs();
-	let start = dayjs(startTime);
-	let end = dayjs(endTime);
-
-	// For repeating windows, advance to next occurrence
-	if (repeat > 0) {
-		while (end.isBefore(now)) {
-			start = start.add(repeat, "milliseconds");
-			end = end.add(repeat, "milliseconds");
-		}
-	}
-
-	// Currently in maintenance window
-	if (now.isAfter(start) && now.isBefore(end)) {
-		return "In maintenance window";
-	}
-
-	// Window is in the future
-	if (start.isAfter(now)) {
-		return formatDuration(start.diff(now));
-	}
-
-	return "N/A";
-};
 
 export const MaintenanceWindowTable = ({
 	maintenanceWindows,
