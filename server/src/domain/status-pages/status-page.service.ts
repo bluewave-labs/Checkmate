@@ -95,9 +95,10 @@ export class StatusPageService implements IStatusPageService {
 
 	private assertMonitorsOnTeam = async (page: Partial<StatusPage>, teamId: string) => {
 		const ids = referencedMonitorIds(page);
-		if (ids.length && (await this.monitorsRepository.countByIdsAndTeamId(ids, teamId)) !== ids.length) {
-			throw new AppError(monitorErrors.notFound, { service: SERVICE_NAME });
-		}
+		if (!ids.length) return;
+		const onTeam = await this.monitorsRepository.countByIdsAndTeamId(ids, teamId);
+		if (onTeam === ids.length) return;
+		throw new AppError(monitorErrors.notFound, { service: SERVICE_NAME });
 	};
 
 	private toPublicMonitor = (monitor: Monitor, showURL: boolean) => {
@@ -234,7 +235,11 @@ export class StatusPageService implements IStatusPageService {
 		}
 
 		// Ensure the requested monitor actually belongs to this status page
-		if (!statusPage.monitors.includes(monitorId) || (await this.monitorsRepository.countByIdsAndTeamId([monitorId], statusPage.teamId)) !== 1) {
+		if (!statusPage.monitors.includes(monitorId)) {
+			throw new AppError(statusPageErrors.monitorNotOnPage, { service: SERVICE_NAME });
+		}
+		const onTeam = await this.monitorsRepository.countByIdsAndTeamId([monitorId], statusPage.teamId);
+		if (onTeam !== 1) {
 			throw new AppError(statusPageErrors.monitorNotOnPage, { service: SERVICE_NAME });
 		}
 

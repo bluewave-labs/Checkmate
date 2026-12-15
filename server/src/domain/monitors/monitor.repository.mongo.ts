@@ -234,7 +234,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 	};
 
 	countByIdsAndTeamId = async (monitorIds: string[], teamId: string): Promise<number> => {
-		return MonitorModel.countDocuments({ _id: { $in: monitorIds }, teamId });
+		return MonitorModel.countDocuments({ _id: { $in: this.toObjectIds(monitorIds) }, teamId: this.toObjectId(teamId) });
 	};
 
 	findMonitorCountByTeamIdAndType = async (teamId: string, config: TeamQueryConfig): Promise<number> => {

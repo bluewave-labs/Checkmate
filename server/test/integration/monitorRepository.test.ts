@@ -118,6 +118,61 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("team scope", () => {
+		const setup = async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			const own = await seedMonitor(teamId, "own", []);
+			const other = await seedMonitor(otherTeamId, "other-team", []);
+			const ids = [own._id.toString(), other._id.toString()];
+			return { repo, teamId: teamId.toString(), ids, own, other };
+		};
+
+		it("findByIds with a team returns only that team's monitors", async () => {
+			const { repo, teamId, ids } = await setup();
+
+			const monitors = await repo.findByIds(ids, { teamId });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["own"]);
+		});
+
+		it("findByIds without the team option returns monitors of every team", async () => {
+			const { repo, ids } = await setup();
+
+			const monitors = await repo.findByIds(ids, { recentChecks: "none" });
+
+			expect(monitors.map((monitor) => monitor.name).sort()).toEqual(["other-team", "own"]);
+		});
+
+		it("findByIds returns nothing when a team is asked for and is undefined", async () => {
+			const { repo, ids } = await setup();
+
+			const monitors = await repo.findByIds(ids, { teamId: undefined });
+
+			expect(monitors).toEqual([]);
+		});
+
+		it("countByIdsAndTeamId counts only the team's monitors", async () => {
+			const { repo, teamId, ids } = await setup();
+
+			await expect(repo.countByIdsAndTeamId(ids, teamId)).resolves.toBe(1);
+		});
+
+		it("countByIdsAndTeamId returns 0 for another team's monitor and for an unknown id", async () => {
+			const { repo, teamId, other } = await setup();
+			const unknownId = new mongoose.Types.ObjectId().toString();
+
+			await expect(repo.countByIdsAndTeamId([other._id.toString(), unknownId], teamId)).resolves.toBe(0);
+		});
+
+		it("countByIdsAndTeamId matches an id written in uppercase", async () => {
+			const { repo, teamId, own } = await setup();
+
+			await expect(repo.countByIdsAndTeamId([own._id.toString().toUpperCase()], teamId)).resolves.toBe(1);
+		});
+	});
+
 	describe("sorting", () => {
 		it("uses creation time as the fallback for equal primary values", async () => {
 			const repo = new MongoMonitorsRepository();
