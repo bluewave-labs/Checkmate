@@ -5,6 +5,8 @@ import {
 	editMonitorBodyValidation,
 	importMonitorsBodyValidation,
 	getDockerContainerLogsQueryValidation,
+	getMonitorsByTeamIdQueryValidation,
+	getMonitorsWithChecksQueryValidation,
 } from "../../../src/api/validation/monitorValidation.ts";
 import {
 	ForbiddenMonitorHeaderNames,
@@ -1237,5 +1239,35 @@ describe("monitorValidation — secret", () => {
 
 			expect(parsed).not.toHaveProperty("clearSecret");
 		});
+	});
+});
+
+describe.each([
+	["getMonitorsByTeamIdQueryValidation", getMonitorsByTeamIdQueryValidation],
+	["getMonitorsWithChecksQueryValidation", getMonitorsWithChecksQueryValidation],
+])("%s: group", (_name, schema) => {
+	it("leaves group undefined when it is not sent", () => {
+		expect(schema.parse({}).group).toBeUndefined();
+	});
+
+	it("accepts a group name and trims it", () => {
+		expect(schema.parse({ group: "  Websites " }).group).toBe("Websites");
+	});
+
+	it("keeps an empty value, which asks for monitors in no group", () => {
+		expect(schema.parse({ group: "" }).group).toBe("");
+	});
+
+	it("reads a value of only spaces as empty", () => {
+		expect(schema.parse({ group: "   " }).group).toBe("");
+	});
+
+	it("accepts 50 characters and rejects 51", () => {
+		expect(schema.safeParse({ group: "x".repeat(50) }).success).toBe(true);
+		expect(schema.safeParse({ group: "x".repeat(51) }).success).toBe(false);
+	});
+
+	it("rejects a repeated parameter", () => {
+		expect(schema.safeParse({ group: ["Websites", "VMs"] }).success).toBe(false);
 	});
 });

@@ -465,7 +465,7 @@ describe("MCP tool listing", () => {
 		const { result } = await rpc(key, "tools/list");
 
 		const [tool] = result?.tools ?? [];
-		expect(Object.keys(tool?.inputSchema.properties ?? {})).toEqual(["type", "filter", "tags"]);
+		expect(Object.keys(tool?.inputSchema.properties ?? {})).toEqual(["type", "filter", "tags", "group"]);
 		expect(tool?.annotations).toEqual({ readOnlyHint: true });
 		expect(tool?.description).toContain("monitors");
 	});
@@ -512,6 +512,34 @@ describe("MCP list_monitors", () => {
 		await callTool(key, "list_monitors", { type: "http", tags: ["production"], filter: "api" });
 
 		expect(getMonitorsByTeamId).toHaveBeenCalledWith({ teamId, type: "http", tags: ["production"], filter: "api" });
+	});
+
+	it("passes a group to the service", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		await callTool(key, "list_monitors", { group: "Websites" });
+
+		expect(getMonitorsByTeamId).toHaveBeenCalledWith(expect.objectContaining({ teamId, group: "Websites" }));
+	});
+
+	it("passes an empty group, which asks for monitors in no group", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		await callTool(key, "list_monitors", { group: "" });
+
+		expect(getMonitorsByTeamId).toHaveBeenCalledWith(expect.objectContaining({ teamId, group: "" }));
+	});
+
+	it("tells the agent what the group filter does", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const inputSchema = await inputSchemaOf(key, "list_monitors");
+
+		expect(inputSchema?.properties?.group).toMatchObject({
+			type: "string",
+			maxLength: 50,
+			description: "Only monitors in this group. An empty value returns monitors that are in no group.",
+		});
 	});
 
 	it("rejects an invalid argument without calling the service", async () => {

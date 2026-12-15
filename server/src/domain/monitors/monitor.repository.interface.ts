@@ -15,6 +15,7 @@ export interface TeamQueryConfig {
 	limit?: number;
 	type?: MonitorType | MonitorType[];
 	tags?: string | string[];
+	group?: string;
 	page?: number;
 	rowsPerPage?: number;
 	filter?: string;
@@ -25,6 +26,7 @@ export interface TeamQueryConfig {
 export interface SummaryConfig {
 	type?: MonitorType | MonitorType[];
 	tags?: string | string[];
+	group?: string;
 }
 
 export type RecentChecksMode = "all" | "latestHardware" | "none";
