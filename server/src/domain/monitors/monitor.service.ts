@@ -128,6 +128,7 @@ export interface IMonitorService {
 		field?: string;
 	}): Promise<MonitorGroupSummary[]>;
 	getAllGames(): GamesMap;
+	deleteMonitorGroup(args: { teamId: string; group: string }): Promise<{ updatedCount: number }>;
 
 	// update
 	editMonitor(args: { teamId: string; monitorId: string; body: MonitorEdit }): Promise<Monitor>;
@@ -681,6 +682,11 @@ export class MonitorService implements IMonitorService {
 		field?: string;
 	}): Promise<MonitorGroupSummary[]> => {
 		return await this.monitorsRepository.findGroupSummariesByTeamId(teamId, { type, tags, filter, field });
+	};
+
+	deleteMonitorGroup = async ({ teamId, group }: { teamId: string; group: string }): Promise<{ updatedCount: number }> => {
+		const updatedCount = await this.monitorsRepository.removeGroupFromMonitors(group, teamId);
+		return { updatedCount };
 	};
 
 	getAllGames = (): GamesMap => {

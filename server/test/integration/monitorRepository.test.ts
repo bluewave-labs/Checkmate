@@ -419,6 +419,77 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("group removal", () => {
+		const seedIn = (teamId: mongoose.Types.ObjectId, name: string, group: string | null, type = "http") =>
+			MonitorModel.create({
+				userId: new mongoose.Types.ObjectId(),
+				teamId,
+				name,
+				type,
+				url: "https://example.com",
+				status: "up",
+				group,
+			});
+
+		const setup = async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const otherTeamId = new mongoose.Types.ObjectId();
+			await seedIn(teamId, "site", "Websites");
+			await seedIn(teamId, "server", "Websites", "hardware");
+			await seedIn(teamId, "lowercase", "websites");
+			await seedIn(teamId, "vm", "VMs");
+			await seedIn(teamId, "no-group", null);
+			await seedIn(otherTeamId, "other-team", "Websites");
+			const groupsByName = async () => {
+				const monitors = await MonitorModel.find({}).lean();
+				return Object.fromEntries(monitors.map((monitor) => [monitor.name, monitor.group]));
+			};
+			return { repo, teamId: teamId.toString(), groupsByName };
+		};
+
+		it("takes every monitor of the team out of the group, whatever its type, and returns how many", async () => {
+			const { repo, teamId, groupsByName } = await setup();
+
+			const removed = await repo.removeGroupFromMonitors("Websites", teamId);
+
+			expect(removed).toBe(2);
+			expect(await groupsByName()).toMatchObject({ site: null, server: null });
+		});
+
+		it("leaves a group of another case, other groups, ungrouped monitors and another team's group alone", async () => {
+			const { repo, teamId, groupsByName } = await setup();
+
+			await repo.removeGroupFromMonitors("Websites", teamId);
+
+			expect(await groupsByName()).toMatchObject({
+				lowercase: "websites",
+				vm: "VMs",
+				"no-group": null,
+				"other-team": "Websites",
+			});
+		});
+
+		it("returns 0 when called again, and for a group no monitor has", async () => {
+			const { repo, teamId } = await setup();
+			await repo.removeGroupFromMonitors("Websites", teamId);
+
+			await expect(repo.removeGroupFromMonitors("Websites", teamId)).resolves.toBe(0);
+			await expect(repo.removeGroupFromMonitors("Databases", teamId)).resolves.toBe(0);
+		});
+
+		it("removes the group from the summaries and puts its monitors among the ungrouped", async () => {
+			const { repo, teamId } = await setup();
+
+			await repo.removeGroupFromMonitors("Websites", teamId);
+
+			const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+			expect(summaries.map((summary) => summary.group)).toEqual(["VMs", "websites", null]);
+			const ungrouped = await repo.findByTeamId(teamId, { group: "" });
+			expect(ungrouped.map((monitor) => monitor.name).sort()).toEqual(["no-group", "server", "site"]);
+		});
+	});
+
 	describe("sorting", () => {
 		it("uses creation time as the fallback for equal primary values", async () => {
 			const repo = new MongoMonitorsRepository();

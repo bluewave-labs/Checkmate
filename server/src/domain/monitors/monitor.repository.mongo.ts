@@ -613,6 +613,11 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		lastCheckTimestamp: doc.stats?.lastCheckTimestamp ?? undefined,
 	});
 
+	removeGroupFromMonitors = async (group: string, teamId: string): Promise<number> => {
+		const result = await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), group }, { $set: { group: null } });
+		return result.modifiedCount;
+	};
+
 	removeNotificationFromMonitors = async (notificationId: string, teamId: string): Promise<void> => {
 		await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), notifications: notificationId }, { $pull: { notifications: notificationId } });
 	};

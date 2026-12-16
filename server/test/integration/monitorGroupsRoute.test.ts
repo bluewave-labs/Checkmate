@@ -24,17 +24,20 @@ const SUMMARIES = [
 
 const getMonitorGroupsByTeamId = jest.fn<() => Promise<typeof SUMMARIES>>();
 const getMonitorById = jest.fn();
+const deleteMonitorGroup = jest.fn<() => Promise<{ updatedCount: number }>>();
+
+let role = "user";
 
 let server: Server;
 let base: string;
 
 beforeAll(async () => {
 	const asTeamMember: RequestHandler = (req, _res, next) => {
-		req.user = { id: "user-1", teamId: TEAM_ID, role: ["user"], email: "ada@example.com" } as never;
+		req.user = { id: "user-1", teamId: TEAM_ID, role: [role], email: "ada@example.com" } as never;
 		next();
 	};
 	const middleware: AuthMiddlewareLookup = { jwt: asTeamMember, statusPage: asTeamMember, apiKey: () => [asTeamMember] };
-	const controller = new MonitorController({ getMonitorGroupsByTeamId, getMonitorById } as never, {} as never);
+	const controller = new MonitorController({ getMonitorGroupsByTeamId, getMonitorById, deleteMonitorGroup } as never, {} as never);
 
 	const app = express();
 	app.use(`/api/v1${monitorRoutes.prefix}`, buildRouter(monitorRoutes, controller as never, middleware));
@@ -51,6 +54,8 @@ afterAll(async () => {
 beforeEach(() => {
 	getMonitorGroupsByTeamId.mockReset().mockResolvedValue(SUMMARIES);
 	getMonitorById.mockReset();
+	deleteMonitorGroup.mockReset().mockResolvedValue({ updatedCount: 2 });
+	role = "user";
 });
 
 describe("GET /monitors/team/groups", () => {
@@ -97,5 +102,67 @@ describe("GET /monitors/team/groups", () => {
 
 		expect(response.status).toBe(400);
 		expect(getMonitorGroupsByTeamId).not.toHaveBeenCalled();
+	});
+});
+
+describe("DELETE /monitors/team/groups", () => {
+	const deleteGroup = (query: string) => fetch(`${base}/team/groups${query}`, { method: "DELETE" });
+
+	it("deletes the group for an admin and returns how many monitors changed", async () => {
+		role = "admin";
+
+		const response = await deleteGroup("?group=Websites");
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({ success: true, msg: "Group deleted successfully", data: { updatedCount: 2 } });
+		expect(deleteMonitorGroup).toHaveBeenCalledWith({ teamId: TEAM_ID, group: "Websites" });
+	});
+
+	it("refuses a member", async () => {
+		const response = await deleteGroup("?group=Websites");
+
+		expect(response.status).toBe(403);
+		expect(deleteMonitorGroup).not.toHaveBeenCalled();
+	});
+
+	it("takes the team from the caller, not from the request", async () => {
+		role = "admin";
+
+		await deleteGroup("?group=Websites&teamId=another-team");
+
+		expect(deleteMonitorGroup).toHaveBeenCalledWith({ teamId: TEAM_ID, group: "Websites" });
+	});
+
+	it("trims the name and keeps a slash and an ampersand in it", async () => {
+		role = "admin";
+
+		await deleteGroup(`?group=${encodeURIComponent("  Web / API & more ")}`);
+
+		expect(deleteMonitorGroup).toHaveBeenCalledWith({ teamId: TEAM_ID, group: "Web / API & more" });
+	});
+
+	it.each([
+		["no group", ""],
+		["an empty group", "?group="],
+		["a group of only spaces", "?group=%20%20"],
+		["a group of 51 characters", `?group=${"x".repeat(51)}`],
+	])("rejects %s without calling the service", async (_case, query) => {
+		role = "admin";
+
+		const response = await deleteGroup(query);
+
+		expect(response.status).toBe(400);
+		expect(deleteMonitorGroup).not.toHaveBeenCalled();
+	});
+
+	it("is not read as deleting a monitor, and leaves the summary route working", async () => {
+		role = "admin";
+
+		await deleteGroup("?group=Websites");
+		const summary = await fetch(`${base}/team/groups`);
+
+		expect(summary.status).toBe(200);
+		expect(getMonitorGroupsByTeamId).toHaveBeenCalledTimes(1);
+		expect(deleteMonitorGroup).toHaveBeenCalledTimes(1);
 	});
 });

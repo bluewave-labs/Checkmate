@@ -103,6 +103,10 @@ export const getMonitorGroupsByTeamIdQueryValidation = z.object({
 	field: z.string().optional(),
 });
 
+export const deleteMonitorGroupQueryValidation = z.object({
+	group: z.string().trim().min(1, "Group name is required").max(50),
+});
+
 export const getMonitorsWithChecksQueryValidation = z.object({
 	limit: z.coerce.number().int().min(1).max(100).optional(),
 	page: z.coerce.number().int().min(0).optional(),
@@ -580,6 +584,10 @@ export const exportedMonitorListResponseSchema = z.array(
 export const bulkPauseResponseSchema = z.object({
 	monitors: z.array(monitorResponseSchema),
 	failedCount: z.number(),
+});
+
+export const deleteMonitorGroupResponseSchema = z.object({
+	updatedCount: z.number(),
 });
 
 export const certificateResponseSchema = z.object({

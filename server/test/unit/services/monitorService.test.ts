@@ -1219,6 +1219,19 @@ describe("MonitorService", () => {
 		});
 	});
 
+	describe("deleteMonitorGroup", () => {
+		it("removes the group from the team's monitors and returns how many changed", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			monitorsRepository.removeGroupFromMonitors = jest.fn().mockResolvedValue(3) as never;
+
+			const { service } = createService({ monitorsRepository });
+			const result = await service.deleteMonitorGroup({ teamId: TEAM_ID, group: "Websites" });
+
+			expect(monitorsRepository.removeGroupFromMonitors).toHaveBeenCalledWith("Websites", TEAM_ID);
+			expect(result).toEqual({ updatedCount: 3 });
+		});
+	});
+
 	describe("getMonitorGroupsByTeamId", () => {
 		it("returns the repository's group summaries for the team and filters", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();

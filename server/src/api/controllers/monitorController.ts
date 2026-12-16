@@ -23,6 +23,7 @@ import {
 	getDockerContainerByNameQueryValidation,
 	getDockerContainerLogsQueryValidation,
 	getMonitorGroupsByTeamIdQueryValidation,
+	deleteMonitorGroupQueryValidation,
 } from "@/api/validation/monitorValidation.js";
 import sslChecker from "ssl-checker";
 import * as whoiser from "whoiser";
@@ -58,6 +59,7 @@ export interface IMonitorController {
 	getDashboardByTeamId: RequestHandler;
 	getStatusSummariesByTeamId: RequestHandler;
 	getMonitorGroupsByTeamId: RequestHandler;
+	deleteMonitorGroup: RequestHandler;
 	exportMonitorsToJSON: RequestHandler;
 	getAllGames: RequestHandler;
 	updateNotifications: RequestHandler;
@@ -271,6 +273,13 @@ class MonitorController implements IMonitorController {
 		const teamId = requireTeamId(req.user?.teamId);
 		const data = await this.monitorService.getMonitorGroupsByTeamId({ teamId, type, tags, filter, field });
 		res.json({ success: true, msg: "Monitor groups retrieved successfully", data });
+	};
+
+	deleteMonitorGroup: Handler = async (req, res) => {
+		const { group } = deleteMonitorGroupQueryValidation.parse(req.query);
+		const teamId = requireTeamId(req.user?.teamId);
+		const data = await this.monitorService.deleteMonitorGroup({ teamId, group });
+		res.json({ success: true, msg: "Group deleted successfully", data });
 	};
 
 	exportMonitorsToJSON: Handler = async (req, res) => {

@@ -101,6 +101,7 @@ export interface IMonitorsRepository {
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
 	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
 	findGroupSummariesByTeamId(teamId: string, config: GroupSummaryConfig): Promise<MonitorGroupSummary[]>;
+	removeGroupFromMonitors(group: string, teamId: string): Promise<number>;
 	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
 	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;
