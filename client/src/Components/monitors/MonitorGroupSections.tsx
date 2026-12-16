@@ -9,9 +9,13 @@ import type {
 	MonitorList,
 } from "@/Hooks/useMonitorListController";
 import { LAYOUT } from "@/Utils/Theme/constants";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleMonitorGroup } from "@/Features/UI/uiSlice";
+import type { RootState } from "@/store";
 
 const UNGROUPED_KEY = "";
+const NO_OPEN_GROUPS: string[] = [];
 
 const toSectionKey = (summary: MonitorGroupSummary) => summary.group ?? UNGROUPED_KEY;
 
@@ -40,15 +44,11 @@ export const MonitorGroupSections = ({
 	renderTable,
 }: MonitorGroupSectionsProps) => {
 	const theme = useTheme();
+	const dispatch = useDispatch();
 
-	const [openKeys, setOpenKeys] = useState<string[]>([]);
-	const toggle = (key: string) => {
-		if (openKeys.includes(key)) {
-			setOpenKeys(openKeys.filter((openKey) => openKey !== key));
-			return;
-		}
-		setOpenKeys([...openKeys, key]);
-	};
+	const openKeys = useSelector(
+		(state: RootState) => state.ui.openMonitorGroups[controller.table] ?? NO_OPEN_GROUPS
+	);
 
 	return (
 		<Stack gap={theme.spacing(LAYOUT.MD)}>
@@ -63,7 +63,9 @@ export const MonitorGroupSections = ({
 						<MonitorGroupCard
 							summary={summary}
 							open={open}
-							onToggle={() => toggle(key)}
+							onToggle={() =>
+								dispatch(toggleMonitorGroup({ table: controller.table, key }))
+							}
 						/>
 						{open && (
 							<MonitorGroupTable
