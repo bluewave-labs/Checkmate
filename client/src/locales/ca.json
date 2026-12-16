@@ -778,6 +778,9 @@
 					"resumed_one": "{{count}} monitor reprès",
 					"resumed_other": "{{count}} monitors represos",
 					"partialFailure": "S'han actualitzat {{successCount}} monitors, però {{failedCount}} han fallat en sincronitzar-se amb la cua de tasques"
+				},
+				"groups": {
+					"ungrouped": "Sense grup"
 				}
 			}
 		},

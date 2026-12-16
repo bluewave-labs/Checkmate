@@ -777,6 +777,9 @@
 					"alreadyRunning_one": "Der ausgewählte Monitor wird bereits ausgeführt",
 					"alreadyRunning_other": "Alle ausgewählten Monitore werden bereits ausgeführt",
 					"partialFailure": "{{successCount}} Monitore aktualisiert, aber {{failedCount}} konnten nicht mit der Job-Warteschlange synchronisiert werden"
+				},
+				"groups": {
+					"ungrouped": "Ohne Gruppe"
 				}
 			}
 		},

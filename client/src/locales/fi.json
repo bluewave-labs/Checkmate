@@ -777,6 +777,9 @@
 					"alreadyRunning_one": "Valittu näyttö on jo käynnissä",
 					"alreadyRunning_other": "Kaikki valitut näytöt ovat jo käynnissä",
 					"partialFailure": "{{successCount}} monitoria päivitettiin, mutta {{failedCount}} epäonnistui synkronoinnissa työjonon kanssa"
+				},
+				"groups": {
+					"ungrouped": "Ei ryhmää"
 				}
 			}
 		},

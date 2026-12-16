@@ -778,6 +778,9 @@
 					"optionWebSocket": "WebSocket",
 					"optionDns": "DNS",
 					"optionHeartbeat": "Heartbeat"
+				},
+				"groups": {
+					"ungrouped": "Senza gruppo"
 				}
 			}
 		},

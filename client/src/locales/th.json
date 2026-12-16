@@ -775,6 +775,9 @@
 					"alreadyRunning_one": "จอภาพที่เลือกกำลังทำงานอยู่แล้ว",
 					"alreadyRunning_other": "จอภาพที่เลือกทั้งหมดกำลังทำงานอยู่แล้ว",
 					"partialFailure": "อัปเดตมอนิเตอร์ {{successCount}} รายการแล้ว แต่ {{failedCount}} รายการไม่สามารถซิงค์กับคิวงานได้"
+				},
+				"groups": {
+					"ungrouped": "ไม่มีกลุ่ม"
 				}
 			}
 		},
