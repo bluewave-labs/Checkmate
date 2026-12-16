@@ -8,7 +8,10 @@ import { BulkActionsBar } from "@/Components/monitors/BulkActionsBar";
 import { ControlsFilter } from "@/Components/monitors/ControlsFilter";
 import { HeaderMonitorsSummary } from "@/Components/monitors/HeaderMonitorsSummary";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
-import type { MonitorListController } from "@/Hooks/useMonitorListController";
+import type {
+	MonitorListController,
+	MonitorList,
+} from "@/Hooks/useMonitorListController";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 
@@ -32,7 +35,7 @@ interface MonitorListPageProps {
 	priorityFallback?: ReactNode;
 	extraLoading?: boolean;
 	extraError?: unknown;
-	children: ReactNode;
+	renderTable: (monitorList: MonitorList) => ReactNode;
 }
 
 // Base monitor list page, all monitors pages are nearly identical, but with different tables.
@@ -48,7 +51,7 @@ export const MonitorListPage = ({
 	priorityFallback,
 	extraLoading,
 	extraError,
-	children,
+	renderTable,
 }: MonitorListPageProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
@@ -150,7 +153,7 @@ export const MonitorListPage = ({
 					</Button>
 				</BulkActionsBar>
 			)}
-			{children}
+			{renderTable(controller.monitorList)}
 			<Dialog
 				open={controller.isDialogOpen}
 				title={t("common.dialogs.delete.title")}
