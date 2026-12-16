@@ -96,6 +96,13 @@ export const getMonitorsByTeamIdQueryValidation = z.object({
 	group: monitorGroupQuery,
 });
 
+export const getMonitorGroupsByTeamIdQueryValidation = z.object({
+	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
+	tags: z.union([z.string(), z.array(z.string())]).optional(),
+	filter: z.union([z.string(), z.literal("")]).optional(),
+	field: z.string().optional(),
+});
+
 export const getMonitorsWithChecksQueryValidation = z.object({
 	limit: z.coerce.number().int().min(1).max(100).optional(),
 	page: z.coerce.number().int().min(0).optional(),

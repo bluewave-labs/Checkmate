@@ -2023,6 +2023,49 @@
 				},
 				"required": ["summary", "byType", "down", "uptime"]
 			},
+			"MonitorGroups": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"totalMonitors": {
+							"type": "number"
+						},
+						"upMonitors": {
+							"type": "number"
+						},
+						"downMonitors": {
+							"type": "number"
+						},
+						"pausedMonitors": {
+							"type": "number"
+						},
+						"initializingMonitors": {
+							"type": "number"
+						},
+						"maintenanceMonitors": {
+							"type": "number"
+						},
+						"breachedMonitors": {
+							"type": "number"
+						},
+						"group": {
+							"type": "string",
+							"nullable": true
+						}
+					},
+					"required": [
+						"totalMonitors",
+						"upMonitors",
+						"downMonitors",
+						"pausedMonitors",
+						"initializingMonitors",
+						"maintenanceMonitors",
+						"breachedMonitors",
+						"group"
+					]
+				}
+			},
 			"MonitorsStatus": {
 				"type": "array",
 				"items": {
@@ -10182,6 +10225,157 @@
 										},
 										"data": {
 											"$ref": "#/components/schemas/MonitorsDashboard"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/monitors/team/groups": {
+			"get": {
+				"tags": ["monitors"],
+				"summary": "List the groups of the caller's team with the number of monitors in each, by status",
+				"description": "Accepts an API key with the `monitors:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string",
+									"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+								},
+								{
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+									}
+								}
+							]
+						},
+						"required": false,
+						"name": "type",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							]
+						},
+						"required": false,
+						"name": "tags",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							]
+						},
+						"required": false,
+						"name": "filter",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "field",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/MonitorGroups"
 										}
 									},
 									"required": ["success", "msg", "data"]

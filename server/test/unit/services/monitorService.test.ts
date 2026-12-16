@@ -1219,6 +1219,25 @@ describe("MonitorService", () => {
 		});
 	});
 
+	describe("getMonitorGroupsByTeamId", () => {
+		it("returns the repository's group summaries for the team and filters", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const summaries = [{ group: "Websites", totalMonitors: 2 }];
+			monitorsRepository.findGroupSummariesByTeamId = jest.fn().mockResolvedValue(summaries) as never;
+
+			const { service } = createService({ monitorsRepository });
+			const result = await service.getMonitorGroupsByTeamId({ teamId: TEAM_ID, type: "http", tags: ["tag-1"], filter: "api", field: "name" });
+
+			expect(monitorsRepository.findGroupSummariesByTeamId).toHaveBeenCalledWith(TEAM_ID, {
+				type: "http",
+				tags: ["tag-1"],
+				filter: "api",
+				field: "name",
+			});
+			expect(result).toBe(summaries);
+		});
+	});
+
 	describe("getMonitorsWithChecksByTeamId", () => {
 		it("returns summary, count, and monitors with normalized checks", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();

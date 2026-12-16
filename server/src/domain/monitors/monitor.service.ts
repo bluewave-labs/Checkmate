@@ -13,6 +13,7 @@ import type {
 	DockerDetailsResult,
 	DockerContainerDetailsResult,
 	DockerContainerLogsResult,
+	MonitorGroupSummary,
 } from "@/domain/monitors/monitor.type.js";
 import { supportsGeoCheck, supportsUptimeDetails } from "@/domain/monitors/monitor.type.js";
 import type { UptimeChecksResult, PageSpeedChecksResult, DockerChecksResult, DockerContainerStatsBucket } from "@/domain/checks/check.type.js";
@@ -119,6 +120,13 @@ export interface IMonitorService {
 	}): Promise<MonitorsWithChecksByTeamIdResult>;
 	getDashboardByTeamId(args: { teamId: string; limit?: number; order?: SortOrder }): Promise<DashboardByTeamIdResult>;
 	getStatusSummariesByTeamId(args: { teamId: string }): Promise<MonitorStatusSummary[]>;
+	getMonitorGroupsByTeamId(args: {
+		teamId: string;
+		type?: MonitorType | MonitorType[];
+		tags?: string | string[];
+		filter?: string;
+		field?: string;
+	}): Promise<MonitorGroupSummary[]>;
 	getAllGames(): GamesMap;
 
 	// update
@@ -657,6 +665,22 @@ export class MonitorService implements IMonitorService {
 
 	getStatusSummariesByTeamId = async ({ teamId }: { teamId: string }): Promise<MonitorStatusSummary[]> => {
 		return await this.monitorsRepository.findStatusSummariesByTeamId(teamId);
+	};
+
+	getMonitorGroupsByTeamId = async ({
+		teamId,
+		type,
+		tags,
+		filter,
+		field,
+	}: {
+		teamId: string;
+		type?: MonitorType | MonitorType[];
+		tags?: string | string[];
+		filter?: string;
+		field?: string;
+	}): Promise<MonitorGroupSummary[]> => {
+		return await this.monitorsRepository.findGroupSummariesByTeamId(teamId, { type, tags, filter, field });
 	};
 
 	getAllGames = (): GamesMap => {

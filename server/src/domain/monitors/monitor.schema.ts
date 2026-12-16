@@ -143,6 +143,12 @@ export const monitorsSummarySchema = z.object({
 	breachedMonitors: z.number(),
 });
 
+export const monitorGroupSummarySchema = monitorsSummarySchema.extend({
+	group: z.string().nullable(),
+});
+
+export const monitorGroupsByTeamIdResultSchema = z.array(monitorGroupSummarySchema).meta({ id: "MonitorGroups" });
+
 export const monitorsWithChecksByTeamIdResultSchema = z.object({
 	summary: monitorsSummarySchema.nullable(),
 	count: z.number(),

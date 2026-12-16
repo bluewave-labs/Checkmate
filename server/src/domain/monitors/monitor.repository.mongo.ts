@@ -13,11 +13,18 @@ import {
 	type MonitorsSummary,
 	type MonitorStatusSummary,
 	type MonitorTypeCount,
+	type MonitorGroupSummary,
 } from "@/domain/monitors/monitor.type.js";
 import type { FilterQuery, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
-import { IMonitorsRepository, TeamQueryConfig, SummaryConfig, RecentChecksMode } from "@/domain/monitors/monitor.repository.interface.js";
+import {
+	IMonitorsRepository,
+	TeamQueryConfig,
+	SummaryConfig,
+	RecentChecksMode,
+	GroupSummaryConfig,
+} from "@/domain/monitors/monitor.repository.interface.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { toCheckSnapshot } from "@/domain/checks/check.snapshot.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
@@ -30,6 +37,12 @@ const slugTaken = (slug: string | undefined) =>
 		message: `Slug "${slug}" is already used by another heartbeat monitor`,
 		service: SERVICE_NAME,
 	});
+
+const compareGroupSummaries = (a: MonitorGroupSummary, b: MonitorGroupSummary): number => {
+	if (a.group === null) return 1;
+	if (b.group === null) return -1;
+	return a.group.localeCompare(b.group, undefined, { sensitivity: "base" }) || a.group.localeCompare(b.group);
+};
 
 const emptySummary: MonitorsSummary = {
 	totalMonitors: 0,
@@ -457,41 +470,45 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		await MonitorModel.updateOne({ _id: monitorId }, { $set: { dockerTlsKey } });
 	};
 
+	private summaryCounts = {
+		totalMonitors: { $sum: 1 },
+		upMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "up"] }, 1, 0],
+			},
+		},
+		downMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "down"] }, 1, 0],
+			},
+		},
+		pausedMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "paused"] }, 1, 0],
+			},
+		},
+		initializingMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "initializing"] }, 1, 0],
+			},
+		},
+		maintenanceMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "maintenance"] }, 1, 0],
+			},
+		},
+		breachedMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "breached"] }, 1, 0],
+			},
+		},
+	};
+
 	private summaryStages: PipelineStage.FacetPipelineStage[] = [
 		{
 			$group: {
 				_id: null,
-				totalMonitors: { $sum: 1 },
-				upMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "up"] }, 1, 0],
-					},
-				},
-				downMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "down"] }, 1, 0],
-					},
-				},
-				pausedMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "paused"] }, 1, 0],
-					},
-				},
-				initializingMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "initializing"] }, 1, 0],
-					},
-				},
-				maintenanceMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "maintenance"] }, 1, 0],
-					},
-				},
-				breachedMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "breached"] }, 1, 0],
-					},
-				},
+				...this.summaryCounts,
 			},
 		},
 		{ $project: { _id: 0 } },
@@ -503,6 +520,19 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 
 		const [summary] = await MonitorModel.aggregate(pipeline);
 		return summary ?? emptySummary;
+	};
+
+	findGroupSummariesByTeamId = async (teamId: string, config: GroupSummaryConfig): Promise<MonitorGroupSummary[]> => {
+		const match = this.queryBuilder(config, teamId);
+		const pipeline: PipelineStage[] = [
+			{ $match: match },
+			{ $group: { _id: "$group", ...this.summaryCounts } },
+			{ $addFields: { group: "$_id" } },
+			{ $project: { _id: 0 } },
+		];
+
+		const summaries = await MonitorModel.aggregate<MonitorGroupSummary>(pipeline);
+		return summaries.sort(compareGroupSummaries);
 	};
 
 	private dashboardStatsLookupStages: PipelineStage.FacetPipelineStage[] = [
