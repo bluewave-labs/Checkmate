@@ -1448,6 +1448,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Henüz grup yok",
+				"description": "Gruplar, ilgili monitörleri monitör listelerinde birlikte gösterir; her grup kendi kartındadır. Burada bir grup oluşturun, ardından bir monitörde seçin.",
+				"actionButton": "Grup oluştur"
+			},
+			"actions": {
+				"rename": "Yeniden adlandır"
+			},
+			"form": {
+				"name": {
+					"title": "Grup adı",
+					"description": "Grubunuz için bir ad seçin. Bir monitör tek bir grupta olabilir.",
+					"optionName": "Grup adı",
+					"placeholder": "örn. Web siteleri"
+				}
+			},
+			"delete": {
+				"title": "{{name}} grubu silinsin mi?",
+				"description": "Monitörleri korunur ve artık bir grupta olmaz. Bu işlem geri alınamaz."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Henüz günlük yok",
@@ -1792,6 +1814,7 @@
 				"email": "E-posta",
 				"integrations": "Entegrasyonlar",
 				"tags": "Etiketler",
+				"groups": "Gruplar",
 				"proxies": "Proxy sunucuları",
 				"apiKeys": "API anahtarları",
 				"data": "Veri",

@@ -1446,6 +1446,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "暂无分组",
+				"description": "分组会在监控列表中把相关的监控放在一起显示，每个分组是一张卡片。在此创建分组，然后在监控中选择它。",
+				"actionButton": "创建分组"
+			},
+			"actions": {
+				"rename": "重命名"
+			},
+			"form": {
+				"name": {
+					"title": "分组名称",
+					"description": "为分组选择一个名称。一个监控只能属于一个分组。",
+					"optionName": "分组名称",
+					"placeholder": "例如：网站"
+				}
+			},
+			"delete": {
+				"title": "删除分组 {{name}}？",
+				"description": "其中的监控会保留，并不再属于任何分组。此操作无法撤销。"
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "暂无日志",
@@ -1790,6 +1812,7 @@
 				"email": "邮件",
 				"integrations": "集成",
 				"tags": "标签",
+				"groups": "分组",
 				"proxies": "代理",
 				"apiKeys": "API 密钥",
 				"data": "数据",

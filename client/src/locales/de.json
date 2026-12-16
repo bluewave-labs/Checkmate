@@ -1448,6 +1448,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Noch keine Gruppen",
+				"description": "Gruppen zeigen zusammengehörige Monitore in den Monitorlisten gemeinsam an, jede Gruppe als eigene Karte. Erstellen Sie hier eine Gruppe und wählen Sie sie dann bei einem Monitor aus.",
+				"actionButton": "Gruppe erstellen"
+			},
+			"actions": {
+				"rename": "Umbenennen"
+			},
+			"form": {
+				"name": {
+					"title": "Gruppenname",
+					"description": "Wählen Sie einen Namen für die Gruppe. Ein Monitor kann in einer Gruppe sein.",
+					"optionName": "Gruppenname",
+					"placeholder": "z. B. Websites"
+				}
+			},
+			"delete": {
+				"title": "Gruppe {{name}} löschen?",
+				"description": "Ihre Monitore bleiben erhalten und gehören keiner Gruppe mehr an. Dies kann nicht rückgängig gemacht werden."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Noch keine Protokolle",
@@ -1792,6 +1814,7 @@
 				"email": "E-Mail",
 				"integrations": "Integrationen",
 				"tags": "Tags",
+				"groups": "Gruppen",
 				"proxies": "Proxys",
 				"apiKeys": "API-Schlüssel",
 				"data": "Daten",

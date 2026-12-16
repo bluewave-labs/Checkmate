@@ -1695,6 +1695,7 @@
 				"email": "E-mail",
 				"integrations": "Integracje",
 				"tags": "Tagi",
+				"groups": "Grupy",
 				"proxies": "Serwery proxy",
 				"apiKeys": "Klucze API",
 				"data": "Dane",
@@ -2447,6 +2448,28 @@
 					"appearance": "Wygląd",
 					"color": "Kolor"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Brak grup",
+				"description": "Grupy pokazują powiązane monitory razem na listach monitorów, każdą grupę jako osobną kartę. Utwórz grupę tutaj, a potem wybierz ją w monitorze.",
+				"actionButton": "Utwórz grupę"
+			},
+			"actions": {
+				"rename": "Zmień nazwę"
+			},
+			"form": {
+				"name": {
+					"title": "Nazwa grupy",
+					"description": "Wybierz nazwę grupy. Monitor może należeć do jednej grupy.",
+					"optionName": "Nazwa grupy",
+					"placeholder": "np. Strony WWW"
+				}
+			},
+			"delete": {
+				"title": "Usunąć grupę {{name}}?",
+				"description": "Jej monitory zostaną zachowane i nie będą należeć do żadnej grupy. Tej operacji nie można cofnąć."
 			}
 		},
 		"uptime": {

@@ -17,6 +17,7 @@ import {
 	SlidersHorizontal,
 	Tag,
 	Waypoints,
+	Folders,
 } from "lucide-react";
 import { Autocomplete, Select, Dialog, MenuItem } from "@/Components/inputs";
 import { logger } from "@/Utils/logger";
@@ -32,6 +33,7 @@ import { HeartbeatKeyBox } from "@/Pages/Settings/components/HeartbeatKeyBox";
 import { ConnectSettings } from "@/Pages/Settings/components/Connect/ConnectSettings";
 import { CONNECT_SITE_URL } from "@/Pages/Settings/components/Connect/constants";
 import { TagsSettings } from "@/Pages/Settings/components/Tags/TagsSettings";
+import { GroupsSettings } from "@/Pages/Settings/components/Groups/GroupsSettings";
 import { ProxiesSettings } from "@/Pages/Settings/components/Proxies/ProxiesSettings";
 import { ApiKeysSettings } from "@/Pages/Settings/components/ApiKeys/ApiKeysSettings";
 import { useGet, usePatch, usePost, useLazyGet } from "@/Hooks/UseApi";
@@ -109,6 +111,12 @@ const SETTINGS_TABS = [
 		key: "tags",
 		labelKey: "pages.settings.tabs.tags",
 		icon: Tag,
+		isList: true,
+	},
+	{
+		key: "groups",
+		labelKey: "pages.settings.tabs.groups",
+		icon: Folders,
 		isList: true,
 	},
 	{
@@ -552,6 +560,8 @@ export const SettingsPage = () => {
 				)}
 
 				{activeTab === "tags" && <TagsSettings />}
+
+				{activeTab === "groups" && <GroupsSettings />}
 
 				{activeTab === "proxies" && <ProxiesSettings />}
 

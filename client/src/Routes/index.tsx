@@ -45,6 +45,7 @@ import CreateNotifications from "@/Pages/Notifications/create";
 
 // Tags
 import CreateTags from "@/Pages/Tags/create";
+import CreateGroups from "@/Pages/Groups/create";
 import CreateApiKey from "@/Pages/ApiKeys/create";
 
 // Proxies
@@ -286,7 +287,31 @@ const Routes = () => {
 						</RoleProtectedRoute>
 					}
 				/>
-
+				<Route
+					path="groups"
+					element={
+						<Navigate
+							to="/settings?tab=groups"
+							replace
+						/>
+					}
+				/>
+				<Route
+					path="groups/create"
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateGroups />
+						</RoleProtectedRoute>
+					}
+				/>
+				<Route
+					path="groups/configure/:groupId"
+					element={
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
+							<CreateGroups />
+						</RoleProtectedRoute>
+					}
+				/>
 				<Route
 					path="api-keys"
 					element={

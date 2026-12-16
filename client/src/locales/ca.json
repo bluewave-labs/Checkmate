@@ -1449,6 +1449,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Encara no hi ha grups",
+				"description": "Els grups mostren junts els monitors relacionats a les llistes de monitors, cada grup en la seva pròpia targeta. Crea un grup aquí i després tria'l en un monitor.",
+				"actionButton": "Crea un grup"
+			},
+			"actions": {
+				"rename": "Canvia el nom"
+			},
+			"form": {
+				"name": {
+					"title": "Nom del grup",
+					"description": "Tria un nom per al grup. Un monitor pot estar en un sol grup.",
+					"optionName": "Nom del grup",
+					"placeholder": "p. ex. Llocs web"
+				}
+			},
+			"delete": {
+				"title": "Vols eliminar el grup {{name}}?",
+				"description": "Els seus monitors es conserven i deixen d'estar en un grup. Aquesta acció no es pot desfer."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Encara no hi ha registres",
@@ -1793,6 +1815,7 @@
 				"email": "Correu electrònic",
 				"integrations": "Integracions",
 				"tags": "Etiquetes",
+				"groups": "Grups",
 				"proxies": "Proxies",
 				"apiKeys": "Claus d'API",
 				"data": "Dades",

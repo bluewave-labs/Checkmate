@@ -1446,6 +1446,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Chưa có nhóm nào",
+				"description": "Nhóm hiển thị các monitor liên quan cùng nhau trong danh sách monitor, mỗi nhóm là một thẻ riêng. Tạo nhóm tại đây, sau đó chọn nhóm cho monitor.",
+				"actionButton": "Tạo nhóm"
+			},
+			"actions": {
+				"rename": "Đổi tên"
+			},
+			"form": {
+				"name": {
+					"title": "Tên nhóm",
+					"description": "Chọn tên cho nhóm. Mỗi monitor thuộc về một nhóm.",
+					"optionName": "Tên nhóm",
+					"placeholder": "vd. Trang web"
+				}
+			},
+			"delete": {
+				"title": "Xóa nhóm {{name}}?",
+				"description": "Các monitor của nhóm được giữ lại và không còn thuộc nhóm nào. Không thể hoàn tác thao tác này."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Chưa có nhật ký",
@@ -1790,6 +1812,7 @@
 				"email": "Email",
 				"integrations": "Tích hợp",
 				"tags": "Thẻ",
+				"groups": "Nhóm",
 				"proxies": "Proxy",
 				"apiKeys": "Khóa API",
 				"data": "Dữ liệu",
