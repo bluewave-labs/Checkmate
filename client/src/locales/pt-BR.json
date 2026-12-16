@@ -780,7 +780,26 @@
 					"optionHeartbeat": "Heartbeat"
 				},
 				"groups": {
-					"ungrouped": "Sem grupo"
+					"ungrouped": "Sem grupo",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitores",
+					"headline": {
+						"allUp": "Todos ativos",
+						"down": "{{count}} fora do ar",
+						"breached": "{{count}} acima do limite",
+						"checking": "Verificando",
+						"maintenance": "Em manutenção",
+						"paused": "Pausado",
+						"partlyPaused": "Parcialmente pausado"
+					},
+					"counts": {
+						"up": "ativos",
+						"down": "fora do ar",
+						"breached": "acima do limite",
+						"paused": "pausados",
+						"initializing": "inicializando",
+						"maintenance": "em manutenção"
+					}
 				}
 			}
 		},

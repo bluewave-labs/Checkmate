@@ -777,7 +777,26 @@
 					"partialFailure": "{{successCount}} 個のモニターが更新されましたが、{{failedCount}} 個はジョブキューとの同期に失敗しました"
 				},
 				"groups": {
-					"ungrouped": "グループなし"
+					"ungrouped": "グループなし",
+					"monitorCount_one": "{{count}} 件のモニター",
+					"monitorCount_other": "{{count}} 件のモニター",
+					"headline": {
+						"allUp": "すべて稼働中",
+						"down": "{{count}} 件ダウン",
+						"breached": "{{count}} 件がしきい値超過",
+						"checking": "確認中",
+						"maintenance": "メンテナンス中",
+						"paused": "一時停止中",
+						"partlyPaused": "一部一時停止中"
+					},
+					"counts": {
+						"up": "稼働中",
+						"down": "ダウン",
+						"breached": "しきい値超過",
+						"paused": "一時停止",
+						"initializing": "初期化中",
+						"maintenance": "メンテナンス中"
+					}
 				}
 			}
 		},

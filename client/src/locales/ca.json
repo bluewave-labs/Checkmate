@@ -780,7 +780,26 @@
 					"partialFailure": "S'han actualitzat {{successCount}} monitors, però {{failedCount}} han fallat en sincronitzar-se amb la cua de tasques"
 				},
 				"groups": {
-					"ungrouped": "Sense grup"
+					"ungrouped": "Sense grup",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitors",
+					"headline": {
+						"allUp": "Tots actius",
+						"down": "{{count}} caiguts",
+						"breached": "{{count}} amb llindar superat",
+						"checking": "Comprovant",
+						"maintenance": "En manteniment",
+						"paused": "En pausa",
+						"partlyPaused": "Parcialment en pausa"
+					},
+					"counts": {
+						"up": "actius",
+						"down": "caiguts",
+						"breached": "llindar superat",
+						"paused": "en pausa",
+						"initializing": "inicialitzant",
+						"maintenance": "en manteniment"
+					}
 				}
 			}
 		},

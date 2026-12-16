@@ -777,7 +777,26 @@
 					"partialFailure": "อัปเดตมอนิเตอร์ {{successCount}} รายการแล้ว แต่ {{failedCount}} รายการไม่สามารถซิงค์กับคิวงานได้"
 				},
 				"groups": {
-					"ungrouped": "ไม่มีกลุ่ม"
+					"ungrouped": "ไม่มีกลุ่ม",
+					"monitorCount_one": "{{count}} มอนิเตอร์",
+					"monitorCount_other": "{{count}} มอนิเตอร์",
+					"headline": {
+						"allUp": "ทำงานทั้งหมด",
+						"down": "ล่ม {{count}} รายการ",
+						"breached": "เกินเกณฑ์ {{count}} รายการ",
+						"checking": "กำลังตรวจสอบ",
+						"maintenance": "อยู่ระหว่างบำรุงรักษา",
+						"paused": "หยุดชั่วคราว",
+						"partlyPaused": "หยุดชั่วคราวบางส่วน"
+					},
+					"counts": {
+						"up": "ทำงาน",
+						"down": "ล่ม",
+						"breached": "เกินเกณฑ์",
+						"paused": "หยุดชั่วคราว",
+						"initializing": "กำลังเริ่มต้น",
+						"maintenance": "บำรุงรักษา"
+					}
 				}
 			}
 		},

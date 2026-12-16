@@ -779,7 +779,26 @@
 					"partialFailure": "{{successCount}} monitoria päivitettiin, mutta {{failedCount}} epäonnistui synkronoinnissa työjonon kanssa"
 				},
 				"groups": {
-					"ungrouped": "Ei ryhmää"
+					"ungrouped": "Ei ryhmää",
+					"monitorCount_one": "{{count}} monitori",
+					"monitorCount_other": "{{count}} monitoria",
+					"headline": {
+						"allUp": "Kaikki ylhäällä",
+						"down": "{{count}} alhaalla",
+						"breached": "{{count}} ylittänyt rajan",
+						"checking": "Tarkistetaan",
+						"maintenance": "Huollossa",
+						"paused": "Keskeytetty",
+						"partlyPaused": "Osittain keskeytetty"
+					},
+					"counts": {
+						"up": "ylhäällä",
+						"down": "alhaalla",
+						"breached": "raja ylitetty",
+						"paused": "keskeytetty",
+						"initializing": "alustetaan",
+						"maintenance": "huollossa"
+					}
 				}
 			}
 		},

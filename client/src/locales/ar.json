@@ -787,7 +787,30 @@
 					"partialFailure": "تم تحديث {{successCount}} من أجهزة المراقبة، ولكن فشلت مزامنة {{failedCount}} مع قائمة انتظار الوظائف"
 				},
 				"groups": {
-					"ungrouped": "بدون مجموعة"
+					"ungrouped": "بدون مجموعة",
+					"monitorCount_zero": "{{count}} مراقبة",
+					"monitorCount_one": "مراقبة واحدة",
+					"monitorCount_two": "مراقبتان",
+					"monitorCount_few": "{{count}} مراقبات",
+					"monitorCount_many": "{{count}} مراقبة",
+					"monitorCount_other": "{{count}} مراقبة",
+					"headline": {
+						"allUp": "الكل يعمل",
+						"down": "{{count}} متوقفة",
+						"breached": "{{count}} تجاوزت الحد",
+						"checking": "جارٍ الفحص",
+						"maintenance": "قيد الصيانة",
+						"paused": "متوقفة مؤقتًا",
+						"partlyPaused": "متوقفة مؤقتًا جزئيًا"
+					},
+					"counts": {
+						"up": "تعمل",
+						"down": "متوقفة",
+						"breached": "تجاوزت الحد",
+						"paused": "متوقفة مؤقتًا",
+						"initializing": "قيد التهيئة",
+						"maintenance": "قيد الصيانة"
+					}
 				}
 			}
 		},

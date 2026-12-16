@@ -779,7 +779,26 @@
 					"partialFailure": "{{successCount}} monitör güncellendi, ancak {{failedCount}} tanesi iş kuyruğuyla senkronize edilemedi"
 				},
 				"groups": {
-					"ungrouped": "Grupsuz"
+					"ungrouped": "Grupsuz",
+					"monitorCount_one": "{{count}} monitör",
+					"monitorCount_other": "{{count}} monitör",
+					"headline": {
+						"allUp": "Tümü çalışıyor",
+						"down": "{{count}} çalışmıyor",
+						"breached": "{{count}} eşik aşıldı",
+						"checking": "Kontrol ediliyor",
+						"maintenance": "Bakımda",
+						"paused": "Duraklatıldı",
+						"partlyPaused": "Kısmen duraklatıldı"
+					},
+					"counts": {
+						"up": "çalışıyor",
+						"down": "çalışmıyor",
+						"breached": "eşik aşıldı",
+						"paused": "duraklatıldı",
+						"initializing": "başlatılıyor",
+						"maintenance": "bakımda"
+					}
 				}
 			}
 		},

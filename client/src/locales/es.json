@@ -780,7 +780,26 @@
 					"partialFailure": "Se actualizaron {{successCount}} monitores, pero {{failedCount}} fallaron al sincronizarse con la cola de trabajos"
 				},
 				"groups": {
-					"ungrouped": "Sin grupo"
+					"ungrouped": "Sin grupo",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitores",
+					"headline": {
+						"allUp": "Todos activos",
+						"down": "{{count}} caídos",
+						"breached": "{{count}} con umbral superado",
+						"checking": "Comprobando",
+						"maintenance": "En mantenimiento",
+						"paused": "En pausa",
+						"partlyPaused": "Parcialmente en pausa"
+					},
+					"counts": {
+						"up": "activos",
+						"down": "caídos",
+						"breached": "umbral superado",
+						"paused": "en pausa",
+						"initializing": "inicializando",
+						"maintenance": "en mantenimiento"
+					}
 				}
 			}
 		},

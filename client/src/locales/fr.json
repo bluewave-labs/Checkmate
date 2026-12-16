@@ -780,7 +780,26 @@
 					"partialFailure": "{{successCount}} moniteurs mis à jour, mais {{failedCount}} n'ont pas pu se synchroniser avec la file d'attente des tâches"
 				},
 				"groups": {
-					"ungrouped": "Sans groupe"
+					"ungrouped": "Sans groupe",
+					"monitorCount_one": "{{count}} moniteur",
+					"monitorCount_other": "{{count}} moniteurs",
+					"headline": {
+						"allUp": "Tous en ligne",
+						"down": "{{count}} hors ligne",
+						"breached": "{{count}} en dépassement",
+						"checking": "Vérification",
+						"maintenance": "En maintenance",
+						"paused": "En pause",
+						"partlyPaused": "Partiellement en pause"
+					},
+					"counts": {
+						"up": "en ligne",
+						"down": "hors ligne",
+						"breached": "en dépassement",
+						"paused": "en pause",
+						"initializing": "en initialisation",
+						"maintenance": "en maintenance"
+					}
 				}
 			}
 		},

@@ -777,7 +777,26 @@
 					"partialFailure": "Đã cập nhật {{successCount}} trình giám sát, nhưng {{failedCount}} trình giám sát không thể đồng bộ hóa với hàng đợi công việc"
 				},
 				"groups": {
-					"ungrouped": "Chưa có nhóm"
+					"ungrouped": "Chưa có nhóm",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitor",
+					"headline": {
+						"allUp": "Tất cả đang hoạt động",
+						"down": "{{count}} ngừng hoạt động",
+						"breached": "{{count}} vượt ngưỡng",
+						"checking": "Đang kiểm tra",
+						"maintenance": "Đang bảo trì",
+						"paused": "Đã tạm dừng",
+						"partlyPaused": "Tạm dừng một phần"
+					},
+					"counts": {
+						"up": "hoạt động",
+						"down": "ngừng hoạt động",
+						"breached": "vượt ngưỡng",
+						"paused": "tạm dừng",
+						"initializing": "đang khởi tạo",
+						"maintenance": "đang bảo trì"
+					}
 				}
 			}
 		},
