@@ -21,6 +21,7 @@ import { TextField, Button, Dialog } from "@/Components/inputs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pause, Play } from "lucide-react";
+import { MonitorGroupSections } from "@/Components/monitors/MonitorGroupSections";
 
 const SEARCH_FIELD_WIDTH = 320;
 
@@ -58,6 +59,7 @@ export const MonitorListPage = ({
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const isAdmin = useIsAdmin();
 	const isLoading = controller.isLoading || Boolean(extraLoading);
+	const showGroups = controller.hasGroups && controller.groups.length > 0;
 
 	return (
 		<MonitorBasePageWithStates
@@ -153,7 +155,13 @@ export const MonitorListPage = ({
 					</Button>
 				</BulkActionsBar>
 			)}
-			{renderTable(controller.monitorList)}
+			{showGroups && (
+				<MonitorGroupSections
+					controller={controller}
+					renderTable={renderTable}
+				/>
+			)}
+			{!showGroups && renderTable(controller.monitorList)}
 			<Dialog
 				open={controller.isDialogOpen}
 				title={t("common.dialogs.delete.title")}

@@ -250,6 +250,30 @@ export const toGroupNames = (summaries: MonitorGroupSummary[]): string[] => {
 	return names;
 };
 
+const emptyMonitorsSummary: MonitorsSummary = {
+	totalMonitors: 0,
+	upMonitors: 0,
+	downMonitors: 0,
+	pausedMonitors: 0,
+	initializingMonitors: 0,
+	maintenanceMonitors: 0,
+	breachedMonitors: 0,
+};
+
+export const sumGroupSummaries = (summaries: MonitorGroupSummary[]): MonitorsSummary => {
+	const total = { ...emptyMonitorsSummary };
+	for (const summary of summaries) {
+		total.totalMonitors += summary.totalMonitors;
+		total.upMonitors += summary.upMonitors;
+		total.downMonitors += summary.downMonitors;
+		total.pausedMonitors += summary.pausedMonitors;
+		total.initializingMonitors += summary.initializingMonitors;
+		total.maintenanceMonitors += summary.maintenanceMonitors;
+		total.breachedMonitors += summary.breachedMonitors;
+	}
+	return total;
+};
+
 export interface MonitorTypeCount {
 	type: MonitorType;
 	count: number;

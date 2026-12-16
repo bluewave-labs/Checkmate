@@ -781,6 +781,9 @@
 					"alreadyRunning_one": "Вибраний монітор уже запущено",
 					"alreadyRunning_other": "Всі вибрані монітори уже запущено",
 					"partialFailure": "Оновлено {{successCount}} моніторів, але {{failedCount}} не вдалося синхронізувати з чергою завдань"
+				},
+				"groups": {
+					"ungrouped": "Без групи"
 				}
 			}
 		},

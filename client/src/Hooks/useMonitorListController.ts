@@ -4,6 +4,8 @@ import { useBulkMonitorActions } from "@/Hooks/useBulkMonitorActions";
 import type { RootState } from "@/store";
 import {
 	type MonitorsWithChecksResponse,
+	type MonitorGroupSummary,
+	sumGroupSummaries,
 	type MonitorWithChecks,
 	MonitorStateFilters,
 	MonitorStatusFilters,
@@ -17,6 +19,7 @@ import type { Tag } from "@/Types/Tag";
 import type { SortOrder } from "@/Types/Query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { mutate } from "swr";
 import { useSearchParams } from "react-router-dom";
 
 interface MonitorListConfig {
@@ -27,6 +30,51 @@ interface MonitorListConfig {
 	rowsPerPageDefault: number;
 	initialSortField?: string; // default ""
 }
+
+export interface MonitorListQuery {
+	types: MonitorType[];
+	tags: string[];
+	filter?: string;
+	field?: string;
+	sortOrder: SortOrder;
+	rowsPerPage: number;
+	checksLimit: number;
+	refreshInterval: number;
+}
+
+const MONITOR_LIST_KEY_PREFIX = "/monitors/team";
+
+export const toMonitorListUrl = (
+	query: MonitorListQuery,
+	page: number,
+	group?: string
+) => {
+	const params = new URLSearchParams();
+	query.types.forEach((type) => params.append("type", type));
+	query.tags.forEach((tag) => params.append("tags", tag));
+	params.append("limit", String(query.checksLimit));
+	params.append("page", String(page));
+	if (query.rowsPerPage) params.append("rowsPerPage", String(query.rowsPerPage));
+	if (query.filter) params.append("filter", query.filter);
+	if (query.field) params.append("field", query.field);
+	if (query.sortOrder) params.append("order", query.sortOrder);
+	if (group !== undefined) params.append("group", group);
+	return `${MONITOR_LIST_KEY_PREFIX}/with-checks?${params.toString()}`;
+};
+
+const toMonitorGroupsUrl = (
+	query: Pick<MonitorListQuery, "types" | "tags" | "filter" | "field">
+) => {
+	const params = new URLSearchParams();
+	query.types.forEach((type) => params.append("type", type));
+	query.tags.forEach((tag) => params.append("tags", tag));
+	if (query.filter) params.append("filter", query.filter);
+	if (query.filter && query.field) params.append("field", query.field);
+	return `${MONITOR_LIST_KEY_PREFIX}/groups?${params.toString()}`;
+};
+
+const isMonitorListKey = (key: unknown) =>
+	typeof key === "string" && key.startsWith(MONITOR_LIST_KEY_PREFIX);
 
 type ParamChanges = Record<string, string | string[] | undefined>;
 
@@ -46,6 +94,9 @@ export interface MonitorList {
 }
 
 export const useMonitorListController = (config: MonitorListConfig) => {
+	// *********************************
+	// Table settings from redux state
+	// *********************************
 	const dispatch = useDispatch();
 	const tableState = useSelector(
 		(state: RootState) => state.ui?.[config.rowsPerPageTable]
@@ -54,6 +105,9 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	const sortField = tableState?.sortField ?? config.initialSortField ?? "";
 	const sortOrder = tableState?.sortOrder ?? "asc";
 
+	// *********************************
+	// Get filters from URL
+	// *********************************
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data: tags, error: tagsError } = useGet<Tag[]>("/tags/team");
 	const selectedTypes = useMemo<MonitorType[]>(
@@ -81,6 +135,9 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	const [search, setSearchInput] = useState<string>(urlSearch);
 	const [selectedMonitor, setSelectedMonitor] = useState<Monitor | null>(null);
 
+	// *********************************
+	// Update URL with user edited params
+	// *********************************
 	const updateParams = useCallback(
 		(changes: ParamChanges) => {
 			setSearchParams(
@@ -131,6 +188,10 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 		[updateParams]
 	);
 
+	// *********************************
+	// Handle the search box
+	// *********************************
+
 	const searchTimer = useRef<ReturnType<typeof setTimeout>>();
 	const latestUpdateFilters = useRef(updateFilters);
 
@@ -177,6 +238,9 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	const field = activeFilter?.[1] || (urlSearch ? "name" : sortField || undefined);
 	const filter = activeFilter?.[0] || urlSearch || undefined;
 
+	// *********************************
+	// Convert the filter selections to API filter values
+	// *********************************
 	const effectiveTypes = useMemo(() => {
 		return config.types === "selectable"
 			? selectedTypes.length > 0
@@ -185,41 +249,67 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 			: config.types;
 	}, [config.types, selectedTypes]);
 
+	// *********************************
 	// Fetching
-	const monitorsWithChecksUrl = useMemo(() => {
-		if (isTagsPending) return null;
-		const params = new URLSearchParams();
-		effectiveTypes.forEach((type) => params.append("type", type));
-		selectedTags.forEach((tag) => params.append("tags", tag));
-		params.append("limit", String(config.checksLimit));
-		if (page !== undefined) params.append("page", String(page));
-		if (rowsPerPage) params.append("rowsPerPage", String(rowsPerPage));
-		if (filter) params.append("filter", filter);
-		if (field) params.append("field", field);
-		if (sortOrder) params.append("order", sortOrder);
-		return `/monitors/team/with-checks?${params.toString()}`;
-	}, [
-		isTagsPending,
-		effectiveTypes,
-		selectedTags,
-		page,
-		rowsPerPage,
-		filter,
-		field,
-		sortOrder,
-		config.checksLimit,
-	]);
+	// *********************************
+	const listQuery = useMemo<MonitorListQuery>(
+		() => ({
+			types: effectiveTypes,
+			tags: selectedTags,
+			filter,
+			field,
+			sortOrder,
+			rowsPerPage,
+			checksLimit: config.checksLimit,
+			refreshInterval: config.refreshInterval,
+		}),
+		[
+			effectiveTypes,
+			selectedTags,
+			filter,
+			field,
+			sortOrder,
+			rowsPerPage,
+			config.checksLimit,
+			config.refreshInterval,
+		]
+	);
 
+	const groupSwrConfig = {
+		refreshInterval: config.refreshInterval,
+		keepPreviousData: true,
+	};
+	const groupTotalsUrl = isTagsPending
+		? null
+		: toMonitorGroupsUrl({ types: effectiveTypes, tags: selectedTags });
+	const groupsUrl = isTagsPending ? null : toMonitorGroupsUrl(listQuery);
+	const { data: groupTotals, isLoading: isGroupTotalsLoading } = useGet<
+		MonitorGroupSummary[]
+	>(groupTotalsUrl, {}, groupSwrConfig);
+	const { data: groups, isLoading: isGroupsLoading } = useGet<MonitorGroupSummary[]>(
+		groupsUrl,
+		{},
+		groupSwrConfig
+	);
+	const hasGroups = (groupTotals ?? []).some((summary) => summary.group !== null);
+
+	const monitorsWithChecksUrl = useMemo(() => {
+		if (isTagsPending || hasGroups) return null;
+		return toMonitorListUrl(listQuery, page);
+	}, [isTagsPending, hasGroups, listQuery, page]);
 	const {
 		data: monitorsWithChecksData,
 		isLoading,
 		error,
-		refetch,
 	} = useGet<MonitorsWithChecksResponse>(
 		monitorsWithChecksUrl,
 		{},
 		{ refreshInterval: config.refreshInterval, keepPreviousData: true }
 	);
+
+	const refetch = useCallback(() => {
+		void mutate(isMonitorListKey);
+	}, []);
 
 	const bulk = useBulkMonitorActions(refetch, page);
 
@@ -268,11 +358,10 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	// Show empty state only when there are truly no monitors (not just filtered out)
 	// If filters are active and count is 0, pass 1 to prevent empty state fallback
 
-	const { monitors, summary, count } = monitorsWithChecksData ?? {
-		monitors: null,
-		summary: null,
-		count: 0,
-	};
+	const { monitors, count } = monitorsWithChecksData ?? { monitors: null, count: 0 };
+	const summary = hasGroups
+		? sumGroupSummaries(groupTotals ?? [])
+		: (monitorsWithChecksData?.summary ?? null);
 
 	const effectiveTotalCount =
 		hasActiveFilters && (summary?.totalMonitors ?? 0) === 0
@@ -292,9 +381,12 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	return {
 		// Data
 		monitorList,
+		listQuery,
+		hasGroups,
+		groups: groups ?? [],
 		summary,
 		tags,
-		isLoading: isLoading || isTagsPending,
+		isLoading: isLoading || isTagsPending || isGroupTotalsLoading || isGroupsLoading,
 		error,
 		refetch,
 		effectiveTotalCount,

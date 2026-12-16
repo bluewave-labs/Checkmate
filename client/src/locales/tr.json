@@ -777,6 +777,9 @@
 					"alreadyRunning_one": "Seçili monitör zaten çalışıyor",
 					"alreadyRunning_other": "Seçili tüm monitörler zaten çalışıyor",
 					"partialFailure": "{{successCount}} monitör güncellendi, ancak {{failedCount}} tanesi iş kuyruğuyla senkronize edilemedi"
+				},
+				"groups": {
+					"ungrouped": "Grupsuz"
 				}
 			}
 		},

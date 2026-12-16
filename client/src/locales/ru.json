@@ -781,6 +781,9 @@
 					"alreadyRunning_one": "Выбранный монитор уже запущен",
 					"alreadyRunning_other": "Все выбранные мониторы уже запущены",
 					"partialFailure": "Обновлено {{successCount}} мониторов, но {{failedCount}} не удалось синхронизировать с очередью задач"
+				},
+				"groups": {
+					"ungrouped": "Без группы"
 				}
 			}
 		},
