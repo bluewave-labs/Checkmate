@@ -1454,6 +1454,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Zatím žádné skupiny",
+				"description": "Skupiny zobrazují související monitory pohromadě v seznamech monitorů, každou skupinu jako vlastní kartu. Vytvořte skupinu zde a pak ji vyberte u monitoru.",
+				"actionButton": "Vytvořit skupinu"
+			},
+			"actions": {
+				"rename": "Přejmenovat"
+			},
+			"form": {
+				"name": {
+					"title": "Název skupiny",
+					"description": "Zvolte název skupiny. Monitor může být v jedné skupině.",
+					"optionName": "Název skupiny",
+					"placeholder": "např. Weby"
+				}
+			},
+			"delete": {
+				"title": "Smazat skupinu {{name}}?",
+				"description": "Její monitory zůstanou a nebudou v žádné skupině. Tuto akci nelze vrátit."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Zatím žádné protokoly",
@@ -1798,6 +1820,7 @@
 				"email": "E-mail",
 				"integrations": "Integrace",
 				"tags": "Štítky",
+				"groups": "Skupiny",
 				"proxies": "Proxy",
 				"apiKeys": "Klíče API",
 				"data": "Data",

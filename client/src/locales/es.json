@@ -1449,6 +1449,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Aún no hay grupos",
+				"description": "Los grupos muestran juntos los monitores relacionados en las listas de monitores, cada grupo en su propia tarjeta. Crea un grupo aquí y luego elígelo en un monitor.",
+				"actionButton": "Crear un grupo"
+			},
+			"actions": {
+				"rename": "Renombrar"
+			},
+			"form": {
+				"name": {
+					"title": "Nombre del grupo",
+					"description": "Elige un nombre para el grupo. Un monitor puede estar en un solo grupo.",
+					"optionName": "Nombre del grupo",
+					"placeholder": "p. ej. Sitios web"
+				}
+			},
+			"delete": {
+				"title": "¿Eliminar el grupo {{name}}?",
+				"description": "Sus monitores se conservan y dejan de estar en un grupo. Esta acción no se puede deshacer."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Aún no hay registros",
@@ -1793,6 +1815,7 @@
 				"email": "Correo electrónico",
 				"integrations": "Integraciones",
 				"tags": "Etiquetas",
+				"groups": "Grupos",
 				"proxies": "Proxies",
 				"apiKeys": "Claves de API",
 				"data": "Datos",

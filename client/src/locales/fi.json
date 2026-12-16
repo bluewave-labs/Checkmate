@@ -1448,6 +1448,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Ei vielä ryhmiä",
+				"description": "Ryhmät näyttävät toisiinsa liittyvät monitorit yhdessä monitoriluetteloissa, jokainen ryhmä omana korttinaan. Luo ryhmä täällä ja valitse se sitten monitorille.",
+				"actionButton": "Luo ryhmä"
+			},
+			"actions": {
+				"rename": "Nimeä uudelleen"
+			},
+			"form": {
+				"name": {
+					"title": "Ryhmän nimi",
+					"description": "Valitse ryhmälle nimi. Monitori voi kuulua yhteen ryhmään.",
+					"optionName": "Ryhmän nimi",
+					"placeholder": "esim. Verkkosivustot"
+				}
+			},
+			"delete": {
+				"title": "Poistetaanko ryhmä {{name}}?",
+				"description": "Sen monitorit säilyvät eivätkä enää kuulu ryhmään. Tätä ei voi kumota."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Ei vielä lokeja",
@@ -1792,6 +1814,7 @@
 				"email": "Sähköposti",
 				"integrations": "Integraatiot",
 				"tags": "Tunnisteet",
+				"groups": "Ryhmät",
 				"proxies": "Välityspalvelimet",
 				"apiKeys": "API-avaimet",
 				"data": "Tiedot",

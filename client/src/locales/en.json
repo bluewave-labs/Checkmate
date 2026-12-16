@@ -1516,6 +1516,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "No groups yet",
+				"description": "Groups show related monitors together on the monitor lists, each group as its own card. Create a group here, then choose it on a monitor.",
+				"actionButton": "Create a group"
+			},
+			"actions": {
+				"rename": "Rename"
+			},
+			"form": {
+				"name": {
+					"title": "Group name",
+					"description": "Choose a name for your group. A monitor can be in one group.",
+					"optionName": "Group name",
+					"placeholder": "e.g. Websites"
+				}
+			},
+			"delete": {
+				"title": "Delete the group {{name}}?",
+				"description": "Its monitors are kept and are no longer in a group. This cannot be undone."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "No logs yet",
@@ -1860,6 +1882,7 @@
 				"email": "Email",
 				"integrations": "Integrations",
 				"tags": "Tags",
+				"groups": "Groups",
 				"proxies": "Proxies",
 				"apiKeys": "API keys",
 				"data": "Data",

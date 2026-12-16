@@ -1446,6 +1446,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "尚無群組",
+				"description": "群組會在監控清單中把相關的監控放在一起顯示，每個群組是一張卡片。在此建立群組，然後在監控中選擇它。",
+				"actionButton": "建立群組"
+			},
+			"actions": {
+				"rename": "重新命名"
+			},
+			"form": {
+				"name": {
+					"title": "群組名稱",
+					"description": "為群組選擇一個名稱。一個監控只能屬於一個群組。",
+					"optionName": "群組名稱",
+					"placeholder": "例如：網站"
+				}
+			},
+			"delete": {
+				"title": "要刪除群組 {{name}} 嗎？",
+				"description": "其中的監控會保留，並不再屬於任何群組。此操作無法復原。"
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "尚無日誌",
@@ -1790,6 +1812,7 @@
 				"email": "郵件",
 				"integrations": "整合",
 				"tags": "標籤",
+				"groups": "群組",
 				"proxies": "代理",
 				"apiKeys": "API 金鑰",
 				"data": "資料",

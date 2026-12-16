@@ -1449,6 +1449,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "Aucun groupe pour le moment",
+				"description": "Les groupes affichent ensemble les moniteurs liés dans les listes de moniteurs, chaque groupe dans sa propre carte. Créez un groupe ici, puis choisissez-le sur un moniteur.",
+				"actionButton": "Créer un groupe"
+			},
+			"actions": {
+				"rename": "Renommer"
+			},
+			"form": {
+				"name": {
+					"title": "Nom du groupe",
+					"description": "Choisissez un nom pour le groupe. Un moniteur peut appartenir à un seul groupe.",
+					"optionName": "Nom du groupe",
+					"placeholder": "ex. Sites web"
+				}
+			},
+			"delete": {
+				"title": "Supprimer le groupe {{name}} ?",
+				"description": "Ses moniteurs sont conservés et ne font plus partie d'un groupe. Cette action est irréversible."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "Aucun journal pour le moment",
@@ -1793,6 +1815,7 @@
 				"email": "E-mail",
 				"integrations": "Intégrations",
 				"tags": "Étiquettes",
+				"groups": "Groupes",
 				"proxies": "Proxys",
 				"apiKeys": "Clés API",
 				"data": "Données",
