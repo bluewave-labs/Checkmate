@@ -1724,6 +1724,7 @@
 						"telegram": "Telegram",
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
+						"teampager": "TeamPager",
 						"twilio": "Twilio",
 						"ntfy": "ntfy"
 					}
@@ -1753,6 +1754,14 @@
 					"placeholderClientKey": "Your Signalgrid client key",
 					"optionChannel": "Channel",
 					"placeholderChannel": "Your Signalgrid channel"
+				},
+				"teampager": {
+					"title": "TeamPager configuration",
+					"description": "Page whoever is on call in TeamPager. The page resolves itself when the monitor is back up. Copy the webhook URL and secret from Organization → Integrations in TeamPager.",
+					"optionWebhookUrl": "Webhook URL",
+					"placeholderWebhookUrl": "https://hooks.teampager.io/webhooks/your-org-id",
+					"optionSecret": "Webhook secret",
+					"placeholderSecret": "Your TeamPager webhook secret"
 				},
 				"twilio": {
 					"title": "Twilio SMS configuration",

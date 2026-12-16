@@ -10,6 +10,7 @@ type SecretFlag = "accessTokenSet" | "webhookUrlSet" | "topicSet";
 const WEBHOOK_URL_REQUIRED = "Webhook URL is required";
 const INVALID_URL = "Please enter a valid URL";
 const HTTP_ONLY = /^https?$/;
+const HTTPS_ONLY = /^https$/;
 
 const secret = (message: string, isStored: boolean) => {
 	if (isStored) return z.string();
@@ -107,6 +108,14 @@ export const createNotificationSchema = (stored: StoredSecrets | null = null) =>
 			accessToken: secret(
 				"Client key is required",
 				isStored("signalgrid", "accessTokenSet")
+			),
+		}),
+		baseSchema.extend({
+			type: z.literal("teampager"),
+			webhookUrl: webhookUrl(isStored("teampager", "webhookUrlSet"), HTTPS_ONLY),
+			accessToken: secret(
+				"Webhook secret is required",
+				isStored("teampager", "accessTokenSet")
 			),
 		}),
 		baseSchema.extend({
