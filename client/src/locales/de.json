@@ -1109,6 +1109,16 @@
 					"label": "Slug",
 					"hint": "Identifiziert diesen Monitor in der Ping-URL. Kleinbuchstaben, Ziffern und Bindestriche.",
 					"editAlert": "Wenn Sie den Slug ändern, ändert sich die Ping-URL. Jobs mit der aktuellen URL funktionieren dann nicht mehr."
+				},
+				"group": {
+					"title": "Gruppe",
+					"description": "Ordnen Sie diesen Monitor einer Gruppe zu, damit er in einem eigenen Abschnitt der Monitorliste erscheint. Leer lassen für keine Gruppe.",
+					"option": {
+						"name": {
+							"label": "Gruppenname",
+							"placeholder": "Websites"
+						}
+					}
 				}
 			}
 		},

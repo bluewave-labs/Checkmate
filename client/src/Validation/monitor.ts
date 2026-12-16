@@ -39,6 +39,12 @@ const baseSchema = z.object({
 		.register(monitorStepRegistry, { step: 1 }),
 	notifications: z.array(z.string()).register(monitorStepRegistry, { step: 1 }),
 	tags: z.array(z.string()).register(monitorStepRegistry, { step: 1 }),
+	group: z
+		.string()
+		.trim()
+		.max(50, "Group name must be at most 50 characters")
+		.optional()
+		.register(monitorStepRegistry, { step: 1 }),
 	statusWindowSize: z
 		.number({ message: "Status window size is required" })
 		.min(1, "Status window size must be at least 1")

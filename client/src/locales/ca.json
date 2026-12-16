@@ -1110,6 +1110,16 @@
 					"label": "Slug",
 					"hint": "Identifica aquest monitor a l'URL de ping. Lletres minúscules, números i guions.",
 					"editAlert": "Canviar l'slug canvia l'URL de ping. Les tasques que fan servir l'URL actual deixaran de funcionar."
+				},
+				"group": {
+					"title": "Grup",
+					"description": "Posa aquest monitor en un grup per mostrar-lo a la seva pròpia secció de la llista de monitors. Deixa-ho buit per no tenir grup.",
+					"option": {
+						"name": {
+							"label": "Nom del grup",
+							"placeholder": "Llocs web"
+						}
+					}
 				}
 			}
 		},

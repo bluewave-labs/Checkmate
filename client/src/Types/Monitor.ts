@@ -238,6 +238,18 @@ export interface MonitorsSummary {
 	breachedMonitors: number;
 }
 
+export interface MonitorGroupSummary extends MonitorsSummary {
+	group: string | null;
+}
+
+export const toGroupNames = (summaries: MonitorGroupSummary[]): string[] => {
+	const names: string[] = [];
+	for (const summary of summaries) {
+		if (summary.group !== null) names.push(summary.group);
+	}
+	return names;
+};
+
 export interface MonitorTypeCount {
 	type: MonitorType;
 	count: number;

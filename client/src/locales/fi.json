@@ -1109,6 +1109,16 @@
 					"label": "Slug",
 					"hint": "Tunnistaa tämän valvojan ping-URL:ssa. Pienet kirjaimet, numerot ja yhdysmerkit.",
 					"editAlert": "Slugin vaihtaminen muuttaa ping-URL:n. Nykyistä URL:ää käyttävät työt lakkaavat toimimasta."
+				},
+				"group": {
+					"title": "Ryhmä",
+					"description": "Lisää tämä monitori ryhmään, niin se näkyy omassa osiossaan monitoriluettelossa. Jätä tyhjäksi, jos et halua ryhmää.",
+					"option": {
+						"name": {
+							"label": "Ryhmän nimi",
+							"placeholder": "Verkkosivustot"
+						}
+					}
 				}
 			}
 		},

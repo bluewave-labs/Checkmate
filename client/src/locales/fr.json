@@ -1110,6 +1110,16 @@
 					"label": "Slug",
 					"hint": "Identifie ce moniteur dans l'URL de ping. Lettres minuscules, chiffres et tirets.",
 					"editAlert": "Modifier le slug modifie l'URL de ping. Les tâches qui utilisent l'URL actuelle cesseront de fonctionner."
+				},
+				"group": {
+					"title": "Groupe",
+					"description": "Placez ce moniteur dans un groupe pour l'afficher dans sa propre section de la liste des moniteurs. Laissez vide pour aucun groupe.",
+					"option": {
+						"name": {
+							"label": "Nom du groupe",
+							"placeholder": "Sites web"
+						}
+					}
 				}
 			}
 		},

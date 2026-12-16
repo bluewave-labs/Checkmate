@@ -1109,6 +1109,16 @@
 					"label": "Slug",
 					"hint": "Bu monitörü ping URL'sinde tanımlar. Küçük harfler, rakamlar ve kısa çizgiler.",
 					"editAlert": "Slug'ı değiştirmek ping URL'sini değiştirir. Mevcut URL'yi kullanan işler çalışmayı bırakır."
+				},
+				"group": {
+					"title": "Grup",
+					"description": "Bu monitörü bir gruba ekleyerek monitör listesinde kendi bölümünde gösterin. Grup kullanmamak için boş bırakın.",
+					"option": {
+						"name": {
+							"label": "Grup adı",
+							"placeholder": "Web siteleri"
+						}
+					}
 				}
 			}
 		},

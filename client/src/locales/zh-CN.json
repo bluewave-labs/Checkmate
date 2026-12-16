@@ -1107,6 +1107,16 @@
 					"label": "Slug",
 					"hint": "在 ping URL 中标识此监控。可使用小写字母、数字和连字符。",
 					"editAlert": "更改 slug 会改变 ping URL。使用当前 URL 的任务将停止工作。"
+				},
+				"group": {
+					"title": "分组",
+					"description": "将此监控放入分组，使其显示在监控列表中单独的区域。留空表示不分组。",
+					"option": {
+						"name": {
+							"label": "分组名称",
+							"placeholder": "网站"
+						}
+					}
 				}
 			}
 		},

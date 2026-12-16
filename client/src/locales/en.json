@@ -1109,6 +1109,16 @@
 					"label": "Slug",
 					"hint": "Identifies this monitor in the ping URL. Lowercase letters, numbers and hyphens.",
 					"editAlert": "Changing the slug changes the ping URL. Jobs using the current URL stop working."
+				},
+				"group": {
+					"title": "Group",
+					"description": "Put this monitor in a group to show it in its own section of the monitor list. Leave empty for no group.",
+					"option": {
+						"name": {
+							"label": "Group name",
+							"placeholder": "Websites"
+						}
+					}
 				}
 			}
 		},

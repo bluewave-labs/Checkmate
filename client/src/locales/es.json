@@ -1110,6 +1110,16 @@
 					"label": "Slug",
 					"hint": "Identifica este monitor en la URL de ping. Letras minúsculas, números y guiones.",
 					"editAlert": "Cambiar el slug cambia la URL de ping. Los trabajos que usan la URL actual dejarán de funcionar."
+				},
+				"group": {
+					"title": "Grupo",
+					"description": "Pon este monitor en un grupo para mostrarlo en su propia sección de la lista de monitores. Déjalo vacío para no usar grupo.",
+					"option": {
+						"name": {
+							"label": "Nombre del grupo",
+							"placeholder": "Sitios web"
+						}
+					}
 				}
 			}
 		},

@@ -1107,6 +1107,16 @@
 					"label": "Slug",
 					"hint": "Xác định trình giám sát này trong URL ping. Chữ thường, số và dấu gạch ngang.",
 					"editAlert": "Thay đổi slug sẽ thay đổi URL ping. Các tác vụ dùng URL hiện tại sẽ ngừng hoạt động."
+				},
+				"group": {
+					"title": "Nhóm",
+					"description": "Đưa monitor này vào một nhóm để hiển thị trong phần riêng của danh sách monitor. Để trống nếu không dùng nhóm.",
+					"option": {
+						"name": {
+							"label": "Tên nhóm",
+							"placeholder": "Trang web"
+						}
+					}
 				}
 			}
 		},
