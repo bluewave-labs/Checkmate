@@ -1107,6 +1107,16 @@
 					"label": "Slug",
 					"hint": "在 ping URL 中識別此監控。可使用小寫字母、數字和連字號。",
 					"editAlert": "變更 slug 會改變 ping URL。使用目前 URL 的工作將停止運作。"
+				},
+				"group": {
+					"title": "群組",
+					"description": "將此監控放入群組，使其顯示在監控清單中獨立的區段。留空表示不分組。",
+					"option": {
+						"name": {
+							"label": "群組名稱",
+							"placeholder": "網站"
+						}
+					}
 				}
 			}
 		},

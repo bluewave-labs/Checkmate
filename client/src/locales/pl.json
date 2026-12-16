@@ -1109,6 +1109,16 @@
 					"label": "Slug",
 					"hint": "Identyfikuje ten monitor w adresie URL pingu. Małe litery, cyfry i myślniki.",
 					"editAlert": "Zmiana sluga zmienia adres URL pingu. Zadania używające obecnego adresu przestaną działać."
+				},
+				"group": {
+					"title": "Grupa",
+					"description": "Umieść ten monitor w grupie, aby pokazać go w osobnej sekcji listy monitorów. Pozostaw puste, aby nie przypisywać grupy.",
+					"option": {
+						"name": {
+							"label": "Nazwa grupy",
+							"placeholder": "Strony WWW"
+						}
+					}
 				}
 			}
 		},
