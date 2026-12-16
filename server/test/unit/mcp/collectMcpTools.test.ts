@@ -234,6 +234,11 @@ describe("collectMcpTools", () => {
 		expect(exposed).toEqual([
 			"list_checks: get /checks/:monitorId (checks:read)",
 			"get_system_diagnostics: get /diagnostic/system (diagnostic:read)",
+			"create_group: post /groups/ (groups:write)",
+			"list_groups: get /groups/team (groups:read)",
+			"get_group: get /groups/:id (groups:read)",
+			"rename_group: patch /groups/:id (groups:write)",
+			"delete_group: delete /groups/:id (groups:write)",
 			"list_incidents: get /incidents/team (incidents:read)",
 			"get_incident: get /incidents/:incidentId (incidents:read)",
 			"resolve_incident: put /incidents/:incidentId/resolve (incidents:write)",

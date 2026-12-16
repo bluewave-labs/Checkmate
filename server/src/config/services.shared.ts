@@ -55,6 +55,7 @@ import { IQueueWorkersRepository } from "@/domain/queue-workers/queue-worker.rep
 import { IRecoveryTokensRepository } from "@/domain/recovery-tokens/recovery-token.repository.interface.js";
 import { IStatusPagesRepository } from "@/domain/status-pages/status-page-repository.interface.js";
 import { ITagsRepository } from "@/domain/tags/tag.repository.interface.js";
+import { IGroupsRepository } from "@/domain/groups/group.repository.interface.js";
 import { ITeamsRepository } from "@/domain/teams/team.repository.interface.js";
 import { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { IProxiesRepository } from "@/domain/proxies/proxy.repository.interface.js";
@@ -78,6 +79,7 @@ import MongoQueueWorkersRepository from "@/domain/queue-workers/queue-worker.rep
 import MongoRecoveryTokensRepository from "@/domain/recovery-tokens/recovery-token.repository.mongo.js";
 import MongoStatusPagesRepository from "@/domain/status-pages/status-page-repository.mongo.js";
 import MongoTagsRepository from "@/domain/tags/tag.repository.mongo.js";
+import MongoGroupsRepository from "@/domain/groups/group.repository.mongo.js";
 import MongoTeamsRepository from "@/domain/teams/team.repository.model.js";
 import MongoUsersRepository from "@/domain/users/user.repository.mongo.js";
 import MongoProxiesRepository from "@/domain/proxies/proxy.repository.mongo.js";
@@ -120,6 +122,7 @@ export interface SharedServices {
 	settingsRepository: ISettingsRepository;
 	notificationsRepository: INotificationsRepository;
 	tagsRepository: ITagsRepository;
+	groupsRepository: IGroupsRepository;
 	incidentsRepository: IIncidentsRepository;
 	teamsRepository: ITeamsRepository;
 	maintenanceWindowsRepository: IMaintenanceWindowsRepository;
@@ -168,6 +171,7 @@ export const buildShared = async ({
 	const recoveryTokensRepository = new MongoRecoveryTokensRepository();
 	const settingsRepository = new MongoSettingsRepository();
 	const tagsRepository = new MongoTagsRepository();
+	const groupsRepository = new MongoGroupsRepository();
 	const teamsRepository = new MongoTeamsRepository();
 	const maintenanceWindowsRepository = new MongoMaintenanceWindowsRepository();
 	const proxiesRepository = new MongoProxiesRepository();
@@ -262,6 +266,7 @@ export const buildShared = async ({
 		settingsRepository,
 		notificationsRepository,
 		tagsRepository,
+		groupsRepository,
 		incidentsRepository,
 		teamsRepository,
 		maintenanceWindowsRepository,

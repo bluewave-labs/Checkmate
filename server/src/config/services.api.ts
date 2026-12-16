@@ -4,6 +4,7 @@ import { IMaintenanceWindowService, MaintenanceWindowService } from "@/domain/ma
 import { IMonitorService, MonitorService } from "@/domain/monitors/monitor.service.js";
 import { IStatusPageService, StatusPageService } from "@/domain/status-pages/status-page.service.js";
 import { ITagsService, TagsService } from "@/domain/tags/tag.service.js";
+import { IGroupsService, GroupsService } from "@/domain/groups/group.service.js";
 import { IApiKeysService, ApiKeysService } from "@/domain/api-keys/api-key.service.js";
 import { IUserService, UserService } from "@/domain/users/user.service.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
@@ -32,6 +33,7 @@ export interface ApiServices extends SharedServices {
 	inviteService: IInviteService;
 	statusPageService: IStatusPageService;
 	tagsService: ITagsService;
+	groupsService: IGroupsService;
 	diagnosticService: IDiagnosticService;
 	proxiesService: IProxiesService;
 	egressStateService: IEgressStateService;
@@ -60,6 +62,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		recoveryTokensRepository,
 		settingsRepository,
 		tagsRepository,
+		groupsRepository,
 		incidentsRepository,
 		teamsRepository,
 		maintenanceWindowsRepository,
@@ -121,6 +124,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 
 	const statusPageService = new StatusPageService(statusPagesRepository, settingsService, monitorsRepository, checksRepository, incidentsRepository);
 	const tagsService = new TagsService(tagsRepository, monitorsRepository);
+	const groupsService = new GroupsService(groupsRepository);
 	const diagnosticService = new DiagnosticService(diagnosticsRepository, logger);
 	const proxiesService = new ProxiesService(proxiesRepository, monitorsRepository, settingsService);
 	const egressStateService = new EgressStateService(queueWorkersRepository, settingsService);
@@ -160,6 +164,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		inviteService,
 		statusPageService,
 		tagsService,
+		groupsService,
 		diagnosticService,
 		proxiesService,
 		egressStateService,

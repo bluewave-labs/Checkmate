@@ -13,6 +13,7 @@ import MonitorController from "../../src/api/controllers/monitorController.ts";
 import NotificationController from "../../src/api/controllers/notificationController.ts";
 import StatusPageController from "../../src/api/controllers/statusPageController.ts";
 import TagsController from "../../src/api/controllers/tagController.ts";
+import GroupsController from "../../src/api/controllers/groupController.ts";
 import { collectMcpTools, createMcpRequestHandler } from "../../src/api/mcp/mcpHandler.ts";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { middlewareErrors } from "../../src/api/middleware/middleware.errors.ts";
@@ -27,6 +28,8 @@ import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { notificationRoutes } from "../../src/api/routes/notificationRoutes.ts";
 import { statusPageRoutes } from "../../src/api/routes/statusPageRoutes.ts";
 import { tagRoutes } from "../../src/api/routes/tagRoutes.ts";
+import { groupRoutes } from "../../src/api/routes/groupRoutes.ts";
+import { groupErrors } from "../../src/domain/groups/group.errors.ts";
 import { ApiKeyModel } from "../../src/domain/api-keys/api-key.model.ts";
 import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository.mongo.ts";
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
@@ -79,7 +82,18 @@ const STATUS_PAGE_TOOLS = ["list_status_pages"];
 const STATUS_PAGE_WRITE_TOOLS = ["create_status_page", "edit_status_page", "delete_status_page"];
 const TAG_TOOLS = ["list_tags", "get_tag"];
 const TAG_WRITE_TOOLS = ["create_tag", "edit_tag", "delete_tag"];
-const TOOL_NAMES = [...MONITOR_TOOLS, ...INCIDENT_TOOLS, ...CHECK_TOOLS, ...WINDOW_TOOLS, ...NOTIFICATION_TOOLS, ...STATUS_PAGE_TOOLS, ...TAG_TOOLS];
+const GROUP_TOOLS = ["list_groups", "get_group"];
+const GROUP_WRITE_TOOLS = ["create_group", "rename_group", "delete_group"];
+const TOOL_NAMES = [
+	...MONITOR_TOOLS,
+	...INCIDENT_TOOLS,
+	...CHECK_TOOLS,
+	...WINDOW_TOOLS,
+	...NOTIFICATION_TOOLS,
+	...STATUS_PAGE_TOOLS,
+	...TAG_TOOLS,
+	...GROUP_TOOLS,
+];
 const INCIDENT_WRITE_TOOLS = ["resolve_incident"];
 const WINDOW_WRITE_TOOLS = ["create_maintenance_window", "edit_maintenance_window", "delete_maintenance_window"];
 const WINDOW = { id: "w1", name: "Deploy", active: true };
@@ -184,6 +198,17 @@ const TAGS = [
 	{ id: "t1", teamId: "team", name: "production", color: "#13715B" },
 	{ id: "t2", teamId: "team", name: "staging" },
 ];
+const createGroup = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getGroup = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const getGroupsByTeamId = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const renameGroup = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const deleteGroup = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+const groupsService = { createGroup, getGroup, getGroupsByTeamId, renameGroup, deleteGroup };
+const GROUP_ID = "64f1a2b3c4d5e6f7a8b9c0d1";
+const GROUPS = [
+	{ id: GROUP_ID, teamId: "team", name: "Websites" },
+	{ id: "64f1a2b3c4d5e6f7a8b9c0d2", teamId: "team", name: "Databases" },
+];
 const getSystemStats = jest.fn<() => Promise<unknown>>();
 const DIAGNOSTIC_TOOLS = ["get_system_diagnostics"];
 const DIAGNOSTICS = {
@@ -209,6 +234,7 @@ beforeAll(async () => {
 		...collectMcpTools(notificationRoutes, new NotificationController(notificationsService as never, { findById: findMonitorForTest } as never)),
 		...collectMcpTools(statusPageRoutes, new StatusPageController(statusPageService as never)),
 		...collectMcpTools(tagRoutes, new TagsController(tagsService as never)),
+		...collectMcpTools(groupRoutes, new GroupsController(groupsService as never)),
 		...collectMcpTools(diagnosticRoutes, new DiagnosticController({ getSystemStats } as never)),
 	];
 
@@ -275,6 +301,11 @@ beforeEach(async () => {
 	getTagsByTeamId.mockResolvedValue(TAGS);
 	updateTag.mockResolvedValue(TAGS[0]);
 	deleteTag.mockResolvedValue(TAGS[0]);
+	createGroup.mockResolvedValue(GROUPS[0]);
+	getGroup.mockResolvedValue(GROUPS[0]);
+	getGroupsByTeamId.mockResolvedValue(GROUPS);
+	renameGroup.mockResolvedValue(GROUPS[0]);
+	deleteGroup.mockResolvedValue(GROUPS[0]);
 });
 
 const createKey = async (scopes: string[], expiresAt?: string, role?: "user" | "admin") => {
@@ -371,12 +402,14 @@ describe("MCP tool listing", () => {
 		["notifications:read", NOTIFICATION_TOOLS],
 		["status-page:read", STATUS_PAGE_TOOLS],
 		["tags:read", TAG_TOOLS],
+		["groups:read", GROUP_TOOLS],
 		["incidents:write", [...INCIDENT_TOOLS, ...INCIDENT_WRITE_TOOLS]],
 		["monitors:write", [...MONITOR_TOOLS, ...MONITOR_WRITE_TOOLS]],
 		["maintenance-window:write", [...WINDOW_TOOLS, ...WINDOW_WRITE_TOOLS]],
 		["notifications:write", [...NOTIFICATION_TOOLS, ...NOTIFICATION_WRITE_TOOLS]],
 		["status-page:write", [...STATUS_PAGE_TOOLS, ...STATUS_PAGE_WRITE_TOOLS]],
 		["tags:write", [...TAG_TOOLS, ...TAG_WRITE_TOOLS]],
+		["groups:write", [...GROUP_TOOLS, ...GROUP_WRITE_TOOLS]],
 		["diagnostic:write", DIAGNOSTIC_TOOLS],
 		[
 			"*:write",
@@ -388,6 +421,7 @@ describe("MCP tool listing", () => {
 				...NOTIFICATION_WRITE_TOOLS,
 				...STATUS_PAGE_WRITE_TOOLS,
 				...TAG_WRITE_TOOLS,
+				...GROUP_WRITE_TOOLS,
 				...DIAGNOSTIC_TOOLS,
 			],
 		],
@@ -2457,6 +2491,139 @@ describe("MCP endpoint when the setting is off", () => {
 		const response = await post(key, "tools/list");
 
 		expect(response.status).toBe(404);
+	});
+});
+
+describe("MCP group tools", () => {
+	it("marks the read tools read-only and only the delete tool destructive", async () => {
+		const key = await createKey(["groups:read", "groups:write"]);
+
+		const { result } = await rpc(key, "tools/list");
+
+		const hints = Object.fromEntries((result?.tools ?? []).map((tool) => [tool.name, tool.annotations]));
+		expect(hints).toEqual({
+			create_group: { readOnlyHint: false, destructiveHint: false },
+			list_groups: { readOnlyHint: true },
+			get_group: { readOnlyHint: true },
+			rename_group: { readOnlyHint: false, destructiveHint: false },
+			delete_group: { readOnlyHint: false, destructiveHint: true },
+		});
+	});
+
+	it("offers a user key the read tools and none that change a group", async () => {
+		const key = await createKey(["groups:read", "groups:write"], undefined, "user");
+
+		const { result } = await rpc(key, "tools/list");
+
+		expect(result?.tools?.map((tool) => tool.name)).toEqual(GROUP_TOOLS);
+	});
+
+	it("lists the team's groups as JSON text", async () => {
+		const key = await createKey(["groups:read"]);
+
+		const response = await callTool(key, "list_groups");
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(GROUPS);
+		expect(getGroupsByTeamId).toHaveBeenCalledWith(teamId);
+	});
+
+	it("gets one group by id with a read-only key", async () => {
+		const key = await createKey(["*:read"]);
+
+		const response = await callTool(key, "get_group", { id: GROUP_ID });
+
+		expect(jsonOf(response)).toEqual(GROUPS[0]);
+		expect(getGroup).toHaveBeenCalledWith(GROUP_ID, teamId);
+	});
+
+	it("reports a group the team does not have", async () => {
+		const key = await createKey(["groups:read"]);
+		getGroup.mockRejectedValue(new AppError(groupErrors.notFound));
+
+		const { result } = await callTool(key, "get_group", { id: GROUP_ID });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("Group not found");
+	});
+
+	it("creates a group from its name for the key's team", async () => {
+		const key = await createKey(["groups:write"]);
+
+		const response = await callTool(key, "create_group", { name: "  Websites " });
+
+		expect(response.result?.isError).toBe(false);
+		expect(jsonOf(response)).toEqual(GROUPS[0]);
+		expect(createGroup).toHaveBeenCalledWith(teamId, "Websites");
+	});
+
+	it("requires name to create a group", async () => {
+		const key = await createKey(["groups:write"]);
+
+		const inputSchema = await inputSchemaOf(key, "create_group");
+
+		expect(inputSchema?.required).toEqual(["name"]);
+	});
+
+	it("reports a name the team already uses", async () => {
+		const key = await createKey(["groups:write"]);
+		createGroup.mockRejectedValue(new AppError(groupErrors.nameTaken));
+
+		const { result } = await callTool(key, "create_group", { name: "Websites" });
+
+		expect(result?.isError).toBe(true);
+		expect(result?.content?.[0]?.text).toBe("A group with that name already exists");
+	});
+
+	it("renames a group for the key's team", async () => {
+		const key = await createKey(["groups:write"]);
+
+		const response = await callTool(key, "rename_group", { id: GROUP_ID, name: "Sites" });
+
+		expect(response.result?.isError).toBe(false);
+		expect(renameGroup).toHaveBeenCalledWith(GROUP_ID, teamId, "Sites");
+	});
+
+	it("requires id and name to rename a group", async () => {
+		const key = await createKey(["groups:write"]);
+
+		const inputSchema = await inputSchemaOf(key, "rename_group");
+
+		expect([...(inputSchema?.required ?? [])].sort()).toEqual(["id", "name"]);
+	});
+
+	it("deletes a group for the key's team and returns the message", async () => {
+		const key = await createKey(["groups:write"]);
+
+		const response = await callTool(key, "delete_group", { id: GROUP_ID });
+
+		expect(response.result?.isError).toBe(false);
+		expect(response.result?.content?.[0]?.text).toBe("Group deleted successfully");
+		expect(deleteGroup).toHaveBeenCalledWith(GROUP_ID, teamId);
+	});
+
+	it.each([
+		["get_group", { id: "not-an-id" }, getGroup],
+		["create_group", { name: "" }, createGroup],
+		["create_group", { name: "x".repeat(51) }, createGroup],
+		["rename_group", { id: GROUP_ID, name: "   " }, renameGroup],
+		["delete_group", { id: "not-an-id" }, deleteGroup],
+	])("rejects %s with %j without calling the service", async (name, args, serviceMethod) => {
+		const key = await createKey(["groups:read", "groups:write"]);
+
+		const response = await callTool(key, name, args);
+
+		expect(isRejected(response)).toBe(true);
+		expect(serviceMethod).not.toHaveBeenCalled();
+	});
+
+	it("refuses to call a write tool with a key that has only the read scope", async () => {
+		const key = await createKey(["groups:read"]);
+
+		const response = await callTool(key, "delete_group", { id: GROUP_ID });
+
+		expect(isRejected(response)).toBe(true);
+		expect(deleteGroup).not.toHaveBeenCalled();
 	});
 });
 
