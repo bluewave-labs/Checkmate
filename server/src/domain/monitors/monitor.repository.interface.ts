@@ -3,6 +3,7 @@ import type {
 	Monitor,
 	MonitorStatus,
 	MonitorsSummary,
+	MonitorGroupSummary,
 	MonitorTypeCount,
 	CheckSnapshot,
 	MonitorScheduleFields,
@@ -22,6 +23,8 @@ export interface TeamQueryConfig {
 	field?: string;
 	order?: "asc" | "desc";
 }
+
+export type GroupSummaryConfig = Pick<TeamQueryConfig, "type" | "tags" | "filter" | "field">;
 
 export interface SummaryConfig {
 	type?: MonitorType | MonitorType[];
@@ -97,6 +100,7 @@ export interface IMonitorsRepository {
 	findMonitorsSummaryByTeamId(teamId: string, config?: SummaryConfig): Promise<MonitorsSummary>;
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
 	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
+	findGroupSummariesByTeamId(teamId: string, config: GroupSummaryConfig): Promise<MonitorGroupSummary[]>;
 	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
 	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;
