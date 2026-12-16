@@ -13,6 +13,7 @@ import {
 	editMonitorBodyValidation,
 	pauseMonitorParamValidation,
 	bulkPauseMonitorBodyValidation,
+	bulkDeleteMonitorBodyValidation,
 	getUptimeDetailsByIdParamValidation,
 	getUptimeDetailsByIdQueryValidation,
 	importMonitorsBodyValidation,
@@ -24,6 +25,7 @@ import {
 	getDockerContainerByNameQueryValidation,
 	getDockerContainerLogsQueryValidation,
 	bulkPauseResponseSchema,
+	bulkDeleteResponseSchema,
 	certificateResponseSchema,
 	demoMonitorsResponseSchema,
 	domainResponseSchema,
@@ -195,6 +197,15 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 				description:
 					"Pause or resume one or more monitors. monitorIds takes up to 100 ids from list_monitors. Set pause to true to stop checking them or false to start again. A paused monitor raises no incidents.",
 			},
+		},
+		{
+			method: "post",
+			path: "/bulk/delete",
+			handler: "bulkDeleteMonitors",
+			summary: "Delete several monitors (admin/superadmin)",
+			roles: ["admin", "superadmin"],
+			body: bulkDeleteMonitorBodyValidation,
+			response: bulkDeleteResponseSchema,
 		},
 		{
 			method: "get",
