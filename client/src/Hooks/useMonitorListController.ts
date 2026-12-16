@@ -382,6 +382,7 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 		// Data
 		monitorList,
 		listQuery,
+		table: config.rowsPerPageTable,
 		hasGroups,
 		groups: groups ?? [],
 		summary,
