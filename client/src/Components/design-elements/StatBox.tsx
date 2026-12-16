@@ -20,17 +20,11 @@ export const GradientBox = ({ children, sx, interactive }: GradientBox) => {
 
 	return (
 		<BaseBox
+			interactive={interactive}
 			sx={{
 				padding: theme.spacing(LAYOUT.SM, LAYOUT.MD),
 				width: isSmall ? `100%` : `calc(25% - (3 * ${theme.spacing(LAYOUT.MD)} / 4))`,
 				backgroundColor: theme.palette.background.paper,
-				...(interactive && {
-					cursor: "pointer",
-					"&:hover": {
-						backgroundColor: theme.palette.action.rowHover,
-						borderColor: theme.palette.neutral.border,
-					},
-				}),
 				...sx,
 			}}
 		>

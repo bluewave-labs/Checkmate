@@ -783,7 +783,28 @@
 					"partialFailure": "Оновлено {{successCount}} моніторів, але {{failedCount}} не вдалося синхронізувати з чергою завдань"
 				},
 				"groups": {
-					"ungrouped": "Без групи"
+					"ungrouped": "Без групи",
+					"monitorCount_one": "{{count}} монітор",
+					"monitorCount_few": "{{count}} монітори",
+					"monitorCount_many": "{{count}} моніторів",
+					"monitorCount_other": "{{count}} монітора",
+					"headline": {
+						"allUp": "Усі працюють",
+						"down": "{{count}} недоступно",
+						"breached": "{{count}} вище порога",
+						"checking": "Перевірка",
+						"maintenance": "На обслуговуванні",
+						"paused": "Призупинено",
+						"partlyPaused": "Частково призупинено"
+					},
+					"counts": {
+						"up": "працює",
+						"down": "недоступно",
+						"breached": "вище порога",
+						"paused": "призупинено",
+						"initializing": "ініціалізація",
+						"maintenance": "на обслуговуванні"
+					}
 				}
 			}
 		},

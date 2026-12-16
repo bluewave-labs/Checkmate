@@ -777,7 +777,26 @@
 					"partialFailure": "已更新 {{successCount}} 個監控，但有 {{failedCount}} 個無法與工作佇列同步"
 				},
 				"groups": {
-					"ungrouped": "未分組"
+					"ungrouped": "未分組",
+					"monitorCount_one": "{{count}} 個監控",
+					"monitorCount_other": "{{count}} 個監控",
+					"headline": {
+						"allUp": "全部正常",
+						"down": "{{count}} 個當機",
+						"breached": "{{count}} 個超出閾值",
+						"checking": "檢查中",
+						"maintenance": "維護中",
+						"paused": "已暫停",
+						"partlyPaused": "部分已暫停"
+					},
+					"counts": {
+						"up": "正常",
+						"down": "當機",
+						"breached": "超出閾值",
+						"paused": "已暫停",
+						"initializing": "初始化中",
+						"maintenance": "維護中"
+					}
 				}
 			}
 		},

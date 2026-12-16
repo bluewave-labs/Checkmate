@@ -783,7 +783,28 @@
 					"partialFailure": "Обновлено {{successCount}} мониторов, но {{failedCount}} не удалось синхронизировать с очередью задач"
 				},
 				"groups": {
-					"ungrouped": "Без группы"
+					"ungrouped": "Без группы",
+					"monitorCount_one": "{{count}} монитор",
+					"monitorCount_few": "{{count}} монитора",
+					"monitorCount_many": "{{count}} мониторов",
+					"monitorCount_other": "{{count}} монитора",
+					"headline": {
+						"allUp": "Все работают",
+						"down": "{{count}} недоступно",
+						"breached": "{{count}} выше порога",
+						"checking": "Проверка",
+						"maintenance": "На обслуживании",
+						"paused": "Приостановлено",
+						"partlyPaused": "Частично приостановлено"
+					},
+					"counts": {
+						"up": "работает",
+						"down": "недоступно",
+						"breached": "выше порога",
+						"paused": "приостановлено",
+						"initializing": "инициализация",
+						"maintenance": "на обслуживании"
+					}
 				}
 			}
 		},

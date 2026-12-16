@@ -783,7 +783,28 @@
 					"partialFailure": "Bylo aktualizováno {{successCount}} monitorů, ale u {{failedCount}} se nezdařila synchronizace s frontou úloh"
 				},
 				"groups": {
-					"ungrouped": "Bez skupiny"
+					"ungrouped": "Bez skupiny",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_few": "{{count}} monitory",
+					"monitorCount_many": "{{count}} monitoru",
+					"monitorCount_other": "{{count}} monitorů",
+					"headline": {
+						"allUp": "Vše běží",
+						"down": "{{count}} mimo provoz",
+						"breached": "{{count}} nad limitem",
+						"checking": "Kontroluje se",
+						"maintenance": "V údržbě",
+						"paused": "Pozastaveno",
+						"partlyPaused": "Částečně pozastaveno"
+					},
+					"counts": {
+						"up": "běží",
+						"down": "mimo provoz",
+						"breached": "nad limitem",
+						"paused": "pozastaveno",
+						"initializing": "inicializace",
+						"maintenance": "v údržbě"
+					}
 				}
 			}
 		},

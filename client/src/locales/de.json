@@ -779,7 +779,26 @@
 					"partialFailure": "{{successCount}} Monitore aktualisiert, aber {{failedCount}} konnten nicht mit der Job-Warteschlange synchronisiert werden"
 				},
 				"groups": {
-					"ungrouped": "Ohne Gruppe"
+					"ungrouped": "Ohne Gruppe",
+					"monitorCount_one": "{{count}} Monitor",
+					"monitorCount_other": "{{count}} Monitore",
+					"headline": {
+						"allUp": "Alle erreichbar",
+						"down": "{{count}} ausgefallen",
+						"breached": "{{count}} über Schwellenwert",
+						"checking": "Wird geprüft",
+						"maintenance": "In Wartung",
+						"paused": "Pausiert",
+						"partlyPaused": "Teilweise pausiert"
+					},
+					"counts": {
+						"up": "erreichbar",
+						"down": "ausgefallen",
+						"breached": "über Schwellenwert",
+						"paused": "pausiert",
+						"initializing": "wird initialisiert",
+						"maintenance": "in Wartung"
+					}
 				}
 			}
 		},

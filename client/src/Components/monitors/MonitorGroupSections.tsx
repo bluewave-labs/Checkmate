@@ -1,15 +1,15 @@
+import Stack from "@mui/material/Stack";
+import { MonitorGroupCard } from "@/Components/monitors/MonitorGroupCard";
+
+import { useTheme } from "@mui/material";
+import type { MonitorGroupSummary } from "@/Types/Monitor";
 import { useMonitorGroupList } from "@/Hooks/useMonitorGroupList";
 import type {
 	MonitorListController,
 	MonitorList,
 } from "@/Hooks/useMonitorListController";
-import type { MonitorGroupSummary } from "@/Types/Monitor";
 import { LAYOUT } from "@/Utils/Theme/constants";
-import { useTheme } from "@mui/material";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useState, type ReactNode } from "react";
 
 const UNGROUPED_KEY = "";
 
@@ -40,28 +40,41 @@ export const MonitorGroupSections = ({
 	renderTable,
 }: MonitorGroupSectionsProps) => {
 	const theme = useTheme();
-	const { t } = useTranslation();
+
+	const [openKeys, setOpenKeys] = useState<string[]>([]);
+	const toggle = (key: string) => {
+		if (openKeys.includes(key)) {
+			setOpenKeys(openKeys.filter((openKey) => openKey !== key));
+			return;
+		}
+		setOpenKeys([...openKeys, key]);
+	};
 
 	return (
 		<Stack gap={theme.spacing(LAYOUT.MD)}>
-			{controller.groups.map((summary) => (
-				<Stack
-					key={toSectionKey(summary)}
-					gap={theme.spacing(LAYOUT.XS)}
-				>
-					<Typography
-						variant="h2"
-						color={theme.palette.text.primary}
+			{controller.groups.map((summary) => {
+				const key = toSectionKey(summary);
+				const open = openKeys.includes(key);
+				return (
+					<Stack
+						key={key}
+						gap={theme.spacing(LAYOUT.XS)}
 					>
-						{summary.group ?? t("pages.common.monitors.groups.ungrouped")}
-					</Typography>
-					<MonitorGroupTable
-						controller={controller}
-						summary={summary}
-						renderTable={renderTable}
-					/>
-				</Stack>
-			))}
+						<MonitorGroupCard
+							summary={summary}
+							open={open}
+							onToggle={() => toggle(key)}
+						/>
+						{open && (
+							<MonitorGroupTable
+								controller={controller}
+								summary={summary}
+								renderTable={renderTable}
+							/>
+						)}
+					</Stack>
+				);
+			})}
 		</Stack>
 	);
 };

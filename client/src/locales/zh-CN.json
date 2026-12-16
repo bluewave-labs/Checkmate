@@ -777,7 +777,26 @@
 					"partialFailure": "已更新 {{successCount}} 个监控，但有 {{failedCount}} 个无法与任务队列同步"
 				},
 				"groups": {
-					"ungrouped": "未分组"
+					"ungrouped": "未分组",
+					"monitorCount_one": "{{count}} 个监控",
+					"monitorCount_other": "{{count}} 个监控",
+					"headline": {
+						"allUp": "全部正常",
+						"down": "{{count}} 个宕机",
+						"breached": "{{count}} 个超出阈值",
+						"checking": "检查中",
+						"maintenance": "维护中",
+						"paused": "已暂停",
+						"partlyPaused": "部分已暂停"
+					},
+					"counts": {
+						"up": "正常",
+						"down": "宕机",
+						"breached": "超出阈值",
+						"paused": "已暂停",
+						"initializing": "初始化中",
+						"maintenance": "维护中"
+					}
 				}
 			}
 		},

@@ -779,7 +779,28 @@
 					"degraded": "łączność wychodząca ograniczona"
 				},
 				"groups": {
-					"ungrouped": "Bez grupy"
+					"ungrouped": "Bez grupy",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_few": "{{count}} monitory",
+					"monitorCount_many": "{{count}} monitorów",
+					"monitorCount_other": "{{count}} monitora",
+					"headline": {
+						"allUp": "Wszystkie działają",
+						"down": "{{count}} nie działa",
+						"breached": "{{count}} ponad progiem",
+						"checking": "Sprawdzanie",
+						"maintenance": "W trakcie konserwacji",
+						"paused": "Wstrzymane",
+						"partlyPaused": "Częściowo wstrzymane"
+					},
+					"counts": {
+						"up": "działa",
+						"down": "nie działa",
+						"breached": "ponad progiem",
+						"paused": "wstrzymane",
+						"initializing": "inicjalizacja",
+						"maintenance": "w konserwacji"
+					}
 				}
 			}
 		},
