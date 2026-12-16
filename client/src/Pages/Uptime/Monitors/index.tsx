@@ -19,24 +19,25 @@ const UptimeMonitorsPage = () => {
 			actionLink="/uptime/create"
 			controller={monitorListController}
 			bulkActions
-		>
-			<MonitorTable
-				monitors={monitorListController.monitors || []}
-				tags={monitorListController.tags || []}
-				refetch={monitorListController.refetch}
-				setSelectedMonitor={monitorListController.setSelectedMonitor}
-				count={monitorListController.count || 0}
-				page={monitorListController.page}
-				setPage={monitorListController.setPage}
-				rowsPerPage={monitorListController.rowsPerPage}
-				sortField={monitorListController.sortField}
-				sortOrder={monitorListController.sortOrder}
-				setSort={monitorListController.setSort}
-				setRowsPerPage={monitorListController.handleSetRowsPerPage}
-				selectedRows={monitorListController.selectedRows}
-				onSelectionChange={monitorListController.setSelectedRows}
-			/>
-		</MonitorListPage>
+			renderTable={(monitorList) => (
+				<MonitorTable
+					monitors={monitorList.monitors}
+					tags={monitorListController.tags || []}
+					refetch={monitorList.refetch}
+					setSelectedMonitor={monitorListController.setSelectedMonitor}
+					count={monitorList.count}
+					page={monitorList.page}
+					setPage={monitorList.setPage}
+					rowsPerPage={monitorListController.rowsPerPage}
+					sortField={monitorListController.sortField}
+					sortOrder={monitorListController.sortOrder}
+					setSort={monitorListController.setSort}
+					setRowsPerPage={monitorListController.handleSetRowsPerPage}
+					selectedRows={monitorList.selectedRows}
+					onSelectionChange={monitorList.onSelectionChange}
+				/>
+			)}
+		/>
 	);
 };
 

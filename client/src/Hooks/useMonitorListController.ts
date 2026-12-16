@@ -4,6 +4,7 @@ import { useBulkMonitorActions } from "@/Hooks/useBulkMonitorActions";
 import type { RootState } from "@/store";
 import {
 	type MonitorsWithChecksResponse,
+	type MonitorWithChecks,
 	MonitorStateFilters,
 	MonitorStatusFilters,
 	SelectableMonitorTypes,
@@ -33,6 +34,16 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 const pickAllowed = <T extends string>(allowed: readonly T[], value: string | null) =>
 	allowed.find((option) => option === value);
+
+export interface MonitorList {
+	monitors: MonitorWithChecks[];
+	count: number;
+	page: number;
+	setPage: (page: number) => void;
+	refetch: () => void;
+	selectedRows: string[];
+	onSelectionChange: (selected: string[]) => void;
+}
 
 export const useMonitorListController = (config: MonitorListConfig) => {
 	const dispatch = useDispatch();
@@ -268,11 +279,20 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 			? 1
 			: (summary?.totalMonitors ?? 0);
 
+	const monitorList: MonitorList = {
+		monitors: monitors ?? [],
+		count: count ?? 0,
+		page,
+		setPage,
+		refetch,
+		selectedRows: bulk.selectedRows,
+		onSelectionChange: bulk.setSelectedRows,
+	};
+
 	return {
 		// Data
-		monitors,
+		monitorList,
 		summary,
-		count,
 		tags,
 		isLoading: isLoading || isTagsPending,
 		error,
