@@ -1,7 +1,7 @@
 import Stack from "@mui/material/Stack";
 import { MonitorGroupCard } from "@/Components/monitors/MonitorGroupCard";
 
-import { useTheme } from "@mui/material";
+import { Collapse, useTheme } from "@mui/material";
 import type { MonitorGroupSummary } from "@/Types/Monitor";
 import { useMonitorGroupList } from "@/Hooks/useMonitorGroupList";
 import type {
@@ -67,13 +67,17 @@ export const MonitorGroupSections = ({
 								dispatch(toggleMonitorGroup({ table: controller.table, key }))
 							}
 						/>
-						{open && (
+						<Collapse
+							in={open}
+							timeout="auto"
+							unmountOnExit
+						>
 							<MonitorGroupTable
 								controller={controller}
 								summary={summary}
 								renderTable={renderTable}
 							/>
-						)}
+						</Collapse>
 					</Stack>
 				);
 			})}
