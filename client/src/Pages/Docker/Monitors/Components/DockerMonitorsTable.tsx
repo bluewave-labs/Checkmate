@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 
 import type { Monitor } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
 import type { DockerContainerSummary } from "@/Types/Check";
 import { Checkbox } from "@/Components/inputs";
@@ -33,6 +34,7 @@ const summaryOf = (monitor: Monitor): DockerContainerSummary | undefined => {
 interface DockerMonitorsTableProps {
 	monitors: Monitor[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor | null) => void;
 	sortField: string;
@@ -50,6 +52,7 @@ interface DockerMonitorsTableProps {
 export const DockerMonitorsTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -253,6 +256,7 @@ export const DockerMonitorsTable = ({
 					return (
 						<MonitorActionsMenu
 							monitor={row}
+							groups={groups}
 							configurePath={`/docker/configure/${row.id}`}
 							refetch={refetch}
 							onDelete={setSelectedMonitor}

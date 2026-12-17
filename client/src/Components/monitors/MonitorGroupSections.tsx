@@ -52,7 +52,7 @@ export const MonitorGroupSections = ({
 
 	return (
 		<Stack gap={theme.spacing(LAYOUT.MD)}>
-			{controller.groups.map((summary) => {
+			{controller.groupSummaries.map((summary) => {
 				const key = toSectionKey(summary);
 				const open = openKeys.includes(key);
 				return (

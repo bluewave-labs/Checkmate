@@ -731,6 +731,8 @@
 					"openSite": "Apri sito",
 					"pause": "Sospendi",
 					"resume": "Riprendi",
+					"addToGroup": "Aggiungi al gruppo",
+					"moveToGroup": "Sposta nel gruppo",
 					"removeFromGroup": "Rimuovi dal gruppo",
 					"bulkSelected_one": "{{count}} monitor selezionato",
 					"bulkSelected_other": "{{count}} monitor selezionati",

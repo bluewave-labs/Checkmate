@@ -728,6 +728,8 @@
 					"openSite": "เปิดเว็บไซต์",
 					"pause": "หยุดชั่วคราว",
 					"resume": "ดำเนินการต่อ",
+					"addToGroup": "เพิ่มไปยังกลุ่ม",
+					"moveToGroup": "ย้ายไปยังกลุ่ม",
 					"removeFromGroup": "นำออกจากกลุ่ม",
 					"selectAll": "เลือกจอภาพทั้งหมด",
 					"selectMonitor": "เลือก {{name}}",

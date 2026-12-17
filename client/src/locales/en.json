@@ -730,6 +730,8 @@
 					"openSite": "Open site",
 					"pause": "Pause",
 					"resume": "Resume",
+					"addToGroup": "Add to group",
+					"moveToGroup": "Move to group",
 					"removeFromGroup": "Remove from group",
 					"bulkSelected_one": "{{count}} monitor selected",
 					"bulkSelected_other": "{{count}} monitors selected",

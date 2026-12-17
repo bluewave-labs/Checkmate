@@ -732,6 +732,8 @@
 					"openSite": "Otwórz stronę",
 					"pause": "Wstrzymaj",
 					"resume": "Wznów",
+					"addToGroup": "Dodaj do grupy",
+					"moveToGroup": "Przenieś do grupy",
 					"removeFromGroup": "Usuń z grupy",
 					"selectAll": "Zaznacz wszystkie monitory",
 					"selectMonitor": "Wybierz {{name}}"

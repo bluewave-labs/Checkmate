@@ -6,7 +6,7 @@ import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
 import { usePost, usePatch } from "@/Hooks/UseApi";
 import type { Monitor } from "@/Types/Monitor";
-
+import type { Group } from "@/Types/Group";
 const isBrowserOpenable = (monitor: Monitor): boolean => {
 	if (monitor.type !== "http" && monitor.type !== "pagespeed") return false;
 	return /^https?:\/\//i.test(monitor.url ?? "");
@@ -14,6 +14,7 @@ const isBrowserOpenable = (monitor: Monitor): boolean => {
 
 interface MonitorActionsMenuProps {
 	monitor: Monitor;
+	groups: Group[];
 	configurePath: string;
 	refetch: () => void;
 	onDelete: (monitor: Monitor) => void;
@@ -21,6 +22,7 @@ interface MonitorActionsMenuProps {
 
 export const MonitorActionsMenu = ({
 	monitor,
+	groups,
 	configurePath,
 	refetch,
 	onDelete,
@@ -85,6 +87,22 @@ export const MonitorActionsMenu = ({
 			closeMenu: true,
 		}
 	);
+	const otherGroups = groups.filter((group) => group.id !== monitor.groupId);
+	if (otherGroups.length > 0) {
+		actions.push({
+			id: "add-to-group",
+			label: monitor.groupId
+				? t("pages.common.monitors.actions.moveToGroup")
+				: t("pages.common.monitors.actions.addToGroup"),
+			adminOnly: true,
+			items: otherGroups.map((group) => ({
+				id: group.id,
+				label: group.name,
+				action: () => setGroup(group.id),
+				closeMenu: true,
+			})),
+		});
+	}
 	if (monitor.groupId) {
 		actions.push({
 			id: "remove-from-group",

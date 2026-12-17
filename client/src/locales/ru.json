@@ -734,6 +734,8 @@
 					"openSite": "Открыть сайт",
 					"pause": "Пауза",
 					"resume": "Продолжить",
+					"addToGroup": "Добавить в группу",
+					"moveToGroup": "Переместить в группу",
 					"removeFromGroup": "Удалить из группы",
 					"selectAll": "Выбрать все мониторы",
 					"selectMonitor": "Выбрать {{name}}",

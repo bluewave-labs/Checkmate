@@ -59,7 +59,7 @@ export const MonitorListPage = ({
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const isAdmin = useIsAdmin();
 	const isLoading = controller.isLoading || Boolean(extraLoading);
-	const showGroups = controller.hasGroups && controller.groups.length > 0;
+	const showGroups = controller.hasGroups && controller.groupSummaries.length > 0;
 
 	return (
 		<MonitorBasePageWithStates

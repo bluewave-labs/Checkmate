@@ -24,6 +24,7 @@ const DockerMonitorsPage = () => {
 				<DockerMonitorsTable
 					monitors={monitorList.monitors}
 					tags={c.tags || []}
+					groups={c.teamGroups || []}
 					refetch={monitorList.refetch}
 					setSelectedMonitor={c.setSelectedMonitor}
 					count={monitorList.count}

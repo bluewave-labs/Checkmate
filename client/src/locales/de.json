@@ -730,6 +730,8 @@
 					"openSite": "Seite öffnen",
 					"pause": "Pausieren",
 					"resume": "Fortsetzen",
+					"addToGroup": "Zu Gruppe hinzufügen",
+					"moveToGroup": "In Gruppe verschieben",
 					"removeFromGroup": "Aus Gruppe entfernen",
 					"selectAll": "Alle Monitore auswählen",
 					"selectMonitor": "{{name}} auswählen",
