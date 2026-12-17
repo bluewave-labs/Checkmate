@@ -1288,7 +1288,7 @@ describe("MonitorService", () => {
 	describe("getMonitorGroupsByTeamId", () => {
 		it("returns the repository's group summaries for the team and filters", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
-			const summaries = [{ group: "Websites", totalMonitors: 2 }];
+			const summaries = [{ groupId: GROUP_ID, groupName: "Websites", totalMonitors: 2 }];
 			monitorsRepository.findGroupSummariesByTeamId = jest.fn().mockResolvedValue(summaries) as never;
 
 			const { service } = createService({ monitorsRepository });

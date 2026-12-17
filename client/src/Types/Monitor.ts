@@ -240,6 +240,7 @@ export interface MonitorsSummary {
 
 export interface MonitorGroupSummary extends MonitorsSummary {
 	groupId: string | null;
+	group: string | null;
 }
 
 const emptyMonitorsSummary: MonitorsSummary = {

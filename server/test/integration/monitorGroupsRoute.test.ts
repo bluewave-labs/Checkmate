@@ -11,7 +11,7 @@ import { createMockLogger } from "../helpers/createMockLogger.ts";
 const TEAM_ID = "team-1";
 const SUMMARIES = [
 	{
-		group: "Websites",
+		groupName: "Websites",
 		totalMonitors: 2,
 		upMonitors: 1,
 		downMonitors: 1,

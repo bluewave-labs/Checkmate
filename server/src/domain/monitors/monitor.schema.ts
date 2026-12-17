@@ -145,7 +145,7 @@ export const monitorsSummarySchema = z.object({
 
 export const monitorGroupSummarySchema = monitorsSummarySchema.extend({
 	groupId: z.string().nullable(),
-	group: z.string().nullable(),
+	groupName: z.string().nullable(),
 });
 
 export const monitorGroupsByTeamIdResultSchema = z.array(monitorGroupSummarySchema).meta({ id: "MonitorGroups" });

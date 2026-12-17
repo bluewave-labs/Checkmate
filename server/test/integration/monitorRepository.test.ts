@@ -316,7 +316,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
 
-				expect(summaries.map((summary) => [summary.group, summary.groupId])).toEqual([
+				expect(summaries.map((summary) => [summary.groupName, summary.groupId])).toEqual([
 					["apps", ids.apps],
 					["VMs", ids.vms],
 					["Websites", ids.websites],
@@ -329,7 +329,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
 
-				expect(summaries.map((summary) => summary.group)).not.toContain("Empty");
+				expect(summaries.map((summary) => summary.groupName)).not.toContain("Empty");
 			});
 
 			it("counts each group's monitors by status", async () => {
@@ -338,10 +338,10 @@ describe("MongoMonitorsRepository", () => {
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
 
 				expect(summaries).toEqual([
-					{ ...zeroCounts, groupId: ids.apps, group: "apps", totalMonitors: 1, pausedMonitors: 1 },
-					{ ...zeroCounts, groupId: ids.vms, group: "VMs", totalMonitors: 1, breachedMonitors: 1 },
-					{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 },
-					{ ...zeroCounts, groupId: null, group: null, totalMonitors: 2, downMonitors: 1, initializingMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.apps, groupName: "apps", totalMonitors: 1, pausedMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.vms, groupName: "VMs", totalMonitors: 1, breachedMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.websites, groupName: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 },
+					{ ...zeroCounts, groupId: null, groupName: null, totalMonitors: 2, downMonitors: 1, initializingMonitors: 1 },
 				]);
 			});
 
@@ -350,7 +350,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(otherTeamId, {});
 
-				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.otherTeams, group: "Websites", totalMonitors: 1, upMonitors: 1 }]);
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.otherTeams, groupName: "Websites", totalMonitors: 1, upMonitors: 1 }]);
 			});
 
 			it("narrows the entries and their counts by type", async () => {
@@ -358,7 +358,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, { type: "hardware" });
 
-				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.vms, group: "VMs", totalMonitors: 1, breachedMonitors: 1 }]);
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.vms, groupName: "VMs", totalMonitors: 1, breachedMonitors: 1 }]);
 			});
 
 			it("narrows the entries and their counts by a search on the name", async () => {
@@ -366,7 +366,9 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "site", field: "name" });
 
-				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
+				expect(summaries).toEqual([
+					{ ...zeroCounts, groupId: ids.websites, groupName: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 },
+				]);
 			});
 
 			it("narrows the entries and their counts by a status filter", async () => {
@@ -375,8 +377,8 @@ describe("MongoMonitorsRepository", () => {
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "down", field: "status" });
 
 				expect(summaries).toEqual([
-					{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 1, downMonitors: 1 },
-					{ ...zeroCounts, groupId: null, group: null, totalMonitors: 1, downMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.websites, groupName: "Websites", totalMonitors: 1, downMonitors: 1 },
+					{ ...zeroCounts, groupId: null, groupName: null, totalMonitors: 1, downMonitors: 1 },
 				]);
 			});
 
@@ -387,7 +389,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId, { tags: tagId.toString() });
 
-				expect(summaries.map((summary) => summary.group)).toEqual(["Websites"]);
+				expect(summaries.map((summary) => summary.groupName)).toEqual(["Websites"]);
 			});
 
 			it("returns an empty list for a team with no monitors", async () => {
@@ -404,7 +406,7 @@ describe("MongoMonitorsRepository", () => {
 
 				const summaries = await repo.findGroupSummariesByTeamId(teamId.toString(), {});
 
-				expect(summaries).toEqual([{ ...zeroCounts, groupId: null, group: null, totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: null, groupName: null, totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
 			});
 
 			it("adds up to the team's summary, which shares its counts", async () => {
