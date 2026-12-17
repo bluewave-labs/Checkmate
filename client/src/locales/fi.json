@@ -730,6 +730,7 @@
 					"openSite": "Avaa sivusto",
 					"pause": "Keskeytä",
 					"resume": "Jatka",
+					"removeFromGroup": "Poista ryhmästä",
 					"selectAll": "Valitse kaikki näytöt",
 					"selectMonitor": "Valitse {{name}}",
 					"bulkSelected_one": "{{count}} näyttö valittu",

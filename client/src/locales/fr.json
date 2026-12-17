@@ -731,6 +731,7 @@
 					"openSite": "Ouvrir le site",
 					"pause": "Pause",
 					"resume": "Reprendre",
+					"removeFromGroup": "Retirer du groupe",
 					"selectAll": "Sélectionner tous les moniteurs",
 					"selectMonitor": "Sélectionner {{name}}",
 					"bulkSelected_one": "{{count}} moniteur sélectionné",

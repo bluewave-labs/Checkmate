@@ -728,6 +728,7 @@
 					"openSite": "เปิดเว็บไซต์",
 					"pause": "หยุดชั่วคราว",
 					"resume": "ดำเนินการต่อ",
+					"removeFromGroup": "นำออกจากกลุ่ม",
 					"selectAll": "เลือกจอภาพทั้งหมด",
 					"selectMonitor": "เลือก {{name}}",
 					"bulkSelected_one": "เลือกแล้ว {{count}} จอภาพ",

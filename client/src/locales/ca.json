@@ -731,6 +731,7 @@
 					"openSite": "Obrir lloc",
 					"pause": "Pausar",
 					"resume": "Reprendre",
+					"removeFromGroup": "Treu del grup",
 					"bulkSelected_one": "{{count}} monitor seleccionat",
 					"bulkSelected_other": "{{count}} monitors seleccionats",
 					"selectAll": "Selecciona tots els monitors",

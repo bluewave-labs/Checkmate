@@ -730,6 +730,7 @@
 					"openSite": "Open site",
 					"pause": "Pause",
 					"resume": "Resume",
+					"removeFromGroup": "Remove from group",
 					"bulkSelected_one": "{{count}} monitor selected",
 					"bulkSelected_other": "{{count}} monitors selected",
 					"selectAll": "Select all monitors",

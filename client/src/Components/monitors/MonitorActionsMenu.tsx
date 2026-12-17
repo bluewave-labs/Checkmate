@@ -4,7 +4,7 @@ import { ActionsMenu, type ActionMenuItem } from "@/Components/actions-menu";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
-import { usePost } from "@/Hooks/UseApi";
+import { usePost, usePatch } from "@/Hooks/UseApi";
 import type { Monitor } from "@/Types/Monitor";
 
 const isBrowserOpenable = (monitor: Monitor): boolean => {
@@ -29,6 +29,12 @@ export const MonitorActionsMenu = ({
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const { post } = usePost<Record<string, never>, Monitor>();
+	const { patch } = usePatch<{ groupId: string | null }, Monitor>();
+
+	const setGroup = async (groupId: string | null) => {
+		await patch(`/monitors/${monitor.id}`, { groupId });
+		refetch();
+	};
 
 	const actions: ActionMenuItem[] = [];
 	if (isBrowserOpenable(monitor)) {
@@ -77,18 +83,27 @@ export const MonitorActionsMenu = ({
 				refetch();
 			},
 			closeMenu: true,
-		},
-		{
-			id: "delete",
-			label: (
-				<Typography color={theme.palette.error.main}>
-					{t("pages.common.monitors.actions.delete")}
-				</Typography>
-			),
-			adminOnly: true,
-			action: () => onDelete(monitor),
-			closeMenu: true,
 		}
 	);
+	if (monitor.groupId) {
+		actions.push({
+			id: "remove-from-group",
+			label: t("pages.common.monitors.actions.removeFromGroup"),
+			adminOnly: true,
+			action: () => setGroup(null),
+			closeMenu: true,
+		});
+	}
+	actions.push({
+		id: "delete",
+		label: (
+			<Typography color={theme.palette.error.main}>
+				{t("pages.common.monitors.actions.delete")}
+			</Typography>
+		),
+		adminOnly: true,
+		action: () => onDelete(monitor),
+		closeMenu: true,
+	});
 	return <ActionsMenu items={actions} />;
 };

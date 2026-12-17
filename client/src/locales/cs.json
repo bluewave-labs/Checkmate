@@ -734,6 +734,7 @@
 					"openSite": "Otevřít stránku",
 					"pause": "Pozastavit",
 					"resume": "Obnovit",
+					"removeFromGroup": "Odebrat ze skupiny",
 					"selectAll": "Vybrat všechny monitory",
 					"selectMonitor": "Vybrat {{name}}",
 					"bulkSelected_one": "Vybrán {{count}} monitor",

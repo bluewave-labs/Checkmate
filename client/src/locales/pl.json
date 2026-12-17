@@ -732,6 +732,7 @@
 					"openSite": "Otwórz stronę",
 					"pause": "Wstrzymaj",
 					"resume": "Wznów",
+					"removeFromGroup": "Usuń z grupy",
 					"selectAll": "Zaznacz wszystkie monitory",
 					"selectMonitor": "Wybierz {{name}}"
 				},
