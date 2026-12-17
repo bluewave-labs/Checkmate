@@ -11,6 +11,7 @@ import { NoticeBanner } from "@/Components/design-elements/NoticeBanner";
 import { Breadcrumb } from "@/Components/design-elements/Breadcrumb";
 import { PageHeader } from "@/Components/design-elements/PageHeader";
 import CircularProgress from "@mui/material/CircularProgress";
+import Fade from "@mui/material/Fade";
 import { HeaderActions } from "@/Components/design-elements/HeaderActions";
 
 import type { StackProps } from "@mui/material/Stack";
@@ -18,6 +19,8 @@ import { useTheme } from "@mui/material/styles";
 import { Trans, useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
 import { fontWeights } from "@/Utils/Theme/Palette";
+
+const SPINNER_DELAY_MS = 250;
 
 export const PageSpeedKeyPriorityFallback = () => {
 	const theme = useTheme();
@@ -108,10 +111,15 @@ export const BasePage = ({
 					justifyContent="center"
 					flex={1}
 				>
-					<CircularProgress
-						color="primary"
-						size={28}
-					/>
+					<Fade
+						in
+						style={{ transitionDelay: `${SPINNER_DELAY_MS}ms` }}
+					>
+						<CircularProgress
+							color="primary"
+							size={28}
+						/>
+					</Fade>
 				</Stack>
 			</Stack>
 		);
