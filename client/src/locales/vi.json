@@ -728,6 +728,7 @@
 					"openSite": "Mở trang web",
 					"pause": "Tạm dừng",
 					"resume": "Tiếp tục",
+					"removeFromGroup": "Xóa khỏi nhóm",
 					"selectAll": "Chọn tất cả màn hình",
 					"selectMonitor": "Chọn {{name}}",
 					"bulkSelected_one": "Đã chọn {{count}} màn hình",

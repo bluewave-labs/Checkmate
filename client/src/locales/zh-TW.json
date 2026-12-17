@@ -728,6 +728,7 @@
 					"openSite": "開啟網站",
 					"pause": "暫停",
 					"resume": "恢復",
+					"removeFromGroup": "從群組中移除",
 					"selectAll": "選擇所有監視器",
 					"selectMonitor": "選擇 {{name}}",
 					"bulkSelected_one": "已選擇 {{count}} 個監視器",

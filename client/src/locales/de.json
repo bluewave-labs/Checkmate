@@ -730,6 +730,7 @@
 					"openSite": "Seite öffnen",
 					"pause": "Pausieren",
 					"resume": "Fortsetzen",
+					"removeFromGroup": "Aus Gruppe entfernen",
 					"selectAll": "Alle Monitore auswählen",
 					"selectMonitor": "{{name}} auswählen",
 					"bulkSelected_one": "{{count}} Monitor ausgewählt",
