@@ -32,7 +32,7 @@ export const useMonitorGroupList = (
 		setPage(0);
 	}, [listQuery]);
 
-	const url = toMonitorListUrl(listQuery, page, summary.group ?? UNGROUPED_FILTER);
+	const url = toMonitorListUrl(listQuery, page, summary.groupId ?? UNGROUPED_FILTER);
 	const { data, refetch: refetchRows } = useGet<MonitorsWithChecksResponse>(
 		url,
 		{},

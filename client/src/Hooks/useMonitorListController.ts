@@ -291,7 +291,7 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 		{},
 		groupSwrConfig
 	);
-	const hasGroups = (groupTotals ?? []).some((summary) => summary.group !== null);
+	const hasGroups = (groupTotals ?? []).some((summary) => summary.groupId !== null);
 
 	const monitorsWithChecksUrl = useMemo(() => {
 		if (isTagsPending || hasGroups) return null;

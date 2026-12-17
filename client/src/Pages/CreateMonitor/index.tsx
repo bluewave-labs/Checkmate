@@ -50,12 +50,11 @@ import {
 	GeoCheckIntervalOptions,
 	ProxyModes,
 	type ProxyMode,
-	type MonitorGroupSummary,
-	toGroupNames,
 } from "@/Types/Monitor";
 import type { Notification } from "@/Types/Notification";
 import type { Tag } from "@/Types/Tag";
 import type { AppSettingsResponse } from "@/Types/Settings";
+import type { Group } from "@/Types/Group";
 import {
 	stepFieldsFor,
 	monitorStepCount,
@@ -70,7 +69,6 @@ import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormRadioGroup } from "@/Components/inputs/forms/FormRadioGroupField";
 import { FormMultiSelectField } from "@/Components/inputs/forms/FormMultiSelectField";
-import { FormComboBoxField } from "@/Components/inputs/forms/FormComboBoxField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
 import {
 	FormAutocompleteField,
@@ -353,7 +351,7 @@ const CreateMonitorPage = () => {
 	const { data: notifications } = useGet<Notification[]>("/notifications/team");
 	const { data: games } = useGet<GamesMap>("/monitors/games");
 	const { data: tags } = useGet<Tag[]>("/tags/team");
-	const { data: groupSummaries } = useGet<MonitorGroupSummary[]>("/monitors/team/groups");
+	const { data: groups } = useGet<Group[]>("/groups/team");
 	const { data: proxies } = useGet<ProxyResponse[]>("/proxies/team");
 	const { data: appSettings } = useGet<AppSettingsResponse>("/settings");
 
@@ -1115,9 +1113,9 @@ const CreateMonitorPage = () => {
 						title={t("pages.createMonitor.form.group.title")}
 						subtitle={t("pages.createMonitor.form.group.description")}
 						rightContent={
-							<FormComboBoxField
-								name="group"
-								options={toGroupNames(groupSummaries ?? [])}
+							<FormAutocompleteField
+								name="groupId"
+								options={groups ?? []}
 								fieldLabel={t("pages.createMonitor.form.group.option.name.label")}
 								placeholder={t("pages.createMonitor.form.group.option.name.placeholder")}
 							/>
