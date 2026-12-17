@@ -66,7 +66,7 @@ export const monitorSchema = z.object({
 	gameId: z.string().optional(),
 	grpcServiceName: z.string().optional(),
 	strategy: z.enum(PageSpeedStrategies).optional(),
-	group: z.string().nullable(),
+	groupId: z.string().nullable(),
 	geoCheckEnabled: z.boolean().optional(),
 	geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 	geoCheckInterval: z.number().optional(),
@@ -117,7 +117,7 @@ const monitorExample = {
 	tempAlertThreshold: 80,
 	tempAlertCounter: 0,
 	selectedDisks: [],
-	group: null,
+	groupId: null,
 	geoCheckEnabled: false,
 	geoCheckLocations: [],
 	geoCheckInterval: 300000,
@@ -144,6 +144,7 @@ export const monitorsSummarySchema = z.object({
 });
 
 export const monitorGroupSummarySchema = monitorsSummarySchema.extend({
+	groupId: z.string().nullable(),
 	group: z.string().nullable(),
 });
 

@@ -29,6 +29,7 @@ import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { toCheckSnapshot } from "@/domain/checks/check.snapshot.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
 import { MongoRepository } from "@/db/db.mongo.repository.base.js";
+import { GroupModel } from "@/domain/groups/group.model.js";
 
 const SERVICE_NAME = "MonitorsRepository";
 
@@ -149,11 +150,11 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		}
 
 		if (group === "") {
-			query.group = null;
+			query.groupId = null;
 		}
 
 		if (group) {
-			query.group = group;
+			query.groupId = this.toObjectId(group);
 		}
 
 		if (filter !== undefined) {
@@ -526,13 +527,18 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		const match = this.queryBuilder(config, teamId);
 		const pipeline: PipelineStage[] = [
 			{ $match: match },
-			{ $group: { _id: "$group", ...this.summaryCounts } },
-			{ $addFields: { group: "$_id" } },
-			{ $project: { _id: 0 } },
+			{ $group: { _id: "$groupId", ...this.summaryCounts } },
+			{ $lookup: { from: GroupModel.collection.name, localField: "_id", foreignField: "_id", as: "groupRecord" } },
+			{ $addFields: { groupId: { $toString: "$_id" }, group: { $ifNull: [{ $first: "$groupRecord.name" }, null] } } },
+			{ $project: { _id: 0, groupRecord: 0 } },
 		];
-
 		const summaries = await MonitorModel.aggregate<MonitorGroupSummary>(pipeline);
 		return summaries.sort(compareGroupSummaries);
+	};
+
+	removeGroupFromMonitors = async (groupId: string, teamId: string): Promise<number> => {
+		const result = await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), groupId: this.toObjectId(groupId) }, { $set: { groupId: null } });
+		return result.modifiedCount;
 	};
 
 	private dashboardStatsLookupStages: PipelineStage.FacetPipelineStage[] = [
@@ -708,7 +714,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			gameId: doc.gameId ?? undefined,
 			grpcServiceName: doc.grpcServiceName ?? undefined,
 			strategy: doc.strategy ?? undefined,
-			group: doc.group ?? null,
+			groupId: doc.groupId ? toStringId(doc.groupId) : null,
 			recentChecks: (doc.recentChecks ?? []).map((check: CheckSnapshotDocument) => toCheckSnapshot(check)),
 			geoCheckEnabled: doc.geoCheckEnabled ?? false,
 			geoCheckLocations: doc.geoCheckLocations ?? [],

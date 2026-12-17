@@ -1,5 +1,6 @@
 import { Group } from "@/domain/groups/group.type.js";
 import { IGroupsRepository } from "@/domain/groups/group.repository.interface.js";
+import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 
 export interface IGroupsService {
 	createGroup(teamId: string, name: string): Promise<Group>;
@@ -10,7 +11,10 @@ export interface IGroupsService {
 }
 
 export class GroupsService implements IGroupsService {
-	constructor(private groupsRepository: IGroupsRepository) {}
+	constructor(
+		private groupsRepository: IGroupsRepository,
+		private monitorsRepository: IMonitorsRepository
+	) {}
 
 	createGroup = async (teamId: string, name: string): Promise<Group> => {
 		return await this.groupsRepository.create(teamId, name);
@@ -29,6 +33,7 @@ export class GroupsService implements IGroupsService {
 	};
 
 	deleteGroup = async (groupId: string, teamId: string): Promise<Group> => {
+		await this.monitorsRepository.removeGroupFromMonitors(groupId, teamId);
 		return await this.groupsRepository.deleteById(groupId, teamId);
 	};
 }

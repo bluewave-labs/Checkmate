@@ -25,6 +25,7 @@ import type { IIncidentsRepository } from "@/domain/incidents/incident.repositor
 import type { IMonitorStatsRepository } from "@/domain/monitor-stats/monitor-stats.repository.interface.js";
 import type { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import type { IStatusPagesRepository } from "@/domain/status-pages/status-page-repository.interface.js";
+import type { IGroupsRepository } from "@/domain/groups/group.repository.interface.js";
 import demoMonitorsData from "@/utils/demoMonitors.json" with { type: "json" };
 import { AppError, internalError } from "@/utils/AppError.js";
 import type { ImportedMonitor } from "@/api/validation/monitorValidation.js";
@@ -159,6 +160,7 @@ export class MonitorService implements IMonitorService {
 	private dockerLogsRepository: IDockerLogsRepository;
 	private monitorStatsRepository: IMonitorStatsRepository;
 	private statusPagesRepository: IStatusPagesRepository;
+	private groupsRepository: IGroupsRepository;
 	private incidentsRepository: IIncidentsRepository;
 	private encryptionService: IEncryptionService;
 
@@ -174,6 +176,7 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository,
 		statusPagesRepository,
 		incidentsRepository,
+		groupsRepository,
 		encryptionService,
 	}: {
 		scheduler: IJobScheduler;
@@ -187,6 +190,7 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository: IMonitorStatsRepository;
 		statusPagesRepository: IStatusPagesRepository;
 		incidentsRepository: IIncidentsRepository;
+		groupsRepository: IGroupsRepository;
 		encryptionService: IEncryptionService;
 	}) {
 		this.scheduler = scheduler;
@@ -200,6 +204,7 @@ export class MonitorService implements IMonitorService {
 		this.monitorStatsRepository = monitorStatsRepository;
 		this.statusPagesRepository = statusPagesRepository;
 		this.incidentsRepository = incidentsRepository;
+		this.groupsRepository = groupsRepository;
 		this.encryptionService = encryptionService;
 	}
 
@@ -213,7 +218,13 @@ export class MonitorService implements IMonitorService {
 		body.proxyMode = "none";
 	};
 
+	private assertGroupOnTeam = async (groupId: string | null | undefined, teamId: string) => {
+		if (!groupId) return;
+		await this.groupsRepository.findById(groupId, teamId);
+	};
+
 	createMonitor = async (teamId: string, userId: string, body: Monitor): Promise<Monitor> => {
+		await this.assertGroupOnTeam(body.groupId, teamId);
 		this.applyHeartbeatDefaults(body); // Set defaults for heartbeat monitors, does nothing otherwise
 		// proxyId is only needed in custom mode
 		if (body.proxyMode !== "custom") {
@@ -688,6 +699,7 @@ export class MonitorService implements IMonitorService {
 	};
 
 	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: MonitorEdit }) => {
+		await this.assertGroupOnTeam(body.groupId, teamId);
 		if (body.heartbeatSlug !== undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (stored.type !== "heartbeat") delete body.heartbeatSlug;
@@ -884,6 +896,7 @@ export class MonitorService implements IMonitorService {
 			id: "",
 			teamId,
 			userId,
+			groupId: null,
 			recentChecks: [],
 			createdAt: "",
 			updatedAt: "",

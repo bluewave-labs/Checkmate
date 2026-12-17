@@ -82,12 +82,21 @@ export const getMonitorByIdQueryValidation = z.object({
 
 export const getMonitorsByTeamIdParamValidation = z.object({});
 
-const monitorGroupQuery = z
-	.string()
-	.trim()
-	.max(50)
+const toGroupId = (value: string | null) => {
+	if (value === "") return null;
+	return value;
+};
+
+const monitorGroupIdValidation = z
+	.union([z.string().regex(/^[0-9a-fA-F]{24}$/, "Group ID must be a valid id"), z.literal(""), z.null()])
+	.transform(toGroupId)
 	.optional()
-	.describe("Only monitors in this group. An empty value returns monitors that are in no group.");
+	.describe("The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group.");
+
+const monitorGroupQuery = z
+	.union([z.string().regex(/^[0-9a-fA-F]{24}$/, "Group ID must be a valid id"), z.literal("")])
+	.optional()
+	.describe("Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.");
 
 export const getMonitorsByTeamIdQueryValidation = z.object({
 	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
@@ -334,7 +343,7 @@ export const createMonitorBodyValidation = z
 		grpcServiceName: z.union([z.string(), z.literal("")]).default(""),
 		strategy: z.enum(PageSpeedStrategies).optional(),
 		selectedDisks: z.array(z.string()).optional(),
-		group: z.union([z.string().max(50).trim(), z.null(), z.literal("")]).optional(),
+		groupId: monitorGroupIdValidation,
 		geoCheckEnabled: z.boolean().optional(),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 		geoCheckInterval: z.number().min(300000).optional(),
@@ -398,7 +407,7 @@ export const editMonitorBodyValidation = z
 		grpcServiceName: z.union([z.string(), z.literal("")]).optional(),
 		strategy: z.enum(PageSpeedStrategies).optional(),
 		selectedDisks: z.array(z.string()).optional(),
-		group: z.union([z.string().max(50).trim(), z.null(), z.literal("")]).optional(),
+		groupId: monitorGroupIdValidation,
 		geoCheckEnabled: z.boolean().optional(),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 		geoCheckInterval: z.number().min(300000).optional(),
@@ -492,7 +501,6 @@ const importedMonitorSchema = z
 		gameId: z.union([z.string(), z.literal("")]).optional(),
 		grpcServiceName: z.union([z.string(), z.literal("")]).default(""),
 		strategy: z.enum(PageSpeedStrategies).optional(),
-		group: z.union([z.string().max(50).trim(), z.null()]).default(null),
 		geoCheckEnabled: z.boolean().default(false),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).default([]),
 		geoCheckInterval: z.number().min(300000).default(300000),

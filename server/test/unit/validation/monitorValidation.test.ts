@@ -1242,6 +1242,8 @@ describe("monitorValidation — secret", () => {
 	});
 });
 
+const GROUP_ID = "64f1a2b3c4d5e6f7a8b9c0d1";
+
 describe.each([
 	["getMonitorsByTeamIdQueryValidation", getMonitorsByTeamIdQueryValidation],
 	["getMonitorsWithChecksQueryValidation", getMonitorsWithChecksQueryValidation],
@@ -1250,24 +1252,66 @@ describe.each([
 		expect(schema.parse({}).group).toBeUndefined();
 	});
 
-	it("accepts a group name and trims it", () => {
-		expect(schema.parse({ group: "  Websites " }).group).toBe("Websites");
+	it("accepts a group id", () => {
+		expect(schema.parse({ group: GROUP_ID }).group).toBe(GROUP_ID);
 	});
 
 	it("keeps an empty value, which asks for monitors in no group", () => {
 		expect(schema.parse({ group: "" }).group).toBe("");
 	});
 
-	it("reads a value of only spaces as empty", () => {
-		expect(schema.parse({ group: "   " }).group).toBe("");
-	});
-
-	it("accepts 50 characters and rejects 51", () => {
-		expect(schema.safeParse({ group: "x".repeat(50) }).success).toBe(true);
-		expect(schema.safeParse({ group: "x".repeat(51) }).success).toBe(false);
+	it.each([
+		["a group name", "Websites"],
+		["an id that is too short", "64f1a2b3"],
+		["an id with a character that is not hex", "64f1a2b3c4d5e6f7a8b9c0dz"],
+		["spaces", "   "],
+	])("rejects %s", (_case, group) => {
+		expect(schema.safeParse({ group }).success).toBe(false);
 	});
 
 	it("rejects a repeated parameter", () => {
-		expect(schema.safeParse({ group: ["Websites", "VMs"] }).success).toBe(false);
+		expect(schema.safeParse({ group: [GROUP_ID, GROUP_ID] }).success).toBe(false);
+	});
+});
+
+describe("editMonitorBodyValidation: groupId", () => {
+	it("keeps a group id", () => {
+		expect(editMonitorBodyValidation.parse({ groupId: GROUP_ID }).groupId).toBe(GROUP_ID);
+	});
+
+	it.each([null, ""])("reads %j as no group", (groupId) => {
+		expect(editMonitorBodyValidation.parse({ groupId }).groupId).toBeNull();
+	});
+
+	it("leaves groupId out when it is not sent, so the monitor's group is not changed", () => {
+		expect("groupId" in editMonitorBodyValidation.parse({})).toBe(false);
+	});
+
+	it.each(["Websites", "64f1a2b3", 5])("rejects %j", (groupId) => {
+		expect(editMonitorBodyValidation.safeParse({ groupId }).success).toBe(false);
+	});
+
+	it("drops a group name, which monitors no longer have", () => {
+		expect("group" in editMonitorBodyValidation.parse({ group: "Websites" })).toBe(false);
+	});
+});
+
+describe("createMonitorBodyValidation: groupId", () => {
+	const body = { name: "API", type: "http", url: "https://example.com" };
+
+	it("keeps a group id", () => {
+		expect(createMonitorBodyValidation.parse({ ...body, groupId: GROUP_ID }).groupId).toBe(GROUP_ID);
+	});
+
+	it.each([null, ""])("reads %j as no group", (groupId) => {
+		expect(createMonitorBodyValidation.parse({ ...body, groupId }).groupId).toBeNull();
+	});
+
+	it("rejects a malformed id", () => {
+		expect(createMonitorBodyValidation.safeParse({ ...body, groupId: "Websites" }).success).toBe(false);
+	});
+
+	it("drops a group name", () => {
+		expect("group" in createMonitorBodyValidation.parse({ ...body, group: "Websites" })).toBe(false);
 	});
 });

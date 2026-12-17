@@ -50,6 +50,7 @@ import {
 	uptimeDetailsResultSchema,
 } from "@/domain/monitors/monitor.schema.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { groupErrors } from "@/domain/groups/group.errors.js";
 
 export const monitorRoutes: RouteTable<IMonitorController> = {
 	prefix: "/monitors",
@@ -244,7 +245,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			path: "/",
 			handler: "createMonitor",
 			summary: "Create a new monitor (admin/superadmin)",
-			errors: [monitorErrors.encryptionKeyMissing, monitorErrors.heartbeatSlugTaken],
+			errors: [monitorErrors.encryptionKeyMissing, monitorErrors.heartbeatSlugTaken, groupErrors.notFound],
 			roles: ["admin", "superadmin"],
 			body: createMonitorBodyValidation,
 			response: monitorResponseSchema,
@@ -322,6 +323,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 				monitorErrors.headersNotSupported,
 				monitorErrors.encryptionKeyMissing,
 				monitorErrors.heartbeatSlugTaken,
+				groupErrors.notFound,
 			],
 			roles: ["admin", "superadmin"],
 			params: getMonitorByIdParamValidation,

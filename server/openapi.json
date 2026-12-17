@@ -1441,7 +1441,7 @@
 						"type": "string",
 						"enum": ["desktop", "mobile"]
 					},
-					"group": {
+					"groupId": {
 						"type": "string",
 						"nullable": true
 					},
@@ -1796,7 +1796,7 @@
 					"tempAlertThreshold",
 					"tempAlertCounter",
 					"selectedDisks",
-					"group",
+					"groupId",
 					"recentChecks",
 					"createdAt",
 					"updatedAt",
@@ -1831,7 +1831,7 @@
 					"tempAlertThreshold": 80,
 					"tempAlertCounter": 0,
 					"selectedDisks": [],
-					"group": null,
+					"groupId": null,
 					"geoCheckEnabled": false,
 					"geoCheckLocations": [],
 					"geoCheckInterval": 300000,
@@ -2070,6 +2070,10 @@
 						"breachedMonitors": {
 							"type": "number"
 						},
+						"groupId": {
+							"type": "string",
+							"nullable": true
+						},
 						"group": {
 							"type": "string",
 							"nullable": true
@@ -2083,6 +2087,7 @@
 						"initializingMonitors",
 						"maintenanceMonitors",
 						"breachedMonitors",
+						"groupId",
 						"group"
 					]
 				}
@@ -10385,12 +10390,20 @@
 					},
 					{
 						"schema": {
-							"type": "string",
-							"maxLength": 50,
-							"description": "Only monitors in this group. An empty value returns monitors that are in no group."
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							],
+							"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group."
 						},
 						"required": false,
-						"description": "Only monitors in this group. An empty value returns monitors that are in no group.",
+						"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.",
 						"name": "group",
 						"in": "query"
 					}
@@ -10589,12 +10602,20 @@
 					},
 					{
 						"schema": {
-							"type": "string",
-							"maxLength": 50,
-							"description": "Only monitors in this group. An empty value returns monitors that are in no group."
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							],
+							"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group."
 						},
 						"required": false,
-						"description": "Only monitors in this group. An empty value returns monitors that are in no group.",
+						"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.",
 						"name": "group",
 						"in": "query"
 					},
@@ -12823,20 +12844,21 @@
 											"type": "string"
 										}
 									},
-									"group": {
+									"groupId": {
 										"anyOf": [
 											{
 												"type": "string",
-												"maxLength": 50
-											},
-											{
-												"nullable": true
+												"pattern": "^[0-9a-fA-F]{24}$"
 											},
 											{
 												"type": "string",
 												"enum": [""]
+											},
+											{
+												"nullable": true
 											}
-										]
+										],
+										"description": "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group."
 									},
 									"geoCheckEnabled": {
 										"type": "boolean"
@@ -12962,6 +12984,16 @@
 					},
 					"403": {
 						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Group not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13566,18 +13598,6 @@
 												"strategy": {
 													"type": "string",
 													"enum": ["desktop", "mobile"]
-												},
-												"group": {
-													"anyOf": [
-														{
-															"type": "string",
-															"maxLength": 50
-														},
-														{
-															"nullable": true
-														}
-													],
-													"default": null
 												},
 												"geoCheckEnabled": {
 													"type": "boolean",
@@ -14214,20 +14234,21 @@
 											"type": "string"
 										}
 									},
-									"group": {
+									"groupId": {
 										"anyOf": [
 											{
 												"type": "string",
-												"maxLength": 50
-											},
-											{
-												"nullable": true
+												"pattern": "^[0-9a-fA-F]{24}$"
 											},
 											{
 												"type": "string",
 												"enum": [""]
+											},
+											{
+												"nullable": true
 											}
-										]
+										],
+										"description": "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group."
 									},
 									"geoCheckEnabled": {
 										"type": "boolean"
@@ -14361,7 +14382,7 @@
 						}
 					},
 					"404": {
-						"description": "Monitor not found",
+						"description": "Monitor not found, or group not found",
 						"content": {
 							"application/json": {
 								"schema": {

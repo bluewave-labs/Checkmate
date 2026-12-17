@@ -107,6 +107,7 @@ const createEncryptionServiceMock = (overrides: Partial<IEncryptionService> = {}
 
 const TEAM_ID = "team-1";
 const MONITOR_ID = "monitor-1";
+const GROUP_ID = "group-1";
 const USER_ID = "user-1";
 
 const makeMonitor = (overrides: Record<string, unknown> = {}) => ({
@@ -142,6 +143,7 @@ const createService = (
 ) => {
 	const jobQueue = overrides.jobQueue ?? createJobQueueMock();
 	const logger = overrides.logger ?? createMockLogger();
+	const groupsRepository = { findById: jest.fn<() => Promise<unknown>>().mockResolvedValue({ id: GROUP_ID }) };
 	const service = new MonitorService({
 		scheduler: jobQueue as any,
 		logger: logger as any,
@@ -155,11 +157,75 @@ const createService = (
 		statusPagesRepository: overrides.statusPagesRepository ?? createStatusPagesRepositoryMock(),
 		incidentsRepository: overrides.incidentsRepository ?? createIncidentsRepositoryMock(),
 		encryptionService: overrides.encryptionService ?? createEncryptionServiceMock(),
+		groupsRepository: groupsRepository as any,
 	});
-	return { service, jobQueue, logger };
+	return { service, jobQueue, logger, groupsRepository };
 };
 
 describe("MonitorService", () => {
+	describe("a monitor's group", () => {
+		it("checks on create that the group is one of the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId: GROUP_ID }) as any);
+
+			expect(groupsRepository.findById).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
+			expect(monitorsRepository.create).toHaveBeenCalledTimes(1);
+		});
+
+		it("does not create the monitor when the group is not the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const { service, groupsRepository } = createService({ monitorsRepository });
+			groupsRepository.findById.mockRejectedValue(new Error("Group not found"));
+
+			await expect(service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId: GROUP_ID }) as any)).rejects.toThrow("Group not found");
+			expect(monitorsRepository.create).not.toHaveBeenCalled();
+		});
+
+		it.each([null, undefined])("does not look a group up on create when groupId is %s", async (groupId) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId }) as any);
+
+			expect(groupsRepository.findById).not.toHaveBeenCalled();
+		});
+
+		it("checks on edit that the group is one of the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ groupId: GROUP_ID }));
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: GROUP_ID } });
+
+			expect(groupsRepository.findById).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { groupId: GROUP_ID }, expect.anything());
+		});
+
+		it("does not save the edit when the group is not the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const { service, groupsRepository } = createService({ monitorsRepository });
+			groupsRepository.findById.mockRejectedValue(new Error("Group not found"));
+
+			await expect(service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: GROUP_ID } })).rejects.toThrow("Group not found");
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("takes a monitor out of its group on edit without a lookup", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: null } });
+
+			expect(groupsRepository.findById).not.toHaveBeenCalled();
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { groupId: null }, expect.anything());
+		});
+	});
+
 	describe("createMonitor", () => {
 		it("creates a monitor, adds a job and returns the created document", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
