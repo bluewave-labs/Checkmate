@@ -21,6 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { mutate } from "swr";
 import { useSearchParams } from "react-router-dom";
+import type { Group } from "@/Types/Group";
 
 interface MonitorListConfig {
 	types: MonitorType[] | "selectable";
@@ -110,6 +111,7 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	// *********************************
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data: tags, error: tagsError } = useGet<Tag[]>("/tags/team");
+	const { data: teamGroups } = useGet<Group[]>("/groups/team");
 	const selectedTypes = useMemo<MonitorType[]>(
 		() =>
 			config.types === "selectable"
@@ -286,11 +288,9 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 	const { data: groupTotals, isLoading: isGroupTotalsLoading } = useGet<
 		MonitorGroupSummary[]
 	>(groupTotalsUrl, {}, groupSwrConfig);
-	const { data: groups, isLoading: isGroupsLoading } = useGet<MonitorGroupSummary[]>(
-		groupsUrl,
-		{},
-		groupSwrConfig
-	);
+	const { data: groupSummaries, isLoading: isGroupsLoading } = useGet<
+		MonitorGroupSummary[]
+	>(groupsUrl, {}, groupSwrConfig);
 	const hasGroups = (groupTotals ?? []).some((summary) => summary.groupId !== null);
 
 	const monitorsWithChecksUrl = useMemo(() => {
@@ -384,9 +384,10 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 		listQuery,
 		table: config.rowsPerPageTable,
 		hasGroups,
-		groups: groups ?? [],
+		groupSummaries: groupSummaries ?? [],
 		summary,
 		tags,
+		teamGroups,
 		isLoading: isLoading || isTagsPending || isGroupTotalsLoading || isGroupsLoading,
 		error,
 		refetch,

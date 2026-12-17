@@ -728,6 +728,8 @@
 					"openSite": "サイトを開く",
 					"pause": "一時停止",
 					"resume": "再開",
+					"addToGroup": "グループに追加",
+					"moveToGroup": "グループに移動",
 					"removeFromGroup": "グループから削除",
 					"selectAll": "すべてのモニターを選択",
 					"selectMonitor": "{{name}} を選択",

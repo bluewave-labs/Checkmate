@@ -738,6 +738,8 @@
 					"openSite": "فتح الموقع",
 					"pause": "إيقاف مؤقت",
 					"resume": "استئناف",
+					"addToGroup": "إضافة إلى مجموعة",
+					"moveToGroup": "نقل إلى مجموعة",
 					"removeFromGroup": "إزالة من المجموعة",
 					"selectAll": "تحديد جميع الشاشات",
 					"selectMonitor": "تحديد {{name}}",

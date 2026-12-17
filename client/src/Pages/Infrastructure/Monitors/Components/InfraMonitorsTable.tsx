@@ -22,12 +22,14 @@ import { useNavigate } from "react-router-dom";
 
 import type { Monitor } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
 import { Checkbox } from "@/Components/inputs";
 
 interface InfraMonitorsTableProps {
 	monitors: Monitor[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor | null) => void;
 	sortField: string;
@@ -45,6 +47,7 @@ interface InfraMonitorsTableProps {
 export const InfraMonitorsTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -257,6 +260,7 @@ export const InfraMonitorsTable = ({
 					return (
 						<MonitorActionsMenu
 							monitor={row}
+							groups={groups}
 							configurePath={`/infrastructure/configure/${row.id}`}
 							refetch={refetch}
 							onDelete={setSelectedMonitor}

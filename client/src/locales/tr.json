@@ -730,6 +730,8 @@
 					"openSite": "Siteyi aç",
 					"pause": "Duraklat",
 					"resume": "Devam et",
+					"addToGroup": "Gruba ekle",
+					"moveToGroup": "Gruba taşı",
 					"removeFromGroup": "Gruptan çıkar",
 					"selectAll": "Tüm monitörleri seç",
 					"selectMonitor": "{{name}}'i seç",

@@ -734,6 +734,8 @@
 					"openSite": "Відкрити сайт",
 					"pause": "Призупинити",
 					"resume": "Відновити",
+					"addToGroup": "Додати до групи",
+					"moveToGroup": "Перемістити до групи",
 					"removeFromGroup": "Вилучити з групи",
 					"selectAll": "Вибрати всі монітори",
 					"selectMonitor": "Вибрати {{name}}",

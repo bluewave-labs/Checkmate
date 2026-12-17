@@ -24,6 +24,7 @@ const InfrastructureMonitors = () => {
 				<InfraMonitorsTable
 					monitors={monitorList.monitors}
 					tags={c.tags || []}
+					groups={c.teamGroups || []}
 					refetch={monitorList.refetch}
 					setSelectedMonitor={c.setSelectedMonitor}
 					count={monitorList.count}

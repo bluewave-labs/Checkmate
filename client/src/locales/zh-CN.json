@@ -728,6 +728,8 @@
 					"openSite": "打开站点",
 					"pause": "暂停",
 					"resume": "恢复",
+					"addToGroup": "添加到分组",
+					"moveToGroup": "移动到分组",
 					"removeFromGroup": "从分组中移除",
 					"selectAll": "选择所有监视器",
 					"selectMonitor": "选择 {{name}}",

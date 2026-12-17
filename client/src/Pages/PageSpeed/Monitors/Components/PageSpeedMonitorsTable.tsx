@@ -23,11 +23,13 @@ import { useNavigate } from "react-router-dom";
 
 import type { Monitor, MonitorWithChecks } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
 
 export const PageSpeedMonitorsTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -41,6 +43,7 @@ export const PageSpeedMonitorsTable = ({
 }: {
 	monitors: MonitorWithChecks[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor) => void;
 	sortField: string;
@@ -194,6 +197,7 @@ export const PageSpeedMonitorsTable = ({
 					return (
 						<MonitorActionsMenu
 							monitor={row}
+							groups={groups}
 							configurePath={`/pagespeed/configure/${row.id}`}
 							refetch={refetch}
 							onDelete={setSelectedMonitor}

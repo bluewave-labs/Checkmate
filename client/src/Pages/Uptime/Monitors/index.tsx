@@ -23,6 +23,7 @@ const UptimeMonitorsPage = () => {
 				<MonitorTable
 					monitors={monitorList.monitors}
 					tags={monitorListController.tags || []}
+					groups={monitorListController.teamGroups || []}
 					refetch={monitorList.refetch}
 					setSelectedMonitor={monitorListController.setSelectedMonitor}
 					count={monitorList.count}

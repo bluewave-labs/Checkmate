@@ -23,6 +23,7 @@ import type { Monitor } from "@/Types/Monitor";
 import type { RootState } from "@/Types/state";
 import { Checkbox } from "@/Components/inputs";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
 import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 import { getNextMonitorSort, getUptimePercentageColor } from "@/Utils/MonitorUtils";
@@ -32,6 +33,7 @@ import { toSignalKey } from "@/Utils/Theme/Palette";
 interface MonitorTableProps {
 	monitors: Monitor[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor | null) => void;
 	sortField: string;
@@ -49,6 +51,7 @@ interface MonitorTableProps {
 export const MonitorTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -262,6 +265,7 @@ export const MonitorTable = ({
 					return (
 						<MonitorActionsMenu
 							monitor={row}
+							groups={groups}
 							configurePath={`/uptime/configure/${row.id}`}
 							refetch={refetch}
 							onDelete={setSelectedMonitor}
