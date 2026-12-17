@@ -17,7 +17,7 @@ import type { RootState } from "@/store";
 const UNGROUPED_KEY = "";
 const NO_OPEN_GROUPS: string[] = [];
 
-const toSectionKey = (summary: MonitorGroupSummary) => summary.group ?? UNGROUPED_KEY;
+const toSectionKey = (summary: MonitorGroupSummary) => summary.groupId ?? UNGROUPED_KEY;
 
 interface MonitorGroupTableProps {
 	controller: MonitorListController;

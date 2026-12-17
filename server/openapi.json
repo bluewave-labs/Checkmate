@@ -2074,7 +2074,7 @@
 							"type": "string",
 							"nullable": true
 						},
-						"group": {
+						"groupName": {
 							"type": "string",
 							"nullable": true
 						}
@@ -2088,7 +2088,7 @@
 						"maintenanceMonitors",
 						"breachedMonitors",
 						"groupId",
-						"group"
+						"groupName"
 					]
 				}
 			},

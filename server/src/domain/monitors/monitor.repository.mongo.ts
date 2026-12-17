@@ -40,9 +40,9 @@ const slugTaken = (slug: string | undefined) =>
 	});
 
 const compareGroupSummaries = (a: MonitorGroupSummary, b: MonitorGroupSummary): number => {
-	if (a.group === null) return 1;
-	if (b.group === null) return -1;
-	return a.group.localeCompare(b.group, undefined, { sensitivity: "base" }) || a.group.localeCompare(b.group);
+	if (a.groupName === null) return 1;
+	if (b.groupName === null) return -1;
+	return a.groupName.localeCompare(b.groupName, undefined, { sensitivity: "base" }) || a.groupName.localeCompare(b.groupName);
 };
 
 const emptySummary: MonitorsSummary = {
@@ -529,7 +529,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			{ $match: match },
 			{ $group: { _id: "$groupId", ...this.summaryCounts } },
 			{ $lookup: { from: GroupModel.collection.name, localField: "_id", foreignField: "_id", as: "groupRecord" } },
-			{ $addFields: { groupId: { $toString: "$_id" }, group: { $ifNull: [{ $first: "$groupRecord.name" }, null] } } },
+			{ $addFields: { groupId: { $toString: "$_id" }, groupName: { $ifNull: [{ $first: "$groupRecord.name" }, null] } } },
 			{ $project: { _id: 0, groupRecord: 0 } },
 		];
 		const summaries = await MonitorModel.aggregate<MonitorGroupSummary>(pipeline);

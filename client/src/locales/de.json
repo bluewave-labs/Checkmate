@@ -1134,11 +1134,11 @@
 				},
 				"group": {
 					"title": "Gruppe",
-					"description": "Ordnen Sie diesen Monitor einer Gruppe zu, damit er in einem eigenen Abschnitt der Monitorliste erscheint. Leer lassen für keine Gruppe.",
+					"description": "Ordnen Sie diesen Monitor einer Gruppe zu, um ihn in einem eigenen Abschnitt der Monitorliste anzuzeigen. Gruppen werden in den Einstellungen erstellt. Leer lassen für keine Gruppe.",
 					"option": {
 						"name": {
-							"label": "Gruppenname",
-							"placeholder": "Websites"
+							"label": "Gruppe",
+							"placeholder": "Gruppe auswählen"
 						}
 					}
 				}

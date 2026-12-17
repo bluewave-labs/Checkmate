@@ -1132,11 +1132,11 @@
 				},
 				"group": {
 					"title": "分组",
-					"description": "将此监控放入分组，使其显示在监控列表中单独的区域。留空表示不分组。",
+					"description": "将此监控放入分组，以便在监控列表中单独显示。分组在设置中创建。留空表示不分组。",
 					"option": {
 						"name": {
-							"label": "分组名称",
-							"placeholder": "网站"
+							"label": "分组",
+							"placeholder": "选择分组"
 						}
 					}
 				}

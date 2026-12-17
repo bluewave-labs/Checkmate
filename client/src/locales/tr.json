@@ -1134,11 +1134,11 @@
 				},
 				"group": {
 					"title": "Grup",
-					"description": "Bu monitörü bir gruba ekleyerek monitör listesinde kendi bölümünde gösterin. Grup kullanmamak için boş bırakın.",
+					"description": "Bu monitörü, monitör listesinde kendi bölümünde göstermek için bir gruba ekleyin. Gruplar Ayarlar'da oluşturulur. Grup olmaması için boş bırakın.",
 					"option": {
 						"name": {
-							"label": "Grup adı",
-							"placeholder": "Web siteleri"
+							"label": "Grup",
+							"placeholder": "Bir grup seçin"
 						}
 					}
 				}

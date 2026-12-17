@@ -206,7 +206,7 @@ export interface Monitor {
 	gameId?: string;
 	grpcServiceName?: string;
 	strategy?: PageSpeedStrategy;
-	group: string | null;
+	groupId: string | null;
 	geoCheckEnabled?: boolean;
 	geoCheckLocations?: GeoContinent[];
 	geoCheckInterval?: number;
@@ -239,16 +239,9 @@ export interface MonitorsSummary {
 }
 
 export interface MonitorGroupSummary extends MonitorsSummary {
-	group: string | null;
+	groupId: string | null;
+	groupName: string | null;
 }
-
-export const toGroupNames = (summaries: MonitorGroupSummary[]): string[] => {
-	const names: string[] = [];
-	for (const summary of summaries) {
-		if (summary.group !== null) names.push(summary.group);
-	}
-	return names;
-};
 
 const emptyMonitorsSummary: MonitorsSummary = {
 	totalMonitors: 0,

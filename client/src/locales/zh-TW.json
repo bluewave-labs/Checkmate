@@ -1132,11 +1132,11 @@
 				},
 				"group": {
 					"title": "群組",
-					"description": "將此監控放入群組，使其顯示在監控清單中獨立的區段。留空表示不分組。",
+					"description": "將此監控放入群組，以便在監控清單中單獨顯示。群組在設定中建立。留空表示不分組。",
 					"option": {
 						"name": {
-							"label": "群組名稱",
-							"placeholder": "網站"
+							"label": "群組",
+							"placeholder": "選擇群組"
 						}
 					}
 				}

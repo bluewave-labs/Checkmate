@@ -19,7 +19,7 @@ const getBaseDefaults = (data?: Monitor | null) => ({
 	interval: data?.interval || 60000,
 	notifications: data?.notifications || [],
 	tags: data?.tags || [],
-	group: data?.group || "",
+	groupId: data?.groupId || "",
 	statusWindowSize: data?.statusWindowSize || 5,
 	statusWindowThreshold: data?.statusWindowThreshold || 60,
 });
