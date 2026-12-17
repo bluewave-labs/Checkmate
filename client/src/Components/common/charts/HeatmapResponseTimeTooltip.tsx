@@ -8,16 +8,14 @@ import { useTranslation } from "react-i18next";
 import { useFormatDate } from "@/Hooks/useFormatDate";
 import { LAYOUT } from "@/Utils/Theme/constants";
 
-type HeatmapCheck =
-	| CheckSnapshot
-	| { status: "placeholder"; responseTime: 0; createdAt: "" };
-
 export const HeatmapResponseTimeTooltip = ({
 	children,
 	check,
+	anchorEl,
 }: {
 	children: React.ReactElement;
-	check: HeatmapCheck;
+	check: CheckSnapshot | null;
+	anchorEl: HTMLElement | null;
 }) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
@@ -28,13 +26,10 @@ export const HeatmapResponseTimeTooltip = ({
 		if (status === false) return theme.palette.signal.error.mark;
 	};
 
-	if (check.status === "placeholder") {
-		return children;
-	}
-
 	return (
 		<Tooltip
 			slotProps={{
+				popper: { anchorEl },
 				tooltip: {
 					sx: {
 						backgroundColor: "transparent",
@@ -44,29 +39,28 @@ export const HeatmapResponseTimeTooltip = ({
 				},
 			}}
 			title={
-				<Stack
-					sx={{
-						backgroundColor: theme.palette.secondary.main,
-						border: 1,
-						borderColor: theme.palette.divider,
-						borderRadius: theme.shape.borderRadius,
-						p: theme.spacing(LAYOUT.XS),
-					}}
-				>
-					<Typography>{formatDate(check?.createdAt, "dateTime")}</Typography>
-					<Typography>
-						{t("common.labels.responseTime")}:{" "}
-						{check?.responseTime ? formatMs(check.responseTime) : "N/A"}
-					</Typography>
-					<Typography textTransform={"capitalize"}>
-						Status:{" "}
-						<span style={{ color: getColor(check?.status) }}>
-							{check?.status === true
-								? t("pages.common.monitors.status.up")
-								: t("pages.common.monitors.status.down")}
-						</span>
-					</Typography>
-				</Stack>
+				check && (
+					<Stack
+						bgcolor={theme.palette.secondary.main}
+						border={`1px solid ${theme.palette.divider}`}
+						borderRadius={theme.shape.borderRadius}
+						p={theme.spacing(LAYOUT.XS)}
+					>
+						<Typography>{formatDate(check?.createdAt, "dateTime")}</Typography>
+						<Typography>
+							{t("common.labels.responseTime")}:{" "}
+							{check?.responseTime ? formatMs(check.responseTime) : "N/A"}
+						</Typography>
+						<Typography textTransform={"capitalize"}>
+							Status:{" "}
+							<span style={{ color: getColor(check?.status) }}>
+								{check?.status === true
+									? t("pages.common.monitors.status.up")
+									: t("pages.common.monitors.status.down")}
+							</span>
+						</Typography>
+					</Stack>
+				)
 			}
 		>
 			{children}
