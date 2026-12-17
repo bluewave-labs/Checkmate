@@ -1,5 +1,5 @@
 import { MonitorListPage } from "@/Components/monitors";
-import { InfraMonitorsTable } from "@/Pages/Infrastructure/Monitors/Components/MonitorsTable";
+import { InfraMonitorsTable } from "@/Pages/Infrastructure/Monitors/Components/InfraMonitorsTable";
 
 import { useMonitorListController } from "@/Hooks/useMonitorListController";
 

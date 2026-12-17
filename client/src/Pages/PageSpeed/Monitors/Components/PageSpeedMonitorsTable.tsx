@@ -14,18 +14,16 @@ import { getNextMonitorSort } from "@/Utils/MonitorUtils";
 import { HistogramPageSpeed } from "@/Components/monitors";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import type { Header } from "@/Components/design-elements/Table";
-import { ActionsMenu } from "@/Components/actions-menu";
+import { MonitorActionsMenu } from "@/Components/monitors/MonitorActionsMenu";
 
 import { useTranslation } from "react-i18next";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
-import { usePost } from "@/Hooks/UseApi";
 
 import type { Monitor, MonitorWithChecks } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
 import type { SortOrder } from "@/Types/Query";
-import type { ActionMenuItem } from "@/Components/actions-menu";
 
 export const PageSpeedMonitorsTable = ({
 	monitors,
@@ -43,8 +41,8 @@ export const PageSpeedMonitorsTable = ({
 }: {
 	monitors: MonitorWithChecks[];
 	tags: Tag[];
-	refetch: Function;
-	setSelectedMonitor: Function;
+	refetch: () => void;
+	setSelectedMonitor: (monitor: Monitor) => void;
 	sortField: string;
 	sortOrder: SortOrder;
 	setSort: (field: string, order: SortOrder) => void;
@@ -58,7 +56,6 @@ export const PageSpeedMonitorsTable = ({
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const navigate = useNavigate();
-	const { post } = usePost<Record<string, never>, Monitor>();
 
 	const handlePageChange = (
 		_e: React.MouseEvent<HTMLButtonElement> | null,
@@ -80,67 +77,6 @@ export const PageSpeedMonitorsTable = ({
 		e.stopPropagation();
 		const nextSort = getNextMonitorSort(field, sortField, sortOrder);
 		setSort(nextSort.field, nextSort.order);
-	};
-
-	const getActions = (monitor: Monitor): ActionMenuItem[] => {
-		return [
-			{
-				id: 1,
-				label: t("pages.common.monitors.actions.openSite"),
-				action: () => {
-					window.open(monitor.url, "_blank", "noreferrer");
-				},
-				closeMenu: true,
-			},
-			{
-				id: 2,
-				label: t("pages.common.monitors.actions.details"),
-				action: () => {
-					navigate(`${monitor.id}`);
-				},
-			},
-			{
-				id: 3,
-				label: t("pages.common.monitors.actions.incidents"),
-				action: () => {
-					navigate(`/incidents?monitorId=${monitor.id}`);
-				},
-			},
-			{
-				id: 4,
-				label: t("pages.common.monitors.actions.configure"),
-				adminOnly: true,
-				action: () => {
-					navigate(`/pagespeed/configure/${monitor.id}`);
-				},
-			},
-			{
-				id: 6,
-				label:
-					monitor.isActive === false
-						? t("common.buttons.resume")
-						: t("common.buttons.pause"),
-				adminOnly: true,
-				action: async () => {
-					await post(`/monitors/pause/${monitor.id}`, {});
-					refetch();
-				},
-				closeMenu: true,
-			},
-			{
-				id: 7,
-				label: (
-					<Typography color={theme.palette.error.main}>
-						{t("common.buttons.delete")}
-					</Typography>
-				),
-				adminOnly: true,
-				action: () => {
-					setSelectedMonitor(monitor);
-				},
-				closeMenu: true,
-			},
-		];
 	};
 
 	const getHeaders = () => {
@@ -255,7 +191,14 @@ export const PageSpeedMonitorsTable = ({
 				id: "actions",
 				content: t("common.table.headers.actions"),
 				render: (row) => {
-					return <ActionsMenu items={getActions(row)} />;
+					return (
+						<MonitorActionsMenu
+							monitor={row}
+							configurePath={`/pagespeed/configure/${row.id}`}
+							refetch={refetch}
+							onDelete={setSelectedMonitor}
+						/>
+					);
 				},
 			},
 		];
