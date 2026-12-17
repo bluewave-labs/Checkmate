@@ -107,6 +107,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		statusPagesRepository,
 		incidentsRepository,
 		encryptionService: shared.encryptionService,
+		groupsRepository,
 	});
 
 	const maintenanceWindowService = new MaintenanceWindowService({
@@ -124,7 +125,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 
 	const statusPageService = new StatusPageService(statusPagesRepository, settingsService, monitorsRepository, checksRepository, incidentsRepository);
 	const tagsService = new TagsService(tagsRepository, monitorsRepository);
-	const groupsService = new GroupsService(groupsRepository);
+	const groupsService = new GroupsService(groupsRepository, monitorsRepository);
 	const diagnosticService = new DiagnosticService(diagnosticsRepository, logger);
 	const proxiesService = new ProxiesService(proxiesRepository, monitorsRepository, settingsService);
 	const egressStateService = new EgressStateService(queueWorkersRepository, settingsService);

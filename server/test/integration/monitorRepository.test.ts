@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/glo
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { MonitorModel } from "../../src/domain/monitors/monitor.model.ts";
+import { GroupModel } from "../../src/domain/groups/group.model.ts";
 import { MonitorStatsModel } from "../../src/domain/monitor-stats/monitor-stats.model.ts";
 import MongoMonitorsRepository from "../../src/domain/monitors/monitor.repository.mongo.ts";
 import { monitorErrors } from "../../src/domain/monitors/monitor.errors.ts";
@@ -173,108 +174,10 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
-	describe("group filter", () => {
-		const seedGrouped = (teamId: mongoose.Types.ObjectId, name: string, group: string | null) =>
-			MonitorModel.create({
-				userId: new mongoose.Types.ObjectId(),
-				teamId,
-				name,
-				type: "http",
-				url: "https://example.com",
-				status: "up",
-				group,
-			});
+	describe("groups", () => {
+		const seedGroup = (teamId: mongoose.Types.ObjectId, name: string) => GroupModel.create({ teamId, name });
 
-		const setup = async () => {
-			const repo = new MongoMonitorsRepository();
-			const teamId = new mongoose.Types.ObjectId();
-			const otherTeamId = new mongoose.Types.ObjectId();
-			await seedGrouped(teamId, "site-1", "Websites");
-			await seedGrouped(teamId, "site-2", "Websites");
-			await seedGrouped(teamId, "vm-1", "VMs");
-			await seedGrouped(teamId, "lowercase", "websites");
-			await seedGrouped(teamId, "no-group", null);
-			await seedGrouped(otherTeamId, "other-team", "Websites");
-			await MonitorModel.collection.insertOne({
-				userId: new mongoose.Types.ObjectId(),
-				teamId,
-				name: "before-the-field",
-				type: "http",
-				url: "https://example.com",
-				status: "up",
-				isActive: true,
-			});
-			const namesOf = async (group?: string) => {
-				const monitors = await repo.findByTeamId(teamId.toString(), { group });
-				return monitors.map((monitor) => monitor.name).sort();
-			};
-			return { repo, teamId: teamId.toString(), namesOf };
-		};
-
-		it("returns only the named group's monitors, and only the team's", async () => {
-			const { namesOf } = await setup();
-
-			expect(await namesOf("Websites")).toEqual(["site-1", "site-2"]);
-		});
-
-		it("matches the name exactly, including its case", async () => {
-			const { namesOf } = await setup();
-
-			expect(await namesOf("websites")).toEqual(["lowercase"]);
-		});
-
-		it("returns nothing for a group no monitor has", async () => {
-			const { namesOf } = await setup();
-
-			expect(await namesOf("Databases")).toEqual([]);
-		});
-
-		it("returns monitors in no group for an empty value, including monitors without the field", async () => {
-			const { namesOf } = await setup();
-
-			expect(await namesOf("")).toEqual(["before-the-field", "no-group"]);
-		});
-
-		it("returns every monitor of the team when no group is given", async () => {
-			const { namesOf } = await setup();
-
-			expect(await namesOf()).toEqual(["before-the-field", "lowercase", "no-group", "site-1", "site-2", "vm-1"]);
-		});
-
-		it("applies to the count", async () => {
-			const { repo, teamId } = await setup();
-
-			await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: "Websites" })).resolves.toBe(2);
-			await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: "" })).resolves.toBe(2);
-		});
-
-		it("applies to the summary", async () => {
-			const { repo, teamId } = await setup();
-
-			const summary = await repo.findMonitorsSummaryByTeamId(teamId, { group: "Websites" });
-
-			expect(summary).toMatchObject({ totalMonitors: 2, upMonitors: 2 });
-		});
-
-		it("applies to the paginated list with stats", async () => {
-			const { repo, teamId } = await setup();
-
-			const monitors = await repo.findByTeamIdWithStats(teamId, { group: "VMs", page: 0, rowsPerPage: 10 });
-
-			expect(monitors.map((monitor) => monitor.name)).toEqual(["vm-1"]);
-		});
-
-		it("combines with the type filter", async () => {
-			const { repo, teamId } = await setup();
-
-			const monitors = await repo.findByTeamId(teamId, { group: "Websites", type: "ping" });
-
-			expect(monitors).toEqual([]);
-		});
-	});
-
-	describe("group summaries", () => {
-		const seedIn = (teamId: mongoose.Types.ObjectId, name: string, group: string | null, status = "up", type = "http") =>
+		const seedIn = (teamId: mongoose.Types.ObjectId, name: string, groupId: mongoose.Types.ObjectId | null, status = "up", type = "http") =>
 			MonitorModel.create({
 				userId: new mongoose.Types.ObjectId(),
 				teamId,
@@ -282,20 +185,24 @@ describe("MongoMonitorsRepository", () => {
 				type,
 				url: "https://example.com",
 				status,
-				group,
+				groupId,
 			});
 
 		const setup = async () => {
 			const repo = new MongoMonitorsRepository();
 			const teamId = new mongoose.Types.ObjectId();
 			const otherTeamId = new mongoose.Types.ObjectId();
-			await seedIn(teamId, "site-up", "Websites");
-			await seedIn(teamId, "site-down", "Websites", "down");
-			await seedIn(teamId, "lowercase", "websites", "paused");
-			await seedIn(teamId, "vm", "VMs", "breached", "hardware");
-			await seedIn(teamId, "app", "apps", "maintenance");
+			const websites = await seedGroup(teamId, "Websites");
+			const vms = await seedGroup(teamId, "VMs");
+			const apps = await seedGroup(teamId, "apps");
+			await seedGroup(teamId, "Empty");
+			const otherTeams = await seedGroup(otherTeamId, "Websites");
+			await seedIn(teamId, "site-up", websites._id);
+			await seedIn(teamId, "site-down", websites._id, "down");
+			await seedIn(teamId, "vm", vms._id, "breached", "hardware");
+			await seedIn(teamId, "app", apps._id, "paused");
 			await seedIn(teamId, "no-group", null, "down");
-			await seedIn(otherTeamId, "other-team", "Other");
+			await seedIn(otherTeamId, "other-team", otherTeams._id);
 			await MonitorModel.collection.insertOne({
 				userId: new mongoose.Types.ObjectId(),
 				teamId,
@@ -305,7 +212,12 @@ describe("MongoMonitorsRepository", () => {
 				status: "initializing",
 				isActive: true,
 			});
-			return { repo, teamId: teamId.toString() };
+			const ids = { websites: websites._id.toString(), vms: vms._id.toString(), apps: apps._id.toString(), otherTeams: otherTeams._id.toString() };
+			const namesOf = async (group?: string) => {
+				const monitors = await repo.findByTeamId(teamId.toString(), { group });
+				return monitors.map((monitor) => monitor.name).sort();
+			};
+			return { repo, teamId: teamId.toString(), otherTeamId: otherTeamId.toString(), ids, namesOf };
 		};
 
 		const zeroCounts = {
@@ -318,104 +230,233 @@ describe("MongoMonitorsRepository", () => {
 			breachedMonitors: 0,
 		};
 
-		it("returns one entry per group of the team, ordered by name ignoring case, with ungrouped monitors last", async () => {
-			const { repo, teamId } = await setup();
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
-
-			expect(summaries.map((summary) => summary.group)).toEqual(["apps", "VMs", "websites", "Websites", null]);
+		beforeEach(async () => {
+			await GroupModel.deleteMany({});
 		});
 
-		it("counts each group's monitors by status", async () => {
-			const { repo, teamId } = await setup();
+		describe("the monitor entity", () => {
+			it("carries the group's id as a string, and null without one", async () => {
+				const { repo, teamId, ids } = await setup();
 
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+				const monitors = await repo.findByTeamId(teamId, {});
+				const groupIdOf = (name: string) => monitors.find((monitor) => monitor.name === name)?.groupId;
 
-			expect(summaries).toEqual([
-				{ ...zeroCounts, group: "apps", totalMonitors: 1, maintenanceMonitors: 1 },
-				{ ...zeroCounts, group: "VMs", totalMonitors: 1, breachedMonitors: 1 },
-				{ ...zeroCounts, group: "websites", totalMonitors: 1, pausedMonitors: 1 },
-				{ ...zeroCounts, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 },
-				{ ...zeroCounts, group: null, totalMonitors: 2, downMonitors: 1, initializingMonitors: 1 },
-			]);
-		});
-
-		it("narrows the entries and their counts by type", async () => {
-			const { repo, teamId } = await setup();
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, { type: "hardware" });
-
-			expect(summaries).toEqual([{ ...zeroCounts, group: "VMs", totalMonitors: 1, breachedMonitors: 1 }]);
-		});
-
-		it("narrows the entries and their counts by a search on the name", async () => {
-			const { repo, teamId } = await setup();
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "site", field: "name" });
-
-			expect(summaries).toEqual([{ ...zeroCounts, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
-		});
-
-		it("narrows the entries and their counts by a status filter", async () => {
-			const { repo, teamId } = await setup();
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "down", field: "status" });
-
-			expect(summaries).toEqual([
-				{ ...zeroCounts, group: "Websites", totalMonitors: 1, downMonitors: 1 },
-				{ ...zeroCounts, group: null, totalMonitors: 1, downMonitors: 1 },
-			]);
-		});
-
-		it("narrows the entries by tag", async () => {
-			const repo = new MongoMonitorsRepository();
-			const teamId = new mongoose.Types.ObjectId();
-			const tagId = new mongoose.Types.ObjectId();
-			const tagged = await seedIn(teamId, "tagged", "Websites");
-			await MonitorModel.updateOne({ _id: tagged._id }, { $set: { tags: [tagId] } });
-			await seedIn(teamId, "untagged", "VMs");
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId.toString(), { tags: tagId.toString() });
-
-			expect(summaries.map((summary) => summary.group)).toEqual(["Websites"]);
-		});
-
-		it("returns an empty list for a team with no monitors", async () => {
-			const repo = new MongoMonitorsRepository();
-
-			await expect(repo.findGroupSummariesByTeamId(new mongoose.Types.ObjectId().toString(), {})).resolves.toEqual([]);
-		});
-
-		it("returns only the ungrouped entry for a team that uses no groups", async () => {
-			const repo = new MongoMonitorsRepository();
-			const teamId = new mongoose.Types.ObjectId();
-			await seedIn(teamId, "one", null);
-			await seedIn(teamId, "two", null, "down");
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId.toString(), {});
-
-			expect(summaries).toEqual([{ ...zeroCounts, group: null, totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
-		});
-
-		it("adds up to the team's summary, which shares its counts", async () => {
-			const { repo, teamId } = await setup();
-
-			const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
-			const teamSummary = await repo.findMonitorsSummaryByTeamId(teamId, {});
-
-			const totalOf = (key: keyof typeof zeroCounts) => summaries.reduce((sum, summary) => sum + summary[key], 0);
-			expect(teamSummary).toEqual({
-				totalMonitors: 7,
-				upMonitors: 1,
-				downMonitors: 2,
-				pausedMonitors: 1,
-				initializingMonitors: 1,
-				maintenanceMonitors: 1,
-				breachedMonitors: 1,
+				expect(groupIdOf("site-up")).toBe(ids.websites);
+				expect(groupIdOf("no-group")).toBeNull();
+				expect(groupIdOf("before-the-field")).toBeNull();
 			});
-			for (const key of Object.keys(zeroCounts) as (keyof typeof zeroCounts)[]) {
-				expect(totalOf(key)).toBe(teamSummary[key]);
-			}
+		});
+
+		describe("the group filter", () => {
+			it("returns only the group's monitors", async () => {
+				const { namesOf, ids } = await setup();
+
+				expect(await namesOf(ids.websites)).toEqual(["site-down", "site-up"]);
+			});
+
+			it("returns nothing for another team's group", async () => {
+				const { namesOf, ids } = await setup();
+
+				expect(await namesOf(ids.otherTeams)).toEqual([]);
+			});
+
+			it("returns nothing for an id that is no group", async () => {
+				const { namesOf } = await setup();
+
+				expect(await namesOf(new mongoose.Types.ObjectId().toString())).toEqual([]);
+			});
+
+			it("returns monitors in no group for an empty value, including monitors without the field", async () => {
+				const { namesOf } = await setup();
+
+				expect(await namesOf("")).toEqual(["before-the-field", "no-group"]);
+			});
+
+			it("returns every monitor of the team when no group is given", async () => {
+				const { namesOf } = await setup();
+
+				expect(await namesOf()).toEqual(["app", "before-the-field", "no-group", "site-down", "site-up", "vm"]);
+			});
+
+			it("applies to the count", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: ids.websites })).resolves.toBe(2);
+				await expect(repo.findMonitorCountByTeamIdAndType(teamId, { group: "" })).resolves.toBe(2);
+			});
+
+			it("applies to the summary", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summary = await repo.findMonitorsSummaryByTeamId(teamId, { group: ids.websites });
+
+				expect(summary).toMatchObject({ totalMonitors: 2, upMonitors: 1, downMonitors: 1 });
+			});
+
+			it("applies to the paginated list with stats", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const monitors = await repo.findByTeamIdWithStats(teamId, { group: ids.vms, page: 0, rowsPerPage: 10 });
+
+				expect(monitors.map((monitor) => monitor.name)).toEqual(["vm"]);
+			});
+
+			it("combines with the type filter", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const monitors = await repo.findByTeamId(teamId, { group: ids.websites, type: "ping" });
+
+				expect(monitors).toEqual([]);
+			});
+		});
+
+		describe("group summaries", () => {
+			it("returns an entry for each group in use with its id and name, ordered by name ignoring case, ungrouped last", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+
+				expect(summaries.map((summary) => [summary.group, summary.groupId])).toEqual([
+					["apps", ids.apps],
+					["VMs", ids.vms],
+					["Websites", ids.websites],
+					[null, null],
+				]);
+			});
+
+			it("leaves out a group with no monitors", async () => {
+				const { repo, teamId } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+
+				expect(summaries.map((summary) => summary.group)).not.toContain("Empty");
+			});
+
+			it("counts each group's monitors by status", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+
+				expect(summaries).toEqual([
+					{ ...zeroCounts, groupId: ids.apps, group: "apps", totalMonitors: 1, pausedMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.vms, group: "VMs", totalMonitors: 1, breachedMonitors: 1 },
+					{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 },
+					{ ...zeroCounts, groupId: null, group: null, totalMonitors: 2, downMonitors: 1, initializingMonitors: 1 },
+				]);
+			});
+
+			it("does not include another team's groups", async () => {
+				const { repo, otherTeamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(otherTeamId, {});
+
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.otherTeams, group: "Websites", totalMonitors: 1, upMonitors: 1 }]);
+			});
+
+			it("narrows the entries and their counts by type", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, { type: "hardware" });
+
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.vms, group: "VMs", totalMonitors: 1, breachedMonitors: 1 }]);
+			});
+
+			it("narrows the entries and their counts by a search on the name", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "site", field: "name" });
+
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
+			});
+
+			it("narrows the entries and their counts by a status filter", async () => {
+				const { repo, teamId, ids } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, { filter: "down", field: "status" });
+
+				expect(summaries).toEqual([
+					{ ...zeroCounts, groupId: ids.websites, group: "Websites", totalMonitors: 1, downMonitors: 1 },
+					{ ...zeroCounts, groupId: null, group: null, totalMonitors: 1, downMonitors: 1 },
+				]);
+			});
+
+			it("narrows the entries by tag", async () => {
+				const { repo, teamId } = await setup();
+				const tagId = new mongoose.Types.ObjectId();
+				await MonitorModel.updateOne({ name: "site-up" }, { $set: { tags: [tagId] } });
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, { tags: tagId.toString() });
+
+				expect(summaries.map((summary) => summary.group)).toEqual(["Websites"]);
+			});
+
+			it("returns an empty list for a team with no monitors", async () => {
+				const repo = new MongoMonitorsRepository();
+
+				await expect(repo.findGroupSummariesByTeamId(new mongoose.Types.ObjectId().toString(), {})).resolves.toEqual([]);
+			});
+
+			it("returns only the ungrouped entry for a team that uses no groups", async () => {
+				const repo = new MongoMonitorsRepository();
+				const teamId = new mongoose.Types.ObjectId();
+				await seedIn(teamId, "one", null);
+				await seedIn(teamId, "two", null, "down");
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId.toString(), {});
+
+				expect(summaries).toEqual([{ ...zeroCounts, groupId: null, group: null, totalMonitors: 2, upMonitors: 1, downMonitors: 1 }]);
+			});
+
+			it("adds up to the team's summary, which shares its counts", async () => {
+				const { repo, teamId } = await setup();
+
+				const summaries = await repo.findGroupSummariesByTeamId(teamId, {});
+				const teamSummary = await repo.findMonitorsSummaryByTeamId(teamId, {});
+
+				for (const key of Object.keys(zeroCounts) as (keyof typeof zeroCounts)[]) {
+					const total = summaries.reduce((sum, summary) => sum + summary[key], 0);
+					expect(total).toBe(teamSummary[key]);
+				}
+				expect(teamSummary.totalMonitors).toBe(6);
+			});
+		});
+
+		describe("removeGroupFromMonitors", () => {
+			it("takes the team's monitors out of the group and returns how many", async () => {
+				const { repo, teamId, ids, namesOf } = await setup();
+
+				const removed = await repo.removeGroupFromMonitors(ids.websites, teamId);
+
+				expect(removed).toBe(2);
+				expect(await namesOf(ids.websites)).toEqual([]);
+				expect(await namesOf("")).toEqual(["before-the-field", "no-group", "site-down", "site-up"]);
+			});
+
+			it("leaves other groups and another team's group of the same name alone", async () => {
+				const { repo, teamId, otherTeamId, ids, namesOf } = await setup();
+
+				await repo.removeGroupFromMonitors(ids.websites, teamId);
+
+				expect(await namesOf(ids.vms)).toEqual(["vm"]);
+				const otherTeams = await repo.findByTeamId(otherTeamId, { group: ids.otherTeams });
+				expect(otherTeams.map((monitor) => monitor.name)).toEqual(["other-team"]);
+			});
+
+			it("does not touch a group when called for a team that does not own it", async () => {
+				const { repo, otherTeamId, ids, namesOf } = await setup();
+
+				const removed = await repo.removeGroupFromMonitors(ids.websites, otherTeamId);
+
+				expect(removed).toBe(0);
+				expect(await namesOf(ids.websites)).toEqual(["site-down", "site-up"]);
+			});
+
+			it("returns 0 when called again", async () => {
+				const { repo, teamId, ids } = await setup();
+				await repo.removeGroupFromMonitors(ids.websites, teamId);
+
+				await expect(repo.removeGroupFromMonitors(ids.websites, teamId)).resolves.toBe(0);
+			});
 		});
 	});
 

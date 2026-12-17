@@ -15,7 +15,18 @@ type CheckSnapshotDocument = Omit<CheckSnapshot, "createdAt"> & { createdAt: Dat
 
 type MonitorDocumentBase = Omit<
 	Monitor,
-	"id" | "userId" | "teamId" | "notifications" | "tags" | "selectedDisks" | "statusWindow" | "recentChecks" | "proxyId" | "createdAt" | "updatedAt"
+	| "id"
+	| "userId"
+	| "teamId"
+	| "notifications"
+	| "tags"
+	| "selectedDisks"
+	| "statusWindow"
+	| "recentChecks"
+	| "proxyId"
+	| "groupId"
+	| "createdAt"
+	| "updatedAt"
 > & {
 	statusWindow: boolean[];
 	recentChecks: CheckSnapshotDocument[];
@@ -23,6 +34,7 @@ type MonitorDocumentBase = Omit<
 	tags: Types.ObjectId[];
 	selectedDisks: string[];
 	matchMethod?: MonitorMatchMethod;
+	groupId: Types.ObjectId | null;
 	proxyId?: Types.ObjectId;
 };
 
@@ -312,14 +324,10 @@ const MonitorSchema = new Schema<MonitorDocument>(
 			type: String,
 			enum: PageSpeedStrategies,
 		},
-		group: {
-			type: String,
-			trim: true,
-			maxLength: 50,
+		groupId: {
+			type: Schema.Types.ObjectId,
+			ref: "Group",
 			default: null,
-			set(value: string | null) {
-				return value && value.trim() ? value.trim() : null;
-			},
 		},
 		geoCheckEnabled: {
 			type: Boolean,

@@ -551,9 +551,9 @@ describe("MCP list_monitors", () => {
 	it("passes a group to the service", async () => {
 		const key = await createKey(["monitors:read"]);
 
-		await callTool(key, "list_monitors", { group: "Websites" });
+		await callTool(key, "list_monitors", { group: GROUP_ID });
 
-		expect(getMonitorsByTeamId).toHaveBeenCalledWith(expect.objectContaining({ teamId, group: "Websites" }));
+		expect(getMonitorsByTeamId).toHaveBeenCalledWith(expect.objectContaining({ teamId, group: GROUP_ID }));
 	});
 
 	it("passes an empty group, which asks for monitors in no group", async () => {
@@ -570,10 +570,17 @@ describe("MCP list_monitors", () => {
 		const inputSchema = await inputSchemaOf(key, "list_monitors");
 
 		expect(inputSchema?.properties?.group).toMatchObject({
-			type: "string",
-			maxLength: 50,
-			description: "Only monitors in this group. An empty value returns monitors that are in no group.",
+			description: "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.",
 		});
+	});
+
+	it("rejects a group name, since the filter takes an id", async () => {
+		const key = await createKey(["monitors:read"]);
+
+		const response = await callTool(key, "list_monitors", { group: "Websites" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(getMonitorsByTeamId).not.toHaveBeenCalled();
 	});
 
 	it("rejects an invalid argument without calling the service", async () => {
@@ -779,6 +786,28 @@ describe("MCP create_monitor", () => {
 		);
 	});
 
+	it("passes a group id to the service, and tells the agent where the id comes from", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "create_monitor", { ...http, groupId: GROUP_ID });
+		const inputSchema = await inputSchemaOf(key, "create_monitor");
+
+		expect(createMonitor).toHaveBeenCalledWith(teamId, userId, expect.objectContaining({ groupId: GROUP_ID }));
+		expect(inputSchema?.properties?.groupId).toMatchObject({
+			description: "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group.",
+		});
+		expect(inputSchema?.properties).not.toHaveProperty("group");
+	});
+
+	it("rejects a group name in place of an id without calling the service", async () => {
+		const key = await createKey(scopes);
+
+		const response = await callTool(key, "create_monitor", { ...http, groupId: "Websites" });
+
+		expect(isRejected(response)).toBe(true);
+		expect(createMonitor).not.toHaveBeenCalled();
+	});
+
 	it("does not toggle a monitor's pause state", async () => {
 		const key = await createKey(scopes);
 
@@ -860,6 +889,27 @@ describe("MCP edit_monitor", () => {
 		await callTool(key, "edit_monitor", { monitorId: "m1", name: "Renamed", interval: 120000 });
 
 		expect(editMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1", body: { name: "Renamed", interval: 120000 } });
+	});
+
+	it("passes a group id to the service, and tells the agent where the id comes from", async () => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_monitor", { monitorId: "m1", groupId: GROUP_ID });
+		const inputSchema = await inputSchemaOf(key, "edit_monitor");
+
+		expect(editMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1", body: { groupId: GROUP_ID } });
+		expect(inputSchema?.properties?.groupId).toMatchObject({
+			description: "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group.",
+		});
+		expect(inputSchema?.properties).not.toHaveProperty("group");
+	});
+
+	it.each([null, ""])("takes a monitor out of its group when groupId is %j", async (groupId) => {
+		const key = await createKey(scopes);
+
+		await callTool(key, "edit_monitor", { monitorId: "m1", groupId });
+
+		expect(editMonitor).toHaveBeenCalledWith({ teamId, monitorId: "m1", body: { groupId: null } });
 	});
 
 	it("does not reset the status window when the edit leaves it out", async () => {

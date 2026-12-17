@@ -22,8 +22,9 @@ const setup = () => {
 		updateById: jest.fn<() => Promise<Group>>(),
 		deleteById: jest.fn<() => Promise<Group>>(),
 	};
-	const service = new GroupsService(groupsRepository as never);
-	return { service, groupsRepository };
+	const monitorsRepository = { removeGroupFromMonitors: jest.fn<() => Promise<number>>().mockResolvedValue(0) };
+	const service = new GroupsService(groupsRepository as never, monitorsRepository as never);
+	return { service, groupsRepository, monitorsRepository };
 };
 
 describe("GroupsService", () => {
@@ -71,14 +72,24 @@ describe("GroupsService", () => {
 		expect(result).toBe(group);
 	});
 
-	it("deletes a group of the team", async () => {
-		const { service, groupsRepository } = setup();
+	it("takes the group's monitors out of it, then deletes the group", async () => {
+		const { service, groupsRepository, monitorsRepository } = setup();
 		const group = makeGroup();
-		groupsRepository.deleteById.mockResolvedValue(group);
+		const calls: string[] = [];
+		monitorsRepository.removeGroupFromMonitors.mockImplementation(async () => {
+			calls.push("removeGroupFromMonitors");
+			return 2;
+		});
+		groupsRepository.deleteById.mockImplementation(async () => {
+			calls.push("deleteById");
+			return group;
+		});
 
 		const result = await service.deleteGroup(GROUP_ID, TEAM_ID);
 
+		expect(monitorsRepository.removeGroupFromMonitors).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
 		expect(groupsRepository.deleteById).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
+		expect(calls).toEqual(["removeGroupFromMonitors", "deleteById"]);
 		expect(result).toBe(group);
 	});
 
