@@ -27,6 +27,7 @@ import { useEffect, useMemo } from "react";
 import { FormProvider, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
+import { languages } from "@/Utils/i18n";
 import { useSelector, useDispatch } from "react-redux";
 import DummyChart from "@/Pages/Settings/DummyChart";
 import { HeartbeatKeyBox } from "@/Pages/Settings/components/HeartbeatKeyBox";
@@ -222,7 +223,7 @@ const flattenFieldErrors = (errors: unknown, prefix = ""): FieldErrorLeaf[] => {
 
 export const SettingsPage = () => {
 	const theme = useTheme();
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const formatRetentionDays = (value: number) => {
 		if (value >= CHECK_TTL_SENTINEL) {
 			return t("pages.settings.form.retention.option.days.unlimited");
@@ -523,7 +524,6 @@ export const SettingsPage = () => {
 		}
 	};
 
-	const languages = Object.keys(i18n.options.resources || {});
 	const isListTab = SETTINGS_TABS.find((tab) => tab.key === activeTab)?.isList ?? false;
 	const globalProxyEnabled = watch("globalProxyEnabled");
 

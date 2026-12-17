@@ -18,10 +18,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 			loading={null}
 			persistor={persistor}
 		>
-			<I18nLoader />
-			<Router>
-				<App />
-			</Router>
+			<I18nLoader>
+				<Router>
+					<App />
+				</Router>
+			</I18nLoader>
 		</PersistGate>
 	</Provider>
 );
