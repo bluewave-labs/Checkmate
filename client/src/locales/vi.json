@@ -1132,11 +1132,11 @@
 				},
 				"group": {
 					"title": "Nhóm",
-					"description": "Đưa monitor này vào một nhóm để hiển thị trong phần riêng của danh sách monitor. Để trống nếu không dùng nhóm.",
+					"description": "Đưa monitor này vào một nhóm để hiển thị trong phần riêng của danh sách monitor. Nhóm được tạo trong Cài đặt. Để trống nếu không thuộc nhóm nào.",
 					"option": {
 						"name": {
-							"label": "Tên nhóm",
-							"placeholder": "Trang web"
+							"label": "Nhóm",
+							"placeholder": "Chọn một nhóm"
 						}
 					}
 				}

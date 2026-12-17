@@ -1140,11 +1140,11 @@
 				},
 				"group": {
 					"title": "Skupina",
-					"description": "Zařaďte tento monitor do skupiny, aby se zobrazil ve vlastní sekci seznamu monitorů. Ponechte prázdné, pokud nemá být ve skupině.",
+					"description": "Zařaďte tento monitor do skupiny, aby se zobrazil ve vlastní sekci seznamu monitorů. Skupiny se vytvářejí v Nastavení. Nechte prázdné, pokud nemá být ve skupině.",
 					"option": {
 						"name": {
-							"label": "Název skupiny",
-							"placeholder": "Weby"
+							"label": "Skupina",
+							"placeholder": "Vyberte skupinu"
 						}
 					}
 				}

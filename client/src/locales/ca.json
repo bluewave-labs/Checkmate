@@ -1135,11 +1135,11 @@
 				},
 				"group": {
 					"title": "Grup",
-					"description": "Posa aquest monitor en un grup per mostrar-lo a la seva pròpia secció de la llista de monitors. Deixa-ho buit per no tenir grup.",
+					"description": "Posa aquest monitor en un grup per mostrar-lo en una secció pròpia de la llista de monitors. Els grups es creen a Configuració. Deixa-ho buit per no assignar cap grup.",
 					"option": {
 						"name": {
-							"label": "Nom del grup",
-							"placeholder": "Llocs web"
+							"label": "Grup",
+							"placeholder": "Tria un grup"
 						}
 					}
 				}

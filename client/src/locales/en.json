@@ -1134,11 +1134,11 @@
 				},
 				"group": {
 					"title": "Group",
-					"description": "Put this monitor in a group to show it in its own section of the monitor list. Leave empty for no group.",
+					"description": "Put this monitor in a group to show it in its own section of the monitor list. Groups are created in Settings. Leave empty for no group.",
 					"option": {
 						"name": {
-							"label": "Group name",
-							"placeholder": "Websites"
+							"label": "Group",
+							"placeholder": "Choose a group"
 						}
 					}
 				}

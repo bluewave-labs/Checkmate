@@ -104,7 +104,7 @@ export const MonitorGroupCard = ({ summary, open, onToggle }: MonitorGroupCardPr
 								fontWeight={fontWeights.semibold}
 								color={theme.palette.text.primary}
 							>
-								{summary.group ?? t("pages.common.monitors.groups.ungrouped")}
+								{summary.groupName ?? t("pages.common.monitors.groups.ungrouped")}
 							</Typography>
 							<Typography
 								fontSize={typographyLevels.m}

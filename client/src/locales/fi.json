@@ -1134,11 +1134,11 @@
 				},
 				"group": {
 					"title": "Ryhmä",
-					"description": "Lisää tämä monitori ryhmään, niin se näkyy omassa osiossaan monitoriluettelossa. Jätä tyhjäksi, jos et halua ryhmää.",
+					"description": "Lisää tämä monitori ryhmään, jotta se näkyy omassa osiossaan monitoriluettelossa. Ryhmät luodaan asetuksissa. Jätä tyhjäksi, jos ryhmää ei haluta.",
 					"option": {
 						"name": {
-							"label": "Ryhmän nimi",
-							"placeholder": "Verkkosivustot"
+							"label": "Ryhmä",
+							"placeholder": "Valitse ryhmä"
 						}
 					}
 				}

@@ -1135,11 +1135,11 @@
 				},
 				"group": {
 					"title": "Grupo",
-					"description": "Pon este monitor en un grupo para mostrarlo en su propia sección de la lista de monitores. Déjalo vacío para no usar grupo.",
+					"description": "Coloca este monitor en un grupo para mostrarlo en su propia sección de la lista de monitores. Los grupos se crean en Configuración. Déjalo vacío para no asignar grupo.",
 					"option": {
 						"name": {
-							"label": "Nombre del grupo",
-							"placeholder": "Sitios web"
+							"label": "Grupo",
+							"placeholder": "Elige un grupo"
 						}
 					}
 				}
