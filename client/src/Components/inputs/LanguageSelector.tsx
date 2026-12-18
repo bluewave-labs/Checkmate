@@ -17,6 +17,7 @@ export const languageNames: Record<string, string> = {
 	pl: "Polski",
 	cs: "Čeština",
 	fi: "Suomi",
+	sv: "Svenska",
 	tr: "Türkçe",
 	ru: "Русский",
 	uk: "Українська",

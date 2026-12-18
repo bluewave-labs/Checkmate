@@ -1,0 +1,2649 @@
+{
+	"common": {
+		"auth": {
+			"roles": {
+				"admin": "Admin",
+				"demo": "Demo",
+				"superadmin": "Superadmin",
+				"user": "Användare"
+			}
+		},
+		"alerts": {
+			"pageSpeedApiKey": {
+				"content": "Varning: Du har inte lagt till någon API-nyckel för Google PageSpeed ännu. Gå till <settingsLink>Inställningar</settingsLink> för att lägga till en. Utan den fungerar inte PageSpeed-övervakaren."
+			}
+		},
+		"appName": "Checkmate",
+		"statusCode": {
+			"down": "Nere",
+			"networkError": {
+				"timeout": "Servern svarade inte i tid (tidsgränsen för begäran överskreds).",
+				"dns": "Det gick inte att slå upp värdnamnet (DNS-uppslagningen misslyckades).",
+				"refused": "Servern nekade anslutningen (porten är stängd eller tjänsten lyssnar inte).",
+				"tls": "TLS- eller SSL-handskakningen misslyckades (certifikat- eller krypteringsfel).",
+				"reset": "Anslutningen återställdes innan något svar togs emot.",
+				"unknown": "Inget HTTP-svar togs emot från målet."
+			}
+		},
+		"breadcrumbs": {
+			"details": "Detaljer",
+			"home": "Start"
+		},
+		"buttons": {
+			"addMember": "Lägg till medlem",
+			"cancel": "Avbryt",
+			"close": "Stäng",
+			"configure": "Konfigurera",
+			"confirm": "Bekräfta",
+			"create": "Skapa",
+			"delete": "Ta bort",
+			"generateToken": "Generera token",
+			"incidents": "Incidenter",
+			"inviteMember": "Bjud in medlem",
+			"pause": "Pausa",
+			"resume": "Återuppta",
+			"save": "Spara",
+			"next": "Nästa",
+			"back": "Tillbaka",
+			"sendInvite": "Skicka inbjudan",
+			"test": "Testa",
+			"testNotifications": "Testa aviseringar",
+			"toggleTheme": "Växlar mellan ljust och mörkt tema",
+			"flushQueue": "Töm kön",
+			"notFound": "Gå till kontrollpanelen",
+			"resetPassword": "Återställ lösenord",
+			"clear": "Rensa",
+			"addDemo": "Lägg till demoövervakare",
+			"removeMonitors": "Ta bort övervakare",
+			"sendTestEmail": "Skicka testmejl",
+			"exportToJSON": "Exportera till JSON",
+			"importFromJSON": "Importera från JSON",
+			"clearFilters": "Rensa filter",
+			"removeUser": "Ta bort användare",
+			"removeItem": "Ta bort {{item}}"
+		},
+		"charts": {
+			"labels": {
+				"averageResponseTime": "Genomsnittlig svarstid",
+				"checkCount": "Kontroller",
+				"cpuUsage": "CPU-användning",
+				"downtime": "Nedtid",
+				"high": "Hög",
+				"low": "Låg",
+				"memoryUsage": "Minnesanvändning",
+				"responseTime": "Svarstid",
+				"timingPhases": "Tidsfaser",
+				"totalResponseTime": "Total svarstid",
+				"uptime": "Drifttid"
+			},
+			"histogram": {
+				"avg": "Snitt: {{value}}",
+				"max": "Max: {{value}}",
+				"responseTime": "Svarstid: {{value}}",
+				"total": "Totalt: {{value}}",
+				"avgCpuUsage": "Genomsnittlig CPU-användning: {{value}}",
+				"avgMemoryUsage": "Genomsnittlig minnesanvändning: {{value}}"
+			},
+			"phases": {
+				"dns": "DNS",
+				"tcp": "TCP",
+				"tls": "TLS",
+				"request": "Begäran",
+				"firstByte": "Första byte",
+				"download": "Nedladdning"
+			}
+		},
+		"dialogs": {
+			"delete": {
+				"description": "Den här åtgärden går inte att ångra.",
+				"title": "Vill du ta bort det här?"
+			}
+		},
+		"labels": {
+			"active": "Aktiv",
+			"running": "Körs",
+			"paused": "Pausad",
+			"idle": "Vilande",
+			"na": "Ej tillg.",
+			"resolved": "Löst",
+			"responseTime": "Svarstid",
+			"state": "Tillstånd",
+			"uptime": "Drifttid",
+			"health": "Hälsa",
+			"restarts": "Omstarter"
+		},
+		"form": {
+			"autocomplete": {
+				"placeholder": "Skriv för att söka"
+			},
+			"role": {
+				"option": {
+					"role": {
+						"label": "Roller"
+					}
+				}
+			},
+			"name": {
+				"option": {
+					"firstName": {
+						"label": "Förnamn",
+						"placeholder": "Ange ditt förnamn"
+					},
+					"lastName": {
+						"label": "Efternamn",
+						"placeholder": "Ange ditt efternamn"
+					}
+				}
+			},
+			"email": {
+				"option": {
+					"email": {
+						"label": "E-post",
+						"placeholder": "du@example.com"
+					}
+				}
+			}
+		},
+		"table": {
+			"empty": "Inget att visa ännu",
+			"headers": {
+				"actions": "Åtgärder",
+				"dateTime": "Datum och tid",
+				"message": "Meddelande",
+				"monitor": "Övervakare",
+				"monitorId": "Övervakar-ID",
+				"name": "Namn",
+				"status": "Status",
+				"type": "Typ",
+				"url": "URL",
+				"interval": "Intervall",
+				"active": "Aktiv",
+				"responseTime": "Svarstid",
+				"tags": "Taggar"
+			}
+		},
+		"copy": {
+			"copy": "Kopiera till urklipp",
+			"copied": "Kopierat till urklipp",
+			"copyFailed": "Det gick inte att kopiera. Markera texten och kopiera den manuellt."
+		},
+		"filters": {
+			"any": "Alla",
+			"state": "Tillstånd"
+		},
+		"fallback": {
+			"error": {
+				"title": "Något gick fel",
+				"description": "Försök igen senare",
+				"action": "Ladda om"
+			}
+		},
+		"secret": {
+			"stored": "Ett värde är sparat.",
+			"replace": "Ersätt",
+			"remove": "Ta bort",
+			"keep": "Behåll sparat värde",
+			"willBeRemoved": "Tas bort när du sparar.",
+			"undo": "Ångra"
+		}
+	},
+	"components": {
+		"pageHeader": {
+			"links": {
+				"support": "Support",
+				"discussions": "Diskussioner",
+				"docs": "Dokumentation",
+				"changelog": "Ändringslogg"
+			},
+			"update": {
+				"available": "{{version}} tillgänglig",
+				"tooltip": "En nyare version av Checkmate finns tillgänglig. Visa versionsanteckningarna."
+			}
+		},
+		"imageUpload": {
+			"clickToUpload": "Klicka för att ladda upp",
+			"dragAndDrop": "eller dra och släpp",
+			"supportedFormats": "Format som stöds",
+			"maxSize": "Maxstorlek",
+			"orDragAndDrop": "eller dra och släpp",
+			"errors": {
+				"invalidFileSize": "Filen är för stor.",
+				"invalidFileFormat": "Filformatet stöds inte."
+			}
+		},
+		"multiSelect": {
+			"selectedCount_one": "{{count}} vald",
+			"selectedCount_other": "{{count}} valda"
+		},
+		"headerStatusPageControls": {
+			"publicLink": "Offentlig länk"
+		},
+		"headerTimeRange": {
+			"labels": {
+				"day": "Dygn",
+				"month": "Månad",
+				"recent": "Senaste",
+				"week": "Vecka",
+				"year": "År",
+				"all": "Alla"
+			},
+			"description": {
+				"recent": "Visar statistik för de senaste 2 timmarna.",
+				"day": "Visar statistik för de senaste 24 timmarna.",
+				"week": "Visar statistik för de senaste 7 dagarna.",
+				"month": "Visar statistik för de senaste 30 dagarna.",
+				"year": "Visar statistik för de senaste 365 dagarna.",
+				"all": "Visar statistik för all tid."
+			},
+			"rangeExceedsRetention": "Historiken sparas i {{days}} dagar, så detta intervall visar högst de senaste {{days}} dagarna.",
+			"retentionSettingsLink": "Ändra lagringstid"
+		},
+		"offlineBanner": {
+			"serverUnreachable": "Det går inte att nå servern",
+			"retry": "Försök igen",
+			"retrying": "Försöker igen...",
+			"reconnected": "Anslutningen återställd"
+		},
+		"egressBanner": {
+			"degraded": "Checkmate kan inte nå sina referensmål. Den utgående anslutningen verkar ligga nere sedan {{time}}; misslyckade övervakningar rapporteras inte som incidenter förrän anslutningen återställs.",
+			"degradedNoTime": "Checkmate kan inte nå sina referensmål. Den utgående anslutningen verkar ligga nere; misslyckade övervakningar rapporteras inte som incidenter förrän anslutningen återställs.",
+			"degradedWorkers": "{{degraded}} av {{total}} arbetsprocesser har förlorat sin utgående anslutning sedan {{time}}. Deras misslyckade övervakningar rapporteras inte som incidenter förrän anslutningen återställs.",
+			"degradedWorkersNoTime": "{{degraded}} av {{total}} arbetsprocesser har förlorat sin utgående anslutning. Deras misslyckade övervakningar rapporteras inte som incidenter förrän anslutningen återställs."
+		},
+		"sidebar": {
+			"menu": {
+				"uptime": "Drifttid",
+				"pagespeed": "PageSpeed",
+				"infrastructure": "Infrastruktur",
+				"docker": "Docker",
+				"notifications": "Aviseringar",
+				"checks": "Kontroller",
+				"incidents": "Incidenter",
+				"statusPages": "Statussidor",
+				"maintenance": "Underhåll",
+				"logs": "Loggar",
+				"settings": "Inställningar",
+				"groups": {
+					"monitoring": "Övervakning",
+					"alerting": "Larm",
+					"reporting": "Rapportering",
+					"configuration": "Konfiguration"
+				},
+				"dashboard": "Kontrollpanel"
+			},
+			"bottomMenu": {
+				"support": "Support",
+				"discussions": "Diskussioner",
+				"docs": "Dokumentation",
+				"changelog": "Ändringslogg"
+			},
+			"accountMenu": {
+				"profile": "Profil",
+				"password": "Lösenord",
+				"team": "Team"
+			},
+			"starPrompt": {
+				"title": "Stjärnmarkera Checkmate",
+				"description": "Följ nya utgåvor och hjälp communityn att växa på GitHub"
+			},
+			"authFooter": {
+				"navControls": "Kontroller",
+				"logOut": "Logga ut",
+				"roles": {
+					"superAdmin": "Superadmin",
+					"admin": "Admin",
+					"user": "Användare",
+					"demoUser": "Demoanvändare"
+				}
+			},
+			"toggle": {
+				"collapse": "Fäll ihop sidomenyn",
+				"expand": "Expandera sidomenyn"
+			},
+			"cards": {
+				"forExample": "Till exempel",
+				"readDocs": "Läs dokumentationen",
+				"dashboard": {
+					"description": "Din startsida. Korten visar övervakarstatus, vilka övervakare som ligger nere just nu samt drifttid för dina övervakare.",
+					"examples": {
+						"first": "Öppna den det första du gör på morgonen för att se om något ligger nere.",
+						"second": "Dra korten till den ordning du vill ha och dölj de du inte behöver."
+					}
+				},
+				"uptime": {
+					"description": "Övervakare som regelbundet kontrollerar om en tjänst kan nås. Typer som stöds är HTTP, ping, port, DNS, heartbeat, WebSocket, gRPC och spelservrar.",
+					"examples": {
+						"first": "En HTTP-övervakare som kontrollerar din webbplats varje minut och larmar dig när den slutar svara.",
+						"second": "En Heartbeat-övervakare som ditt nattliga säkerhetskopieringsjobb pingar när det är klart, så att du får veta om jobbet inte körs."
+					}
+				},
+				"docker": {
+					"description": "En övervakare per Docker-värd. Checkmate spårar varje container på värden, med egna resursdiagram och loggar.",
+					"examples": {
+						"first": "Anslut Docker-daemonen på din hemmaserver och öppna valfri container för att se CPU, minne och loggar.",
+						"second": "Se direkt vilka containrar på en värd som har stoppats."
+					}
+				},
+				"infrastructure": {
+					"description": "CPU-, minnes-, disk- och nätverksdata från dina servrar, insamlade av Capture-agenten som du installerar på varje server.",
+					"examples": {
+						"first": "Få ett larm när disken på en server är mer än 90 % full.",
+						"second": "Följ CPU-temperaturen på en liten hemmaserver i ett diagram."
+					}
+				},
+				"pagespeed": {
+					"description": "Kör Google Lighthouse mot en sida enligt schema och registrerar poäng för prestanda, tillgänglighet, bästa praxis och SEO.",
+					"examples": {
+						"first": "Följ prestandapoängen för din startsida över tid för att hitta vilken utgåva som gjorde den långsammare.",
+						"second": "Granska din landningssida som mobilbesökare för att se hur den presterar på telefoner."
+					}
+				},
+				"incidents": {
+					"description": "Perioder när en övervakare låg nere. En incident öppnas när en övervakare går ner och stängs när den återhämtar sig eller när någon löser den.",
+					"examples": {
+						"first": "Se när ditt API gick ner i natt, hur länge det varade och när det kom upp igen.",
+						"second": "Lös en incident manuellt och lämna en kommentar om vad som åtgärdade felet."
+					}
+				},
+				"notifications": {
+					"description": "Dit larmen skickas: e-post, Slack, Discord, Telegram, PagerDuty, webhooks med flera. Konfigurera en kanal en gång och koppla den till valfritt antal övervakare.",
+					"examples": {
+						"first": "Konfigurera en Slack-avisering och koppla den till alla produktionsövervakare.",
+						"second": "Skicka ett testmeddelande för att kontrollera en Telegram-bottoken innan du kopplar den till en övervakare."
+					}
+				},
+				"maintenance": {
+					"description": "Planerad tid när valda övervakare inte kontrolleras, så att planerat driftstopp inte skapar incidenter eller larm. Fönster körs en gång eller upprepas dagligen eller veckovis.",
+					"examples": {
+						"first": "Ett återkommande fönster varje söndag kl. 02:00 medan databasen säkerhetskopieras.",
+						"second": "Ett engångsfönster på två timmar lördag natt för en servermigrering."
+					}
+				},
+				"status": {
+					"description": "Offentliga sidor som visar status för de övervakare du väljer. Övervakare du inte lägger till förblir privata.",
+					"examples": {
+						"first": "En sida som dina kunder kan kontrollera vid ett driftavbrott i stället för att mejla supporten.",
+						"second": "Lägg till din logotyp och profilfärg så att sidan smälter in som en del av din webbplats."
+					}
+				},
+				"checks": {
+					"description": "Varje resultat som dina övervakare har registrerat: om kontrollen lyckades, hur lång tid den tog och eventuella fel. Kontroller ligger till grund för drifttid, diagram och incidenter.",
+					"examples": {
+						"first": "Filtrera en övervakares kontroller på fel från den senaste veckan för att se vilket fel varje kontroll returnerade.",
+						"second": "Avgränsa listan till en övervakare och det senaste dygnet för att se exakt när felen började."
+					}
+				},
+				"logs": {
+					"description": "Hälsotillståndet för själva Checkmate: applikationsloggar, jobbkö och serverdiagnostik. Endast för administratörer.",
+					"examples": {
+						"first": "När övervakare slutar uppdateras kan du kontrollera om jobbkön fortfarande bearbetar kontroller.",
+						"second": "Filtrera applikationsloggar på fel för att ta reda på varför något misslyckades."
+					}
+				},
+				"settings": {
+					"description": "Dina personliga inställningar samt instansövergripande konfiguration, som standardgränser för larm, lagringstid för kontroller, e-post och integrationer.",
+					"examples": {
+						"first": "Ändra hur länge kontrollhistoriken sparas, eller lägg till en API-nyckel för Google PageSpeed för att undvika anropsgränser.",
+						"second": "Ange den SMTP-server som Checkmate använder för att skicka e-postlarm."
+					}
+				}
+			}
+		},
+		"starPrompt": {
+			"title": "Stjärnmarkera Checkmate",
+			"description": "Följ nya utgåvor och hjälp communityn att växa på GitHub"
+		},
+		"whatsNew": {
+			"eyebrow": "Nytt i Checkmate {{version}}",
+			"stepCount": "{{current}} av {{total}}",
+			"goToStep": "Gå till steg {{step}}",
+			"skip": "Hoppa över",
+			"done": "Klar",
+			"connectTag": "Checkmate Connect",
+			"connectHint": "En superadmin registrerar den här servern under {{settings}}.",
+			"connectAskSuperadmin": "Be en superadmin att konfigurera det under {{settings}}.",
+			"connectCta": "Konfigurera Checkmate Connect",
+			"steps": {
+				"dashboard": {
+					"title": "Kontrollpanelen är din nya startsida",
+					"description": "Checkmate öppnas på en kontrollpanel som visar övervakarstatus, vilka övervakare som ligger nere och drifttiden för varje övervakare. Administratörer ser även jobbkön och diagnostik för Checkmate. Dra korten till önskad ordning med {{arrange}}. Dölj kort du inte behöver med {{editCards}}."
+				},
+				"heartbeat": {
+					"title": "Heartbeat-övervakare för schemalagda jobb",
+					"description": "Cron-jobb, säkerhetskopieringar och skript pingar Checkmate varje gång de körs. Om ingen ping kommer inom larmfönstret markeras övervakaren som nere och dina aviseringar utlöses."
+				},
+				"remoteAccess": {
+					"title": "Öppna Checkmate var som helst utan att öppna portar",
+					"description": "Med Checkmate Connect håller den här servern en utgående tunnel öppen, så att du når den via dess Connect-adress utan att öppna inkommande portar eller konfigurera ett VPN."
+				},
+				"backups": {
+					"title": "Schemalägg krypterade säkerhetskopior till molnet",
+					"description": "Säkerhetskopiera till Checkmate Connect varje dag eller var 3:e eller 7:e dag – antingen hela databasen eller bara konfigurationen. Servern krypterar datan före uppladdning. Du kan återställa en säkerhetskopia under {{settings}}."
+				},
+				"intervals": {
+					"title": "Kontrollera övervakare varje timme eller en gång per dygn",
+					"description": "En övervakare kan nu köras varje timme, var 2:a, 6:e eller 12:e timme, eller en gång per dygn. Om önskat intervall inte finns i listan kan du skriva in det själv. Längre intervall passar övervakare som inte behöver kontrolleras varje minut, som PageSpeed."
+				}
+			},
+			"scene": {
+				"heartbeat": {
+					"monitorName": "Nattlig säkerhetskopiering",
+					"subtitle": "{{type}} · larmfönster {{window}}",
+					"downTitle": "{{name}} ligger nere",
+					"pingNotReceived": "Ingen ping mottagen"
+				},
+				"remote": {
+					"network": "Ditt nätverk",
+					"server": "Checkmate-server",
+					"tunnel": "Utgående tunnel",
+					"noInbound": "Inga inkommande portar öppna",
+					"laptop": "Din dator"
+				},
+				"backup": {
+					"encrypted": "Krypteras här före uppladdning. Molnet lagrar bara krypterad data.",
+					"database": "Databas",
+					"connect": "Connect"
+				},
+				"interval": {
+					"createMonitor": "Skapa övervakare",
+					"checksInADay": "Kontroller per dygn",
+					"checksPerDay_one": "{{formatted}} kontroll per dygn",
+					"checksPerDay_other": "{{formatted}} kontroller per dygn",
+					"nextCheck": "Nästa kontroll om {{interval}}"
+				}
+			}
+		},
+		"notifications": {
+			"title": "Aviseringar",
+			"empty": "Du är helt ikapp",
+			"showRecent": "Visa senaste veckan",
+			"emptyRecent": "Inga incidenter under den senaste veckan",
+			"incidentUpdates": "Incidentuppdateringar: {{count}}"
+		}
+	},
+	"pages": {
+		"proxies": {
+			"header": {
+				"title": "Proxyservrar",
+				"description": "Hantera dina proxyservrar för att dirigera HTTP-övervakningstrafik."
+			},
+			"fallback": {
+				"title": "Inga proxyservrar ännu",
+				"description": "Dirigera HTTP-kontroller genom en proxyserver. När du har skapat en proxy kan du välja den för enskilda övervakare eller ange den som global standard i Inställningar.",
+				"actionButton": "Skapa en proxy"
+			},
+			"form": {
+				"name": {
+					"title": "Proxynamn",
+					"description": "Ett tydligt namn som identifierar den här proxyn",
+					"optionName": "Proxynamn",
+					"placeholder": "Min proxy"
+				},
+				"server": {
+					"title": "Proxyserver",
+					"description": "Var proxyservern kan nås. Ange protokollet som Checkmate använder för att ansluta till den, dess värdnamn eller IP-adress samt porten den lyssnar på.",
+					"option": {
+						"protocol": {
+							"label": "Protokoll"
+						},
+						"host": {
+							"label": "Värdnamn / IP-adress",
+							"placeholder": "proxy.example.com"
+						},
+						"port": {
+							"label": "Port"
+						}
+					}
+				},
+				"auth": {
+					"title": "Autentisering",
+					"description": "Valfritt. Behövs bara om proxyservern kräver grundläggande autentisering.",
+					"option": {
+						"username": {
+							"label": "Användarnamn",
+							"placeholder": "Användarnamn för proxy"
+						},
+						"password": {
+							"label": "Lösenord"
+						}
+					}
+				}
+			},
+			"table": {
+				"headers": {
+					"protocol": "Protokoll",
+					"host": "Värd",
+					"port": "Port"
+				}
+			}
+		},
+		"notFound": {
+			"title": "Åh nej! Du tappade din sushi!",
+			"subtitle": "Antingen finns inte URL:en, eller så har du inte åtkomst till den."
+		},
+		"account": {
+			"tabs": {
+				"profile": "Profil",
+				"password": "Lösenord",
+				"team": "Team"
+			},
+			"form": {
+				"name": {
+					"title": "Namn",
+					"description": "Uppdatera dina personuppgifter"
+				},
+				"photo": {
+					"title": "Profilbild",
+					"description": "Ladda upp en profilbild"
+				},
+				"currentPassword": {
+					"title": "Nuvarande lösenord",
+					"description": "Ange ditt nuvarande lösenord för att bekräfta din identitet",
+					"option": {
+						"label": "Nuvarande lösenord",
+						"placeholder": "Ange nuvarande lösenord"
+					}
+				},
+				"newPassword": {
+					"title": "Nytt lösenord",
+					"description": "Välj ett starkt lösenord med minst 8 tecken",
+					"option": {
+						"newPassword": {
+							"label": "Nytt lösenord",
+							"placeholder": "Ange nytt lösenord"
+						},
+						"confirm": {
+							"label": "Bekräfta lösenord",
+							"placeholder": "Bekräfta nytt lösenord"
+						}
+					}
+				},
+				"deleteAccount": {
+					"title": "Ta bort konto",
+					"description": "Den här åtgärden är permanent och går inte att ångra"
+				}
+			},
+			"team": {
+				"fallback": {
+					"title": "Inga teammedlemmar ännu",
+					"description": "Bjud in kollegor via e-post eller lägg till dem direkt. När de går med visas de här tillsammans med sin roll."
+				},
+				"filter": {
+					"placeholder": "Filtrera efter roll",
+					"all": "Alla roller",
+					"admin": "Admin",
+					"member": "Medlem"
+				},
+				"table": {
+					"headers": {
+						"email": "E-post",
+						"role": "Roll",
+						"created": "Skapad"
+					}
+				},
+				"addMember": {
+					"title": "Registrera ny teammedlem",
+					"description": "Skapa ett nytt användarkonto. Dela inloggningsuppgifterna på ett säkert sätt efteråt."
+				},
+				"invite": {
+					"title": "Bjud in teammedlem",
+					"description": "Skicka en inbjudan till ditt team",
+					"email": {
+						"label": "E-postadress",
+						"placeholder": "Ange e-postadress"
+					},
+					"role": {
+						"label": "Roll",
+						"placeholder": "Välj en roll"
+					},
+					"linkLabel": "Inbjudningslänk"
+				}
+			},
+			"header": {
+				"title": "Konto",
+				"description": "Hantera din profil, ditt lösenord, ditt team och inställningar för arbetsytan."
+			}
+		},
+		"auth": {
+			"brandPanel": {
+				"eyebrow": "Infrastrukturövervakning med öppen källkod",
+				"tagline": "Ha koll på varje drag dina servrar gör.",
+				"description": "Drifttid, svarstider och incidenthantering i realtid – egenhostad och helt under din kontroll."
+			},
+			"common": {
+				"passwordRules": {
+					"length": {
+						"beginning": "Måste vara minst",
+						"highlighted": "8 tecken långt"
+					},
+					"lowercase": {
+						"beginning": "Måste innehålla minst",
+						"highlighted": "en liten bokstav"
+					},
+					"match": {
+						"beginning": "Lösenorden",
+						"highlighted": "måste stämma överens"
+					},
+					"number": {
+						"beginning": "Måste innehålla minst",
+						"highlighted": "en siffra"
+					},
+					"special": {
+						"beginning": "Måste innehålla minst",
+						"highlighted": "ett specialtecken (!?@#$%^&*()-_=+[]{}|;:'\",./\\~`)"
+					},
+					"uppercase": {
+						"beginning": "Måste innehålla minst",
+						"highlighted": "en stor bokstav"
+					}
+				},
+				"form": {
+					"option": {
+						"email": {
+							"label": "E-post",
+							"placeholder": "jag@example.com"
+						},
+						"password": {
+							"label": "Lösenord",
+							"placeholder": "********"
+						},
+						"confirmPassword": {
+							"label": "Bekräfta lösenord"
+						}
+					}
+				}
+			},
+			"login": {
+				"title": "Välkommen tillbaka till Checkmate!",
+				"subtitle": "Logga in för att fortsätta",
+				"submit": "Logga in",
+				"links": {
+					"forgotPassword": {
+						"text": "Glömt lösenordet?",
+						"linkText": "Återställ lösenord"
+					},
+					"register": {
+						"text": "Har du inget konto?",
+						"linkText": "Registrera dig här"
+					}
+				}
+			},
+			"register": {
+				"title": "Välkommen till Checkmate!",
+				"subtitle": "Skapa ett konto för att komma igång",
+				"setupNotice": "Den här sidan är endast tillgänglig vid den första installationen. När en superadmin har registrerats kan fler användare bjudas in från teaminställningarna.",
+				"submit": "Registrera"
+			},
+			"forgotPassword": {
+				"title": "Har du glömt ditt lösenord?",
+				"subtitle": "Ingen fara, vi skickar återställningsinstruktioner till dig.",
+				"submit": "Begär återställning",
+				"links": {
+					"login": {
+						"text": "Tillbaka till",
+						"linkText": "inloggningen"
+					}
+				}
+			},
+			"setNewPassword": {
+				"title": "Återställ ditt lösenord",
+				"subtitle": "Ditt nya lösenord måste skilja sig från tidigare använda lösenord."
+			}
+		},
+		"checks": {
+			"fallback": {
+				"title": "Inga kontroller ännu",
+				"description": "När du har skapat en övervakare visas varje statuskontroll och svarstid här."
+			},
+			"selects": {
+				"monitor": {
+					"all": "Alla övervakare"
+				},
+				"status": {
+					"all": "Alla",
+					"down": "Nere",
+					"up": "Uppe",
+					"degraded": "Utgående anslutning störd"
+				}
+			},
+			"table": {
+				"empty": "Inga kontroller matchar detta tidsintervall",
+				"egressDegraded": "Utgående anslutning störd",
+				"headers": {
+					"statusCode": "Statuskod",
+					"location": "Plats"
+				}
+			},
+			"header": {
+				"title": "Kontroller",
+				"description": "Varje kontroll som Checkmate kör mot dina övervakare hamnar här, med statuskod och svarstid."
+			}
+		},
+		"common": {
+			"monitors": {
+				"actions": {
+					"configure": "Konfigurera",
+					"delete": "Ta bort",
+					"generateToken": "Generera token",
+					"details": "Detaljer",
+					"incidents": "Incidenter",
+					"inviteMember": "Bjud in medlem",
+					"openSite": "Öppna webbplats",
+					"pause": "Pausa",
+					"resume": "Återuppta",
+					"addToGroup": "Lägg till i grupp",
+					"moveToGroup": "Flytta till grupp",
+					"removeFromGroup": "Ta bort från grupp",
+					"bulkSelected_one": "{{count}} övervakare vald",
+					"bulkSelected_other": "{{count}} övervakare valda",
+					"selectAll": "Markera alla övervakare",
+					"selectMonitor": "Välj {{name}}"
+				},
+				"bulkPause": {
+					"alreadyPaused_one": "Den valda övervakaren är redan pausad",
+					"alreadyPaused_other": "Alla valda övervakare är redan pausade",
+					"alreadyRunning_one": "Den valda övervakaren körs redan",
+					"alreadyRunning_other": "Alla valda övervakare körs redan",
+					"paused_one": "{{count}} övervakare pausad",
+					"paused_other": "{{count}} övervakare pausade",
+					"resumed_one": "{{count}} övervakare återupptagen",
+					"resumed_other": "{{count}} övervakare återupptagna",
+					"partialFailure": "{{successCount}} övervakare uppdaterades, men {{failedCount}} kunde inte synkroniseras med jobbkön"
+				},
+				"statBoxes": {
+					"activeFor": "Aktiv i",
+					"checkingEvery": "Kontrollintervall: {{interval}}",
+					"certificateExpiry": "Certifikatet löper ut",
+					"domainExpiry": "Domänen löper ut",
+					"lastCheck": "Senaste kontroll",
+					"lastResponseTime": "Senaste svarstid",
+					"serviceIsDown": "Tjänsten ligger nere"
+				},
+				"status": {
+					"down": "nere",
+					"breached": "larm",
+					"initializing": "initieras",
+					"maintenance": "underhåll",
+					"paused": "pausad",
+					"total": "totalt",
+					"up": "uppe",
+					"degraded": "utgående anslutning störd"
+				},
+				"monitorTypes": {
+					"optionDocker": "Docker",
+					"optionGame": "Spelserver",
+					"optionHttp": "HTTP(S)",
+					"optionPing": "Ping",
+					"optionPort": "Port",
+					"optionPagespeed": "PageSpeed",
+					"optionHardware": "Infrastruktur",
+					"optionGrpc": "gRPC",
+					"optionWebSocket": "WebSocket",
+					"optionDns": "DNS",
+					"optionHeartbeat": "Heartbeat"
+				},
+				"groups": {
+					"ungrouped": "Ogrupperade",
+					"monitorCount_one": "{{count}} övervakare",
+					"monitorCount_other": "{{count}} övervakare",
+					"headline": {
+						"allUp": "Alla uppe",
+						"down": "{{count}} nere",
+						"breached": "{{count}} med larm",
+						"checking": "Kontrollerar",
+						"maintenance": "I underhåll",
+						"paused": "Pausad",
+						"partlyPaused": "Delvis pausad"
+					},
+					"counts": {
+						"up": "uppe",
+						"down": "nere",
+						"breached": "med larm",
+						"paused": "på paus",
+						"initializing": "initieras",
+						"maintenance": "i underhåll"
+					}
+				}
+			}
+		},
+		"createMonitor": {
+			"form": {
+				"advanced": {
+					"description": "Valfria inställningar för avancerade användningsfall",
+					"option": {
+						"method": {
+							"label": "Förfrågningsmetod",
+							"description": {
+								"GET": "GET hämtar hela svaret inklusive svarskroppen. Avancerad matchning stöds fullt ut.",
+								"HEAD": "HEAD hämtar bara svarshuvudena för att minska belastningen på målet. Stöder matchning av statuskod men inte avancerad matchning eftersom ingen svarskropp hämtas."
+							}
+						},
+						"advancedMatching": {
+							"label": "Använd avancerad matchning"
+						},
+						"expectedValue": {
+							"label": "Förväntat värde"
+						},
+						"jsonPath": {
+							"description": "Uttrycket utvärderas mot JSON-datan i svaret och resultatet jämförs med det förväntade värdet. Se <jmesLink>jmespath.org</jmesLink> för dokumentation av frågespråket.",
+							"label": "JSONPath-uttryck"
+						},
+						"matchMethod": {
+							"label": "Matchningsmetod",
+							"equal": "Lika med",
+							"include": "Innehåller",
+							"regex": "Regex"
+						},
+						"customUpCodes": {
+							"label": "Godkända statuskoder",
+							"description": "Lägg till eventuella statuskoder utanför 2xx som också ska räknas som lyckade."
+						}
+					},
+					"title": "Avancerade inställningar"
+				},
+				"frequency": {
+					"description": "Hur ofta vill du kontrollera statusen för den här övervakaren?",
+					"customHint": "Finns det inte i listan? Skriv ett valfritt tal och välj sekunder, minuter, timmar eller dagar.",
+					"option": {
+						"frequency": {
+							"label": "Kontrollfrekvens",
+							"value": {
+								"fifteenMinutes": "15 minuter",
+								"fifteenSeconds": "15 sekunder",
+								"fiveMinutes": "5 minuter",
+								"fourMinutes": "4 minuter",
+								"oneMinute": "1 minut",
+								"tenMinutes": "10 minuter",
+								"thirtyMinutes": "30 minuter",
+								"thirtySeconds": "30 sekunder",
+								"threeMinutes": "3 minuter",
+								"twoMinutes": "2 minuter"
+							}
+						}
+					},
+					"heartbeat": {
+						"title": "Larmfönster",
+						"description": "Hur länge ska Checkmate vänta på en ping innan övervakaren markeras som nere?",
+						"label": "Larma om ingen ping på",
+						"hint": "Välj jobbets schema plus lite marginal, t.ex. 65 minuter för ett jobb som körs varje timme."
+					},
+					"title": "Kontrollfrekvens"
+				},
+				"general": {
+					"url": {
+						"alert": "Framtida kontroller använder den nya URL:en. Historik för den här övervakaren behålls, men den samlades in från den gamla URL:en."
+					},
+					"option": {
+						"dockerHost": {
+							"label": "Docker-värd",
+							"placeholder": "unix:///var/run/docker.sock"
+						},
+						"host": {
+							"label": "Värd",
+							"placeholder": "192.168.1.100 eller example.com"
+						},
+						"name": {
+							"label": "Visningsnamn",
+							"placeholder": "t.ex. Min webbplats"
+						},
+						"secret": {
+							"label": "Auktoriseringshemlighet",
+							"placeholder": "Ange din hemliga nyckel"
+						},
+						"url": {
+							"label": "URL",
+							"placeholder": "https://www.google.com"
+						},
+						"proxyMode": {
+							"label": "Proxy",
+							"value": {
+								"inheritDirect": "Standard (direktanslutning)",
+								"inheritGlobal": "Standard ({{name}})",
+								"none": "Använd aldrig proxy",
+								"custom": "Anpassad proxy"
+							},
+							"description": {
+								"inheritDirect": "Ingen global proxy är konfigurerad, ansluter direkt. Om en global proxy konfigureras senare använder den här övervakaren den.",
+								"inheritGlobal": "Använd den globala proxyinställningen",
+								"none": "Ansluter alltid direkt även om en global proxy aktiveras senare.",
+								"custom": "Dirigera kontrollerna för den här övervakaren genom en specifik proxy. Åsidosätter den globala proxyn."
+							}
+						},
+						"proxy": {
+							"label": "Proxyserver"
+						},
+						"game": {
+							"label": "Välj spel",
+							"placeholder": "Välj ett spel"
+						},
+						"port": {
+							"label": "Port att övervaka",
+							"placeholder": "80"
+						},
+						"grpcServiceName": {
+							"label": "Tjänstnamn",
+							"placeholder": "t.ex. min.tjanst.v1 (lämna tomt för övergripande hälsa)"
+						},
+						"wsUrl": {
+							"label": "WebSocket-URL",
+							"placeholder": "wss://example.com/socket"
+						},
+						"strategy": {
+							"label": "Strategi",
+							"desktop": "Dator",
+							"mobile": "Mobil"
+						},
+						"captureUrl": {
+							"label": "Capture-slutpunkt",
+							"placeholder": "http://192.168.1.10:5001/api/v1/metrics"
+						},
+						"dnsServer": {
+							"label": "DNS-server",
+							"placeholder": "8.8.8.8"
+						},
+						"dnsRecordType": {
+							"label": "DNS-posttyp",
+							"value": {
+								"A": "A",
+								"AAAA": "AAAA",
+								"CNAME": "CNAME",
+								"MX": "MX",
+								"NS": "NS",
+								"TXT": "TXT"
+							}
+						}
+					},
+					"title": "Allmänna inställningar",
+					"description": {
+						"http": "Ange URL eller IP-adress att övervaka (t.ex. https://example.com/ eller 192.168.1.100) och ett tydligt visningsnamn som visas på kontrollpanelen. Ange valfritt en proxyserver att ansluta via.",
+						"ping": "Ange IP-adress eller värdnamn att pinga (t.ex. 192.168.1.100 eller example.com) och ett tydligt visningsnamn som visas på kontrollpanelen.",
+						"port": "Ange serverns URL eller IP-adress, portnumret och ett tydligt visningsnamn som visas på kontrollpanelen.",
+						"docker": "Ange en Docker-socket som unix:///var/run/docker.sock, en fjärrdaemon som tcp://host:2376 med TLS-klientcertifikat, eller en Docker-slutpunkt i Capture som http://<capture-host>:59232/api/v1/metrics/docker. Den skiljer sig från hårdvaruslutpunkten /api/v1/metric. Ange även auktoriseringshemligheten för Capture (klistra bara in token, inte 'Bearer'). Alla containrar på värden övervakas.",
+						"game": "Ange IP-adress eller värdnamn samt portnummer att pinga (t.ex. 192.168.1.100 eller example.com) och välj speltyp. Vissa spel kräver att serverförfrågningar aktiveras i konfigurationsfilen – kontrollera dokumentationen för din spelserver. Se <gamedigLink>listan över spel som stöds</gamedigLink> för protokolldetaljer.",
+						"pagespeed": "Följ sidladdningsprestanda, Core Web Vitals och optimeringspoäng för din webbplats.",
+						"grpc": "Ange gRPC-serverns värdnamn och port, ange valfritt ett tjänstnamn för hälsokontrollen och lägg till ett visningsnamn.",
+						"websocket": "Ange den WebSocket-URL som ska övervakas (t.ex. wss://example.com/socket) och lägg till ett visningsnamn.",
+						"hardware": "Övervaka CPU, minne, diskanvändning och temperatur i din infrastruktur. Slutpunkts-URL:en för Capture måste innehålla hela sökvägen /api/v1/metrics (t.ex. http://192.168.1.10:5001/api/v1/metrics). För auktoriseringshemligheten klistrar du bara in tokensträngen – ta inte med 'Bearer'.",
+						"dns": "Övervaka om en specifik DNS-server svarar.",
+						"heartbeat": "Lägg till ett tydligt visningsnamn som visas på kontrollpanelen. Ping-URL:en visas på övervakarens detaljsida när du har sparat."
+					},
+					"heartbeatAutoCreate": "Jobb kan även skapa Heartbeat-övervakare själva: lägg till <code>?create=true</code> i ping-URL:en."
+				},
+				"headers": {
+					"title": "Begäranshuvuden",
+					"description": "Anpassade huvuden som skickas med varje begäran för den här övervakaren. De tas bort om begäran omdirigeras till en annan domän, så använd den slutliga URL:en.",
+					"option": {
+						"name": {
+							"placeholder": "Huvudnamn"
+						},
+						"value": {
+							"placeholder": "Huvudvärde",
+							"stored": "Sparat, lämna tomt för att behålla"
+						},
+						"addButton": "Lägg till huvud",
+						"removeAriaLabel": "Ta bort huvud"
+					}
+				},
+				"ignoreTls": {
+					"description": "Konfigurera validering av TLS/SSL-certifikat för HTTPS-anslutningar.",
+					"option": {
+						"tls": {
+							"label": "Ignorera TLS/SSL-fel"
+						}
+					},
+					"title": "TLS/SSL-inställningar"
+				},
+				"incidents": {
+					"description": "Ett glidande fönster används för att avgöra när en övervakare går ner. Övervakarens status ändras först när andelen kontroller i det glidande fönstret uppnår det angivna värdet.",
+					"option": {
+						"checks": {
+							"label": "Antal kontroller i glidande fönster"
+						},
+						"percentage": {
+							"label": "Hur stor procentandel kontroller i det glidande fönstret måste misslyckas/lyckas innan övervakarens status ändras?"
+						}
+					},
+					"title": "Incidenter"
+				},
+				"notifications": {
+					"description": "Välj vilka aviseringskanaler du vill använda",
+					"title": "Aviseringar"
+				},
+				"tags": {
+					"description": "Välj vilka taggar du vill koppla till den här övervakaren",
+					"title": "Taggar"
+				},
+				"type": {
+					"description": "Välj vilken typ av kontroll som ska utföras",
+					"optionDockerDescription": "Övervaka en Docker-värd och varje container som körs på den.",
+					"optionGameDescription": "Övervaka om en specifik spelserver är online.",
+					"optionGrpcDescription": "Övervaka gRPC-tjänster med standardprotokollet för hälsokontroll.",
+					"optionWebSocketDescription": "Övervaka WebSocket-slutpunkter för anslutningsstatus och svarstid.",
+					"optionHttpDescription": "Använd HTTP(S) för att övervaka din webbplats eller API-slutpunkt.",
+					"optionPingDescription": "Använd ICMP-ping för att övervaka om en server är online.",
+					"optionPortDescription": "Övervaka om en specifik port på en server är öppen.",
+					"optionDnsDescription": "Övervaka om en specifik DNS-server svarar.",
+					"optionHeartbeatDescription": "Få larm när ett cron-jobb eller schemalagt jobb slutar höra av sig.",
+					"title": "Typ"
+				},
+				"thresholds": {
+					"title": "Larmgränser",
+					"description": "Ange gränsvärdena vid vilka larm ska utlösas för den här hårdvaruövervakaren.",
+					"option": {
+						"cpuThreshold": {
+							"label": "Larmgräns för CPU (%)"
+						},
+						"memoryThreshold": {
+							"label": "Larmgräns för minne (%)"
+						},
+						"diskThreshold": {
+							"label": "Larmgräns för disk (%)"
+						},
+						"tempThreshold": {
+							"label": "Larmgräns för temperatur (°C)"
+						}
+					}
+				},
+				"geoChecks": {
+					"title": "Geografiskt spridda kontroller",
+					"description": "Kör kontroller från flera geografiska platser för att övervaka global tillgänglighet och prestanda.",
+					"option": {
+						"enabled": {
+							"label": "Aktivera geografiskt spridda kontroller"
+						},
+						"locations": {
+							"label": "Platser",
+							"placeholder": "Välj platser",
+							"options": {
+								"EU": "Europa",
+								"NA": "Nordamerika",
+								"AS": "Asien",
+								"SA": "Sydamerika",
+								"AF": "Afrika",
+								"OC": "Oceanien"
+							}
+						},
+						"interval": {
+							"label": "Kontrollintervall",
+							"value": {
+								"fiveMinutes": "5 minuter",
+								"tenMinutes": "10 minuter",
+								"fifteenMinutes": "15 minuter",
+								"thirtyMinutes": "30 minuter"
+							}
+						}
+					}
+				},
+				"dockerLogs": {
+					"title": "Containerloggar",
+					"description": "Samla in de senaste loggraderna från varje container på värden vid varje kontroll. Loggarna sparas i 7 dagar. Lämna detta avstängt för värdar med containrar som loggar mycket för att spara databasutrymme.",
+					"option": {
+						"enabled": {
+							"label": "Samla in containerloggar"
+						}
+					}
+				},
+				"dockerAlerts": {
+					"title": "Containerlarm",
+					"description": "Markera värden med larmstatus så länge någon container på den är stoppad eller misslyckas med sin hälsokontroll, och skicka avisering vid förändring. Containrar som avslutas med kod 0 räknas inte som stoppade. Capture rapporterar inte slutkoder, så på Capture-värdar räknas varje stoppad container.",
+					"option": {
+						"onStopped": {
+							"label": "Larma när en container är stoppad"
+						},
+						"onUnhealthy": {
+							"label": "Larma när en container är ohälsosam"
+						}
+					}
+				},
+				"stats": {
+					"title": "Övervakningshistorik",
+					"description": "Rensa all övervakningshistorik och statistik för ditt team. Den här åtgärden går inte att ångra.",
+					"buttonText": "Rensa all statistik",
+					"dialog": {
+						"title": "Rensa all övervakningshistorik?",
+						"description": "Detta tar permanent bort all övervakningshistorik, statistik och kontrolldata för ditt team. Åtgärden går inte att ångra.",
+						"confirm": "Ja, rensa all statistik"
+					}
+				},
+				"dockerTls": {
+					"title": "TLS-uppgifter",
+					"description": "Anslut till en fjärransluten Docker-daemon via ömsesidig TLS. Klistra in PEM-filerna som du skulle skicka till docker --tlsverify. Klientnyckeln krypteras innan den sparas och visas aldrig igen.",
+					"option": {
+						"ca": {
+							"label": "CA-certifikat",
+							"placeholder": "-----BEGIN CERTIFICATE-----"
+						},
+						"cert": {
+							"label": "Klientcertifikat",
+							"placeholder": "-----BEGIN CERTIFICATE-----"
+						},
+						"key": {
+							"label": "Klientnyckel",
+							"placeholder": "-----BEGIN PRIVATE KEY-----"
+						},
+						"ignoreTls": {
+							"label": "Ignorera TLS/SSL-fel",
+							"description": "Hoppar över verifieringen av daemonens certifikat, vilket gör CA-certifikatet valfritt. Klientcertifikat och klientnyckel krävs fortfarande eftersom daemonen verifierar dem."
+						},
+						"useTls": {
+							"label": "Använd TLS",
+							"plainWarning": "Utan TLS ansluter Checkmate över okrypterad TCP (standardport 2375). Anslutningen är varken krypterad eller autentiserad, så använd den bara i ett betrott nätverk."
+						}
+					}
+				},
+				"heartbeatSlug": {
+					"label": "Slug",
+					"hint": "Identifierar övervakaren i ping-URL:en. Små bokstäver, siffror och bindestreck.",
+					"editAlert": "Om du ändrar slugen ändras ping-URL:en. Jobb som använder den nuvarande URL:en slutar fungera."
+				},
+				"group": {
+					"title": "Grupp",
+					"description": "Placera den här övervakaren i en grupp för att visa den i en egen sektion i övervakarlistan. Grupper skapas i Inställningar. Lämna tomt för ingen grupp.",
+					"option": {
+						"name": {
+							"label": "Grupp",
+							"placeholder": "Välj en grupp"
+						}
+					}
+				}
+			}
+		},
+		"editUser": {
+			"form": {
+				"roles": {
+					"title": "Roller",
+					"description": "Tilldela roller till användaren. Flera roller kan väljas."
+				}
+			},
+			"dialog": {
+				"removeUser": {
+					"title": "Ta bort användare",
+					"content": "Vill du ta bort {{name}} från ditt team? Den här åtgärden går inte att ångra."
+				}
+			}
+		},
+		"incidents": {
+			"fallback": {
+				"title": "Inga incidenter – alla system mår bra",
+				"description": "När en övervakare går ner eller återhämtar sig visas incidenten här med tidsstämplar, övervakardetaljer och lösningshistorik."
+			},
+			"dialog": {
+				"resolveIncident": {
+					"title": "Lös incident",
+					"option": {
+						"comment": {
+							"label": "Kommentar (valfritt)",
+							"placeholder": "Lägg till en kommentar om lösningen..."
+						}
+					}
+				},
+				"details": {
+					"analysis": "Incidentanalys",
+					"comment": "Kommentar:",
+					"detailsLabel": "Detaljer",
+					"downtime": "Nedtid:",
+					"message": "Meddelande:",
+					"monitor": "Övervakare:",
+					"overview": "Översikt",
+					"resolutionDetails": "Lösningsdetaljer",
+					"resolutionType": "Typ:",
+					"resolutionTypes": {
+						"automatic": "Automatisk",
+						"manual": "Manuell"
+					},
+					"resolve": "Lös incident",
+					"resolvedAt": "Löst vid:",
+					"resolvedBy": "Löst av:",
+					"startedAt": "Startade:",
+					"status": "Status:",
+					"statusCode": "Statuskod:",
+					"timeline": "Tidslinje",
+					"title": "Incidentdetaljer",
+					"url": "URL:"
+				}
+			},
+			"filters": {
+				"allMonitors": "Alla övervakare",
+				"monitor": "Övervakare",
+				"resolutionType": "Lösningstyp",
+				"resolutionTypes": {
+					"manual": "Manuell",
+					"automatic": "Automatisk",
+					"all": "Alla"
+				}
+			},
+			"summaryCard": {
+				"activeIncidents": {
+					"title": "Aktiva incidenter",
+					"active_zero": "Inga aktiva incidenter",
+					"active_one": "{{count}} aktiv incident",
+					"active_other": "{{count}} aktiva incidenter"
+				},
+				"incidentStats": {
+					"avgResolutionTime": "Snittid till lösning",
+					"mostAffectedMonitor": "Mest drabbad övervakare",
+					"title": "Incidentstatistik",
+					"totalIncidents": "Totalt antal incidenter"
+				},
+				"latestIncidents": {
+					"title": "Senaste incidenter"
+				}
+			},
+			"table": {
+				"actions": {
+					"details": "Detaljer",
+					"goToMonitor": "Gå till övervakare",
+					"resolveManually": "Lös manuellt"
+				},
+				"activeIncidents": "Aktiva incidenter",
+				"headers": {
+					"endTime": "Sluttid",
+					"resolutionType": "Lösningstyp",
+					"startTime": "Starttid",
+					"statusCode": "Statuskod"
+				},
+				"resolvedIncidents": "Lösta incidenter",
+				"status": {
+					"active": "Aktiv",
+					"resolved": "Löst"
+				}
+			},
+			"header": {
+				"title": "Incidenter",
+				"description": "När övervakare går ner eller återhämtar sig visas incidenterna här med tidsstämplar, övervakardetaljer och lösningshistorik."
+			}
+		},
+		"docker": {
+			"header": {
+				"title": "Docker-övervakare",
+				"description": "Övervaka dina Docker-värdar och varje container som körs på dem."
+			},
+			"fallback": {
+				"title": "Inga Docker-övervakare ännu",
+				"description": "Lägg till en Docker-värd för att övervaka dess containrar.",
+				"actionButton": "Skapa en övervakare"
+			},
+			"table": {
+				"headers": {
+					"host": "Värd",
+					"containers": "Containrar"
+				},
+				"containersRunning": "{{running}} av {{total}} körs"
+			},
+			"container": {
+				"header": {
+					"title": "Containerdetaljer",
+					"description": "Tillstånd, resursanvändning och loggar för den här containern."
+				},
+				"tabs": {
+					"overview": "Översikt",
+					"logs": "Loggar"
+				},
+				"logs": {
+					"recentLines": "Senaste loggrader: {{count}}",
+					"loading": "Laddar...",
+					"updatedSecondsAgo": "Uppdaterad för {{count}} s sedan",
+					"updatedMinutesAgo": "Uppdaterad för {{count}} min sedan",
+					"skipped": "Vissa loggposter hoppades över",
+					"loadOlder": "Ladda äldre loggar",
+					"loadingOlder": "Laddar...",
+					"noOlder": "Början av sparade loggar",
+					"loadError": "Det gick inte att läsa in loggar",
+					"loadOlderError": "Det gick inte att läsa in äldre loggar",
+					"empty": {
+						"title": "Inga loggar insamlade ännu",
+						"description": "Rader visas här efter nästa kontroll. Endast utdata som skrivits sedan insamlingen aktiverades sparas."
+					},
+					"disabled": {
+						"title": "Logginsamling är avstängd för den här värden",
+						"description": "Aktivera containerloggar i övervakarens inställningar för att börja samla in.",
+						"action": "Konfigurera övervakare"
+					},
+					"forbidden": {
+						"title": "Du har inte åtkomst till containerloggar",
+						"description": "Endast administratörer kan visa loggar. Be en administratör om åtkomst om du behöver se dem."
+					}
+				}
+			},
+			"host": {
+				"statBoxes": {
+					"containers": "Containrar",
+					"running": "Körs",
+					"stopped": "Stoppade",
+					"unhealthy": "Ohälsosamma"
+				},
+				"table": {
+					"headers": {
+						"container": "Containrar",
+						"cpu": "CPU",
+						"memory": "Minne"
+					}
+				}
+			}
+		},
+		"infrastructure": {
+			"charts": {
+				"labels": {
+					"disk": "Diskanvändning",
+					"loopbackOnlyNotice": "Capture ser bara nätverksgränssnitt för containrar, och inget av dem bär verklig trafik. Det är normalt när Capture körs i en container som bara kan observera sin egen nätverksnamnrymd – gränssnitt med värdliknande namn (eth0, ens3) är containerns virtuella gränssnitt, inte värdens. Kör Capture direkt på värden för att se verklig nätverksaktivitet.",
+					"temp": "CPU-temperatur",
+					"sensor": "Sensor {{number}}",
+					"available": "Tillgängligt"
+				}
+			},
+			"disks": {
+				"inodeUsage": "Inode-användning",
+				"space": "Utrymme",
+				"inodes": "Inoder",
+				"throughput": "Läs- och skrivhastighet",
+				"queueDepth": "I/O-ködjup",
+				"read": "Läsning",
+				"write": "Skrivning"
+			},
+			"network": {
+				"throughput": "Genomströmning",
+				"packets": "Paket per sekund",
+				"errors": "Fel och tappade paket",
+				"sent": "Skickat",
+				"received": "Mottaget",
+				"errIn": "Fel in",
+				"errOut": "Fel ut",
+				"dropIn": "Tappade in",
+				"dropOut": "Tappade ut",
+				"fifoIn": "FIFO-fel in",
+				"fifoOut": "FIFO-fel ut"
+			},
+			"raid": {
+				"state": "Tillstånd",
+				"level": "Nivå",
+				"disks": "Diskar",
+				"degradedDisks": "Degraderade diskar",
+				"syncAction": "Synkroniseringsåtgärd",
+				"syncProgress": "Synkroniseringsförlopp",
+				"member": "Medlem",
+				"time": "Tid"
+			},
+			"agentErrors": {
+				"title": "Värden som agenten inte kunde läsa"
+			},
+			"gauges": {
+				"cpu": {
+					"lowerLabel": "Maxfrekvens",
+					"title": "CPU-användning",
+					"upperLabel": "Aktuell frekvens"
+				},
+				"disk": {
+					"lowerLabel": "Ledigt",
+					"upperLabel": "Använt"
+				},
+				"memory": {
+					"title": "Minnesanvändning",
+					"upperLabel": "Använt"
+				}
+			},
+			"statBoxes": {
+				"cpuFrequency": "CPU-frekvens",
+				"cpuLogical": "CPU (logiska)",
+				"cpuPhysical": "CPU (fysiska)",
+				"memory": "Minne",
+				"os": "OS",
+				"host": "Värd",
+				"kernel": "Kärna",
+				"agent": "Agent",
+				"maxFrequency": "Maxfrekvens"
+			},
+			"table": {
+				"headers": {
+					"cpu": "CPU",
+					"disk": "Disk",
+					"memory": "Minne"
+				}
+			},
+			"tabs": {
+				"labels": {
+					"network": "Nätverk",
+					"overview": "Översikt",
+					"disks": "Diskar",
+					"raid": "RAID"
+				}
+			},
+			"fallback": {
+				"actionButton": "Skapa en övervakare",
+				"description": "Följ serverprestanda, hitta flaskhalsar och säkerställ tillförlitlighet med infrastrukturövervakning i realtid.",
+				"title": "Inga infrastrukturövervakare ännu"
+			},
+			"header": {
+				"title": "Infrastrukturövervakare",
+				"description": "Följ serverprestanda, hitta flaskhalsar och säkerställ tillförlitlighet med infrastrukturövervakning i realtid."
+			}
+		},
+		"apiKeys": {
+			"fallback": {
+				"title": "Inga API-nycklar ännu",
+				"description": "Skapa en API-nyckel så att ett annat verktyg, som Home Assistant, kan läsa från eller hantera den här Checkmate-instansen.",
+				"actionButton": "Skapa en API-nyckel"
+			},
+			"table": {
+				"headers": {
+					"access": "Åtkomst",
+					"created": "Skapad",
+					"lastUsed": "Senast använd",
+					"expires": "Löper ut"
+				},
+				"never": "Aldrig"
+			},
+			"access": {
+				"read": {
+					"label": "Skrivskyddad",
+					"description": "Kan visa, men inte ändra något."
+				},
+				"readWrite": {
+					"label": "Läs och skriv",
+					"description": "Kan även skapa, ändra och ta bort."
+				}
+			},
+			"role": {
+				"user": {
+					"description": "Ser det som alla teammedlemmar ser: övervakare, kontroller, incidenter, underhållsfönster, aviseringskanaler, statussidor och taggar."
+				},
+				"admin": {
+					"description": "Ser även det som bara administratörer ser: serverdiagnostik, Docker-containerloggar och övervakarexporten som innehåller övervakarhemligheter. Krävs för att ändra något."
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Namn",
+					"description": "Ett namn för att känna igen den här nyckeln, till exempel verktyget som använder den.",
+					"optionName": "Namn",
+					"placeholder": "Home Assistant"
+				},
+				"access": {
+					"title": "Omfattning",
+					"description": "Om nyckeln bara får läsa eller även ändra saker."
+				},
+				"role": {
+					"title": "Roll",
+					"description": "Vems vy nyckeln har."
+				}
+			},
+			"created": {
+				"title": "Din nya API-nyckel",
+				"description": "Använd den här nyckeln som bearer-token i anrop till API:et för Checkmate.",
+				"keyLabel": "API-nyckel",
+				"copyNow": "Kopiera nyckeln nu. Den visas bara en gång och kan inte läsas igen.",
+				"done": "Klar"
+			},
+			"mcp": {
+				"title": "Anslut en AI-agent",
+				"descriptionWithKey": "Du kan ansluta en AI-agent via vår MCP-server. Kopiera konfigurationen för din agent; den innehåller redan den här nyckeln.",
+				"descriptionWithoutKey": "Du kan ansluta en AI-agent via vår MCP-server. Kopiera konfigurationen för din agent. Om du inte sparade din API-nyckel skapar du en ny.",
+				"urlLabel": "URL till MCP-server",
+				"claudeCodeLabel": "Claude Code: kör det här kommandot",
+				"codexLabel": "Codex: lägg till detta i ~/.codex/config.toml",
+				"enable": {
+					"title": "MCP-server",
+					"description": "Låt AI-agenter som Claude läsa och hantera dina övervakare. Varje agent ansluter med en API-nyckel."
+				}
+			},
+			"delete": {
+				"description": "Allt som använder den här nyckeln slutar fungera direkt. Åtgärden går inte att ångra."
+			}
+		},
+		"tags": {
+			"header": {
+				"title": "Taggar",
+				"description": "Organisera dina övervakare med taggar"
+			},
+			"fallback": {
+				"title": "Inga taggar ännu",
+				"description": "Organisera dina övervakare med taggar. När du har skapat en tagg och tilldelat den till en övervakare kan du filtrera på taggen i hela appen och se taggdetaljer här.",
+				"actionButton": "Skapa en tagg"
+			},
+			"table": {
+				"headers": {
+					"color": "Färg",
+					"appearance": "Utseende"
+				}
+			},
+			"form": {
+				"name": {
+					"title": "Taggnamn",
+					"description": "Välj ett namn för din tagg",
+					"optionName": "Taggnamn",
+					"placeholder": "t.ex. Grupp 1"
+				},
+				"color": {
+					"title": "Taggfärg",
+					"description": "Välj en färg för din tagg",
+					"optionName": "Taggfärg",
+					"placeholder": "t.ex. #13715B"
+				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Inga grupper ännu",
+				"description": "Grupper visar relaterade övervakare tillsammans i övervakarlistorna, varje grupp som ett eget kort. Skapa en grupp här och välj den sedan på en övervakare.",
+				"actionButton": "Skapa en grupp"
+			},
+			"actions": {
+				"rename": "Byt namn"
+			},
+			"form": {
+				"name": {
+					"title": "Gruppnamn",
+					"description": "Välj ett namn för din grupp. En övervakare kan ingå i en grupp.",
+					"optionName": "Gruppnamn",
+					"placeholder": "t.ex. Webbplatser"
+				}
+			},
+			"delete": {
+				"title": "Ta bort gruppen {{name}}?",
+				"description": "Övervakarna i gruppen behålls men ingår inte längre i någon grupp. Åtgärden går inte att ångra."
+			}
+		},
+		"logs": {
+			"fallback": {
+				"title": "Inga loggar ännu",
+				"description": "Serveraktivitet, varningar och fel visas här medan Checkmate körs."
+			},
+			"queueFallback": {
+				"title": "Inga jobb i kön",
+				"description": "Schemalagda eller pågående kontroller visas här. En tom kö innebär att allt är uppdaterat."
+			},
+			"tabs": {
+				"diagnostics": "Diagnostik",
+				"logs": "Loggar",
+				"queue": "Jobbkö"
+			},
+			"logLevelSelect": {
+				"label": "Loggnivå"
+			},
+			"workers": "Arbetsprocesser",
+			"workersExplainers": "Visar arbetsprocesser. Process-ID:n förkortas, håll muspekaren över för fullständigt ID.",
+			"jobQueue": "Jobbkö",
+			"jobQueueExplainer": "<highlight>Markerade rader</highlight> är jobb som just nu bearbetas av en arbetsprocess.",
+			"failedJobs": "Misslyckade jobb",
+			"failedJobsExplainer": "Senaste felen per övervakare – tidpunkt för senaste felet, antal fel och orsak.",
+			"noLogs": "Inga loggar hittades",
+			"metrics": {
+				"jobs": "Jobb",
+				"activeJobs": "Aktiva jobb",
+				"failingJobs": "Misslyckade jobb",
+				"totalRuns": "Totala körningar",
+				"totalFailures": "Totala fel"
+			},
+			"diagnostics": {
+				"sections": {
+					"runtimeStats": {
+						"title": "Körtidsstatistik",
+						"description": "Ögonblicksbild av Node.js-processen och värdmaskinen. Uppdateras var 5:e sekund."
+					},
+					"memoryCpu": {
+						"title": "Minne och CPU",
+						"description": "Hur processen använder sitt tilldelade minne och värdens CPU."
+					},
+					"mongoDBStats": {
+						"title": "MongoDB-statistik",
+						"description": "Ögonblicksbild av mätvärden för MongoDB"
+					},
+					"mongoDBCollectionStats": {
+						"title": "Samlingsstatistik för MongoDB",
+						"description": "Statistik för samlingar i MongoDB"
+					}
+				},
+				"stats": {
+					"eventLoopDelay": "Fördröjning i händelseloop",
+					"uptime": "Drifttid",
+					"usedHeapSize": "Använd heap-storlek",
+					"totalHeapSize": "Total heap-storlek",
+					"osMemoryLimit": "OS-minnesgräns"
+				},
+				"mongoDBStats": {
+					"readyState": "Anslutningsstatus",
+					"readsPerSecond": "Läsningar/s",
+					"insertsPerSecond": "Infogningar/s",
+					"updatesPerSecond": "Uppdateringar/s",
+					"deletesPerSecond": "Borttagningar/s",
+					"writesPerSecond": "Totala skrivningar/s",
+					"host": "Värd",
+					"port": "Port",
+					"dbName": "Databasnamn",
+					"storageSize": "Lagringsstorlek"
+				},
+				"mongoDBCollectionStats": {
+					"documents": "Dokument: {{count}}",
+					"bucketCount": "Antal buckets: {{count}}",
+					"storageSize": "Lagringsstorlek: {{size}}",
+					"indexSize": "Indexstorlek: {{size}}",
+					"totalSize": "Total storlek: {{size}}",
+					"dbUsageTooltip": "{{percentage}} % av DB-lagring"
+				},
+				"gauges": {
+					"heapAllocation": "Heap-allokering",
+					"heapUsage": "Heap-användning",
+					"heapUtilization": "Heap-utnyttjande",
+					"instantCpuUsage": "CPU-användning",
+					"availableMemoryPercentage": "% av tillgängligt minne",
+					"allocatedPercentage": "% allokerat",
+					"usedSPercentage": "% av en CPU-kärna",
+					"total": "Totalt",
+					"used": "Använt"
+				}
+			},
+			"table": {
+				"headers": {
+					"host": "Värd",
+					"processId": "Process-ID",
+					"workerId": "Arbetsprocess-ID",
+					"workerMode": "Arbetsläge",
+					"lastSeenAt": "Senast sedd",
+					"state": "Tillstånd",
+					"timestamp": "Tidsstämpel",
+					"level": "Nivå",
+					"service": "Tjänst",
+					"monitorId": "Övervakar-ID",
+					"runCount": "Antal körningar",
+					"failCount": "Antal",
+					"nextScheduledAt": "Nästa körning",
+					"lockedBy": "Låst av",
+					"lastFinishedAt": "Senast slutförd",
+					"lastFailedAt": "Senast misslyckad",
+					"failReason": "Felorsak"
+				}
+			},
+			"header": {
+				"title": "Loggar och kö",
+				"description": "Granska serverloggar, jobbkö för övervakare och körtidsdiagnostik på ett ställe."
+			},
+			"details": {
+				"fields": "Fält",
+				"stack": "Stackspårning"
+			}
+		},
+		"maintenanceWindow": {
+			"fallback": {
+				"actionButton": "Skapa ett underhållsfönster",
+				"description": "Schemalägg planerad nedtid så att larm pausas och ditt team och dina användare vet vad de kan förvänta sig.",
+				"title": "Inga schemalagda underhållsfönster"
+			},
+			"table": {
+				"headers": {
+					"nextWindow": "Nästa fönster",
+					"repeat": "Upprepning"
+				}
+			},
+			"form": {
+				"general": {
+					"title": "Allmänna inställningar",
+					"description": "Ange namn och upprepningsalternativ för ditt underhållsfönster.",
+					"option": {
+						"name": {
+							"label": "Namn",
+							"placeholder": "t.ex. Veckounderhåll"
+						},
+						"repeat": {
+							"label": "Upprepning"
+						}
+					}
+				},
+				"startDate": {
+					"title": "Startdatum",
+					"description": "Välj startdatum för ditt underhållsfönster.",
+					"option": {
+						"startDate": {
+							"label": "Startdatum"
+						}
+					}
+				},
+				"startTime": {
+					"title": "Starttid",
+					"description": "Ange starttid och varaktighet för ditt underhållsfönster. Alla värden anges i din lokala tidszon.",
+					"option": {
+						"duration": {
+							"label": "Varaktighet"
+						},
+						"startTime": {
+							"label": "Starttid"
+						}
+					},
+					"monitors": {
+						"title": "Övervakare",
+						"description": "Övervakare som underhållsfönstret ska gälla för",
+						"option": {
+							"addMonitors": {
+								"label": "Lägg till övervakare"
+							}
+						}
+					}
+				}
+			},
+			"header": {
+				"title": "Underhållsfönster",
+				"description": "Schemalägg planerad nedtid så att larm pausas och ditt team och dina användare vet vad de kan förvänta sig."
+			}
+		},
+		"notifications": {
+			"fallback": {
+				"actionButton": "Skapa en kanal",
+				"description": "Anslut Slack, Discord, e-post, webhooks med mera så att rätt personer får veta om incidenter i samma ögonblick de inträffar.",
+				"title": "Inga aviseringskanaler ännu"
+			},
+			"form": {
+				"accessToken": {
+					"optionAccessToken": "Åtkomsttoken",
+					"placeholder": "syt_YWxleF9ob2xsaWRheQ_VmtScmV0U2VjcmV0S2V5_abc123"
+				},
+				"address": {
+					"description": "Adressen dit aviseringar ska skickas.",
+					"optionAddress": "Adress",
+					"placeholderEmail": "exempel@example.com",
+					"placeholderWebhook": "https://din-server.example.com/webhook",
+					"title": "Adress"
+				},
+				"homeServer": {
+					"optionHomeServer": "Hemserver",
+					"placeholder": "example.com"
+				},
+				"matrix": {
+					"description": "Konfigurera anslutningen till din Matrix-hemserver för aviseringar.",
+					"title": "Matrix-konfiguration"
+				},
+				"notificationName": {
+					"description": "Ett beskrivande namn för aviseringskanalen",
+					"optionName": "Kanalnamn",
+					"placeholder": "t.ex. Produktionslarm",
+					"title": "Kanalnamn"
+				},
+				"pagerDuty": {
+					"description": "Din integrationsnyckel för PagerDuty för att ta emot larm.",
+					"optionIntegrationKey": "Integrationsnyckel",
+					"placeholder": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+					"title": "Integrationsnyckel"
+				},
+				"roomId": {
+					"optionRoomId": "Rums-ID",
+					"placeholder": "!abcdefg:matrix.org"
+				},
+				"type": {
+					"description": "Välj vilken typ av aviseringskanal du vill skapa.",
+					"optionType": "Typ",
+					"title": "Kanaltyp",
+					"value": {
+						"email": "E-post",
+						"slack": "Slack",
+						"discord": "Discord",
+						"webhook": "Webhook",
+						"rocket_chat": "Rocket.Chat",
+						"mattermost": "Mattermost",
+						"pager_duty": "PagerDuty",
+						"matrix": "Matrix",
+						"teams": "Teams",
+						"telegram": "Telegram",
+						"pushover": "Pushover",
+						"signalgrid": "Signalgrid",
+						"twilio": "Twilio",
+						"ntfy": "ntfy"
+					}
+				},
+				"telegram": {
+					"title": "Telegram-konfiguration",
+					"description": "Konfigurera din Telegram-bot för att skicka aviseringar.",
+					"optionBotToken": "Bot-token",
+					"placeholderBotToken": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
+					"optionChatId": "Chatt-ID",
+					"placeholderChatId": "-1001234567890",
+					"optionThreadId": "Ämnes-ID (valfritt)",
+					"placeholderThreadId": "42"
+				},
+				"pushover": {
+					"title": "Pushover-konfiguration",
+					"description": "Konfigurera Pushover för att ta emot pushaviseringar på dina enheter.",
+					"optionAppToken": "API-token för applikation",
+					"placeholderAppToken": "azGDORePK8gMaC0QOYAMyEEuzJnyUi",
+					"optionUserKey": "Användarnyckel",
+					"placeholderUserKey": "uQiRzpo4DXghDmr9QzzfQu27cmVRsG"
+				},
+				"signalgrid": {
+					"title": "Signalgrid-konfiguration",
+					"description": "Konfigurera Signalgrid för att ta emot pushaviseringar på dina enheter.",
+					"optionClientKey": "Klientnyckel",
+					"placeholderClientKey": "Din klientnyckel för Signalgrid",
+					"optionChannel": "Kanal",
+					"placeholderChannel": "Din Signalgrid-kanal"
+				},
+				"twilio": {
+					"title": "SMS-konfiguration för Twilio",
+					"description": "Konfigurera Twilio för att skicka SMS-aviseringar till ett telefonnummer.",
+					"optionAccountSid": "Konto-SID",
+					"placeholderAccountSid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+					"optionAuthToken": "Autentiseringstoken",
+					"placeholderAuthToken": "din_autentiseringstoken",
+					"optionFromNumber": "Avsändarnummer (Twilio)",
+					"placeholderFromNumber": "+15551234567",
+					"optionToNumber": "Mottagarnummer",
+					"placeholderToNumber": "+15559876543"
+				},
+				"ntfy": {
+					"title": "ntfy-konfiguration",
+					"description": "Konfigurera en ntfy-server och ett ämne för pushaviseringar.",
+					"optionServerUrl": "Server-URL",
+					"placeholderServerUrl": "https://ntfy.sh",
+					"optionTopic": "Ämne",
+					"placeholderTopic": "checkmate-alerts"
+				}
+			},
+			"table": {
+				"headers": {
+					"destination": "Destination"
+				}
+			},
+			"header": {
+				"title": "Aviseringar",
+				"description": "Anslut Slack, Discord, e-post, webhooks med mera så att rätt personer får veta om incidenter i samma ögonblick de inträffar."
+			}
+		},
+		"pageSpeed": {
+			"strategy": {
+				"desktop": "Dator",
+				"mobile": "Mobil"
+			},
+			"charts": {
+				"common": {
+					"cls": "Cumulative Layout Shift (CLS)",
+					"fcp": "First Contentful Paint (FCP)",
+					"lcp": "Largest Contentful Paint (LCP)",
+					"si": "Speed Index (SI)",
+					"tbt": "Total Blocking Time (TBT)"
+				},
+				"legend": {
+					"title": "PageSpeed-rapport",
+					"weight": "Vikt"
+				},
+				"pie": {
+					"title": "Prestandarapport"
+				}
+			},
+			"table": {
+				"headers": {
+					"pageSpeedScore": "PageSpeed-poäng"
+				}
+			},
+			"fallback": {
+				"actionButton": "Skapa en övervakare",
+				"description": "Följ Core Web Vitals och Lighthouse-poäng över tid så att du upptäcker försämringar innan dina användare gör det.",
+				"title": "Inga PageSpeed-övervakare ännu"
+			},
+			"header": {
+				"title": "PageSpeed-övervakare",
+				"description": "Följ Core Web Vitals och Lighthouse-poäng över tid så att du upptäcker försämringar innan dina användare gör det."
+			}
+		},
+		"settings": {
+			"tabs": {
+				"general": "Allmänt",
+				"monitoring": "Övervakning",
+				"email": "E-post",
+				"integrations": "Integrationer",
+				"tags": "Taggar",
+				"groups": "Grupper",
+				"proxies": "Proxyservrar",
+				"apiKeys": "API-nycklar",
+				"data": "Data",
+				"connect": "Checkmate Connect"
+			},
+			"form": {
+				"timezone": {
+					"title": "Datum och tid",
+					"description": "Välj tidszon och klockformat för hur datum och tider visas i applikationen.",
+					"option": {
+						"timezone": {
+							"label": "Tidszon för visning",
+							"browserDefault": "Webbläsarens standard ({{timezone}})"
+						},
+						"timeFormat": {
+							"label": "Tidsformat",
+							"24h": "24-timmars",
+							"12h": "12-timmars"
+						}
+					}
+				},
+				"ui": {
+					"title": "Utseende",
+					"description": "Växla mellan ljust och mörkt läge, byt språk eller anpassa diagramtyp.",
+					"option": {
+						"theme": {
+							"label": "Temaläge",
+							"light": "Ljust",
+							"dark": "Mörkt"
+						},
+						"language": {
+							"label": "Språk"
+						},
+						"chartType": {
+							"label": "Diagramtyp",
+							"histogram": "Histogram",
+							"heatmap": "Värmekarta"
+						}
+					}
+				},
+				"globalProxy": {
+					"title": "Global proxy",
+					"description": "Dirigera kontroller genom en proxy som standard. Gäller alla HTTP-övervakare vars proxyinställning är \"Standard\"; övervakare inställda på \"Använd aldrig proxy\" eller en anpassad proxy påverkas inte.",
+					"option": {
+						"enabled": {
+							"label": "Använd global proxy"
+						},
+						"proxy": {
+							"label": "Välj en global proxy"
+						},
+						"empty": {
+							"text": "Inga proxyservrar konfigurerade ännu.",
+							"link": "Skapa en först"
+						}
+					}
+				},
+				"pagespeed": {
+					"title": "API-nyckel för Google PageSpeed",
+					"description": "Ange din API-nyckel för Google PageSpeed för att aktivera övervakning med Google PageSpeed.",
+					"option": {
+						"apiKey": {
+							"label": "API-nyckel för PageSpeed",
+							"placeholder": "Ange din API-nyckel för Google PageSpeed"
+						}
+					}
+				},
+				"url": {
+					"title": "Övervakarens IP/URL på statussidan",
+					"description": "Visa övervakarens IP-adress eller URL på den offentliga statussidan. Om detta är inaktiverat visas bara övervakarens namn för att skydda känslig information.",
+					"option": {
+						"showURL": {
+							"label": "Visa IP/URL på statussidan"
+						}
+					}
+				},
+				"stats": {
+					"title": "Övervakningshistorik",
+					"description": "Rensa all övervakningshistorik och statistik för ditt team. Den här åtgärden går inte att ångra.",
+					"option": {
+						"clear": {
+							"label": "Rensa all statistik. Detta går inte att ångra."
+						}
+					},
+					"dialog": {
+						"title": "Rensa all övervakningshistorik?",
+						"description": "Den här åtgärden går inte att ångra"
+					}
+				},
+				"retention": {
+					"title": "Datalagring",
+					"description": "Lagringstid för kontroller styr hur länge enskilda kontroller sparas för diagram över senaste tid, kontrollistan och statussidor. Långtidshistorik styr hur länge dagliga medelvärden sparas för diagram över vecka, månad, år och all tid.",
+					"option": {
+						"days": {
+							"label": "Lagringstid för kontroller (dagar)",
+							"unlimited": "Obegränsad"
+						},
+						"summaryDays": {
+							"label": "Långtidshistorik (dagar)",
+							"validation": {
+								"belowChecks": "Långtidshistoriken kan inte vara kortare än lagringstiden för kontroller"
+							}
+						}
+					}
+				},
+				"thresholds": {
+					"title": "Globala gränsvärden",
+					"description": "Ange globala gränsvärden för CPU, minne, disk och temperatur vid infrastrukturövervakning. De gäller alla hårdvaruövervakare om de inte åsidosätts.",
+					"option": {
+						"cpu": {
+							"label": "CPU-gräns (%)",
+							"placeholder": "1 - 100"
+						},
+						"memory": {
+							"label": "Minnesgräns (%)",
+							"placeholder": "1 - 100"
+						},
+						"disk": {
+							"label": "Diskgräns (%)",
+							"placeholder": "1 - 100"
+						},
+						"temperature": {
+							"label": "Temperaturgräns (°C)",
+							"placeholder": "1 - 150"
+						}
+					}
+				},
+				"email": {
+					"title": "E-postinställningar",
+					"description": "Konfigurera e-postinställningarna för ditt system. Dessa används för att skicka aviseringar och larm.",
+					"descriptionTransport": "Detta skapar en SMTP-transport för NodeMailer",
+					"descriptionTransportLink": "Se specifikationer här",
+					"option": {
+						"host": {
+							"label": "E-postvärd – värdnamn eller IP-adress att ansluta till",
+							"placeholder": "smtp.gmail.com"
+						},
+						"port": {
+							"label": "E-postport – port att ansluta till",
+							"placeholder": "587"
+						},
+						"address": {
+							"label": "E-postadress – används för autentisering",
+							"placeholder": "du@example.com"
+						},
+						"displayName": {
+							"label": "Avsändarnamn (valfritt) – visningsnamn i Från-fältet",
+							"placeholder": "Aviseringar från Checkmate"
+						},
+						"user": {
+							"label": "E-postanvändare – användarnamn för autentisering, åsidosätter e-postadressen om det anges",
+							"placeholder": "Lämna tomt om det inte krävs"
+						},
+						"password": {
+							"label": "E-postlösenord – lösenord för autentisering",
+							"placeholder": "Ange ditt lösenord"
+						},
+						"tlsServername": {
+							"label": "TLS-servernamn – valfritt värdnamn för TLS-validering när värden är en IP-adress",
+							"placeholder": "example.com"
+						},
+						"connectionHost": {
+							"label": "Anslutningsvärd för e-post – värdnamn som används i HELO/EHLO-hälsningen",
+							"placeholder": "localhost"
+						},
+						"secure": {
+							"label": "Använd SSL (rekommenderas): kryptera anslutningen med SSL/TLS"
+						},
+						"pool": {
+							"label": "Aktivera anslutningspool: återanvänd befintliga anslutningar för bättre prestanda"
+						},
+						"ignoreTLS": {
+							"label": "Inaktivera STARTTLS: använd inte TLS även om servern stöder det"
+						},
+						"requireTLS": {
+							"label": "Tvinga STARTTLS: kräv uppgradering till TLS, misslyckas om det inte stöds"
+						},
+						"rejectUnauthorized": {
+							"label": "Neka ogiltiga certifikat: avvisa anslutningar med självsignerade eller obetrodda certifikat"
+						}
+					}
+				},
+				"egress": {
+					"title": "Självkontroll av utgående anslutning",
+					"description": "Kontrollerar regelbundet en uppsättning referensmål från den här instansen. Medan inget av dem kan nås betraktas utgående anslutning som nere och misslyckade övervakningar registreras inte som incidenter.",
+					"option": {
+						"enabled": {
+							"label": "Aktivera självkontroll av utgående anslutning"
+						},
+						"targets": {
+							"label": "Referensmål",
+							"placeholder": "https://example.com\ndns.google:53\n1.1.1.1",
+							"helper": "Ett per rad, upp till {{max}}. Lämna tomt för att använda standardmålen (https://www.google.com/generate_204, https://www.cloudflare.com/cdn-cgi/trace). En ren värd eller IP-adress pingas (ICMP), host:port öppnar en TCP-anslutning och en http://- eller https://-URL anropas via HTTP.",
+							"validation": {
+								"max": "Högst {{max}} mål",
+								"length": "Varje mål får vara högst {{max}} tecken",
+								"invalid": "\"{{target}}\" är inte ett värdnamn, en IP-adress, host:port eller en http(s)-URL"
+							}
+						}
+					}
+				},
+				"demoMonitors": {
+					"title": "Demoövervakare",
+					"description": "Lägg till exempelövervakare i demonstrationssyfte."
+				},
+				"removeMonitors": {
+					"title": "Systemåterställning",
+					"description": "Ta bort alla övervakare från ditt system.",
+					"dialog": {
+						"title": "Ta bort alla övervakare?",
+						"description": "Den här åtgärden går inte att ångra.",
+						"paragraph": "All kontrollhistorik, alla incidenter, schemalagda underhållsfönster och eventuella statussidor som refererade till dessa övervakare tas också bort. Exportera dina övervakare först om du vill spara en säkerhetskopia av deras data."
+					}
+				},
+				"exportMonitors": {
+					"title": "Exportera övervakare"
+				},
+				"importExportMonitors": {
+					"title": "Importera / exportera övervakare",
+					"description": "Importera eller exportera dina övervakare som en JSON-fil för säkerhetskopiering eller flytt.",
+					"backupNotice": "Den här JSON-filen innehåller bara dina övervakare och är därför inte en fullständig säkerhetskopia. Använd Checkmate Connect för att säkerhetskopiera eller återställa all data i Checkmate.",
+					"connectTabLink": "Öppna fliken Checkmate Connect",
+					"connectSiteLink": "Besök webbplatsen för Checkmate Connect"
+				},
+				"connect": {
+					"superadminOnly": "Endast en superadmin kan registrera den här servern, ändra fjärråtkomst, köra eller återställa säkerhetskopior eller ta bort registreringen. Logga ut och in igen om din roll nyligen har ändrats.",
+					"clickToConfirm": "Klicka igen för att bekräfta",
+					"status": {
+						"title": "Status",
+						"description": "Anslutningstillstånd för den här installationen.",
+						"enrolled": "Registrerad",
+						"notEnrolled": "Ej registrerad",
+						"connected": "Tunnel ansluten",
+						"disconnected": "Tunnel frånkopplad",
+						"connecting": "Tunnel ansluter",
+						"remoteAccessOff": "Fjärråtkomst avstängd",
+						"agentId": "Agent-ID",
+						"lastConnected": "Senast ansluten",
+						"siteLink": "Öppna {{site}}"
+					},
+					"getStarted": {
+						"title": "Kom igång",
+						"description": "Med Checkmate Connect når du den här installationen var som helst och får krypterade säkerhetskopior i molnet.",
+						"steps": {
+							"account": {
+								"title": "Skapa ett Connect-konto",
+								"body": "Registrera dig på {{site}} med en e-postadress och ett lösenord."
+							},
+							"server": {
+								"title": "Lägg till din server",
+								"body": "Namnge den på kontrollpanelen i Connect för att få ett uppgiftsblock. Det visas bara en gång, så kopiera det direkt."
+							},
+							"paste": {
+								"title": "Klistra in det här",
+								"body": "Klistra in uppgiftsblocket i rutan nedan och klicka på Registrera."
+							},
+							"remoteAccess": {
+								"title": "Aktivera fjärråtkomst",
+								"body": "Din Connect-adress blir tillgänglig så snart tunneln har anslutit."
+							}
+						},
+						"button": "Gå till {{site}}"
+					},
+					"enroll": {
+						"title": "Registrera installation",
+						"description": "Klistra in uppgiftsblocket från din kontrollpanel i Checkmate Connect. Uppgifterna sparas krypterade i installationens databas och lämnar den bara för autentisering mot Checkmate Connect.",
+						"button": "Registrera"
+					},
+					"remoteAccess": {
+						"title": "Fjärråtkomst",
+						"description": "Håll en utgående tunnel öppen så att du når den här installationen via din Connect-adress. Inga inkommande portar öppnas."
+					},
+					"tooltips": {
+						"enroll": "Anslut den här servern till ditt konto",
+						"unenroll": "Koppla bort den här servern från Connect",
+						"generateKey": "Skapa nyckeln som låser upp dina säkerhetskopior",
+						"lostKey": "Börja om med en ny nyckel",
+						"runFull": "Säkerhetskopiera hela databasen nu",
+						"runConfig": "Säkerhetskopiera allt utom kontrollhistorik",
+						"importKey": "Använd nyckeln från din ursprungliga server",
+						"useKey": "Kontrollera nyckeln mot dina säkerhetskopior",
+						"replaceKey": "Byt till en annan återställningsnyckel",
+						"restore": "Ersätt serverns data med den här säkerhetskopian"
+					},
+					"backup": {
+						"title": "Molnsäkerhetskopior",
+						"description": "Krypterade säkerhetskopior av installationens databas som laddas upp till Checkmate Connect. Data krypteras här före uppladdning; molnet lagrar alltid bara krypterad data.",
+						"needsKey": "Konfigurera en återställningsnyckel nedan för att börja säkerhetskopiera.",
+						"generateKey": "Generera återställningsnyckel",
+						"existingBackups": "Det här kontot har redan molnsäkerhetskopior. Ange återställningsnyckeln från din ursprungliga server för att återställa dem.",
+						"lostKey": "Jag tappade bort nyckeln",
+						"lostKeyWarning": "Dina befintliga molnsäkerhetskopior kan inte återställas utan den ursprungliga nyckeln. De sparas i 30 dagar efter din första säkerhetskopia med en ny nyckel, så du kan byta tillbaka om du hittar den gamla.",
+						"importKey": "Jag har redan en återställningsnyckel",
+						"importKeyHelp": "Klistra in nyckeln på 64 tecken från din ursprungliga server. Checkmate dekrypterar en av dina molnsäkerhetskopior för att kontrollera nyckeln innan den sparas.",
+						"replaceKey": "Använd en annan återställningsnyckel",
+						"replaceKeyHelp": "Klistra in nyckeln på 64 tecken som du vill använda i stället. Checkmate dekrypterar dina molnsäkerhetskopior för att kontrollera nyckeln och behåller din nuvarande nyckel om ingen av dem går att öppna.",
+						"replaceKeyWarning": "Säkerhetskopior som skapats med din nuvarande nyckel kan inte återställas när du har bytt.",
+						"importKeyConfirm": "Använd den här nyckeln",
+						"verifyOutcome": {
+							"ok": "Återställningsnyckel sparad",
+							"wrong-key": "Den här nyckeln kan inte dekryptera dina molnsäkerhetskopior",
+							"no-backups": "Det finns inga molnsäkerhetskopior att kontrollera nyckeln mot",
+							"failed": "Det gick inte att kontrollera nyckeln: {{error}}"
+						},
+						"keyTitle": "Återställningsnyckel",
+						"keyWarning": "Förvara den här nyckeln på en säker plats, skild från den här servern. Den visas bara en gång. Om du tappar bort den kan dina molnsäkerhetskopior inte återställas och ingen kan återskapa den åt dig.",
+						"keyCopy": "Kopiera nyckel",
+						"keyLabel": "Din återställningsnyckel",
+						"keyContinue": "Jag har sparat den",
+						"keyDone": "Jag har sparat nyckeln",
+						"keyShowAgain": "Visa nyckeln igen",
+						"keyVerifyHelp": "Öppna platsen där du sparade nyckeln och klistra in den här för att bekräfta att du har en fungerande kopia.",
+						"keyPlaceholder": "Återställningsnyckel",
+						"keyAcknowledge": "Jag förstår att jag inte kan återställa mina molnsäkerhetskopior om jag tappar bort den här nyckeln.",
+						"keyMismatch": "Det stämmer inte med din återställningsnyckel. Visa nyckeln igen och spara en ny kopia.",
+						"keyAckRequired": "Kryssa i rutan för att bekräfta att du förstår.",
+						"toolsMissing": "Molnsäkerhetskopior kräver mongodump och mongorestore, som inte hittades på den här servern.",
+						"toolsMac": "På macOS, kör: brew install mongodb/brew/mongodb-database-tools",
+						"toolsLink": "Ladda ner MongoDB Database Tools för Linux",
+						"toolsPath": "Om de är installerade någon annanstans anger du CONNECT_MONGODUMP_BIN och CONNECT_MONGORESTORE_BIN. Det här meddelandet försvinner inom en minut efter att verktygen hittas.",
+						"runFull": "Säkerhetskopiera nu",
+						"runConfig": "Säkerhetskopiera bara konfiguration",
+						"kind": {
+							"full": "Hela databasen",
+							"config": "Bara konfiguration"
+						},
+						"progress": {
+							"idle": "Vilande",
+							"finished": {
+								"backup": {
+									"ok": "Säkerhetskopiering slutförd",
+									"failed": "Säkerhetskopiering misslyckades"
+								},
+								"restore": {
+									"ok": "Återställning slutförd",
+									"failed": "Återställning misslyckades"
+								},
+								"verify": {
+									"ok": "Återställningsnyckel sparad",
+									"failed": "Nyckelkontrollen misslyckades"
+								}
+							},
+							"queued": {
+								"backup": "Säkerhetskopieringsjobb köat",
+								"restore": "Återställningsjobb köat"
+							},
+							"checking": "Kontrollerar din nyckel…",
+							"restore": {
+								"downloading": "Steg 1 av 3: laddar ner säkerhetskopian",
+								"decrypting": "Steg 2 av 3: dekrypterar säkerhetskopian",
+								"restoring": "Steg 3 av 3: återställer din databas"
+							},
+							"verify": {
+								"downloading": "Kontrollerar din nyckel: laddar ner säkerhetskopia {{attempt}} av {{attempts}}",
+								"decrypting": "Kontrollerar din nyckel: dekrypterar säkerhetskopia {{attempt}} av {{attempts}}"
+							},
+							"backup": {
+								"dumping": "Steg 1 av 3: läser och krypterar din databas",
+								"uploading": "Steg 2 av 3: laddar upp den krypterade säkerhetskopian",
+								"saving": "Steg 3 av 3: sparar säkerhetskopian på ditt konto"
+							}
+						},
+						"progressWithPercent": "{{step}} ({{percent}} %)",
+						"progressWithSize": "{{step}} ({{size}})",
+						"lastBackupSucceeded": "Senaste säkerhetskopia ({{date}}): lyckades",
+						"lastBackupSucceededSize": "Senaste säkerhetskopia ({{date}}): lyckades · {{size}}",
+						"lastBackupFailed": "Senaste säkerhetskopia ({{date}}): misslyckades – {{error}}",
+						"lastRestoreSucceeded": "Senaste återställning ({{date}}): lyckades",
+						"lastRestoreFailed": "Senaste återställning ({{date}}): misslyckades – {{error}}",
+						"restore": {
+							"title": "Återställ en säkerhetskopia",
+							"description": "Laddar ner vald säkerhetskopia, verifierar och dekrypterar den på den här servern och ersätter sedan den nuvarande databasen.",
+							"empty": "Inga verifierade molnsäkerhetskopior ännu.",
+							"button": "Återställ",
+							"confirmTitle": "Återställ säkerhetskopian från {{date}} ({{kind}})?",
+							"confirmBody": "Detta ersätter den nuvarande databasen och går inte att ångra. Även användarkonton ersätts, så logga in med ett konto från säkerhetskopian efteråt.",
+							"differentKey": "Annan nyckel",
+							"expires": "Tas bort efter {{date}}"
+						}
+					},
+					"schedule": {
+						"title": "Schemalagda säkerhetskopior",
+						"description": "Kör en krypterad molnsäkerhetskopia automatiskt. Den första startar så snart du aktiverar detta, och en schemalagd säkerhetskopia som ska köras medan en annan säkerhetskopiering eller återställning pågår hoppas över till nästa intervall.",
+						"interval": "Säkerhetskopieringsintervall",
+						"kind": "Typ av säkerhetskopia"
+					},
+					"recoveryKey": {
+						"title": "Återställningsnyckel",
+						"description": "Krypterar dina molnsäkerhetskopior på den här servern. Den lämnar aldrig servern, och utan den kan dina säkerhetskopior inte återställas.",
+						"set": "En återställningsnyckel är inställd på den här servern."
+					},
+					"unenroll": {
+						"title": "Ta bort registrering",
+						"description": "Kopplar bort den här installationen från Checkmate Connect och raderar de lokala inloggningsuppgifterna. Lokal övervakning påverkas inte.",
+						"button": "Ta bort registrering"
+					}
+				},
+				"about": {
+					"title": "Om",
+					"developedBy": "Utvecklad av Bluewave Labs"
+				},
+				"validation": {
+					"errorMessage": "Åtgärda följande valideringsfel:"
+				},
+				"heartbeatKey": {
+					"title": "Heartbeat-pingnyckel",
+					"description": "Nyckel som används för att pinga Heartbeat-övervakare.",
+					"noKey": "Ingen nyckel ännu. Generera en för att börja skicka Heartbeat-pingar.",
+					"keySet": "En nyckel är inställd. Rotera den för att få en ny nyckel som du kan kopiera.",
+					"generate": "Generera nyckel",
+					"rotate": "Rotera nyckel",
+					"rotateConfirmTitle": "Rotera Heartbeat-pingnyckeln?",
+					"rotateConfirmBody": "Den nuvarande nyckeln slutar fungera omedelbart. Varje jobb som pingar en Heartbeat-övervakare i det här teamet måste uppdateras.",
+					"keyLabel": "Pingnyckel",
+					"copyNow": "Kopiera nyckeln nu. Den visas inte igen."
+				}
+			},
+			"header": {
+				"title": "Inställningar",
+				"description": "Konfigurera SMTP, integrationer, datalagring och globalt appbeteende."
+			}
+		},
+		"statusPages": {
+			"deleteSuccess": "Statussidan har tagits bort",
+			"documentTitle": "{{health}} · {{companyName}}",
+			"rangeSelectorAria": "Historikintervall",
+			"range": {
+				"latest": "Senaste",
+				"30d": "30 dagar",
+				"60d": "60 dagar",
+				"90d": "90 dagar"
+			},
+			"fallback": {
+				"title": "Inga statussidor ännu",
+				"description": "Publicera en offentlig sida som visar drifttid i realtid och incidenthistorik för dina kunder och intressenter.",
+				"actionButton": "Skapa en statussida"
+			},
+			"monitorsList": {
+				"chartTypeHeatmap": "Värmekarta",
+				"chartTypeHistogram": "Histogram",
+				"noData": "Ingen data tillgänglig",
+				"status": {
+					"up": "I drift",
+					"down": "Nere",
+					"breached": "Larm",
+					"maintenance": "Underhåll",
+					"paused": "Pausad",
+					"initializing": "Initieras"
+				},
+				"chart": {
+					"avg": "snitt {{value}}",
+					"max": "max {{value}}",
+					"downTooltip": "Nere",
+					"heatmapAria": "Värmekarta för svarstid",
+					"dayAria": "{{date}}, {{uptime}} drifttid",
+					"dayUptime": "Drifttid: {{uptime}} (kontroller: {{upChecks}}/{{totalChecks}})",
+					"dayAvgResponse": "Snittsvarstid: {{value}}"
+				},
+				"infrastructure": {
+					"title": "Infrastruktur",
+					"cpu": "CPU",
+					"memory": "RAM",
+					"memoryText": "Minne",
+					"disk": "Disk",
+					"usage": "Användning",
+					"used": "Använt",
+					"total": "Totalt"
+				},
+				"uptime": {
+					"title": "Drifttid",
+					"responseTime": "Svarstid"
+				},
+				"incidents": {
+					"modalTitle": "Incidenter för {{date}}",
+					"loading": "Laddar...",
+					"noIncidents": "Inga incidenter rapporterade för den här dagen.",
+					"ongoing": "Pågår",
+					"errorLoading": "Det gick inte att läsa in incidenter."
+				}
+			},
+			"statusBar": {
+				"monitoringSummary": "Övervakar {{count}} tjänst · Uppdateras var 10:e sekund",
+				"monitoringSummary_other": "Övervakar {{count}} tjänster · Uppdateras var 10:e sekund",
+				"allUp": "Alla system är i drift",
+				"allBreached": "Alla system har aktiva larm",
+				"allMaintenance": "Alla system har pågående underhåll",
+				"allDown": "Alla system ligger nere",
+				"allPaused": "Alla system är pausade",
+				"allInitializing": "Alla system initieras",
+				"breachedAndDown": "Vissa system har aktiva larm och vissa ligger nere",
+				"breached": "Vissa system har aktiva larm",
+				"degraded": "Vissa system har driftstörningar",
+				"maintenanceAndDown": "Vissa system ligger nere under underhåll",
+				"maintenance": "Vissa system har pågående underhåll",
+				"partiallyPaused": "Vissa system är pausade",
+				"initializing": "Vissa system initieras",
+				"noMonitors": "Inga övervakare har konfigurerats",
+				"unknown": "Det gick inte att fastställa systemstatus"
+			},
+			"table": {
+				"headers": {
+					"name": "Statussidans namn",
+					"url": "Offentlig URL"
+				},
+				"published": "Publicerad",
+				"unpublished": "Avpublicerad"
+			},
+			"title": "Statussidor",
+			"details": {
+				"empty": {
+					"title": "Här finns inget ännu",
+					"addMonitor": "Lägg till en övervakare för att komma igång"
+				}
+			},
+			"footer": {
+				"poweredBy": "Drivs av"
+			},
+			"editorial": {
+				"reportTitle": "Driftrapport",
+				"allUp": "Alla system fungerar normalt."
+			},
+			"form": {
+				"access": {
+					"title": "Åtkomst",
+					"description": "När din statussida är klar kan du markera den som publicerad.",
+					"option": {
+						"published": {
+							"name": "Publicerad och synlig för allmänheten"
+						}
+					}
+				},
+				"basicInfo": {
+					"title": "Grundinformation",
+					"description": "Ange företagsnamn och den underdomän som din statussida pekar till.",
+					"option": {
+						"name": {
+							"label": "Företagsnamn",
+							"placeholder": "Exempel AB"
+						},
+						"url": {
+							"label": "Adress till din statussida",
+							"placeholder": "min-statussida"
+						},
+						"customDomain": {
+							"label": "Egen domän",
+							"placeholder": "status.example.com",
+							"helper": "Valfritt. Peka en DNS-post till den här Checkmate-instansen för att visa statussidan på din egen domän."
+						}
+					}
+				},
+				"monitors": {
+					"title": "Övervakare",
+					"description": "Välj vilka övervakare som ska visas på din statussida.",
+					"noMonitors": "Inga övervakare valda",
+					"option": {
+						"monitors": {
+							"label": "Välj övervakare",
+							"placeholder": "Sök och välj övervakare..."
+						}
+					}
+				},
+				"timezone": {
+					"title": "Tidszon",
+					"description": "Välj vilken tidszon som din statussida ska visas i.",
+					"option": {
+						"timezone": {
+							"label": "Tidszon",
+							"placeholder": "Välj tidszon..."
+						}
+					}
+				},
+				"appearance": {
+					"title": "Utseende",
+					"description": "Ange standardutseendet för din offentliga statussida.",
+					"option": {
+						"logo": {
+							"label": "Logotyp"
+						},
+						"color": {
+							"label": "Profilfärg"
+						}
+					}
+				},
+				"theme": {
+					"title": "Sidtema",
+					"description": "Välj visuell stil för din offentliga statussida.",
+					"label": "Tema",
+					"options": {
+						"refined": {
+							"name": "Stilren",
+							"description": "Ren, professionell och nära det klassiska utseendet i Checkmate."
+						},
+						"modern": {
+							"name": "Modern",
+							"description": "SaaS-känsla med pulserande statusprick och mjukt tonade kort."
+						},
+						"bold": {
+							"name": "Djärv",
+							"description": "Stor typografi och generösa avstånd. Perfekt för tydlig varumärkesprofil."
+						},
+						"editorial": {
+							"name": "Redaktionell",
+							"description": "Serif-rubriker och tunna avdelare. Distinkt och lugn."
+						},
+						"minimal": {
+							"name": "Minimal",
+							"description": "Platt, fokuserad och kompakt med bara det väsentliga."
+						}
+					}
+				},
+				"themeMode": {
+					"label": "Temaläge",
+					"auto": "Automatiskt (följ besökarens enhet)",
+					"light": "Endast ljust",
+					"dark": "Endast mörkt"
+				},
+				"customCSS": {
+					"title": "Anpassad CSS",
+					"description": "Lägg till anpassad CSS för att finjustera utseendet på din offentliga statussida.",
+					"option": {
+						"customCSS": {
+							"label": "Anpassad CSS",
+							"placeholder": "footer { display: none; }"
+						}
+					}
+				},
+				"features": {
+					"title": "Funktioner",
+					"description": "Konfigurera vilken information som ska visas på din statussida.",
+					"option": {
+						"showCharts": {
+							"label": "Visa svarstidsdiagram"
+						},
+						"showUptimePercentage": {
+							"label": "Visa drifttid i procent"
+						},
+						"showAdminLoginLink": {
+							"label": "Visa länk för admininloggning"
+						},
+						"showInfrastructure": {
+							"label": "Visa infrastrukturmått"
+						}
+					}
+				}
+			},
+			"header": {
+				"title": "Statussidor",
+				"description": "Publicera offentliga sidor som visar drifttid i realtid och incidenthistorik för dina kunder och intressenter."
+			},
+			"preview": {
+				"title": "Förhandsgranskning av statussida"
+			}
+		},
+		"uptime": {
+			"filters": {
+				"search": {
+					"placeholder": "Sök övervakare..."
+				},
+				"activeTags": "Aktiva taggar"
+			},
+			"table": {
+				"headers": {
+					"responseTime": "Svarstid",
+					"uptime": "Drifttid %"
+				}
+			},
+			"fallback": {
+				"actionButton": "Skapa en övervakare",
+				"description": "Övervaka HTTP-slutpunkter, pingar, containrar och portar – och få larm i samma ögonblick något går ner.",
+				"title": "Inga drifttidsövervakare ännu"
+			},
+			"header": {
+				"title": "Drifttidsövervakare",
+				"description": "Övervaka HTTP-slutpunkter, pingar, containrar och portar – och få larm i samma ögonblick något går ner."
+			},
+			"details": {
+				"heartbeat": {
+					"title": "Heartbeat-URL",
+					"description": "Låt ditt jobb anropa den här URL:en varje gång det körs. Om inget anrop kommer inom larmfönstret markeras övervakaren som nere.",
+					"pingUrl": "Ping-URL",
+					"examplesTitle": "Sätt att skicka en ping",
+					"examplesDescription": "Välj det som passar ditt jobb. Varje exempel är ett komplett kommando, så du behöver bara ett.",
+					"examples": {
+						"post": "Pinga när jobbet lyckas",
+						"cron": "Pinga efter att ett cron-jobb har lyckats",
+						"exitCode": "Rapportera jobbets slutkod (0 är uppe, allt annat är nere)",
+						"fail": "Rapportera ett fel",
+						"duration": "Rapportera slutkoden och hur lång tid jobbet tog"
+					},
+					"options": {
+						"title": "Bygga ping-URL:en",
+						"description": "Lägg till något av följande i slutet av ping-URL:en:",
+						"fail": "registrerar ett fel",
+						"exitCode": "registrerar en slutkod: 0 är uppe, allt annat är nere",
+						"duration": "registrerar hur länge jobbet kördes, i millisekunder",
+						"msg": "bifogar ett meddelande till kontrollen",
+						"combine": "Använd /fail eller en slutkod, inte båda. Frågeparametrar fungerar på alla URL:er och kan kombineras med &, till exempel /1?duration=5000&msg=disk%20full."
+					},
+					"keyHint": "Ersätt <pingKey> med ditt teams pingnyckel.",
+					"keyLink": "Hantera den i Inställningar → Övervakning"
+				}
+			}
+		},
+		"dashboard": {
+			"noData": "Ingen data tillgänglig just nu.",
+			"monitorStatus": {
+				"ofUp": "av {{total}} uppe"
+			},
+			"cards": {
+				"monitorStatus": "Övervakarstatus",
+				"currentlyDown": "Nere just nu",
+				"uptime": "Drifttid per övervakare",
+				"monitorsByType": "Övervakare per typ",
+				"diagnostic": "Diagnostik för Checkmate",
+				"queue": "Kö"
+			},
+			"uptimeCard": {
+				"toggleSortOrder": "Växla sorteringsordning"
+			},
+			"currentlyDown": {
+				"empty": "Inga övervakare ligger nere just nu."
+			},
+			"diagnostic": {
+				"version": "Version",
+				"updateAvailable": "{{version}} tillgänglig",
+				"heapUsage": "Heap-användning",
+				"cpuUsage": "CPU-användning",
+				"eventLoopDelay": "Fördröjning i händelseloop",
+				"dbSize": "Databasstorlek",
+				"dbOperations": "Databasoperationer",
+				"dbOperationsSummary": "{{reads}} läsningar/s · {{writes}} skrivningar/s"
+			},
+			"queue": {
+				"jobs": "Jobb",
+				"activeJobs": "Aktiva jobb",
+				"failingJobs": "Misslyckade jobb",
+				"workers": "Arbetsprocesser",
+				"overdueChecks": "Försenade kontroller"
+			},
+			"header": {
+				"title": "Kontrollpanel",
+				"description": "Se alla typer av övervakare på ett ställe och upptäck vad som kräver uppmärksamhet."
+			},
+			"editCards": "Redigera kort",
+			"editCardsModal": {
+				"title": "Kontrollpanelskort",
+				"description": "Välj vilka kort som ska visas på din kontrollpanel.",
+				"groups": {
+					"uptime": "Drifttid"
+				},
+				"done": "Klar"
+			},
+			"arrange": {
+				"start": "Ordna",
+				"done": "Klar",
+				"reset": "Återställ ordning",
+				"handle": "Dra för att flytta {{card}}"
+			}
+		}
+	}
+}
