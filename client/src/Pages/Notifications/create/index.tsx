@@ -248,6 +248,30 @@ const NotificationsCreatePage = () => {
 						}
 					/>
 				)}
+				{watchedType === "teampager" && (
+					<ConfigBox
+						title={t("pages.notifications.form.teampager.title")}
+						subtitle={t("pages.notifications.form.teampager.description")}
+						rightContent={
+							<Stack spacing={theme.spacing(LAYOUT.MD)}>
+								<FormSecretField
+									name="webhookUrl"
+									isSet={isWebhookUrlSet}
+									fieldLabel={t("pages.notifications.form.teampager.optionWebhookUrl")}
+									placeholder={t(
+										"pages.notifications.form.teampager.placeholderWebhookUrl"
+									)}
+								/>
+								<FormSecretField
+									name="accessToken"
+									isSet={isAccessTokenSet}
+									fieldLabel={t("pages.notifications.form.teampager.optionSecret")}
+									placeholder={t("pages.notifications.form.teampager.placeholderSecret")}
+								/>
+							</Stack>
+						}
+					/>
+				)}
 				{watchedType === "twilio" && (
 					<ConfigBox
 						title={t("pages.notifications.form.twilio.title")}
