@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "發生錯誤",
-				"description": "請稍後再試"
+				"description": "請稍後再試",
+				"action": "重新載入"
 			}
 		},
 		"secret": {

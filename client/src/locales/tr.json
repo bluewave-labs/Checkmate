@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Bir şeyler ters gitti",
-				"description": "Lütfen daha sonra tekrar deneyin"
+				"description": "Lütfen daha sonra tekrar deneyin",
+				"action": "Yeniden yükle"
 			}
 		},
 		"secret": {

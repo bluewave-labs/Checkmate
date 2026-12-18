@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Algo salió mal",
-				"description": "Inténtalo de nuevo más tarde"
+				"description": "Inténtalo de nuevo más tarde",
+				"action": "Recargar"
 			}
 		},
 		"secret": {

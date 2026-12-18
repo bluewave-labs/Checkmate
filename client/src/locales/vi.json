@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Đã xảy ra lỗi",
-				"description": "Vui lòng thử lại sau"
+				"description": "Vui lòng thử lại sau",
+				"action": "Tải lại"
 			}
 		},
 		"secret": {
