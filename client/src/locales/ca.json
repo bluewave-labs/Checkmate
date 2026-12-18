@@ -672,6 +672,14 @@
 			"register": {
 				"title": "Benvingut a Checkmate!",
 				"subtitle": "Registra't per començar",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Testimoni de configuració",
+							"placeholder": "Només cal si SETUP_TOKEN està definit al servidor"
+						}
+					}
+				},
 				"setupNotice": "Aquesta pàgina només és accessible durant la configuració inicial. Un cop registrat el superadministrador, els usuaris addicionals es poden convidar des de la configuració de l'equip.",
 				"submit": "Registrar"
 			},

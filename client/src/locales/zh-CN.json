@@ -670,6 +670,14 @@
 				"title": "欢迎回到 Checkmate！",
 				"subtitle": "注册以开始使用",
 				"submit": "注册",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "设置令牌",
+							"placeholder": "仅当服务器设置了 SETUP_TOKEN 时才需要"
+						}
+					}
+				},
 				"setupNotice": "此页面仅在初始设置期间可用。注册超级管理员后,可以从团队设置中邀请更多用户。"
 			},
 			"forgotPassword": {

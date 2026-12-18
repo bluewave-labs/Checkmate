@@ -24,6 +24,7 @@ export const registrationBodyValidation = z.object({
 	inviteToken: z.string().optional().default(""),
 });
 
+export const registerSetupTokenValidation = z.string().optional().default("");
 export const registerInviteTokenValidation = z.string().optional().default("");
 
 export const recoveryValidation = z.object({

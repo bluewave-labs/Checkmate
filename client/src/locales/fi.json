@@ -672,6 +672,14 @@
 				"title": "Tervetuloa takaisin Checkmateen!",
 				"subtitle": "Rekisteröidy aloittaaksesi",
 				"submit": "Rekisteröidy",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Asennustunnus",
+							"placeholder": "Tarvitaan vain, jos SETUP_TOKEN on asetettu palvelimelle"
+						}
+					}
+				},
 				"setupNotice": "Tämä sivu on käytettävissä vain alkuasennuksen aikana. Kun super-admin on rekisteröity, lisäkäyttäjiä voi kutsua tiimiasetuksista."
 			},
 			"forgotPassword": {

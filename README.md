@@ -104,10 +104,12 @@ The quickest way to run Checkmate is the reference Docker Compose file. It start
 
 ```bash
 curl -O https://raw.githubusercontent.com/bluewave-labs/checkmate/master/docker/docker-compose.yaml
-JWT_SECRET="$(openssl rand -hex 32)" docker compose up -d
+export JWT_SECRET="$(openssl rand -hex 32)" SETUP_TOKEN="$(openssl rand -hex 16)"
+docker compose up -d
+echo "Your setup token: $SETUP_TOKEN"
 ```
 
-Then open http://localhost:52345. If the app is reached at another origin (domain or LAN IP), set `CLIENT_HOST` accordingly. To build the image yourself, run `docker build -f docker/Dockerfile -t checkmate .` from a checkout. For TLS, put any reverse proxy (Caddy, Traefik, nginx) in front of port 52345.
+Then open http://localhost:52345 and create the first account with the setup token printed above. The token is only needed once; to replace a lost one, set a new `SETUP_TOKEN` and run `docker compose up -d` again. If the app is reached at another origin (domain or LAN IP), set `CLIENT_HOST` accordingly. To build the image yourself, run `docker build -f docker/Dockerfile -t checkmate .` from a checkout. For TLS, put any reverse proxy (Caddy, Traefik, nginx) in front of port 52345.
 
 ### Install with one click
 

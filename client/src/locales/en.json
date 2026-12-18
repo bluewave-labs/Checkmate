@@ -671,6 +671,14 @@
 			"register": {
 				"title": "Welcome back to Checkmate!",
 				"subtitle": "Sign up to get started",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Setup token",
+							"placeholder": "Only needed if SETUP_TOKEN is set on the server"
+						}
+					}
+				},
 				"setupNotice": "This page is only available during initial setup. Once a super admin is registered, additional users can be invited from team settings.",
 				"submit": "Register"
 			},
