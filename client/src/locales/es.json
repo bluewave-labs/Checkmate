@@ -673,6 +673,14 @@
 				"title": "¡Bienvenido de nuevo a Checkmate!",
 				"subtitle": "Regístrese para comenzar",
 				"submit": "Registrarse",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token de configuración",
+							"placeholder": "Solo es necesario si SETUP_TOKEN está definido en el servidor"
+						}
+					}
+				},
 				"setupNotice": "Esta página solo está disponible durante la configuración inicial. Una vez que se haya registrado un super administrador, se podrá invitar a usuarios adicionales desde la configuración del equipo."
 			},
 			"forgotPassword": {

@@ -96,6 +96,7 @@ worker:
 
 secrets:
   JWT_SECRET: change_me
+  SETUP_TOKEN: "" # optional; when set, it must be entered to create the first account
   DB_CONNECTION_STRING: mongodb://checkmate-mongodb:27017/uptime_db
   CLIENT_HOST: change_me
   NODE_ENV: production

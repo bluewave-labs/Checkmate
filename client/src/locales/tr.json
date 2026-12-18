@@ -672,6 +672,14 @@
 				"title": "Checkmate'e tekrar hoş geldiniz!",
 				"subtitle": "Başlamak için kaydolun",
 				"submit": "Kaydol",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Kurulum belirteci",
+							"placeholder": "Yalnızca sunucuda SETUP_TOKEN ayarlıysa gerekir"
+						}
+					}
+				},
 				"setupNotice": "Bu sayfa yalnızca ilk kurulum sırasında kullanılabilir. Süper yönetici kaydedildikten sonra, ek kullanıcılar takım ayarlarından davet edilebilir."
 			},
 			"forgotPassword": {

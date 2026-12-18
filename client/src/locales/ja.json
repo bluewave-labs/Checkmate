@@ -670,6 +670,14 @@
 				"title": "Checkmateへようこそ！",
 				"subtitle": "サインアップして始めましょう",
 				"submit": "登録",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "セットアップトークン",
+							"placeholder": "サーバーに SETUP_TOKEN が設定されている場合のみ必要です"
+						}
+					}
+				},
 				"setupNotice": "このページは初期セットアップ中のみ利用できます。スーパー管理者が登録されると、追加のユーザーはチーム設定から招待できます。"
 			},
 			"forgotPassword": {

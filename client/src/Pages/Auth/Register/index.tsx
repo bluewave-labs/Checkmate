@@ -16,8 +16,9 @@ import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { typographyLevels } from "@/Utils/Theme/Palette";
 
 interface RegisterPayload {
-	user: Omit<RegisterFormData, "confirm">;
+	user: Omit<RegisterFormData, "confirm" | "setupToken">;
 	token?: string;
+	setupToken?: string;
 }
 
 interface InviteVerifyResponse {
@@ -74,10 +75,12 @@ const RegisterPage = () => {
 	const onSubmit = async (data: RegisterFormData) => {
 		if (loading) return;
 
-		const { confirm: _confirm, ...userData } = data;
+		const { confirm: _confirm, setupToken, ...userData } = data;
 		const payload: RegisterPayload = { user: userData };
 		if (token) {
 			payload.token = token;
+		} else {
+			payload.setupToken = setupToken;
 		}
 		const result = await post("/auth/register", payload);
 
@@ -115,6 +118,13 @@ const RegisterPage = () => {
 					>
 						{t("pages.auth.register.setupNotice")}
 					</Alert>
+				)}
+				{!token && (
+					<FormTextField
+						name="setupToken"
+						fieldLabel={t("pages.auth.register.form.option.setupToken.label")}
+						placeholder={t("pages.auth.register.form.option.setupToken.placeholder")}
+					/>
 				)}
 				<FormTextField
 					name="firstName"

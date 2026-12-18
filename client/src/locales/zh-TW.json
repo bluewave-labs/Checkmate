@@ -670,6 +670,14 @@
 				"title": "歡迎回到 Checkmate！",
 				"subtitle": "註冊以開始使用",
 				"submit": "註冊",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "設定權杖",
+							"placeholder": "僅在伺服器設定了 SETUP_TOKEN 時才需要"
+						}
+					}
+				},
 				"setupNotice": "此頁面僅在初始設定期間可用。註冊超級管理員後,可以從團隊設定中邀請更多使用者。"
 			},
 			"forgotPassword": {

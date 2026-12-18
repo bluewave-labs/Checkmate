@@ -670,6 +670,14 @@
 				"title": "Chào mừng bạn trở lại Checkmate!",
 				"subtitle": "Đăng ký để bắt đầu",
 				"submit": "Đăng ký",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Mã thiết lập",
+							"placeholder": "Chỉ cần khi SETUP_TOKEN được đặt trên máy chủ"
+						}
+					}
+				},
 				"setupNotice": "Trang này chỉ khả dụng trong quá trình thiết lập ban đầu. Sau khi siêu quản trị viên được đăng ký, có thể mời thêm người dùng từ cài đặt nhóm."
 			},
 			"forgotPassword": {
