@@ -38,3 +38,7 @@ jobs:
       - name: Check server build
         working-directory: server
         run: npm run build
+
+      - name: Smoke-test built email templates
+        working-directory: server
+        run: node scripts/smoke-email-templates.mjs
