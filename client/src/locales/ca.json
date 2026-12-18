@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Alguna cosa ha anat malament",
-				"description": "Torna-ho a provar més tard"
+				"description": "Torna-ho a provar més tard",
+				"action": "Torna a carregar"
 			}
 		},
 		"secret": {

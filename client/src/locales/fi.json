@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Jokin meni vikaan",
-				"description": "Yritä myöhemmin uudelleen"
+				"description": "Yritä myöhemmin uudelleen",
+				"action": "Lataa uudelleen"
 			}
 		},
 		"secret": {

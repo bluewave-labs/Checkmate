@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "問題が発生しました",
-				"description": "しばらくしてからもう一度お試しください"
+				"description": "しばらくしてからもう一度お試しください",
+				"action": "再読み込み"
 			}
 		},
 		"secret": {

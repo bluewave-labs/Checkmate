@@ -10,7 +10,17 @@ import { PersistGate } from "redux-persist/integration/react";
 import I18nLoader from "./Components/i18nLoader/index.js";
 import { initApiClient } from "./Utils/ApiClient.js";
 
+const PRELOAD_RELOAD_KEY = "checkmate:preload-reload";
+const PRELOAD_RELOAD_COOLDOWN_MS = 10_000;
+
 initApiClient(store);
+
+window.addEventListener("vite:preloadError", () => {
+	const lastReloadAt = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY));
+	if (Date.now() - lastReloadAt < PRELOAD_RELOAD_COOLDOWN_MS) return;
+	sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+	window.location.reload();
+});
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
 	<Provider store={store}>

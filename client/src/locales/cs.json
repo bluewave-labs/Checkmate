@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Něco se pokazilo",
-				"description": "Zkuste to prosím později"
+				"description": "Zkuste to prosím později",
+				"action": "Načíst znovu"
 			}
 		},
 		"secret": {

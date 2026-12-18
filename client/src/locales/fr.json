@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Une erreur s'est produite",
-				"description": "Veuillez réessayer plus tard"
+				"description": "Veuillez réessayer plus tard",
+				"action": "Recharger"
 			}
 		},
 		"secret": {
