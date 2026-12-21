@@ -680,7 +680,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Токен настройки",
-							"placeholder": "Нужен, только если на сервере задан SETUP_TOKEN"
+							"placeholder": "Значение SETUP_TOKEN, заданное на сервере"
 						}
 					}
 				},

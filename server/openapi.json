@@ -6420,9 +6420,12 @@
 											"properties": {
 												"superAdminExists": {
 													"type": "boolean"
+												},
+												"setupTokenRequired": {
+													"type": "boolean"
 												}
 											},
-											"required": ["superAdminExists"]
+											"required": ["superAdminExists", "setupTokenRequired"]
 										}
 									},
 									"required": ["success", "msg", "data"]

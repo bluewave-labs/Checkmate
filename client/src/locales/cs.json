@@ -680,7 +680,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Instalační token",
-							"placeholder": "Potřeba jen tehdy, je-li na serveru nastaven SETUP_TOKEN"
+							"placeholder": "Hodnota SETUP_TOKEN nastavená na serveru"
 						}
 					}
 				},

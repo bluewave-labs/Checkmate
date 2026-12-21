@@ -676,7 +676,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Kurulum belirteci",
-							"placeholder": "Yalnızca sunucuda SETUP_TOKEN ayarlıysa gerekir"
+							"placeholder": "Sunucuda ayarlanan SETUP_TOKEN değeri"
 						}
 					}
 				},

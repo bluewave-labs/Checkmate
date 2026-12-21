@@ -81,8 +81,8 @@ class AuthController implements IAuthController {
 	};
 
 	checkSuperadminExists: Handler = async (req, res) => {
-		const superAdminExists = await this.userService.checkSuperadminExists();
-		res.json({ success: true, msg: "Superadmin existence checked successfully", data: superAdminExists });
+		const setupState = await this.userService.getSetupState();
+		res.json({ success: true, msg: "Superadmin existence checked successfully", data: setupState });
 	};
 
 	requestRecovery: Handler = async (req, res) => {
