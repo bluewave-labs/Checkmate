@@ -674,7 +674,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Mã thiết lập",
-							"placeholder": "Chỉ cần khi SETUP_TOKEN được đặt trên máy chủ"
+							"placeholder": "Giá trị SETUP_TOKEN được đặt trên máy chủ"
 						}
 					}
 				},

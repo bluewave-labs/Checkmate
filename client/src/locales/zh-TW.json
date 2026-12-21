@@ -674,7 +674,7 @@
 					"option": {
 						"setupToken": {
 							"label": "設定權杖",
-							"placeholder": "僅在伺服器設定了 SETUP_TOKEN 時才需要"
+							"placeholder": "伺服器上設定的 SETUP_TOKEN 值"
 						}
 					}
 				},

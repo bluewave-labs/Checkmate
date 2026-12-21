@@ -684,7 +684,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Token konfiguracji",
-							"placeholder": "Wymagany tylko, gdy na serwerze ustawiono SETUP_TOKEN"
+							"placeholder": "Wartość SETUP_TOKEN ustawiona na serwerze"
 						}
 					}
 				},

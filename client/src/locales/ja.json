@@ -674,7 +674,7 @@
 					"option": {
 						"setupToken": {
 							"label": "セットアップトークン",
-							"placeholder": "サーバーに SETUP_TOKEN が設定されている場合のみ必要です"
+							"placeholder": "サーバーに設定されている SETUP_TOKEN の値"
 						}
 					}
 				},

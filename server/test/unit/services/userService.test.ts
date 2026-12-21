@@ -513,6 +513,44 @@ describe("UserService", () => {
 		});
 	});
 
+	// ── getSetupState ───────────────────────────────────────────────────────
+
+	describe("getSetupState", () => {
+		const createSetupStateService = (superAdminExists: boolean, setupToken: string | null) => {
+			const context = createService({
+				settingsService: {
+					getSettings: jest.fn().mockReturnValue({ ...makeAppSettings(), setupToken }),
+				},
+			});
+			(context.usersRepository.findSuperAdmin as jest.Mock).mockResolvedValue(superAdminExists);
+			return context;
+		};
+
+		it("reports an existing superadmin and no token requirement", async () => {
+			const { service } = createSetupStateService(true, "correct-setup-token");
+
+			const result = await service.getSetupState();
+
+			expect(result).toEqual({ superAdminExists: true, setupTokenRequired: false });
+		});
+
+		it("requires no token when none is configured", async () => {
+			const { service } = createSetupStateService(false, null);
+
+			const result = await service.getSetupState();
+
+			expect(result).toEqual({ superAdminExists: false, setupTokenRequired: false });
+		});
+
+		it("requires a token when one is configured and no superadmin exists", async () => {
+			const { service } = createSetupStateService(false, "correct-setup-token");
+
+			const result = await service.getSetupState();
+
+			expect(result).toEqual({ superAdminExists: false, setupTokenRequired: true });
+		});
+	});
+
 	// ── requestRecovery ─────────────────────────────────────────────────────
 
 	describe("requestRecovery", () => {

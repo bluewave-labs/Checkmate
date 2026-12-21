@@ -1,19 +1,21 @@
 import { BaseAuthPage } from "@/Pages/Auth/components/BaseAuthPage";
 import { Button } from "@/Components/inputs";
 import Alert from "@mui/material/Alert";
+
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
 import { useRegisterForm } from "@/Hooks/useRegisterForm";
 import type { RegisterFormData } from "@/Validation/register";
 import { useTranslation } from "react-i18next";
-import { useLazyGet, usePost } from "@/Hooks/UseApi";
+import { usePost } from "@/Hooks/UseApi";
 import { setAuthState } from "@/Features/Auth/authSlice";
 import { useDispatch } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import type { AuthResponse } from "@/Types/User";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { typographyLevels } from "@/Utils/Theme/Palette";
+import { useSetupState } from "@/Hooks/useSetupState";
 
 interface RegisterPayload {
 	user: Omit<RegisterFormData, "confirm" | "setupToken">;
@@ -36,17 +38,7 @@ const RegisterPage = () => {
 	const { post: verifyToken } = usePost<{ token: string }, InviteVerifyResponse>();
 	const hasVerified = useRef(false);
 
-	const [isCheckingAdmin, setIsCheckingAdmin] = useState(!token);
-	const { get } = useLazyGet<boolean>();
-
-	useEffect(() => {
-		if (token) return;
-		get("/auth/users/superadmin").then((res) => {
-			if (res?.data === true) navigate("/login", { replace: true });
-			else setIsCheckingAdmin(false);
-		});
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	const { setupState, error: setupStateError, refetch } = useSetupState();
 
 	const form = useForm<RegisterFormData>({
 		resolver: zodResolver(schema),
@@ -70,7 +62,29 @@ const RegisterPage = () => {
 		});
 	}, [token, defaults, navigate, reset, verifyToken]);
 
-	if (isCheckingAdmin) return null;
+	if (!token && setupState?.superAdminExists) {
+		return (
+			<Navigate
+				to="/login"
+				replace
+			/>
+		);
+	}
+
+	if (!token && !setupState) {
+		return (
+			<BaseAuthPage
+				title={t("pages.auth.register.title")}
+				subtitle={t("pages.auth.register.subtitle")}
+			>
+				{setupStateError && (
+					<Alert severity="error">
+						{t("components.offlineBanner.serverUnreachable")}
+					</Alert>
+				)}
+			</BaseAuthPage>
+		);
+	}
 
 	const onSubmit = async (data: RegisterFormData) => {
 		if (loading) return;
@@ -85,6 +99,7 @@ const RegisterPage = () => {
 		const result = await post("/auth/register", payload);
 
 		if (result?.success) {
+			refetch();
 			dispatch(setAuthState(result));
 			navigate("/dashboard");
 		} else if (result?.msg) {
@@ -119,7 +134,7 @@ const RegisterPage = () => {
 						{t("pages.auth.register.setupNotice")}
 					</Alert>
 				)}
-				{!token && (
+				{!token && setupState?.setupTokenRequired && (
 					<FormTextField
 						name="setupToken"
 						fieldLabel={t("pages.auth.register.form.option.setupToken.label")}

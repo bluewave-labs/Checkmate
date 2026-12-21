@@ -674,7 +674,7 @@
 					"option": {
 						"setupToken": {
 							"label": "设置令牌",
-							"placeholder": "仅当服务器设置了 SETUP_TOKEN 时才需要"
+							"placeholder": "服务器上设置的 SETUP_TOKEN 值"
 						}
 					}
 				},

@@ -23,6 +23,11 @@ export interface User {
 	updatedAt: string;
 }
 
+export interface SetupState {
+	superAdminExists: boolean;
+	setupTokenRequired: boolean;
+}
+
 export interface AuthResponse {
 	user: User;
 	token: string;

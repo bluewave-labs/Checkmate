@@ -675,7 +675,7 @@
 					"option": {
 						"setupToken": {
 							"label": "Setup token",
-							"placeholder": "Only needed if SETUP_TOKEN is set on the server"
+							"placeholder": "The SETUP_TOKEN value set on the server"
 						}
 					}
 				},

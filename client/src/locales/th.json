@@ -674,7 +674,7 @@
 					"option": {
 						"setupToken": {
 							"label": "โทเค็นการตั้งค่า",
-							"placeholder": "จำเป็นเฉพาะเมื่อมีการตั้งค่า SETUP_TOKEN บนเซิร์ฟเวอร์"
+							"placeholder": "ค่า SETUP_TOKEN ที่ตั้งไว้บนเซิร์ฟเวอร์"
 						}
 					}
 				},

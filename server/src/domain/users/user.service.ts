@@ -36,6 +36,7 @@ export interface IUserService {
 		currentUserEmail: string
 	): Promise<UserResponse>;
 	checkSuperadminExists(): Promise<boolean>;
+	getSetupState(): Promise<{ superAdminExists: boolean; setupTokenRequired: boolean }>;
 	requestRecovery(email: string): Promise<string>;
 	validateRecovery(recoveryToken: string): Promise<void>;
 	resetPassword(password: string, recoveryToken: string): Promise<{ user: UserResponse; token: string }>;
@@ -247,6 +248,13 @@ export class UserService implements IUserService {
 
 	checkSuperadminExists = async () => {
 		return await this.usersRepository.findSuperAdmin();
+	};
+
+	getSetupState = async () => {
+		const superAdminExists = await this.usersRepository.findSuperAdmin();
+		const expectedToken = this.settingsService.getSettings().setupToken;
+		const setupTokenRequired = !superAdminExists && Boolean(expectedToken);
+		return { superAdminExists, setupTokenRequired };
 	};
 
 	requestRecovery = async (email: string) => {
