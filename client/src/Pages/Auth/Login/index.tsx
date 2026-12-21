@@ -8,11 +8,12 @@ import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
 import { useLoginForm } from "@/Hooks/useLoginForm";
 import type { LoginFormData } from "@/Validation/login";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
 import { setAuthState } from "@/Features/Auth/authSlice";
 import { usePost } from "@/Hooks/UseApi";
 import { useSetupState } from "@/Hooks/useSetupState";
+import type { RootState } from "@/Types/state";
 
 const LoginPage = () => {
 	const { t } = useTranslation();
@@ -21,7 +22,7 @@ const LoginPage = () => {
 	const { post, loading } = usePost();
 
 	const { setupState } = useSetupState();
-
+	const authToken = useSelector((state: RootState) => state.auth.authToken);
 	const { schema, defaults } = useLoginForm();
 
 	const form = useForm<LoginFormData>({
@@ -30,6 +31,14 @@ const LoginPage = () => {
 	});
 
 	const { handleSubmit } = form;
+	if (authToken) {
+		return (
+			<Navigate
+				to="/dashboard"
+				replace
+			/>
+		);
+	}
 
 	if (setupState?.superAdminExists === false) {
 		return (
