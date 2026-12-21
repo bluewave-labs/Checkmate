@@ -146,7 +146,20 @@ cp values-0.2.yaml values-0.3.yaml
 - Keep everything else (custom secrets such as notification/API keys, resources, persistence,
   worker settings).
 
-3. Upgrade — **use `--reset-values` with your migrated file**. Do **not** use `--reuse-values`
+3. **If you use ingress-nginx, delete the old client ingress first.** Helm updates
+   `checkmate-api-ingress` before it removes `checkmate-client-ingress`, so when you keep the old
+   client hostname both claim the same host and path. The ingress-nginx admission webhook then
+   rejects the upgrade with `host "..." and path "/" is already defined in ingress
+   <namespace>/checkmate-client-ingress`.
+
+```bash
+kubectl delete ingress checkmate-client-ingress -n <namespace> --ignore-not-found
+```
+
+   The UI is unreachable through the ingress until the next step finishes. If the upgrade already
+   failed with this error, delete the ingress and run step 4 again.
+
+4. Upgrade — **use `--reset-values` with your migrated file**. Do **not** use `--reuse-values`
    for this migration: it would retain the deleted `client:` key (and other removed defaults)
    from the old release, tripping the migration precheck forever.
 
@@ -159,7 +172,7 @@ helm upgrade checkmate . \
   --timeout 10m
 ```
 
-4. Verify: `kubectl get pods` — the API pod restarts on the all-in-one image and MongoDB rolls
+5. Verify: `kubectl get pods` — the API pod restarts on the all-in-one image and MongoDB rolls
    to `mongo:8.2.12` on the **same PVC**. Your data is untouched. The client Deployment,
    Service, Ingress and ConfigMap are deleted.
 
