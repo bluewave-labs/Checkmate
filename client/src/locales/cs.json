@@ -676,6 +676,14 @@
 				"title": "Vítejte v Checkmate!",
 				"subtitle": "Zaregistrujte se a začněte",
 				"submit": "Registrovat",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Instalační token",
+							"placeholder": "Potřeba jen tehdy, je-li na serveru nastaven SETUP_TOKEN"
+						}
+					}
+				},
 				"setupNotice": "Tato stránka je k dispozici pouze během počátečního nastavení. Po zaregistrování super administrátora lze pozvat další uživatele z nastavení týmu."
 			},
 			"forgotPassword": {

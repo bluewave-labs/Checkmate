@@ -5925,6 +5925,16 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Invalid setup token",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Invite not found",
 						"content": {

@@ -672,6 +672,14 @@
 			"register": {
 				"title": "Bentornato su Checkmate!",
 				"subtitle": "Registrati per iniziare",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token di configurazione",
+							"placeholder": "Necessario solo se SETUP_TOKEN è impostato sul server"
+						}
+					}
+				},
 				"setupNotice": "Questa pagina è disponibile solo durante la configurazione iniziale. Una volta registrato un super amministratore, gli altri utenti possono essere invitati dalle impostazioni del team.",
 				"submit": "Registrati"
 			},

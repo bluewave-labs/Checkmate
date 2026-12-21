@@ -680,6 +680,14 @@
 				"title": "Witamy ponownie w Checkmate!"
 			},
 			"register": {
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token konfiguracji",
+							"placeholder": "Wymagany tylko, gdy na serwerze ustawiono SETUP_TOKEN"
+						}
+					}
+				},
 				"setupNotice": "Ta strona jest dostępna tylko podczas początkowej konfiguracji. Po zarejestrowaniu super administratora można zapraszać dodatkowych użytkowników z poziomu ustawień zespołu.",
 				"submit": "Zarejestruj się",
 				"subtitle": "Zarejestruj się, aby rozpocząć",
