@@ -10,7 +10,7 @@ const BACKUP = "checks_backup_response_time";
 const LATE = "checks_late_response_time";
 const FAILED = "checks_response_time_migration_failed";
 const START = Date.UTC(2026, 0, 1);
-const TOTAL = 2500; // more than two write batches
+const TOTAL = 2500;
 
 const logger = createMockLogger();
 let mongod: MongoMemoryServer;
@@ -19,7 +19,6 @@ const db = () => mongoose.connection.db!;
 const names = async () => (await db().listCollections().toArray()).map((c) => c.name);
 const count = (name: string) => db().collection(name).countDocuments();
 
-// Old checks store the time to first byte as responseTime, the migration replaces it with the total
 const oldCheck = (i: number): Document => ({
 	createdAt: new Date(START + i * 60_000),
 	metadata: { monitorId: "m1", teamId: "t1", type: "http" },
@@ -124,7 +123,6 @@ describe("0009 recomputeResponseTimeFromTimings", () => {
 				.find({ seq: { $gte: TOTAL - 10 } })
 				.toArray();
 			await db().collection(LATE).insertMany(late);
-			// The newest one was already saved, so the backup alone no longer shows what is missing
 			await db()
 				.collection(BACKUP)
 				.insertMany([...range(0, TOTAL - 10), ...late.filter((c) => c.seq === TOTAL - 1)]);

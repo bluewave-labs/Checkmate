@@ -79,7 +79,6 @@ describe("withMigrationLock", () => {
 
 	it("lets several instances resume the same interrupted migration", async () => {
 		const db = mongoose.connection.db!;
-		// 0002 is not under test, and `checks` is already a time-series collection here
 		await MigrationModel.create({ name: "0002_convertChecksToTimeSeries", status: "completed" });
 		await db.collection("checks_backup_response_time").insertMany(
 			Array.from({ length: 2500 }, (_, i) => ({

@@ -135,7 +135,6 @@ const streamBackupIntoChecks = async (
 	}
 
 	if (collectFailures) {
-		// An interrupted attempt may already have recorded these
 		await db.collection(FAILED_DOCS_COLLECTION).deleteMany({});
 		for (const doc of invalidDocs) {
 			await storeFailedDocument(doc, "Missing createdAt (required timeField)");
@@ -180,9 +179,6 @@ const moveLateChecksIntoBackup = async () => {
 	await late.drop();
 };
 
-// $out only creates the backup once it is complete, so an existing backup is always a full copy from an
-// earlier attempt. `checks` may be partial, but can also hold checks written since. Save those to the backup
-// before `checks` is rebuilt. They go through their own collection so that this step can be interrupted too.
 const prepareBackupForResume = async () => {
 	const db = getDb();
 	if (await collectionExists(LATE_CHECKS_COLLECTION)) {
@@ -219,7 +215,6 @@ export async function recomputeResponseTimeFromTimings(logger: ILogger, assertLo
 	const log = logger.child({ service: SERVICE_NAME });
 	const db = getDb();
 
-	// Look for a backup first: after an interrupted attempt `checks` can be empty or missing, which looks like a fresh install
 	if (await collectionExists(BACKUP_COLLECTION)) {
 		log.warn({ backupCollection: BACKUP_COLLECTION }, "Found a backup from an interrupted attempt, resuming from it");
 		await prepareBackupForResume();

@@ -75,7 +75,6 @@ const runPendingMigrations = async (logger: ILogger, log: ILogger, assertLockHel
 				() => true,
 				() => false
 			);
-			// Without the lock another instance is running this migration, and its result is the one to keep
 			if (stillOwner) {
 				await MigrationModel.findOneAndUpdate({ name: migration.name }, { status: "failed", error: err?.message }, { upsert: true });
 			}

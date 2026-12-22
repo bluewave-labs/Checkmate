@@ -25,10 +25,6 @@ const getLocks = () => {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/**
- * The API and every worker run migrations at startup, this lets one of them run at a time while the others wait.
- * The lock expires if its owner is killed. Expiry uses the database clock, so clock drift between hosts doesn't matter.
- */
 export const withMigrationLock = async (
 	logger: ILogger,
 	run: (assertLockHeld: AssertLockHeld) => Promise<void>,
@@ -65,7 +61,6 @@ export const withMigrationLock = async (
 		await sleep(pollMs);
 	}
 
-	// Keeps the lock during single long operations, such as copying a large collection
 	const renewal = setInterval(() => {
 		assertLockHeld().catch((error: unknown) => log.warn({ err: error }, "Could not renew the migration lock"));
 	}, leaseMs / 4);
