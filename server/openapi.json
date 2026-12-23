@@ -5176,6 +5176,16 @@
 							}
 						}
 					},
+					"409": {
+						"description": "A tag with that name already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
