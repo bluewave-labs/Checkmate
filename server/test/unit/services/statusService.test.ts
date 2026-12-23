@@ -839,6 +839,29 @@ describe("StatusService", () => {
 				expect(result.monitor.status).toBe("up");
 			});
 
+			it("stays breached when a failed check carries no metrics", async () => {
+				const monitor = makeHardwareMonitor({ status: "breached", diskAlertCounter: 0 });
+				const { service, monitorsRepository } = createService();
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+
+				const result = await service.updateMonitorStatus(makeCheck({ status: false, statusCode: NETWORK_ERROR }), monitor);
+
+				expect(result.statusChanged).toBe(false);
+				expect(result.monitor.status).toBe("breached");
+				expect(result.monitor.diskAlertCounter).toBe(0);
+			});
+
+			it("keeps the progress towards a breach across a failed check", async () => {
+				const monitor = makeHardwareMonitor({ cpuAlertCounter: 2 });
+				const { service, monitorsRepository } = createService();
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+
+				const result = await service.updateMonitorStatus(makeCheck({ status: false, statusCode: NETWORK_ERROR }), monitor);
+
+				expect(result.monitor.status).toBe("up");
+				expect(result.monitor.cpuAlertCounter).toBe(2);
+			});
+
 			it("does not override down status with breached", async () => {
 				// Monitor is down due to failure threshold, hardware breaches should not override
 				const monitor = makeHardwareMonitor({

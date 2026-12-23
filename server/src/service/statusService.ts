@@ -210,8 +210,8 @@ export class StatusService implements IStatusService {
 					statusChanged = true;
 				}
 
-				// Evaluate hardware threshold breaches
-				if (monitor.type === "hardware") {
+				// Evaluate hardware threshold breaches. A failed check carries no metrics, which must not be read as a recovery.
+				if (monitor.type === "hardware" && check.status) {
 					const hardware = this.computeHardwareStatus({
 						currentStatus: newStatus,
 						reachabilityDown: newStatus === "down",
