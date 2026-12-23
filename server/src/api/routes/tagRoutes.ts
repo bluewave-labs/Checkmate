@@ -60,7 +60,7 @@ export const tagRoutes: RouteTable<ITagsController> = {
 			path: "/:id",
 			handler: "editTag",
 			summary: "Edit a tag",
-			errors: [tagErrors.notFound],
+			errors: [tagErrors.notFound, tagErrors.nameTaken],
 			params: editTagParamValidation,
 			body: editTagBodyValidation,
 			roles: ["admin", "superadmin"],
