@@ -22,6 +22,7 @@ import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollu
 import type { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
 import type { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
+import type { IMaintenanceWindowsRepository } from "@/domain/maintenance-windows/maintenance-window.repository.interface.js";
 import type { IMonitorStatsRepository } from "@/domain/monitor-stats/monitor-stats.repository.interface.js";
 import type { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import type { IStatusPagesRepository } from "@/domain/status-pages/status-page-repository.interface.js";
@@ -162,6 +163,7 @@ export class MonitorService implements IMonitorService {
 	private statusPagesRepository: IStatusPagesRepository;
 	private groupsRepository: IGroupsRepository;
 	private incidentsRepository: IIncidentsRepository;
+	private maintenanceWindowsRepository: IMaintenanceWindowsRepository;
 	private encryptionService: IEncryptionService;
 
 	constructor({
@@ -176,6 +178,7 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository,
 		statusPagesRepository,
 		incidentsRepository,
+		maintenanceWindowsRepository,
 		groupsRepository,
 		encryptionService,
 	}: {
@@ -190,6 +193,7 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository: IMonitorStatsRepository;
 		statusPagesRepository: IStatusPagesRepository;
 		incidentsRepository: IIncidentsRepository;
+		maintenanceWindowsRepository: IMaintenanceWindowsRepository;
 		groupsRepository: IGroupsRepository;
 		encryptionService: IEncryptionService;
 	}) {
@@ -204,6 +208,7 @@ export class MonitorService implements IMonitorService {
 		this.monitorStatsRepository = monitorStatsRepository;
 		this.statusPagesRepository = statusPagesRepository;
 		this.incidentsRepository = incidentsRepository;
+		this.maintenanceWindowsRepository = maintenanceWindowsRepository;
 		this.groupsRepository = groupsRepository;
 		this.encryptionService = encryptionService;
 	}
@@ -813,6 +818,10 @@ export class MonitorService implements IMonitorService {
 
 		await this.incidentsRepository.deleteByMonitorId(monitor.id, teamId).catch((err: unknown) => {
 			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error deleting incidents for monitor");
+		});
+
+		await this.maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows(monitor.id, teamId).catch((err: unknown) => {
+			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error removing monitor from maintenance windows");
 		});
 
 		await this.geoChecksRepository.deleteByMonitorId(monitor.id).catch((err: unknown) => {
