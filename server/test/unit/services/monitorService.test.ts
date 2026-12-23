@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { MonitorService } from "../../../src/domain/monitors/monitor.service.ts";
+import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { ICheckRollupsRepository } from "../../../src/domain/check-rollups/check-rollup.repository.interface.ts";
 import type { IGeoChecksRepository } from "../../../src/domain/geo-checks/geo-check.repository.interface.ts";
@@ -80,6 +81,11 @@ const createDockerLogsRepositoryMock = () =>
 		deleteByMonitorId: jest.fn().mockResolvedValue(0),
 	}) as unknown as IDockerLogsRepository;
 
+const createMaintenanceWindowsRepositoryMock = () =>
+	({
+		removeMonitorFromMaintenanceWindows: jest.fn<() => Promise<number>>().mockResolvedValue(0),
+	}) as unknown as IMaintenanceWindowsRepository;
+
 const createIncidentsRepositoryMock = () =>
 	({
 		deleteByMonitorId: jest.fn(),
@@ -135,6 +141,7 @@ const createService = (
 		geoChecksRepository?: IGeoChecksRepository;
 		dockerLogsRepository?: IDockerLogsRepository;
 		incidentsRepository?: IIncidentsRepository;
+		maintenanceWindowsRepository?: IMaintenanceWindowsRepository;
 		encryptionService?: IEncryptionService;
 		jobQueue?: ReturnType<typeof createJobQueueMock>;
 		logger?: ReturnType<typeof createMockLogger>;
@@ -156,6 +163,7 @@ const createService = (
 		monitorStatsRepository: overrides.monitorStatsRepository ?? createMonitorStatsRepositoryMock(),
 		statusPagesRepository: overrides.statusPagesRepository ?? createStatusPagesRepositoryMock(),
 		incidentsRepository: overrides.incidentsRepository ?? createIncidentsRepositoryMock(),
+		maintenanceWindowsRepository: overrides.maintenanceWindowsRepository ?? createMaintenanceWindowsRepositoryMock(),
 		encryptionService: overrides.encryptionService ?? createEncryptionServiceMock(),
 		groupsRepository: groupsRepository as any,
 	});
@@ -2105,6 +2113,7 @@ describe("MonitorService", () => {
 			const statusPagesRepository = createStatusPagesRepositoryMock();
 			const incidentsRepository = createIncidentsRepositoryMock();
 			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const maintenanceWindowsRepository = createMaintenanceWindowsRepositoryMock();
 
 			const monitor = makeMonitor();
 			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(monitor);
@@ -2113,6 +2122,7 @@ describe("MonitorService", () => {
 			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(1);
 			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(2);
 			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(3);
+			(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows as jest.Mock).mockResolvedValue(1);
 
 			const { service, jobQueue } = createService({
 				monitorsRepository,
@@ -2121,6 +2131,7 @@ describe("MonitorService", () => {
 				statusPagesRepository,
 				incidentsRepository,
 				geoChecksRepository,
+				maintenanceWindowsRepository,
 			});
 
 			const result = await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
@@ -2131,6 +2142,46 @@ describe("MonitorService", () => {
 			expect(statusPagesRepository.removeMonitorFromStatusPages).toHaveBeenCalledWith(MONITOR_ID);
 			expect(incidentsRepository.deleteByMonitorId).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
 			expect(geoChecksRepository.deleteByMonitorId).toHaveBeenCalledWith(MONITOR_ID);
+			expect(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
+			expect(jobQueue.deleteJob).toHaveBeenCalledWith(monitor);
+		});
+
+		it("logs a warning and still deletes the job when removing the monitor from maintenance windows fails", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const statusPagesRepository = createStatusPagesRepositoryMock();
+			const incidentsRepository = createIncidentsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const maintenanceWindowsRepository = createMaintenanceWindowsRepositoryMock();
+
+			const monitor = makeMonitor();
+			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(monitor);
+			(monitorStatsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue({});
+			(checksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(0);
+			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows as jest.Mock).mockRejectedValue(new Error("maintenance error"));
+
+			const logger = createMockLogger();
+			const { service, jobQueue } = createService({
+				monitorsRepository,
+				checksRepository,
+				monitorStatsRepository,
+				statusPagesRepository,
+				incidentsRepository,
+				geoChecksRepository,
+				maintenanceWindowsRepository,
+				logger,
+			});
+
+			await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
+
+			expect(logger.warn).toHaveBeenCalledWith(
+				expect.objectContaining({ err: new Error("maintenance error"), monitorId: "monitor-1" }),
+				"Error removing monitor from maintenance windows"
+			);
 			expect(jobQueue.deleteJob).toHaveBeenCalledWith(monitor);
 		});
 
@@ -2589,6 +2640,7 @@ describe("MonitorService", () => {
 				monitorStatsRepository,
 				statusPagesRepository,
 				incidentsRepository,
+				maintenanceWindowsRepository: createMaintenanceWindowsRepositoryMock(),
 				encryptionService: createEncryptionServiceMock(),
 			});
 

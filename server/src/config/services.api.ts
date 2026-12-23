@@ -106,6 +106,7 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		monitorStatsRepository,
 		statusPagesRepository,
 		incidentsRepository,
+		maintenanceWindowsRepository,
 		encryptionService: shared.encryptionService,
 		groupsRepository,
 	});

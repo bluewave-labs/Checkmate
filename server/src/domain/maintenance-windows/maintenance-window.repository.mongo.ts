@@ -134,6 +134,16 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 
 		return this.toEntity(deleted);
 	};
+
+	removeMonitorFromMaintenanceWindows = async (monitorId: string, teamId: string): Promise<number> => {
+		const monitorObjectId = this.toObjectId(monitorId);
+		const res = await MaintenanceWindowModel.updateMany(
+			{ teamId: this.toObjectId(teamId), monitorIds: monitorObjectId },
+			{ $pull: { monitorIds: monitorObjectId } }
+		);
+		return res.modifiedCount;
+	};
+
 	countByTeamId = async (teamId: string, active?: boolean) => {
 		const maintenanceQuery: Record<string, unknown> = { teamId };
 
