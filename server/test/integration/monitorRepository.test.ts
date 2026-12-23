@@ -74,6 +74,45 @@ describe("MongoMonitorsRepository", () => {
 		});
 	});
 
+	describe("name search", () => {
+		it("matches regex metacharacters in the search literally", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "c++ service", []);
+			await seedMonitor(teamId, "cpp service", []);
+
+			const monitors = await repo.findByTeamIdWithStats(teamId.toString(), { filter: "c++", field: "name" });
+			const summary = await repo.findMonitorsSummaryByTeamId(teamId.toString(), { filter: "c++", field: "name" });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["c++ service"]);
+			expect(summary.totalMonitors).toBe(1);
+		});
+
+		it("does not fail on a search that is not a valid regular expression", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "worker (eu)", []);
+
+			const monitors = await repo.findByTeamIdWithStats(teamId.toString(), { filter: "(eu", field: "name" });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["worker (eu)"]);
+		});
+
+		it("does not treat a dot in the search as a wildcard", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "api.v1", []);
+			await seedMonitor(teamId, "api-v1", []);
+
+			const monitors = await repo.findByTeamIdWithStats(teamId.toString(), { filter: "api.v1", field: "name" });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["api.v1"]);
+		});
+	});
+
 	describe("tag and notification cleanup", () => {
 		it("removes a tag only from the given team's monitors", async () => {
 			const repo = new MongoMonitorsRepository();

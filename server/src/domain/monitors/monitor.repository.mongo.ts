@@ -18,6 +18,7 @@ import {
 import type { FilterQuery, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
+import { escapeRegex } from "@/utils/escapeRegex.js";
 import {
 	IMonitorsRepository,
 	TeamQueryConfig,
@@ -159,9 +160,11 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 
 		if (filter !== undefined) {
 			switch (field) {
-				case "name":
-					query.$or = [{ name: { $regex: filter, $options: "i" } }, { url: { $regex: filter, $options: "i" } }];
+				case "name": {
+					const search = escapeRegex(filter);
+					query.$or = [{ name: { $regex: search, $options: "i" } }, { url: { $regex: search, $options: "i" } }];
 					break;
+				}
 				case "isActive":
 					query.isActive = filter === "true";
 					break;
