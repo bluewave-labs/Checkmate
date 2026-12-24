@@ -2,7 +2,7 @@ const SERVICE_NAME = "SlackProvider";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, incidentUrl, truncate } from "@/domain/notifications/providers/utils.js";
 import got from "got";
 
 // Slack rejects the whole message when one of its texts is longer than this.
@@ -59,12 +59,6 @@ export class SlackProvider extends NotificationProvider {
 		}
 	}
 
-	// Drop half of a surrogate pair at the cut, so an emoji is never split.
-	private truncate(text: string, maxLength: number): string {
-		if (text.length <= maxLength) return text;
-		return `${text.slice(0, maxLength - 1).replace(/[\uD800-\uDBFF]$/, "")}…`;
-	}
-
 	/**
 	 * Build Slack Block Kit payload from NotificationMessage
 	 * Uses Slack's rich formatting with sections, fields, and context blocks
@@ -86,7 +80,7 @@ export class SlackProvider extends NotificationProvider {
 			type: "header",
 			text: {
 				type: "plain_text",
-				text: this.truncate(message.content.title, SLACK_MAX_HEADER_LENGTH),
+				text: truncate(message.content.title, SLACK_MAX_HEADER_LENGTH),
 				emoji: true,
 			},
 		});
@@ -96,7 +90,7 @@ export class SlackProvider extends NotificationProvider {
 			type: "section",
 			text: {
 				type: "mrkdwn",
-				text: this.truncate(message.content.summary, SLACK_MAX_SECTION_LENGTH),
+				text: truncate(message.content.summary, SLACK_MAX_SECTION_LENGTH),
 			},
 		});
 
@@ -106,7 +100,7 @@ export class SlackProvider extends NotificationProvider {
 			{ type: "mrkdwn", text: `*Type:*\n${message.monitor.type}` },
 			{ type: "mrkdwn", text: `*Status:*\n${message.monitor.status}` },
 			{ type: "mrkdwn", text: `*URL:*\n${message.monitor.url}` },
-		].map((field) => ({ ...field, text: this.truncate(field.text, SLACK_MAX_FIELD_LENGTH) }));
+		].map((field) => ({ ...field, text: truncate(field.text, SLACK_MAX_FIELD_LENGTH) }));
 
 		blocks.push({
 			type: "section",
@@ -126,7 +120,7 @@ export class SlackProvider extends NotificationProvider {
 				type: "section",
 				text: {
 					type: "mrkdwn",
-					text: this.truncate(`*Threshold Breaches:*\n${thresholdText}`, SLACK_MAX_SECTION_LENGTH),
+					text: truncate(`*Threshold Breaches:*\n${thresholdText}`, SLACK_MAX_SECTION_LENGTH),
 				},
 			});
 
@@ -141,7 +135,7 @@ export class SlackProvider extends NotificationProvider {
 				type: "section",
 				text: {
 					type: "mrkdwn",
-					text: this.truncate(`*Additional Information:*\n${detailsText}`, SLACK_MAX_SECTION_LENGTH),
+					text: truncate(`*Additional Information:*\n${detailsText}`, SLACK_MAX_SECTION_LENGTH),
 				},
 			});
 		}

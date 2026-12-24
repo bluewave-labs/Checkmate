@@ -124,6 +124,35 @@ describe("TwilioProvider", () => {
 			expect(mockGotPost.mock.calls[0][1].form.Body).toContain("https://example.com");
 		});
 
+		it("sends a text that fits unchanged", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.thresholds = undefined;
+			await provider.sendMessage(makeTwilioNotification() as any, msg);
+			expect(mockGotPost.mock.calls[0][1].form.Body).toBe(
+				`${msg.content.title}\n${msg.content.summary}\n\nURL: ${msg.monitor.url}\nStatus: ${msg.monitor.status}`
+			);
+		});
+
+		it("shortens a long summary and keeps the URL and status", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.summary = "x".repeat(5000);
+			await provider.sendMessage(makeTwilioNotification() as any, msg);
+			const text = mockGotPost.mock.calls[0][1].form.Body;
+			expect(text).toHaveLength(1600);
+			expect(text).toContain("x...\n\nURL: https://example.com");
+			expect(text).toContain(`Status: ${msg.monitor.status}`);
+		});
+
+		it("stays within the limit when the URL is too long itself", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.monitor.url = `https://example.com/${"x".repeat(3000)}`;
+			await provider.sendMessage(makeTwilioNotification() as any, msg);
+			expect(mockGotPost.mock.calls[0][1].form.Body).toHaveLength(1600);
+		});
+
 		it("omits thresholds when not present", async () => {
 			const { provider } = createProvider();
 			const msg = makeMessage();
