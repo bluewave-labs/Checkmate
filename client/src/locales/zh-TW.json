@@ -2335,6 +2335,10 @@
 				"empty": {
 					"title": "這裡還沒有任何內容",
 					"addMonitor": "新增一個監控以開始使用"
+				},
+				"notFound": {
+					"title": "找不到狀態頁面",
+					"description": "此頁面不存在或尚未發布。"
 				}
 			},
 			"form": {

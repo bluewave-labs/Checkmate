@@ -2142,6 +2142,10 @@
 				"empty": {
 					"addMonitor": "Dodaj monitor, aby rozpocząć",
 					"title": "Nie ma tu jeszcze nic"
+				},
+				"notFound": {
+					"title": "Nie znaleziono strony statusu",
+					"description": "Ta strona nie istnieje lub nie jest opublikowana."
 				}
 			},
 			"editorial": {

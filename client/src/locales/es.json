@@ -2338,6 +2338,10 @@
 				"empty": {
 					"title": "Aún no hay nada aquí",
 					"addMonitor": "Agregue un monitor para comenzar"
+				},
+				"notFound": {
+					"title": "Página de estado no encontrada",
+					"description": "Esta página no existe o no está publicada."
 				}
 			},
 			"form": {

@@ -2337,6 +2337,10 @@
 				"empty": {
 					"title": "Hier gibt es noch nichts",
 					"addMonitor": "Fügen Sie einen Monitor hinzu, um zu beginnen"
+				},
+				"notFound": {
+					"title": "Statusseite nicht gefunden",
+					"description": "Diese Seite existiert nicht oder ist nicht veröffentlicht."
 				}
 			},
 			"form": {

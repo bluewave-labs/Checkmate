@@ -2335,6 +2335,10 @@
 				"empty": {
 					"title": "Chưa có gì ở đây",
 					"addMonitor": "Thêm trình giám sát để bắt đầu"
+				},
+				"notFound": {
+					"title": "Không tìm thấy trang trạng thái",
+					"description": "Trang này không tồn tại hoặc chưa được xuất bản."
 				}
 			},
 			"form": {

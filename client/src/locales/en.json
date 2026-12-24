@@ -2406,6 +2406,10 @@
 				"empty": {
 					"title": "There's nothing here yet",
 					"addMonitor": "Add a monitor to get started"
+				},
+				"notFound": {
+					"title": "Status page not found",
+					"description": "This page does not exist or is not published."
 				}
 			},
 			"footer": {
