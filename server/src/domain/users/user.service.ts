@@ -124,7 +124,7 @@ export class UserService implements IUserService {
 		throw new AppError(userErrors.setupTokenInvalid, { service: SERVICE_NAME });
 	};
 
-	registerUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
+	private createRegisteredUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
 		// Create a new user
 		// If superAdmin exists, a token should be attached to all further register requests
 		const superAdminExists = await this.usersRepository.findSuperAdmin();
@@ -177,6 +177,20 @@ export class UserService implements IUserService {
 		}
 
 		return { user: newUser, token };
+	};
+
+	private isRegistering = false;
+
+	registerUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
+		if (this.isRegistering) {
+			throw new AppError(userErrors.registrationInProgress, { service: SERVICE_NAME });
+		}
+		this.isRegistering = true;
+		try {
+			return await this.createRegisteredUser(user, inviteToken, setupToken, file);
+		} finally {
+			this.isRegistering = false;
+		}
 	};
 
 	createUser = async (userData: Partial<User>, teamId: string, actorRoles: UserRole[], file: Express.Multer.File | null) => {

@@ -5955,6 +5955,16 @@
 							}
 						}
 					},
+					"409": {
+						"description": "Another registration is in progress, try again",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"413": {
 						"description": "File too large",
 						"content": {

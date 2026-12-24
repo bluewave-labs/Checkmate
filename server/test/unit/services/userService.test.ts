@@ -500,6 +500,42 @@ describe("UserService", () => {
 		});
 	});
 
+	// ── registerUser concurrency ────────────────────────────────────────────
+
+	describe("registerUser while another registration is running", () => {
+		it("rejects the second registration and creates one user", async () => {
+			const { service, usersRepository } = createService();
+
+			const first = service.registerUser({ email: "first@example.com", password: "password123" }, "invite-token", "", null);
+			const second = service.registerUser({ email: "second@example.com", password: "password123" }, "invite-token", "", null);
+
+			await expect(second).rejects.toMatchObject({ definition: userErrors.registrationInProgress });
+			await expect(first).resolves.toMatchObject({ user: expect.anything() });
+			expect(usersRepository.create).toHaveBeenCalledTimes(1);
+		});
+
+		it("accepts a registration after the previous one finished", async () => {
+			const { service, usersRepository } = createService();
+
+			await service.registerUser({ email: "first@example.com", password: "password123" }, "invite-token", "", null);
+			await service.registerUser({ email: "second@example.com", password: "password123" }, "invite-token", "", null);
+
+			expect(usersRepository.create).toHaveBeenCalledTimes(2);
+		});
+
+		it("accepts a registration after the previous one failed", async () => {
+			const { service, usersRepository } = createService();
+			(usersRepository.create as jest.Mock).mockRejectedValueOnce(new Error("create failed"));
+
+			await expect(service.registerUser({ email: "first@example.com", password: "password123" }, "invite-token", "", null)).rejects.toThrow(
+				"create failed"
+			);
+			const result = await service.registerUser({ email: "second@example.com", password: "password123" }, "invite-token", "", null);
+
+			expect(result.user).toBeDefined();
+		});
+	});
+
 	// ── checkSuperadminExists ───────────────────────────────────────────────
 
 	describe("checkSuperadminExists", () => {
