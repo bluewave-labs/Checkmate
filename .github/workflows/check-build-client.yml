@@ -1,6 +1,9 @@
-name: Build Check (Client & Server)
+name: Build Check (Client)
 on:
   pull_request:
+    paths:
+      - "client/**"
+      - ".github/workflows/check-build-client.yml"
   workflow_dispatch:
 
 jobs:
@@ -20,21 +23,4 @@ jobs:
 
       - name: Check client build
         working-directory: client
-        run: npm run build
-  build-server:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Install server dependencies
-        working-directory: server
-        run: npm install
-
-      - name: Check server build
-        working-directory: server
         run: npm run build

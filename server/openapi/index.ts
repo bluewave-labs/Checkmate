@@ -1,6 +1,7 @@
 import { registerRoutes } from "./registerRoutes.js";
 import "./registry.js";
 import { tagRoutes } from "@/api/routes/tagRoutes.js";
+import { groupRoutes } from "@/api/routes/groupRoutes.js";
 
 import { OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 import type { JsonObject } from "swagger-ui-express";
@@ -27,6 +28,7 @@ import { apiKeyRoutes } from "@/api/routes/apiKeyRoutes.js";
 let cached: JsonObject | null = null;
 
 registerRoutes(registry, tagRoutes);
+registerRoutes(registry, groupRoutes);
 registerRoutes(registry, authRoutes);
 registerRoutes(registry, checkRoutes);
 registerRoutes(registry, diagnosticRoutes);

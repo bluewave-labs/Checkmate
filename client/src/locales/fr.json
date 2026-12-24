@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Une erreur s'est produite",
-				"description": "Veuillez réessayer plus tard"
+				"description": "Veuillez réessayer plus tard",
+				"action": "Recharger"
 			}
 		},
 		"secret": {
@@ -672,6 +673,14 @@
 				"title": "Bienvenue sur Checkmate !",
 				"subtitle": "Inscrivez-vous pour commencer",
 				"submit": "S'inscrire",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Jeton de configuration",
+							"placeholder": "La valeur de SETUP_TOKEN définie sur le serveur"
+						}
+					}
+				},
 				"setupNotice": "Cette page n'est disponible que lors de la configuration initiale. Une fois qu'un super administrateur est enregistré, des utilisateurs supplémentaires peuvent être invités depuis les paramètres de l'équipe."
 			},
 			"forgotPassword": {
@@ -731,6 +740,9 @@
 					"openSite": "Ouvrir le site",
 					"pause": "Pause",
 					"resume": "Reprendre",
+					"addToGroup": "Ajouter au groupe",
+					"moveToGroup": "Déplacer vers le groupe",
+					"removeFromGroup": "Retirer du groupe",
 					"selectAll": "Sélectionner tous les moniteurs",
 					"selectMonitor": "Sélectionner {{name}}",
 					"bulkSelected_one": "{{count}} moniteur sélectionné",
@@ -778,6 +790,28 @@
 					"alreadyRunning_one": "Le moniteur sélectionné est déjà en cours d'exécution",
 					"alreadyRunning_other": "Tous les moniteurs sélectionnés sont déjà en cours d'exécution",
 					"partialFailure": "{{successCount}} moniteurs mis à jour, mais {{failedCount}} n'ont pas pu se synchroniser avec la file d'attente des tâches"
+				},
+				"groups": {
+					"ungrouped": "Sans groupe",
+					"monitorCount_one": "{{count}} moniteur",
+					"monitorCount_other": "{{count}} moniteurs",
+					"headline": {
+						"allUp": "Tous en ligne",
+						"down": "{{count}} hors ligne",
+						"breached": "{{count}} en dépassement",
+						"checking": "Vérification",
+						"maintenance": "En maintenance",
+						"paused": "En pause",
+						"partlyPaused": "Partiellement en pause"
+					},
+					"counts": {
+						"up": "en ligne",
+						"down": "hors ligne",
+						"breached": "en dépassement",
+						"paused": "en pause",
+						"initializing": "en initialisation",
+						"maintenance": "en maintenance"
+					}
 				}
 			}
 		},
@@ -1110,6 +1144,16 @@
 					"label": "Slug",
 					"hint": "Identifie ce moniteur dans l'URL de ping. Lettres minuscules, chiffres et tirets.",
 					"editAlert": "Modifier le slug modifie l'URL de ping. Les tâches qui utilisent l'URL actuelle cesseront de fonctionner."
+				},
+				"group": {
+					"title": "Groupe",
+					"description": "Placez ce moniteur dans un groupe pour l'afficher dans sa propre section de la liste des moniteurs. Les groupes se créent dans les Paramètres. Laissez vide pour aucun groupe.",
+					"option": {
+						"name": {
+							"label": "Groupe",
+							"placeholder": "Choisir un groupe"
+						}
+					}
 				}
 			}
 		},
@@ -1415,6 +1459,28 @@
 					"optionName": "Couleur de l'étiquette",
 					"placeholder": "ex. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Aucun groupe pour le moment",
+				"description": "Les groupes affichent ensemble les moniteurs liés dans les listes de moniteurs, chaque groupe dans sa propre carte. Créez un groupe ici, puis choisissez-le sur un moniteur.",
+				"actionButton": "Créer un groupe"
+			},
+			"actions": {
+				"rename": "Renommer"
+			},
+			"form": {
+				"name": {
+					"title": "Nom du groupe",
+					"description": "Choisissez un nom pour le groupe. Un moniteur peut appartenir à un seul groupe.",
+					"optionName": "Nom du groupe",
+					"placeholder": "ex. Sites web"
+				}
+			},
+			"delete": {
+				"title": "Supprimer le groupe {{name}} ?",
+				"description": "Ses moniteurs sont conservés et ne font plus partie d'un groupe. Cette action est irréversible."
 			}
 		},
 		"logs": {
@@ -1761,6 +1827,7 @@
 				"email": "E-mail",
 				"integrations": "Intégrations",
 				"tags": "Étiquettes",
+				"groups": "Groupes",
 				"proxies": "Proxys",
 				"apiKeys": "Clés API",
 				"data": "Données",
@@ -2271,6 +2338,10 @@
 				"empty": {
 					"title": "Il n'y a rien ici pour le moment",
 					"addMonitor": "Ajoutez un moniteur pour commencer"
+				},
+				"notFound": {
+					"title": "Page d'état introuvable",
+					"description": "Cette page n'existe pas ou n'est pas publiée."
 				}
 			},
 			"form": {

@@ -31,6 +31,7 @@ export const registerSchema = z
 				"Password must contain a special character"
 			),
 		confirm: z.string().min(1, "Please confirm your password"),
+		setupToken: z.string().optional(),
 	})
 	.refine((data) => data.password === data.confirm, {
 		message: "Passwords do not match",

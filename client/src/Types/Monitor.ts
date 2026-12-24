@@ -206,7 +206,7 @@ export interface Monitor {
 	gameId?: string;
 	grpcServiceName?: string;
 	strategy?: PageSpeedStrategy;
-	group: string | null;
+	groupId: string | null;
 	geoCheckEnabled?: boolean;
 	geoCheckLocations?: GeoContinent[];
 	geoCheckInterval?: number;
@@ -237,6 +237,35 @@ export interface MonitorsSummary {
 	maintenanceMonitors: number;
 	breachedMonitors: number;
 }
+
+export interface MonitorGroupSummary extends MonitorsSummary {
+	groupId: string | null;
+	groupName: string | null;
+}
+
+const emptyMonitorsSummary: MonitorsSummary = {
+	totalMonitors: 0,
+	upMonitors: 0,
+	downMonitors: 0,
+	pausedMonitors: 0,
+	initializingMonitors: 0,
+	maintenanceMonitors: 0,
+	breachedMonitors: 0,
+};
+
+export const sumGroupSummaries = (summaries: MonitorGroupSummary[]): MonitorsSummary => {
+	const total = { ...emptyMonitorsSummary };
+	for (const summary of summaries) {
+		total.totalMonitors += summary.totalMonitors;
+		total.upMonitors += summary.upMonitors;
+		total.downMonitors += summary.downMonitors;
+		total.pausedMonitors += summary.pausedMonitors;
+		total.initializingMonitors += summary.initializingMonitors;
+		total.maintenanceMonitors += summary.maintenanceMonitors;
+		total.breachedMonitors += summary.breachedMonitors;
+	}
+	return total;
+};
 
 export interface MonitorTypeCount {
 	type: MonitorType;

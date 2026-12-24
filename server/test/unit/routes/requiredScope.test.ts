@@ -111,6 +111,7 @@ describe("route tables", () => {
 			"checks",
 			"diagnostic",
 			"geo-checks",
+			"groups",
 			"incidents",
 			"maintenance-window",
 			"monitors",

@@ -24,6 +24,7 @@ export const registrationBodyValidation = z.object({
 	inviteToken: z.string().optional().default(""),
 });
 
+export const registerSetupTokenValidation = z.string().optional().default("");
 export const registerInviteTokenValidation = z.string().optional().default("");
 
 export const recoveryValidation = z.object({
@@ -60,4 +61,4 @@ export const authPayloadResponseSchema = z
 	})
 	.meta({ id: "AuthPayload", example: { user: userExample, token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." } });
 
-export const superadminExistsResponseSchema = z.object({ superAdminExists: z.boolean() });
+export const superadminExistsResponseSchema = z.object({ superAdminExists: z.boolean(), setupTokenRequired: z.boolean() });

@@ -7,6 +7,7 @@ import type { SxProps } from "@mui/material/styles";
 import type { ResponsiveStyleValue } from "@mui/system";
 import { MAX_RECENT_CHECKS } from "@/Types/Monitor";
 import { LAYOUT, SPACING } from "@/Utils/Theme/constants";
+import { useState } from "react";
 interface PlaceholderCheck {
 	status: "placeholder";
 	responseTime: 0;
@@ -27,6 +28,8 @@ export const HeatmapResponseTime = ({
 	responseCellSx,
 }: HeatmapResponseTimeProps) => {
 	const theme = useTheme();
+	const [hoveredCheck, setHoveredCheck] = useState<CheckSnapshot | null>(null);
+	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 	if (!gap) {
 		gap = theme.spacing(SPACING.XS);
 	}
@@ -46,44 +49,49 @@ export const HeatmapResponseTime = ({
 	}
 	return (
 		<Box width={"100%"}>
-			<Box
-				width={"100%"}
-				display={"grid"}
-				gap={gap}
-				sx={{
-					gridTemplateColumns: `repeat(${MAX_RECENT_CHECKS}, 1fr)`,
-					alignItems: "stretch",
-				}}
+			<HeatmapResponseTimeTooltip
+				check={hoveredCheck}
+				anchorEl={anchorEl}
 			>
-				{data.map((check, index) => {
-					const statusBg =
-						check.status === "placeholder"
-							? theme.palette.action.hover
-							: check.status === true
-								? theme.palette.signal.success.mark
-								: theme.palette.signal.error.mark;
-					const respBg =
-						check.status === "placeholder"
-							? theme.palette.action.hover
-							: getResponseColor(check.responseTime || 0, {
-									start: theme.palette.success.main,
-									mid: theme.palette.warning.main,
-									end: theme.palette.error.main,
-								});
-					const statusBorder =
-						check.status === "placeholder"
-							? theme.palette.divider
-							: check.status === true
-								? theme.palette.success.main
-								: theme.palette.error.main;
+				<Box
+					width={"100%"}
+					display={"grid"}
+					gap={gap}
+					sx={{
+						gridTemplateColumns: `repeat(${MAX_RECENT_CHECKS}, 1fr)`,
+						alignItems: "stretch",
+					}}
+				>
+					{data.map((check, index) => {
+						const statusBg =
+							check.status === "placeholder"
+								? theme.palette.action.hover
+								: check.status === true
+									? theme.palette.signal.success.mark
+									: theme.palette.signal.error.mark;
+						const respBg =
+							check.status === "placeholder"
+								? theme.palette.action.hover
+								: getResponseColor(check.responseTime || 0, {
+										start: theme.palette.success.main,
+										mid: theme.palette.warning.main,
+										end: theme.palette.error.main,
+									});
+						const statusBorder =
+							check.status === "placeholder"
+								? theme.palette.divider
+								: check.status === true
+									? theme.palette.success.main
+									: theme.palette.error.main;
 
-					return (
-						<HeatmapResponseTimeTooltip
-							key={`${check}-${index}`}
-							check={check}
-						>
+						return (
 							<Box
+								key={index}
 								display={"grid"}
+								onMouseEnter={(e: React.MouseEvent<HTMLElement>) => {
+									setHoveredCheck(check.status === "placeholder" ? null : check);
+									setAnchorEl(e.currentTarget);
+								}}
 								sx={{
 									gridTemplateRows: "auto auto",
 								}}
@@ -132,10 +140,10 @@ export const HeatmapResponseTime = ({
 									/>
 								</Box>
 							</Box>
-						</HeatmapResponseTimeTooltip>
-					);
-				})}
-			</Box>
+						);
+					})}
+				</Box>
+			</HeatmapResponseTimeTooltip>
 		</Box>
 	);
 };

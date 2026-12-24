@@ -58,6 +58,49 @@ describe("MongoMaintenanceWindowsRepository", () => {
 			expect((await repo.findByMonitorId(addedMonitorId.toString(), teamId.toString())).map((item) => item.id)).toEqual([window._id.toString()]);
 		});
 	});
+	describe("removeMonitorFromMaintenanceWindows", () => {
+		const seedWindow = (teamId: mongoose.Types.ObjectId, monitorIds: mongoose.Types.ObjectId[]) =>
+			MaintenanceWindowModel.create({
+				teamId,
+				monitorIds,
+				active: true,
+				name: "Scheduled maintenance",
+				duration: 60,
+				durationUnit: "minutes",
+				repeat: 0,
+				start: new Date("2026-04-10T02:00:00Z"),
+				end: new Date("2026-04-10T03:00:00Z"),
+			});
+
+		it("removes the monitor from every window of the team and keeps the other monitors", async () => {
+			const repo = new MongoMaintenanceWindowsRepository();
+			const teamId = makeId();
+			const deletedMonitorId = makeId();
+			const keptMonitorId = makeId();
+			const first = await seedWindow(teamId, [deletedMonitorId, keptMonitorId]);
+			const second = await seedWindow(teamId, [deletedMonitorId]);
+
+			const modified = await repo.removeMonitorFromMaintenanceWindows(deletedMonitorId.toString(), teamId.toString());
+
+			expect(modified).toBe(2);
+			expect((await repo.findById(first._id.toString(), teamId.toString())).monitorIds).toEqual([keptMonitorId.toString()]);
+			expect((await repo.findById(second._id.toString(), teamId.toString())).monitorIds).toEqual([]);
+		});
+
+		it("does not touch another team's windows", async () => {
+			const repo = new MongoMaintenanceWindowsRepository();
+			const teamId = makeId();
+			const otherTeamId = makeId();
+			const monitorId = makeId();
+			const otherWindow = await seedWindow(otherTeamId, [monitorId]);
+
+			const modified = await repo.removeMonitorFromMaintenanceWindows(monitorId.toString(), teamId.toString());
+
+			expect(modified).toBe(0);
+			expect((await repo.findById(otherWindow._id.toString(), otherTeamId.toString())).monitorIds).toEqual([monitorId.toString()]);
+		});
+	});
+
 	describe("updateById expiry", () => {
 		const repo = new MongoMaintenanceWindowsRepository();
 		const teamId = makeId().toString();

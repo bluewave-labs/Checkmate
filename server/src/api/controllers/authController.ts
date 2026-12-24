@@ -2,6 +2,7 @@ import { RequestHandler } from "express";
 import { Handler, requireTeamId, requireUserEmail, requireUserId, requireUserRoles } from "@/api/controllers/controllerUtils.js";
 
 import {
+	registerSetupTokenValidation,
 	registrationBodyValidation,
 	registerInviteTokenValidation,
 	loginValidation,
@@ -48,8 +49,9 @@ class AuthController implements IAuthController {
 
 	registerUser: Handler = async (req, res) => {
 		const newUserToken = registerInviteTokenValidation.parse(req.body.token);
+		const setupToken = registerSetupTokenValidation.parse(req.body.setupToken);
 		const validatedBody = registrationBodyValidation.parse(req.body.user);
-		const { user, token } = await this.userService.registerUser(validatedBody, newUserToken, req?.file ?? null);
+		const { user, token } = await this.userService.registerUser(validatedBody, newUserToken, setupToken, req?.file ?? null);
 		res.json({ success: true, msg: "User registered successfully", data: { user, token } });
 	};
 
@@ -79,8 +81,8 @@ class AuthController implements IAuthController {
 	};
 
 	checkSuperadminExists: Handler = async (req, res) => {
-		const superAdminExists = await this.userService.checkSuperadminExists();
-		res.json({ success: true, msg: "Superadmin existence checked successfully", data: superAdminExists });
+		const setupState = await this.userService.getSetupState();
+		res.json({ success: true, msg: "Superadmin existence checked successfully", data: setupState });
 	};
 
 	requestRecovery: Handler = async (req, res) => {

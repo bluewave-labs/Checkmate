@@ -75,6 +75,7 @@ describe("SettingsService", () => {
 			const settings = service.getSettings();
 
 			expect(settings).toEqual({
+				setupToken: null,
 				jwtSecret: "test-secret",
 				jwtTTL: "99d",
 				nodeEnv: "development",
@@ -90,6 +91,18 @@ describe("SettingsService", () => {
 				connectMongodumpBin: "mongodump",
 				connectMongorestoreBin: "mongorestore",
 			});
+		});
+
+		it("maps SETUP_TOKEN into setupToken", () => {
+			const { service } = createService({ SETUP_TOKEN: "correct-setup-token" });
+
+			expect(service.getSettings().setupToken).toBe("correct-setup-token");
+		});
+
+		it("treats an empty SETUP_TOKEN as unset", () => {
+			const { service } = createService({ SETUP_TOKEN: "" });
+
+			expect(service.getSettings().setupToken).toBeNull();
 		});
 
 		it("maps only set CLIENT_CONFIG_* env vars into clientConfig", () => {

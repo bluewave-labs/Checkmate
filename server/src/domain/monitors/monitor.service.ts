@@ -13,6 +13,7 @@ import type {
 	DockerDetailsResult,
 	DockerContainerDetailsResult,
 	DockerContainerLogsResult,
+	MonitorGroupSummary,
 } from "@/domain/monitors/monitor.type.js";
 import { supportsGeoCheck, supportsUptimeDetails } from "@/domain/monitors/monitor.type.js";
 import type { UptimeChecksResult, PageSpeedChecksResult, DockerChecksResult, DockerContainerStatsBucket } from "@/domain/checks/check.type.js";
@@ -21,9 +22,11 @@ import type { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollu
 import type { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
 import type { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import type { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
+import type { IMaintenanceWindowsRepository } from "@/domain/maintenance-windows/maintenance-window.repository.interface.js";
 import type { IMonitorStatsRepository } from "@/domain/monitor-stats/monitor-stats.repository.interface.js";
 import type { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import type { IStatusPagesRepository } from "@/domain/status-pages/status-page-repository.interface.js";
+import type { IGroupsRepository } from "@/domain/groups/group.repository.interface.js";
 import demoMonitorsData from "@/utils/demoMonitors.json" with { type: "json" };
 import { AppError, internalError } from "@/utils/AppError.js";
 import type { ImportedMonitor } from "@/api/validation/monitorValidation.js";
@@ -98,6 +101,7 @@ export interface IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
@@ -109,6 +113,7 @@ export interface IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
@@ -117,6 +122,13 @@ export interface IMonitorService {
 	}): Promise<MonitorsWithChecksByTeamIdResult>;
 	getDashboardByTeamId(args: { teamId: string; limit?: number; order?: SortOrder }): Promise<DashboardByTeamIdResult>;
 	getStatusSummariesByTeamId(args: { teamId: string }): Promise<MonitorStatusSummary[]>;
+	getMonitorGroupsByTeamId(args: {
+		teamId: string;
+		type?: MonitorType | MonitorType[];
+		tags?: string | string[];
+		filter?: string;
+		field?: string;
+	}): Promise<MonitorGroupSummary[]>;
 	getAllGames(): GamesMap;
 
 	// update
@@ -149,7 +161,9 @@ export class MonitorService implements IMonitorService {
 	private dockerLogsRepository: IDockerLogsRepository;
 	private monitorStatsRepository: IMonitorStatsRepository;
 	private statusPagesRepository: IStatusPagesRepository;
+	private groupsRepository: IGroupsRepository;
 	private incidentsRepository: IIncidentsRepository;
+	private maintenanceWindowsRepository: IMaintenanceWindowsRepository;
 	private encryptionService: IEncryptionService;
 
 	constructor({
@@ -164,6 +178,8 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository,
 		statusPagesRepository,
 		incidentsRepository,
+		maintenanceWindowsRepository,
+		groupsRepository,
 		encryptionService,
 	}: {
 		scheduler: IJobScheduler;
@@ -177,6 +193,8 @@ export class MonitorService implements IMonitorService {
 		monitorStatsRepository: IMonitorStatsRepository;
 		statusPagesRepository: IStatusPagesRepository;
 		incidentsRepository: IIncidentsRepository;
+		maintenanceWindowsRepository: IMaintenanceWindowsRepository;
+		groupsRepository: IGroupsRepository;
 		encryptionService: IEncryptionService;
 	}) {
 		this.scheduler = scheduler;
@@ -190,6 +208,8 @@ export class MonitorService implements IMonitorService {
 		this.monitorStatsRepository = monitorStatsRepository;
 		this.statusPagesRepository = statusPagesRepository;
 		this.incidentsRepository = incidentsRepository;
+		this.maintenanceWindowsRepository = maintenanceWindowsRepository;
+		this.groupsRepository = groupsRepository;
 		this.encryptionService = encryptionService;
 	}
 
@@ -203,7 +223,13 @@ export class MonitorService implements IMonitorService {
 		body.proxyMode = "none";
 	};
 
+	private assertGroupOnTeam = async (groupId: string | null | undefined, teamId: string) => {
+		if (!groupId) return;
+		await this.groupsRepository.findById(groupId, teamId);
+	};
+
 	createMonitor = async (teamId: string, userId: string, body: Monitor): Promise<Monitor> => {
+		await this.assertGroupOnTeam(body.groupId, teamId);
 		this.applyHeartbeatDefaults(body); // Set defaults for heartbeat monitors, does nothing otherwise
 		// proxyId is only needed in custom mode
 		if (body.proxyMode !== "custom") {
@@ -578,13 +604,15 @@ export class MonitorService implements IMonitorService {
 		type,
 		tags,
 		filter,
+		group,
 	}: {
 		teamId: string;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
 		filter?: string;
+		group?: string;
 	}): Promise<Monitor[]> => {
-		return await this.monitorsRepository.findByTeamId(teamId, { type, tags, filter });
+		return await this.monitorsRepository.findByTeamId(teamId, { type, tags, filter, group });
 	};
 
 	getMonitorsWithChecksByTeamId = async ({
@@ -592,6 +620,7 @@ export class MonitorService implements IMonitorService {
 		limit,
 		type,
 		tags,
+		group,
 		page,
 		rowsPerPage,
 		filter,
@@ -602,18 +631,20 @@ export class MonitorService implements IMonitorService {
 		limit?: number;
 		type?: MonitorType | MonitorType[];
 		tags?: string | string[];
+		group?: string;
 		page?: number;
 		rowsPerPage?: number;
 		filter?: string;
 		field?: string;
 		order?: "asc" | "desc";
 	}): Promise<MonitorsWithChecksByTeamIdResult> => {
-		const summary = await this.monitorsRepository.findMonitorsSummaryByTeamId(teamId, { type, tags });
-		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, filter });
+		const summary = await this.monitorsRepository.findMonitorsSummaryByTeamId(teamId, { type, tags, group });
+		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, group, filter });
 		const monitors = await this.monitorsRepository.findByTeamIdWithStats(teamId, {
 			limit,
 			type,
 			tags,
+			group,
 			page,
 			rowsPerPage,
 			filter,
@@ -652,11 +683,28 @@ export class MonitorService implements IMonitorService {
 		return await this.monitorsRepository.findStatusSummariesByTeamId(teamId);
 	};
 
+	getMonitorGroupsByTeamId = async ({
+		teamId,
+		type,
+		tags,
+		filter,
+		field,
+	}: {
+		teamId: string;
+		type?: MonitorType | MonitorType[];
+		tags?: string | string[];
+		filter?: string;
+		field?: string;
+	}): Promise<MonitorGroupSummary[]> => {
+		return await this.monitorsRepository.findGroupSummariesByTeamId(teamId, { type, tags, filter, field });
+	};
+
 	getAllGames = (): GamesMap => {
 		return this.games;
 	};
 
 	editMonitor = async ({ teamId, monitorId, body }: { teamId: string; monitorId: string; body: MonitorEdit }) => {
+		await this.assertGroupOnTeam(body.groupId, teamId);
 		if (body.heartbeatSlug !== undefined) {
 			const stored = await this.monitorsRepository.findById(monitorId, teamId);
 			if (stored.type !== "heartbeat") delete body.heartbeatSlug;
@@ -772,6 +820,10 @@ export class MonitorService implements IMonitorService {
 			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error deleting incidents for monitor");
 		});
 
+		await this.maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows(monitor.id, teamId).catch((err: unknown) => {
+			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error removing monitor from maintenance windows");
+		});
+
 		await this.geoChecksRepository.deleteByMonitorId(monitor.id).catch((err: unknown) => {
 			this.logger.warn({ err, monitorId: monitor.id, monitorName: monitor.name }, "Error deleting geo checks for monitor");
 		});
@@ -853,6 +905,7 @@ export class MonitorService implements IMonitorService {
 			id: "",
 			teamId,
 			userId,
+			groupId: null,
 			recentChecks: [],
 			createdAt: "",
 			updatedAt: "",

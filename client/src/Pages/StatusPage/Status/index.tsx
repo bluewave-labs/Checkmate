@@ -1,4 +1,5 @@
-import { BasePage, BaseFallback } from "@/Components/design-elements";
+import { BasePage, BaseFallback, EmptyState } from "@/Components/design-elements";
+import { RenderErrorFallback } from "@/Components/design-elements/Fallback";
 import Typography from "@mui/material/Typography";
 import { Link, useSearchParams } from "react-router-dom";
 import Stack from "@mui/material/Stack";
@@ -49,6 +50,9 @@ import { EditorialHeader } from "@/Pages/StatusPage/Status/themes/editorial/Edit
 import { EditorialHero } from "@/Pages/StatusPage/Status/themes/editorial/EditorialHero";
 import { minimalStyles } from "@/Pages/StatusPage/Status/themes/minimal/styles";
 import { LAYOUT } from "@/Utils/Theme/constants";
+
+const STATUS_PAGE_ERROR_RETRY_MS = 60_000;
+const STATUS_PAGE_MISSING_STATUSES = [401, 403, 404];
 
 const THEME_CONFIGS: Record<StatusPageTheme, ThemeConfig<any>> = {
 	refined: {
@@ -129,14 +133,48 @@ const StatusPageView = () => {
 		{},
 		{
 			keepPreviousData: true,
-			refreshInterval: range === "latest" ? 10000 : 60000,
+			refreshInterval: () =>
+				range === "latest" && document.visibilityState === "visible" ? 10000 : 60000,
+			refreshWhenHidden: isPublic,
+			shouldRetryOnError: isPublic,
+			onErrorRetry: (_error, _key, _config, revalidate, { retryCount }) => {
+				setTimeout(() => {
+					revalidate({ retryCount });
+				}, STATUS_PAGE_ERROR_RETRY_MS);
+			},
 		}
 	);
 
 	const statusPage = data?.statusPage;
 	const monitors = data?.monitors ?? [];
 
-	if (!statusPage) return null;
+	if (!statusPage && STATUS_PAGE_MISSING_STATUSES.includes(error?.response?.status)) {
+		const notFound = (
+			<EmptyState
+				fullscreen
+				title={t("pages.statusPages.details.notFound.title")}
+				description={t("pages.statusPages.details.notFound.description")}
+			/>
+		);
+		if (isPublic) return notFound;
+		return <BasePage>{notFound}</BasePage>;
+	}
+
+	if (!statusPage && isPublic) {
+		if (error) return <RenderErrorFallback />;
+		return null;
+	}
+
+	if (!statusPage) {
+		return (
+			<BasePage
+				loading={isLoading}
+				error={Boolean(error)}
+			>
+				{null}
+			</BasePage>
+		);
+	}
 
 	if (monitors.length === 0) {
 		return (
@@ -191,6 +229,8 @@ const StatusPageView = () => {
 					onChartModeChange={onChartModeChange}
 					bucketTimezone={data.bucketTimezone ?? "UTC"}
 					checkTTLDays={data.checkTTLDays}
+					isPublic={isPublic}
+					hasError={Boolean(error)}
 				/>
 			</StatusPageThemeProvider>
 		);

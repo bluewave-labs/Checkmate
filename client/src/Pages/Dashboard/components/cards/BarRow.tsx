@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { typographyLevels, fontWeights } from "@/Utils/Theme/Palette";
 import { SPACING } from "@/Utils/Theme/constants";
-import { ProgressBar } from "@/Pages/Dashboard/components/ProgressBar";
+import { ProgressBar } from "@/Components/design-elements";
 
 interface BarRowProps {
 	label: string;

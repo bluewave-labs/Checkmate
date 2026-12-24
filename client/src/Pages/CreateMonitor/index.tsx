@@ -54,6 +54,7 @@ import {
 import type { Notification } from "@/Types/Notification";
 import type { Tag } from "@/Types/Tag";
 import type { AppSettingsResponse } from "@/Types/Settings";
+import type { Group } from "@/Types/Group";
 import {
 	stepFieldsFor,
 	monitorStepCount,
@@ -350,6 +351,7 @@ const CreateMonitorPage = () => {
 	const { data: notifications } = useGet<Notification[]>("/notifications/team");
 	const { data: games } = useGet<GamesMap>("/monitors/games");
 	const { data: tags } = useGet<Tag[]>("/tags/team");
+	const { data: groups } = useGet<Group[]>("/groups/team");
 	const { data: proxies } = useGet<ProxyResponse[]>("/proxies/team");
 	const { data: appSettings } = useGet<AppSettingsResponse>("/settings");
 
@@ -1102,6 +1104,20 @@ const CreateMonitorPage = () => {
 										color={option.color}
 									/>
 								)}
+							/>
+						}
+					/>
+				)}
+				{showStep(1) && (
+					<ConfigBox
+						title={t("pages.createMonitor.form.group.title")}
+						subtitle={t("pages.createMonitor.form.group.description")}
+						rightContent={
+							<FormAutocompleteField
+								name="groupId"
+								options={groups ?? []}
+								fieldLabel={t("pages.createMonitor.form.group.option.name.label")}
+								placeholder={t("pages.createMonitor.form.group.option.name.placeholder")}
 							/>
 						}
 					/>

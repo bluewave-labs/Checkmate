@@ -210,8 +210,8 @@ export class StatusService implements IStatusService {
 					statusChanged = true;
 				}
 
-				// Evaluate hardware threshold breaches
-				if (monitor.type === "hardware") {
+				// Evaluate hardware threshold breaches. A failed check carries no metrics, which must not be read as a recovery.
+				if (monitor.type === "hardware" && check.status) {
 					const hardware = this.computeHardwareStatus({
 						currentStatus: newStatus,
 						reachabilityDown: newStatus === "down",
@@ -254,6 +254,15 @@ export class StatusService implements IStatusService {
 					}
 				}
 				patch.status = newStatus;
+			}
+
+			// Progress towards a breach from before or during an outage must not count once the monitor is back,
+			// otherwise it could go straight from "down" to "breached" and the recovery would never be reported.
+			if (monitor.type === "hardware" && newStatus === "down") {
+				patch.cpuAlertCounter = HARDWARE_ALERT_COUNTER_START;
+				patch.memoryAlertCounter = HARDWARE_ALERT_COUNTER_START;
+				patch.diskAlertCounter = HARDWARE_ALERT_COUNTER_START;
+				patch.tempAlertCounter = HARDWARE_ALERT_COUNTER_START;
 			}
 
 			if (statusBeforeHold) {

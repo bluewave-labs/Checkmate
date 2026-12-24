@@ -12,6 +12,7 @@ export interface IMaintenanceWindowsRepository {
 	updateById(id: string, teamId: string, data: Partial<MaintenanceWindow>): Promise<MaintenanceWindow>;
 	// delete
 	deleteById(id: string, teamId: string): Promise<MaintenanceWindow>;
+	removeMonitorFromMaintenanceWindows(monitorId: string, teamId: string): Promise<number>;
 	// other
 	countByTeamId(teamId: string, active?: boolean): Promise<number>;
 }

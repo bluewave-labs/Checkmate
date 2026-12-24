@@ -839,6 +839,76 @@ describe("StatusService", () => {
 				expect(result.monitor.status).toBe("up");
 			});
 
+			it("stays breached when a failed check carries no metrics", async () => {
+				const monitor = makeHardwareMonitor({ status: "breached", diskAlertCounter: 0 });
+				const { service, monitorsRepository } = createService();
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+
+				const result = await service.updateMonitorStatus(makeCheck({ status: false, statusCode: NETWORK_ERROR }), monitor);
+
+				expect(result.statusChanged).toBe(false);
+				expect(result.monitor.status).toBe("breached");
+				expect(result.monitor.diskAlertCounter).toBe(0);
+			});
+
+			it("keeps the progress towards a breach across a failed check", async () => {
+				const monitor = makeHardwareMonitor({ cpuAlertCounter: 2 });
+				const { service, monitorsRepository } = createService();
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+
+				const result = await service.updateMonitorStatus(makeCheck({ status: false, statusCode: NETWORK_ERROR }), monitor);
+
+				expect(result.monitor.status).toBe("up");
+				expect(result.monitor.cpuAlertCounter).toBe(2);
+			});
+
+			it.each([
+				["partway to a breach", { status: "up" as const, cpuAlertCounter: 2 }],
+				["already breached", { status: "breached" as const, cpuAlertCounter: 0 }],
+			])("comes back up before it can breach again when it went down %s", async (_name, before) => {
+				const monitor = makeHardwareMonitor({ statusWindow: [true, true], statusWindowSize: 2, statusWindowThreshold: 60, ...before });
+				const { service, monitorsRepository } = createService();
+				// The mocked repository writes each update to this monitor, so the checks build on each other
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+				const run = (check: Check) => service.updateMonitorStatus(check, monitor);
+				const breaching = () => makeHardwareCheck({ cpu: { usage_percent: 0.9 }, memory: { usage_percent: 0.1 }, disk: [], host: {} });
+
+				await run(makeCheck({ status: false, statusCode: NETWORK_ERROR }));
+				const down = await run(makeCheck({ status: false, statusCode: NETWORK_ERROR }));
+				expect(down.statusChanged).toBe(true);
+				expect(down.monitor.status).toBe("down");
+				expect(down.monitor.cpuAlertCounter).toBe(5);
+
+				const recovered = await run(breaching());
+				expect(recovered.prevStatus).toBe("down");
+				expect(recovered.statusChanged).toBe(true);
+				expect(recovered.monitor.status).toBe("up");
+
+				for (let i = 0; i < 3; i++) {
+					expect((await run(breaching())).monitor.status).toBe("up");
+				}
+				const breached = await run(breaching());
+				expect(breached.statusChanged).toBe(true);
+				expect(breached.monitor.status).toBe("breached");
+			});
+
+			it("does not count breaches while the monitor is still down", async () => {
+				const monitor = makeHardwareMonitor({
+					status: "down",
+					statusWindow: [false, false, false, false],
+					statusWindowThreshold: 60,
+					cpuAlertCounter: 5,
+				});
+				const { service, monitorsRepository } = createService();
+				(monitorsRepository.findById as jest.Mock).mockResolvedValue(monitor);
+
+				const check = makeHardwareCheck({ cpu: { usage_percent: 0.9 }, memory: { usage_percent: 0.1 }, disk: [], host: {} });
+				const result = await service.updateMonitorStatus(check, monitor);
+
+				expect(result.monitor.status).toBe("down");
+				expect(result.monitor.cpuAlertCounter).toBe(5);
+			});
+
 			it("does not override down status with breached", async () => {
 				// Monitor is down due to failure threshold, hardware breaches should not override
 				const monitor = makeHardwareMonitor({

@@ -10,6 +10,7 @@ import LogController from "../api/controllers/logController.js";
 import StatusPageController from "../api/controllers/statusPageController.js";
 import NotificationController from "../api/controllers/notificationController.js";
 import TagsController from "../api/controllers/tagController.js";
+import GroupsController from "../api/controllers/groupController.js";
 import DiagnosticController from "../api/controllers/diagnosticController.js";
 import IncidentController from "../api/controllers/incidentController.js";
 import ProxyController from "@/api/controllers/proxyController.js";
@@ -33,6 +34,7 @@ export interface InitializedControllers {
 	statusPageController: StatusPageController;
 	notificationController: NotificationController;
 	tagController: TagsController;
+	groupController: GroupsController;
 	diagnosticController: DiagnosticController;
 	incidentController: IncidentController;
 	proxyController: ProxyController;
@@ -62,6 +64,7 @@ export const initializeControllers = (apiServices: ApiServices): InitializedCont
 		statusPageController: new StatusPageController(apiServices.statusPageService),
 		notificationController: new NotificationController(apiServices.notificationsService, apiServices.monitorsRepository),
 		tagController: new TagsController(apiServices.tagsService),
+		groupController: new GroupsController(apiServices.groupsService),
 		diagnosticController: new DiagnosticController(apiServices.diagnosticService),
 		incidentController: new IncidentController(apiServices.incidentService),
 		proxyController: new ProxyController(apiServices.proxiesService),

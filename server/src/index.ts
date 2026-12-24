@@ -87,6 +87,12 @@ const startApp = async () => {
 
 	const services = buildApi(shared, scheduler);
 
+	// Setup token check
+	const superadminExists = await services.userService.checkSuperadminExists();
+	if (!superadminExists && !envSettings.setupToken) {
+		log.warn("No account exists yet and SETUP_TOKEN is not set: anyone who can reach this server can create the first account");
+	}
+
 	// ***********************
 	// FE assets always needed for primary node
 	// ***********************

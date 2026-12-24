@@ -13,15 +13,24 @@ import {
 	type MonitorsSummary,
 	type MonitorStatusSummary,
 	type MonitorTypeCount,
+	type MonitorGroupSummary,
 } from "@/domain/monitors/monitor.type.js";
 import type { FilterQuery, PipelineStage } from "mongoose";
 import { MongoBulkWriteError } from "mongodb";
 import { AppError, internalError } from "@/utils/AppError.js";
-import { IMonitorsRepository, TeamQueryConfig, SummaryConfig, RecentChecksMode } from "@/domain/monitors/monitor.repository.interface.js";
+import { escapeRegex } from "@/utils/escapeRegex.js";
+import {
+	IMonitorsRepository,
+	TeamQueryConfig,
+	SummaryConfig,
+	RecentChecksMode,
+	GroupSummaryConfig,
+} from "@/domain/monitors/monitor.repository.interface.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { toCheckSnapshot } from "@/domain/checks/check.snapshot.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
 import { MongoRepository } from "@/db/db.mongo.repository.base.js";
+import { GroupModel } from "@/domain/groups/group.model.js";
 
 const SERVICE_NAME = "MonitorsRepository";
 
@@ -30,6 +39,12 @@ const slugTaken = (slug: string | undefined) =>
 		message: `Slug "${slug}" is already used by another heartbeat monitor`,
 		service: SERVICE_NAME,
 	});
+
+const compareGroupSummaries = (a: MonitorGroupSummary, b: MonitorGroupSummary): number => {
+	if (a.groupName === null) return 1;
+	if (b.groupName === null) return -1;
+	return a.groupName.localeCompare(b.groupName, undefined, { sensitivity: "base" }) || a.groupName.localeCompare(b.groupName);
+};
 
 const emptySummary: MonitorsSummary = {
 	totalMonitors: 0,
@@ -121,7 +136,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 	};
 
 	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
-		const { filter, field = "createdAt", type, tags } = config ?? {};
+		const { filter, field = "createdAt", type, tags, group } = config ?? {};
 
 		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 
@@ -135,11 +150,21 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			query.tags = { $in: tagIds };
 		}
 
+		if (group === "") {
+			query.groupId = null;
+		}
+
+		if (group) {
+			query.groupId = this.toObjectId(group);
+		}
+
 		if (filter !== undefined) {
 			switch (field) {
-				case "name":
-					query.$or = [{ name: { $regex: filter, $options: "i" } }, { url: { $regex: filter, $options: "i" } }];
+				case "name": {
+					const search = escapeRegex(filter);
+					query.$or = [{ name: { $regex: search, $options: "i" } }, { url: { $regex: search, $options: "i" } }];
 					break;
+				}
 				case "isActive":
 					query.isActive = filter === "true";
 					break;
@@ -449,41 +474,45 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 		await MonitorModel.updateOne({ _id: monitorId }, { $set: { dockerTlsKey } });
 	};
 
+	private summaryCounts = {
+		totalMonitors: { $sum: 1 },
+		upMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "up"] }, 1, 0],
+			},
+		},
+		downMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "down"] }, 1, 0],
+			},
+		},
+		pausedMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "paused"] }, 1, 0],
+			},
+		},
+		initializingMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "initializing"] }, 1, 0],
+			},
+		},
+		maintenanceMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "maintenance"] }, 1, 0],
+			},
+		},
+		breachedMonitors: {
+			$sum: {
+				$cond: [{ $eq: ["$status", "breached"] }, 1, 0],
+			},
+		},
+	};
+
 	private summaryStages: PipelineStage.FacetPipelineStage[] = [
 		{
 			$group: {
 				_id: null,
-				totalMonitors: { $sum: 1 },
-				upMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "up"] }, 1, 0],
-					},
-				},
-				downMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "down"] }, 1, 0],
-					},
-				},
-				pausedMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "paused"] }, 1, 0],
-					},
-				},
-				initializingMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "initializing"] }, 1, 0],
-					},
-				},
-				maintenanceMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "maintenance"] }, 1, 0],
-					},
-				},
-				breachedMonitors: {
-					$sum: {
-						$cond: [{ $eq: ["$status", "breached"] }, 1, 0],
-					},
-				},
+				...this.summaryCounts,
 			},
 		},
 		{ $project: { _id: 0 } },
@@ -495,6 +524,24 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 
 		const [summary] = await MonitorModel.aggregate(pipeline);
 		return summary ?? emptySummary;
+	};
+
+	findGroupSummariesByTeamId = async (teamId: string, config: GroupSummaryConfig): Promise<MonitorGroupSummary[]> => {
+		const match = this.queryBuilder(config, teamId);
+		const pipeline: PipelineStage[] = [
+			{ $match: match },
+			{ $group: { _id: "$groupId", ...this.summaryCounts } },
+			{ $lookup: { from: GroupModel.collection.name, localField: "_id", foreignField: "_id", as: "groupRecord" } },
+			{ $addFields: { groupId: { $toString: "$_id" }, groupName: { $ifNull: [{ $first: "$groupRecord.name" }, null] } } },
+			{ $project: { _id: 0, groupRecord: 0 } },
+		];
+		const summaries = await MonitorModel.aggregate<MonitorGroupSummary>(pipeline);
+		return summaries.sort(compareGroupSummaries);
+	};
+
+	removeGroupFromMonitors = async (groupId: string, teamId: string): Promise<number> => {
+		const result = await MonitorModel.updateMany({ teamId: this.toObjectId(teamId), groupId: this.toObjectId(groupId) }, { $set: { groupId: null } });
+		return result.modifiedCount;
 	};
 
 	private dashboardStatsLookupStages: PipelineStage.FacetPipelineStage[] = [
@@ -670,7 +717,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 			gameId: doc.gameId ?? undefined,
 			grpcServiceName: doc.grpcServiceName ?? undefined,
 			strategy: doc.strategy ?? undefined,
-			group: doc.group ?? null,
+			groupId: doc.groupId ? toStringId(doc.groupId) : null,
 			recentChecks: (doc.recentChecks ?? []).map((check: CheckSnapshotDocument) => toCheckSnapshot(check)),
 			geoCheckEnabled: doc.geoCheckEnabled ?? false,
 			geoCheckLocations: doc.geoCheckLocations ?? [],

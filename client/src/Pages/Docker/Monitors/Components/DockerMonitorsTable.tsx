@@ -11,17 +11,17 @@ import {
 import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 import { getNextMonitorSort } from "@/Utils/MonitorUtils";
 import type { Header } from "@/Components/design-elements/Table";
-import { ActionsMenu, type ActionMenuItem } from "@/Components/actions-menu";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import { MonitorActionsMenu } from "@/Components/monitors/MonitorActionsMenu";
 
 import { useTranslation } from "react-i18next";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
-import { usePost } from "@/Hooks/UseApi";
 
 import type { Monitor } from "@/Types/Monitor";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
 import type { DockerContainerSummary } from "@/Types/Check";
 import { Checkbox } from "@/Components/inputs";
@@ -34,6 +34,7 @@ const summaryOf = (monitor: Monitor): DockerContainerSummary | undefined => {
 interface DockerMonitorsTableProps {
 	monitors: Monitor[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor | null) => void;
 	sortField: string;
@@ -51,6 +52,7 @@ interface DockerMonitorsTableProps {
 export const DockerMonitorsTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -68,7 +70,6 @@ export const DockerMonitorsTable = ({
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const navigate = useNavigate();
-	const { post } = usePost<Record<string, never>, Monitor>();
 
 	const selectedSet = new Set(selectedRows);
 	const isAllSelected =
@@ -108,59 +109,6 @@ export const DockerMonitorsTable = ({
 		e.stopPropagation();
 		const nextSort = getNextMonitorSort(field, sortField, sortOrder);
 		setSort(nextSort.field, nextSort.order);
-	};
-
-	const getActions = (monitor: Monitor): ActionMenuItem[] => {
-		return [
-			{
-				id: 2,
-				label: t("pages.common.monitors.actions.details"),
-				action: () => {
-					navigate(`${monitor.id}`);
-				},
-			},
-			{
-				id: 3,
-				label: t("pages.common.monitors.actions.incidents"),
-				action: () => {
-					navigate(`/incidents?monitorId=${monitor.id}`);
-				},
-			},
-			{
-				id: 4,
-				label: t("pages.common.monitors.actions.configure"),
-				adminOnly: true,
-				action: () => {
-					navigate(`/docker/configure/${monitor.id}`);
-				},
-			},
-			{
-				id: 6,
-				label:
-					monitor.isActive === false
-						? t("common.buttons.resume")
-						: t("common.buttons.pause"),
-				adminOnly: true,
-				action: async () => {
-					await post(`/monitors/pause/${monitor.id}`, {});
-					refetch();
-				},
-				closeMenu: true,
-			},
-			{
-				id: 7,
-				label: (
-					<Typography color={theme.palette.error.main}>
-						{t("common.buttons.delete")}
-					</Typography>
-				),
-				adminOnly: true,
-				action: () => {
-					setSelectedMonitor(monitor);
-				},
-				closeMenu: true,
-			},
-		];
 	};
 
 	const getHeaders = () => {
@@ -305,7 +253,15 @@ export const DockerMonitorsTable = ({
 				id: "actions",
 				content: t("common.table.headers.actions"),
 				render: (row) => {
-					return <ActionsMenu items={getActions(row)} />;
+					return (
+						<MonitorActionsMenu
+							monitor={row}
+							groups={groups}
+							configurePath={`/docker/configure/${row.id}`}
+							refetch={refetch}
+							onDelete={setSelectedMonitor}
+						/>
+					);
 				},
 			},
 		];

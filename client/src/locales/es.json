@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Algo salió mal",
-				"description": "Inténtalo de nuevo más tarde"
+				"description": "Inténtalo de nuevo más tarde",
+				"action": "Recargar"
 			}
 		},
 		"secret": {
@@ -672,6 +673,14 @@
 				"title": "¡Bienvenido de nuevo a Checkmate!",
 				"subtitle": "Regístrese para comenzar",
 				"submit": "Registrarse",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token de configuración",
+							"placeholder": "El valor de SETUP_TOKEN definido en el servidor"
+						}
+					}
+				},
 				"setupNotice": "Esta página solo está disponible durante la configuración inicial. Una vez que se haya registrado un super administrador, se podrá invitar a usuarios adicionales desde la configuración del equipo."
 			},
 			"forgotPassword": {
@@ -731,6 +740,9 @@
 					"openSite": "Abrir sitio",
 					"pause": "Pausar",
 					"resume": "Reanudar",
+					"addToGroup": "Añadir al grupo",
+					"moveToGroup": "Mover al grupo",
+					"removeFromGroup": "Quitar del grupo",
 					"selectAll": "Seleccionar todos los monitores",
 					"selectMonitor": "Seleccionar {{name}}",
 					"bulkSelected_one": "{{count}} monitor seleccionado",
@@ -778,6 +790,28 @@
 					"alreadyRunning_one": "El monitor seleccionado ya se está ejecutando",
 					"alreadyRunning_other": "Todos los monitores seleccionados ya se están ejecutando",
 					"partialFailure": "Se actualizaron {{successCount}} monitores, pero {{failedCount}} fallaron al sincronizarse con la cola de trabajos"
+				},
+				"groups": {
+					"ungrouped": "Sin grupo",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitores",
+					"headline": {
+						"allUp": "Todos activos",
+						"down": "{{count}} caídos",
+						"breached": "{{count}} con umbral superado",
+						"checking": "Comprobando",
+						"maintenance": "En mantenimiento",
+						"paused": "En pausa",
+						"partlyPaused": "Parcialmente en pausa"
+					},
+					"counts": {
+						"up": "activos",
+						"down": "caídos",
+						"breached": "umbral superado",
+						"paused": "en pausa",
+						"initializing": "inicializando",
+						"maintenance": "en mantenimiento"
+					}
 				}
 			}
 		},
@@ -1110,6 +1144,16 @@
 					"label": "Slug",
 					"hint": "Identifica este monitor en la URL de ping. Letras minúsculas, números y guiones.",
 					"editAlert": "Cambiar el slug cambia la URL de ping. Los trabajos que usan la URL actual dejarán de funcionar."
+				},
+				"group": {
+					"title": "Grupo",
+					"description": "Coloca este monitor en un grupo para mostrarlo en su propia sección de la lista de monitores. Los grupos se crean en Configuración. Déjalo vacío para no asignar grupo.",
+					"option": {
+						"name": {
+							"label": "Grupo",
+							"placeholder": "Elige un grupo"
+						}
+					}
 				}
 			}
 		},
@@ -1415,6 +1459,28 @@
 					"optionName": "Color de la etiqueta",
 					"placeholder": "p. ej. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Aún no hay grupos",
+				"description": "Los grupos muestran juntos los monitores relacionados en las listas de monitores, cada grupo en su propia tarjeta. Crea un grupo aquí y luego elígelo en un monitor.",
+				"actionButton": "Crear un grupo"
+			},
+			"actions": {
+				"rename": "Renombrar"
+			},
+			"form": {
+				"name": {
+					"title": "Nombre del grupo",
+					"description": "Elige un nombre para el grupo. Un monitor puede estar en un solo grupo.",
+					"optionName": "Nombre del grupo",
+					"placeholder": "p. ej. Sitios web"
+				}
+			},
+			"delete": {
+				"title": "¿Eliminar el grupo {{name}}?",
+				"description": "Sus monitores se conservan y dejan de estar en un grupo. Esta acción no se puede deshacer."
 			}
 		},
 		"logs": {
@@ -1761,6 +1827,7 @@
 				"email": "Correo electrónico",
 				"integrations": "Integraciones",
 				"tags": "Etiquetas",
+				"groups": "Grupos",
 				"proxies": "Proxies",
 				"apiKeys": "Claves de API",
 				"data": "Datos",
@@ -2271,6 +2338,10 @@
 				"empty": {
 					"title": "Aún no hay nada aquí",
 					"addMonitor": "Agregue un monitor para comenzar"
+				},
+				"notFound": {
+					"title": "Página de estado no encontrada",
+					"description": "Esta página no existe o no está publicada."
 				}
 			},
 			"form": {

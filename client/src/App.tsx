@@ -7,6 +7,7 @@ import { CssBaseline, GlobalStyles } from "@mui/material";
 import { SWRConfig } from "swr";
 import { Routes } from "./Routes";
 import AppLayout from "@/Components/layout/AppLayout";
+import { ErrorBoundary } from "@/Components/layout/ErrorBoundary";
 import type { RootState } from "@/Types/state";
 import { lightTheme, darkTheme } from "@/Utils/Theme/Theme";
 import { LAYOUT } from "@/Utils/Theme/constants";
@@ -44,9 +45,11 @@ function App() {
 						},
 					}}
 				/>
-				<AppLayout>
-					<Routes />
-				</AppLayout>
+				<ErrorBoundary>
+					<AppLayout>
+						<Routes />
+					</AppLayout>
+				</ErrorBoundary>
 				<ToastContainer
 					newestOnTop={true}
 					theme={mode}

@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { importMonitorsBodyValidation } from "../../src/api/validation/monitorValidation.ts";
 import { MonitorModel } from "../../src/domain/monitors/monitor.model.ts";
+import { GroupModel } from "../../src/domain/groups/group.model.ts";
+import MongoGroupsRepository from "../../src/domain/groups/group.repository.mongo.ts";
 import MongoMonitorsRepository from "../../src/domain/monitors/monitor.repository.mongo.ts";
 import { MonitorService } from "../../src/domain/monitors/monitor.service.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
@@ -42,6 +44,7 @@ const setup = () => {
 		games: {},
 		monitorsRepository,
 		encryptionService,
+		groupsRepository: new MongoGroupsRepository(),
 	} as unknown as ConstructorParameters<typeof MonitorService>[0]);
 	return { service, monitorsRepository, encryptionService };
 };
@@ -114,5 +117,35 @@ describe("monitor export and import", () => {
 
 		const [imported] = await monitorsRepository.findByTeamId(target.teamId, {});
 		expect(imported).toMatchObject({ type: "http", url: "https://example.com", secretSet: false, dockerTlsKeySet: false });
+	});
+
+	it("imports a monitor into no group, whatever group it was exported from", async () => {
+		const { service, monitorsRepository } = setup();
+		const source = newIds();
+		const target = newIds();
+		const group = await GroupModel.create({ teamId: source.teamId, name: "Websites" });
+		const groupId = group._id.toString();
+		await service.createMonitor(source.teamId, source.userId, createBody({ type: "http", url: "https://example.com", groupId }));
+
+		const exported = JSON.parse(JSON.stringify(await service.exportMonitorsToJSON({ teamId: source.teamId })));
+		expect(exported[0].groupId).toBe(groupId);
+
+		const { monitors } = importMonitorsBodyValidation.parse({ monitors: exported });
+		expect(monitors[0]).not.toHaveProperty("groupId");
+		await service.importMonitorsFromJSON({ teamId: target.teamId, userId: target.userId, monitors });
+
+		const [imported] = await monitorsRepository.findByTeamId(target.teamId, {});
+		expect(imported.groupId).toBeNull();
+	});
+
+	it("does not create a monitor in another team's group", async () => {
+		const { service, monitorsRepository } = setup();
+		const source = newIds();
+		const target = newIds();
+		const group = await GroupModel.create({ teamId: source.teamId, name: "Websites" });
+		const body = createBody({ type: "http", url: "https://example.com", groupId: group._id.toString() });
+
+		await expect(service.createMonitor(target.teamId, target.userId, body)).rejects.toMatchObject({ status: 404 });
+		await expect(monitorsRepository.findByTeamId(target.teamId, {})).resolves.toEqual([]);
 	});
 });

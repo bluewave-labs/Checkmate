@@ -5,7 +5,7 @@ import { useTheme } from "@mui/material/styles";
 import type { ResponsiveStyleValue } from "@mui/system";
 import type { CheckSnapshot } from "@/Types/Check";
 import { HeatmapResponseTimeTooltip } from "./HeatmapResponseTimeTooltip";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MAX_RECENT_CHECKS } from "@/Types/Monitor";
 import { computeBarHeights } from "@/Utils/DataUtils";
@@ -56,6 +56,8 @@ export const HistogramResponseTime = ({
 }: HistogramResponseTimeProps) => {
 	const theme = useTheme();
 	const { t } = useTranslation();
+	const [hoveredCheck, setHoveredCheck] = useState<CheckSnapshot | null>(null);
+	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
 	const stats = useMemo(() => calculateResponseTimeStats(checks), [checks]);
 	const barHeights = useMemo(() => computeBarHeights(checks), [checks]);
@@ -106,65 +108,59 @@ export const HistogramResponseTime = ({
 				flex={1}
 				minWidth={CHART_MIN_WIDTH}
 			>
-				<Box
-					width={"100%"}
-					display={"grid"}
-					gap={gridGap}
-					height={chartHeight}
-					sx={{
-						gridTemplateColumns: `repeat(${MAX_RECENT_CHECKS}, 1fr)`,
-						alignItems: "end",
-					}}
+				<HeatmapResponseTimeTooltip
+					check={hoveredCheck}
+					anchorEl={anchorEl}
 				>
-					{data.map((check, index) => {
-						const isPlaceholder = (check as any).status === "placeholder";
-						const heightPct = `${barHeights[index] ?? 0}%`;
-						const barColor =
-							check.status === true
-								? theme.palette.signal.success.mark
-								: theme.palette.signal.error.mark;
-						const bar = (
-							<Box
-								width={"100%"}
-								height={"100%"}
-								borderRadius={theme.shape.borderRadius}
-								bgcolor={theme.palette.action.hover}
-								sx={{
-									position: "relative",
-									overflow: "hidden",
-								}}
-							>
+					<Box
+						width={"100%"}
+						display={"grid"}
+						gap={gridGap}
+						height={chartHeight}
+						sx={{
+							gridTemplateColumns: `repeat(${MAX_RECENT_CHECKS}, 1fr)`,
+							alignItems: "end",
+						}}
+					>
+						{data.map((check, index) => {
+							const isPlaceholder = (check as any).status === "placeholder";
+							const heightPct = `${barHeights[index] ?? 0}%`;
+							const barColor =
+								check.status === true
+									? theme.palette.signal.success.mark
+									: theme.palette.signal.error.mark;
+							return (
 								<Box
+									key={index}
 									width={"100%"}
-									height={isPlaceholder ? 0 : heightPct}
-									bgcolor={barColor}
-									sx={{
-										position: "absolute",
-										bottom: 0,
-										left: 0,
-										transition: "height 500ms cubic-bezier(0.4, 0, 0.2, 1)",
+									height={"100%"}
+									borderRadius={theme.shape.borderRadius}
+									bgcolor={theme.palette.action.hover}
+									onMouseEnter={(e: React.MouseEvent<HTMLElement>) => {
+										setHoveredCheck(isPlaceholder ? null : check);
+										setAnchorEl(e.currentTarget);
 									}}
-								/>
-							</Box>
-						);
-
-						return isPlaceholder ? (
-							<Box
-								height={"100%"}
-								key={index}
-							>
-								{bar}
-							</Box>
-						) : (
-							<HeatmapResponseTimeTooltip
-								key={index}
-								check={check}
-							>
-								{bar}
-							</HeatmapResponseTimeTooltip>
-						);
-					})}
-				</Box>
+									sx={{
+										position: "relative",
+										overflow: "hidden",
+									}}
+								>
+									<Box
+										width={"100%"}
+										height={isPlaceholder ? 0 : heightPct}
+										bgcolor={barColor}
+										sx={{
+											position: "absolute",
+											bottom: 0,
+											left: 0,
+											transition: "height 500ms cubic-bezier(0.4, 0, 0.2, 1)",
+										}}
+									/>
+								</Box>
+							);
+						})}
+					</Box>
+				</HeatmapResponseTimeTooltip>
 			</Box>
 			{statsContent}
 		</Stack>

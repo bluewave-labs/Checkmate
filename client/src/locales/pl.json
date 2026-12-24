@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Coś poszło nie tak",
-				"description": "Spróbuj ponownie później"
+				"description": "Spróbuj ponownie później",
+				"action": "Odśwież"
 			}
 		},
 		"secret": {
@@ -679,6 +680,14 @@
 				"title": "Witamy ponownie w Checkmate!"
 			},
 			"register": {
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token konfiguracji",
+							"placeholder": "Wartość SETUP_TOKEN ustawiona na serwerze"
+						}
+					}
+				},
 				"setupNotice": "Ta strona jest dostępna tylko podczas początkowej konfiguracji. Po zarejestrowaniu super administratora można zapraszać dodatkowych użytkowników z poziomu ustawień zespołu.",
 				"submit": "Zarejestruj się",
 				"subtitle": "Zarejestruj się, aby rozpocząć",
@@ -732,6 +741,9 @@
 					"openSite": "Otwórz stronę",
 					"pause": "Wstrzymaj",
 					"resume": "Wznów",
+					"addToGroup": "Dodaj do grupy",
+					"moveToGroup": "Przenieś do grupy",
+					"removeFromGroup": "Usuń z grupy",
 					"selectAll": "Zaznacz wszystkie monitory",
 					"selectMonitor": "Wybierz {{name}}"
 				},
@@ -777,6 +789,30 @@
 					"total": "łącznie",
 					"up": "działa",
 					"degraded": "łączność wychodząca ograniczona"
+				},
+				"groups": {
+					"ungrouped": "Bez grupy",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_few": "{{count}} monitory",
+					"monitorCount_many": "{{count}} monitorów",
+					"monitorCount_other": "{{count}} monitora",
+					"headline": {
+						"allUp": "Wszystkie działają",
+						"down": "{{count}} nie działa",
+						"breached": "{{count}} ponad progiem",
+						"checking": "Sprawdzanie",
+						"maintenance": "W trakcie konserwacji",
+						"paused": "Wstrzymane",
+						"partlyPaused": "Częściowo wstrzymane"
+					},
+					"counts": {
+						"up": "działa",
+						"down": "nie działa",
+						"breached": "ponad progiem",
+						"paused": "wstrzymane",
+						"initializing": "inicjalizacja",
+						"maintenance": "w konserwacji"
+					}
 				}
 			}
 		},
@@ -1109,6 +1145,16 @@
 					"label": "Slug",
 					"hint": "Identyfikuje ten monitor w adresie URL pingu. Małe litery, cyfry i myślniki.",
 					"editAlert": "Zmiana sluga zmienia adres URL pingu. Zadania używające obecnego adresu przestaną działać."
+				},
+				"group": {
+					"title": "Grupa",
+					"description": "Umieść ten monitor w grupie, aby wyświetlać go w osobnej sekcji listy monitorów. Grupy tworzy się w Ustawieniach. Pozostaw puste, aby nie przypisywać grupy.",
+					"option": {
+						"name": {
+							"label": "Grupa",
+							"placeholder": "Wybierz grupę"
+						}
+					}
 				}
 			}
 		},
@@ -1661,6 +1707,7 @@
 				"email": "E-mail",
 				"integrations": "Integracje",
 				"tags": "Tagi",
+				"groups": "Grupy",
 				"proxies": "Serwery proxy",
 				"apiKeys": "Klucze API",
 				"data": "Dane",
@@ -2095,6 +2142,10 @@
 				"empty": {
 					"addMonitor": "Dodaj monitor, aby rozpocząć",
 					"title": "Nie ma tu jeszcze nic"
+				},
+				"notFound": {
+					"title": "Nie znaleziono strony statusu",
+					"description": "Ta strona nie istnieje lub nie jest opublikowana."
 				}
 			},
 			"editorial": {
@@ -2413,6 +2464,28 @@
 					"appearance": "Wygląd",
 					"color": "Kolor"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Brak grup",
+				"description": "Grupy pokazują powiązane monitory razem na listach monitorów, każdą grupę jako osobną kartę. Utwórz grupę tutaj, a potem wybierz ją w monitorze.",
+				"actionButton": "Utwórz grupę"
+			},
+			"actions": {
+				"rename": "Zmień nazwę"
+			},
+			"form": {
+				"name": {
+					"title": "Nazwa grupy",
+					"description": "Wybierz nazwę grupy. Monitor może należeć do jednej grupy.",
+					"optionName": "Nazwa grupy",
+					"placeholder": "np. Strony WWW"
+				}
+			},
+			"delete": {
+				"title": "Usunąć grupę {{name}}?",
+				"description": "Jej monitory zostaną zachowane i nie będą należeć do żadnej grupy. Tej operacji nie można cofnąć."
 			}
 		},
 		"uptime": {

@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "出了点问题",
-				"description": "请稍后重试"
+				"description": "请稍后重试",
+				"action": "重新加载"
 			}
 		},
 		"secret": {
@@ -669,6 +670,14 @@
 				"title": "欢迎回到 Checkmate！",
 				"subtitle": "注册以开始使用",
 				"submit": "注册",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "设置令牌",
+							"placeholder": "服务器上设置的 SETUP_TOKEN 值"
+						}
+					}
+				},
 				"setupNotice": "此页面仅在初始设置期间可用。注册超级管理员后,可以从团队设置中邀请更多用户。"
 			},
 			"forgotPassword": {
@@ -728,6 +737,9 @@
 					"openSite": "打开站点",
 					"pause": "暂停",
 					"resume": "恢复",
+					"addToGroup": "添加到分组",
+					"moveToGroup": "移动到分组",
+					"removeFromGroup": "从分组中移除",
 					"selectAll": "选择所有监视器",
 					"selectMonitor": "选择 {{name}}",
 					"bulkSelected_one": "已选择 {{count}} 个监视器",
@@ -775,6 +787,28 @@
 					"alreadyRunning_one": "所选监视器已经在运行",
 					"alreadyRunning_other": "所有选定的监视器均已在运行",
 					"partialFailure": "已更新 {{successCount}} 个监控，但有 {{failedCount}} 个无法与任务队列同步"
+				},
+				"groups": {
+					"ungrouped": "未分组",
+					"monitorCount_one": "{{count}} 个监控",
+					"monitorCount_other": "{{count}} 个监控",
+					"headline": {
+						"allUp": "全部正常",
+						"down": "{{count}} 个宕机",
+						"breached": "{{count}} 个超出阈值",
+						"checking": "检查中",
+						"maintenance": "维护中",
+						"paused": "已暂停",
+						"partlyPaused": "部分已暂停"
+					},
+					"counts": {
+						"up": "正常",
+						"down": "宕机",
+						"breached": "超出阈值",
+						"paused": "已暂停",
+						"initializing": "初始化中",
+						"maintenance": "维护中"
+					}
 				}
 			}
 		},
@@ -1107,6 +1141,16 @@
 					"label": "Slug",
 					"hint": "在 ping URL 中标识此监控。可使用小写字母、数字和连字符。",
 					"editAlert": "更改 slug 会改变 ping URL。使用当前 URL 的任务将停止工作。"
+				},
+				"group": {
+					"title": "分组",
+					"description": "将此监控放入分组，以便在监控列表中单独显示。分组在设置中创建。留空表示不分组。",
+					"option": {
+						"name": {
+							"label": "分组",
+							"placeholder": "选择分组"
+						}
+					}
 				}
 			}
 		},
@@ -1412,6 +1456,28 @@
 					"optionName": "标签颜色",
 					"placeholder": "例如：#13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "暂无分组",
+				"description": "分组会在监控列表中把相关的监控放在一起显示，每个分组是一张卡片。在此创建分组，然后在监控中选择它。",
+				"actionButton": "创建分组"
+			},
+			"actions": {
+				"rename": "重命名"
+			},
+			"form": {
+				"name": {
+					"title": "分组名称",
+					"description": "为分组选择一个名称。一个监控只能属于一个分组。",
+					"optionName": "分组名称",
+					"placeholder": "例如：网站"
+				}
+			},
+			"delete": {
+				"title": "删除分组 {{name}}？",
+				"description": "其中的监控会保留，并不再属于任何分组。此操作无法撤销。"
 			}
 		},
 		"logs": {
@@ -1758,6 +1824,7 @@
 				"email": "邮件",
 				"integrations": "集成",
 				"tags": "标签",
+				"groups": "分组",
 				"proxies": "代理",
 				"apiKeys": "API 密钥",
 				"data": "数据",
@@ -2268,6 +2335,10 @@
 				"empty": {
 					"title": "这里还没有内容",
 					"addMonitor": "添加监控以开始"
+				},
+				"notFound": {
+					"title": "未找到状态页面",
+					"description": "此页面不存在或尚未发布。"
 				}
 			},
 			"form": {
