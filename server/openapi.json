@@ -34,7 +34,7 @@
 		},
 		{
 			"name": "notifications",
-			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, Twilio) and test alerts."
+			"description": "Notification channels (email, webhook, Slack, Discord, PagerDuty, Matrix, Rocket.Chat, Mattermost, Teams, Telegram, Pushover, ntfy, SignalGrid, TeamPager, Twilio) and test alerts."
 		},
 		{
 			"name": "maintenance-window",
@@ -3106,6 +3106,7 @@
 							"telegram",
 							"pushover",
 							"signalgrid",
+							"teampager",
 							"twilio",
 							"ntfy"
 						]
@@ -3177,10 +3178,11 @@
 							"telegram",
 							"pushover",
 							"signalgrid",
+							"teampager",
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); teampager needs webhookUrl (the webhook URL copied from TeamPager), accessToken (the webhook secret); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -3243,10 +3245,11 @@
 							"telegram",
 							"pushover",
 							"signalgrid",
+							"teampager",
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); teampager needs webhookUrl (the webhook URL copied from TeamPager), accessToken (the webhook secret); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
@@ -3316,10 +3319,11 @@
 							"telegram",
 							"pushover",
 							"signalgrid",
+							"teampager",
 							"twilio",
 							"ntfy"
 						],
-						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
+						"description": "The channel type. Each type has its own fields: email needs address (the email address to send to); webhook needs webhookUrl; rocket_chat needs webhookUrl; mattermost needs webhookUrl; slack needs webhookUrl; discord needs webhookUrl; pager_duty needs accessToken (the integration key); matrix needs homeserverUrl, roomId (a room id, or a room alias starting with #), accessToken (the access token of the account that posts); teams needs webhookUrl; telegram needs address (the chat id), accessToken (the bot token) and may take telegramThreadId; pushover needs address (the user key), accessToken (the app token); signalgrid needs address (the channel), accessToken (the client key); teampager needs webhookUrl (the webhook URL copied from TeamPager), accessToken (the webhook secret); twilio needs accountSid, accessToken (the auth token), phone (the number to send to), twilioPhoneNumber (the Twilio number to send from); ntfy needs address (the server URL), topic and may take ntfyAuthType, ntfyUsername (for basic authentication), accessToken (the token for token authentication, or the password for basic authentication)."
 					},
 					"notificationName": {
 						"type": "string"
