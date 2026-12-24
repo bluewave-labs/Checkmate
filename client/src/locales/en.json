@@ -2535,6 +2535,9 @@
 						},
 						"showInfrastructure": {
 							"label": "Show infrastructure metrics"
+						},
+						"showExpirationDates": {
+							"label": "Show SSL certificate and domain expiration dates"
 						}
 					}
 				}

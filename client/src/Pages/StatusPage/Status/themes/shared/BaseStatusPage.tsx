@@ -46,6 +46,7 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material";
 
 import { useDocumentTitle } from "@/Hooks/useDocumentTitle";
+import { useFormatDate } from "@/Hooks/useFormatDate";
 
 type StatusPageMonitor = Monitor;
 
@@ -126,6 +127,7 @@ export const BaseStatusPage = ({
 }: Props) => {
 	const theme = useTheme();
 	const { t } = useTranslation();
+	const formatDate = useFormatDate();
 	const { tokens, mode } = useStatusPageTheme();
 	const styles = useMemo(
 		() => config.createStyles(tokens, mode === "dark"),
@@ -320,6 +322,29 @@ export const BaseStatusPage = ({
 											{monitor.url}
 										</Box>
 									)}
+									{statusPage.showExpirationDates &&
+										monitor.expiration?.certificateDate && (
+											<Box
+												component="span"
+												sx={styles.pill}
+											>
+												{t("pages.common.monitors.statBoxes.certificateExpiry")}:{" "}
+												{formatDate(monitor.expiration.certificateDate, "date")}
+											</Box>
+										)}
+									{statusPage.showExpirationDates &&
+										monitor.expiration?.domain &&
+										monitor.expiration.expiryDate && (
+											<Box
+												component="span"
+												sx={styles.pill}
+												title={monitor.expiration.domain}
+											>
+												{t("pages.common.monitors.statBoxes.domainExpiry")}:{" "}
+												{monitor.expiration.domain} ·{" "}
+												{formatDate(monitor.expiration.expiryDate, "date")}
+											</Box>
+										)}
 								</Stack>
 							</Box>
 

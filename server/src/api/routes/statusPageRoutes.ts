@@ -46,7 +46,7 @@ export const statusPageRoutes: RouteTable<IStatusPageController> = {
 			mcp: {
 				name: "create_status_page",
 				description:
-					"Create a status page. Send type, companyName, url, monitors, isPublished and showUptimePercentage. url is the last part of the page's address and takes letters, numbers, hyphens and underscores. monitors takes at least one monitor id from list_monitors. A logo cannot be set through this tool.",
+					"Create a status page. Send type, companyName, url, monitors, isPublished and showUptimePercentage. Set showExpirationDates to true to display SSL certificate and domain expiration dates. url is the last part of the page's address and takes letters, numbers, hyphens and underscores. monitors takes at least one monitor id from list_monitors. A logo cannot be set through this tool.",
 			},
 		},
 		{

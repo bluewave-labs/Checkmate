@@ -3860,6 +3860,9 @@
 					"showInfrastructure": {
 						"type": "boolean"
 					},
+					"showExpirationDates": {
+						"type": "boolean"
+					},
 					"customCSS": {
 						"type": "string"
 					},
@@ -3896,6 +3899,7 @@
 					"showUptimePercentage",
 					"showAdminLoginLink",
 					"showInfrastructure",
+					"showExpirationDates",
 					"customCSS",
 					"theme",
 					"themeMode",
@@ -4235,6 +4239,24 @@
 										},
 										"required": ["monitorId", "date", "totalChecks", "upChecks", "downChecks", "avgResponseTime"]
 									}
+								},
+								"expiration": {
+									"type": "object",
+									"properties": {
+										"certificateDate": {
+											"type": "string",
+											"nullable": true
+										},
+										"domain": {
+											"type": "string",
+											"nullable": true
+										},
+										"expiryDate": {
+											"type": "string",
+											"nullable": true
+										}
+									},
+									"required": ["certificateDate", "domain", "expiryDate"]
 								}
 							},
 							"required": ["id", "name", "type", "status", "recentChecks"]
@@ -4271,6 +4293,7 @@
 						"showUptimePercentage": true,
 						"showAdminLoginLink": false,
 						"showInfrastructure": false,
+						"showExpirationDates": false,
 						"customCSS": "",
 						"theme": "refined",
 						"themeMode": "auto",
@@ -17140,6 +17163,17 @@
 											}
 										]
 									},
+									"showExpirationDates": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
 									"customCSS": {
 										"type": "string",
 										"maxLength": 100000
@@ -17411,6 +17445,17 @@
 										]
 									},
 									"showInfrastructure": {
+										"anyOf": [
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "string",
+												"enum": ["true", "false"]
+											}
+										]
+									},
+									"showExpirationDates": {
 										"anyOf": [
 											{
 												"type": "boolean"
