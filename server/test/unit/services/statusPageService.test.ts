@@ -98,8 +98,13 @@ const createService = (themesEnabled = true, clientHost = "http://localhost:5173
 	const monitorsRepo = createMonitorsRepo();
 	const checksRepo = createChecksRepo();
 	const incidentsRepo = createIncidentsRepo();
-	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo);
-	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo };
+	const monitorExpirationLookup = jest.fn().mockResolvedValue({
+		certificateDate: null,
+		domain: null,
+		expiryDate: null,
+	});
+	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, monitorExpirationLookup);
+	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, monitorExpirationLookup };
 };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -353,6 +358,61 @@ describe("StatusPageService", () => {
 				recentChecks: [],
 			});
 			expect(monitors[0]).not.toHaveProperty("checks");
+		});
+
+		it("includes expiration data only when enabled and only for HTTPS monitors", async () => {
+			const { service, monitorExpirationLookup, monitorsRepo } = createService();
+			const httpsMonitor = makeMonitor({
+				id: "https-1",
+				type: "http",
+				url: "https://secure.example.com/health",
+			});
+			const httpMonitor = makeMonitor({
+				id: "http-1",
+				type: "http",
+				url: "http://insecure.example.com/health",
+			});
+			const pingMonitor = makeMonitor({ id: "ping-1", type: "ping" });
+			monitorsRepo.findByIds.mockResolvedValue([httpsMonitor, httpMonitor, pingMonitor]);
+			monitorExpirationLookup.mockResolvedValue({
+				certificateDate: "2027-01-01T00:00:00.000Z",
+				domain: "example.com",
+				expiryDate: "2027-02-01T00:00:00.000Z",
+			});
+			const page = makeStatusPage({
+				isPublished: true,
+				monitors: ["https-1", "http-1", "ping-1"],
+			});
+
+			const disabled = await service.getPublicStatusPagePayload(page);
+			expect(disabled.monitors[0]).not.toHaveProperty("expiration");
+			expect(monitorExpirationLookup).not.toHaveBeenCalled();
+
+			const enabled = await service.getPublicStatusPagePayload(
+				makeStatusPage({
+					isPublished: true,
+					showExpirationDates: true,
+					monitors: ["https-1", "http-1", "ping-1"],
+				})
+			);
+			expect(enabled.monitors[0]).toHaveProperty("expiration", {
+				certificateDate: "2027-01-01T00:00:00.000Z",
+				domain: "example.com",
+				expiryDate: "2027-02-01T00:00:00.000Z",
+			});
+			expect(enabled.monitors[1]).not.toHaveProperty("expiration");
+			expect(enabled.monitors[2]).not.toHaveProperty("expiration");
+			expect(monitorExpirationLookup).toHaveBeenCalledWith(httpsMonitor);
+			expect(monitorExpirationLookup).toHaveBeenCalledTimes(1);
+
+			await service.getPublicStatusPagePayload(
+				makeStatusPage({
+					isPublished: true,
+					showExpirationDates: true,
+					monitors: ["https-1", "http-1", "ping-1"],
+				})
+			);
+			expect(monitorExpirationLookup).toHaveBeenCalledTimes(1);
 		});
 
 		it("orders monitors to match the status page's monitor list", async () => {

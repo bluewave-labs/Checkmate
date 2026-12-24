@@ -28,6 +28,7 @@ export const statusPageSchema = z
 		showUptimePercentage: z.boolean(),
 		showAdminLoginLink: z.boolean(),
 		showInfrastructure: z.boolean(),
+		showExpirationDates: z.boolean(),
 		customCSS: z.string(),
 		theme: z.enum(StatusPageThemes),
 		themeMode: z.enum(StatusPageThemeModes),
@@ -36,13 +37,20 @@ export const statusPageSchema = z
 	})
 	.meta({ id: "StatusPage" });
 
-// url and port are present only when the showURL setting is enabled; dailyChecks only when range !== "latest".
+// url and port are present only when showURL is enabled; expiration is present only when showExpirationDates is enabled; dailyChecks only when range !== "latest".
 export const publicStatusPageMonitorSchema = monitorResponseSchema
 	.pick({ id: true, name: true, type: true, status: true, uptimePercentage: true, recentChecks: true })
 	.extend({
 		url: z.string().optional(),
 		port: z.number().optional(),
 		dailyChecks: z.array(dailyCheckBucketSchema).optional(),
+		expiration: z
+			.object({
+				certificateDate: z.string().nullable(),
+				domain: z.string().nullable(),
+				expiryDate: z.string().nullable(),
+			})
+			.optional(),
 	});
 
 const publicStatusPagePayloadExample = {
@@ -64,6 +72,7 @@ const publicStatusPagePayloadExample = {
 		showUptimePercentage: true,
 		showAdminLoginLink: false,
 		showInfrastructure: false,
+		showExpirationDates: false,
 		customCSS: "",
 		theme: "refined",
 		themeMode: "auto",

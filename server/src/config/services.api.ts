@@ -2,7 +2,7 @@ import { DiagnosticService, IDiagnosticService } from "@/domain/diagnostics/diag
 import { IInviteService, InviteService } from "@/domain/invites/invite.service.js";
 import { IMaintenanceWindowService, MaintenanceWindowService } from "@/domain/maintenance-windows/maintenance-window.service.js";
 import { IMonitorService, MonitorService } from "@/domain/monitors/monitor.service.js";
-import { IStatusPageService, StatusPageService } from "@/domain/status-pages/status-page.service.js";
+import { IStatusPageService, StatusPageService, type StatusPageMonitorExpiration } from "@/domain/status-pages/status-page.service.js";
 import { ITagsService, TagsService } from "@/domain/tags/tag.service.js";
 import { IGroupsService, GroupsService } from "@/domain/groups/group.service.js";
 import { IApiKeysService, ApiKeysService } from "@/domain/api-keys/api-key.service.js";
@@ -24,6 +24,9 @@ import got from "got";
 import crypto from "crypto";
 import { games } from "gamedig";
 import WebSocket from "ws";
+import sslChecker from "ssl-checker";
+import * as whoiser from "whoiser";
+import { fetchMonitorCertificate, fetchMonitorDomain } from "@/api/controllers/controllerUtils.js";
 
 export interface ApiServices extends SharedServices {
 	worker: IJobScheduler; // control-plane handle only (DBQueueWorker in all-in-one, bare JobScheduler in API-only)
@@ -123,7 +126,34 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		emailService,
 	});
 
-	const statusPageService = new StatusPageService(statusPagesRepository, settingsService, monitorsRepository, checksRepository, incidentsRepository);
+	const statusPageService = new StatusPageService(
+		statusPagesRepository,
+		settingsService,
+		monitorsRepository,
+		checksRepository,
+		incidentsRepository,
+		async (monitor): Promise<StatusPageMonitorExpiration> => {
+			const [certificateResult, domainResult] = await Promise.allSettled([
+				fetchMonitorCertificate(sslChecker, monitor),
+				fetchMonitorDomain(whoiser, monitor),
+			]);
+
+			if (certificateResult.status === "rejected") {
+				logger.warn({ err: certificateResult.reason, monitorId: monitor.id }, "Unable to fetch SSL certificate expiration for status page");
+			}
+			if (domainResult.status === "rejected") {
+				logger.warn({ err: domainResult.reason, monitorId: monitor.id }, "Unable to fetch domain expiration for status page");
+			}
+
+			const certificate = certificateResult.status === "fulfilled" ? certificateResult.value : null;
+			const domain = domainResult.status === "fulfilled" ? domainResult.value : null;
+			return {
+				certificateDate: certificate ? new Date(certificate.validTo).toISOString() : null,
+				domain: domain?.domain ?? null,
+				expiryDate: domain?.expiryDate ?? null,
+			};
+		}
+	);
 	const tagsService = new TagsService(tagsRepository, monitorsRepository);
 	const groupsService = new GroupsService(groupsRepository, monitorsRepository);
 	const diagnosticService = new DiagnosticService(diagnosticsRepository, logger);
