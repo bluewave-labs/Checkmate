@@ -321,6 +321,24 @@ describe("BufferService", () => {
 			expect(logger.debug).toHaveBeenCalledWith({ count: 1 }, "Flushing geo checks to database");
 		});
 
+		it("does not drop geo checks added while a flush is in flight", async () => {
+			const { service, geoChecksService } = createService();
+			let resolveWrite!: (value: GeoCheck[]) => void;
+			(geoChecksService.createGeoChecks as jest.Mock).mockImplementationOnce(() => new Promise<GeoCheck[]>((resolve) => (resolveWrite = resolve)));
+			const first = makeGeoCheck({ id: "geo-1" });
+			const second = makeGeoCheck({ id: "geo-2" });
+			service.addGeoCheckToBuffer(first);
+
+			const flush = service.flushGeoBuffer();
+			service.addGeoCheckToBuffer(second);
+			resolveWrite([first]);
+			await flush;
+			await service.flushGeoBuffer();
+
+			expect(geoChecksService.createGeoChecks).toHaveBeenNthCalledWith(1, [first]);
+			expect(geoChecksService.createGeoChecks).toHaveBeenNthCalledWith(2, [second]);
+		});
+
 		it("clears geo buffer even on error", async () => {
 			const { service, geoChecksService, logger } = createService();
 			(geoChecksService.createGeoChecks as jest.Mock).mockRejectedValue(new Error("DB error"));
