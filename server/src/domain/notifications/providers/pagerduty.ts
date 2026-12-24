@@ -3,8 +3,10 @@ import got from "got";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, truncate } from "@/domain/notifications/providers/utils.js";
 import { AlertPagerDutyPayload } from "@/domain/notifications/notification.type.js";
+
+const PAGERDUTY_MAX_SUMMARY_LENGTH = 1024;
 
 export class PagerDutyProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
@@ -110,7 +112,7 @@ export class PagerDutyProvider extends NotificationProvider {
 			dedup_key: dedupKey,
 			event_action: eventAction,
 			payload: {
-				summary,
+				summary: truncate(summary, PAGERDUTY_MAX_SUMMARY_LENGTH),
 				severity,
 				source: message.monitor.url,
 				timestamp: message.content.timestamp.toISOString(),

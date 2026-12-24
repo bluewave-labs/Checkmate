@@ -2,8 +2,12 @@ const SERVICE_NAME = "SlackProvider";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, incidentUrl, truncate } from "@/domain/notifications/providers/utils.js";
 import got from "got";
+
+const SLACK_MAX_HEADER_LENGTH = 150;
+const SLACK_MAX_SECTION_LENGTH = 3000;
+const SLACK_MAX_FIELD_LENGTH = 2000;
 
 export class SlackProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
@@ -75,7 +79,7 @@ export class SlackProvider extends NotificationProvider {
 			type: "header",
 			text: {
 				type: "plain_text",
-				text: message.content.title,
+				text: truncate(message.content.title, SLACK_MAX_HEADER_LENGTH),
 				emoji: true,
 			},
 		});
@@ -85,7 +89,7 @@ export class SlackProvider extends NotificationProvider {
 			type: "section",
 			text: {
 				type: "mrkdwn",
-				text: message.content.summary,
+				text: truncate(message.content.summary, SLACK_MAX_SECTION_LENGTH),
 			},
 		});
 
@@ -95,7 +99,7 @@ export class SlackProvider extends NotificationProvider {
 			{ type: "mrkdwn", text: `*Type:*\n${message.monitor.type}` },
 			{ type: "mrkdwn", text: `*Status:*\n${message.monitor.status}` },
 			{ type: "mrkdwn", text: `*URL:*\n${message.monitor.url}` },
-		];
+		].map((field) => ({ ...field, text: truncate(field.text, SLACK_MAX_FIELD_LENGTH) }));
 
 		blocks.push({
 			type: "section",
@@ -115,7 +119,7 @@ export class SlackProvider extends NotificationProvider {
 				type: "section",
 				text: {
 					type: "mrkdwn",
-					text: `*Threshold Breaches:*\n${thresholdText}`,
+					text: truncate(`*Threshold Breaches:*\n${thresholdText}`, SLACK_MAX_SECTION_LENGTH),
 				},
 			});
 
@@ -130,7 +134,7 @@ export class SlackProvider extends NotificationProvider {
 				type: "section",
 				text: {
 					type: "mrkdwn",
-					text: `*Additional Information:*\n${detailsText}`,
+					text: truncate(`*Additional Information:*\n${detailsText}`, SLACK_MAX_SECTION_LENGTH),
 				},
 			});
 		}
