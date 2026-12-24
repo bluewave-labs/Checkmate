@@ -1,15 +1,11 @@
-name: Helm chart check
+name: Helm Chart Check
 
 on:
   pull_request:
     paths:
       - "charts/helm/checkmate/**"
-      - ".github/workflows/chart-check.yml"
-  push:
-    branches: ["develop", "master"]
-    paths:
-      - "charts/helm/checkmate/**"
-      - ".github/workflows/chart-check.yml"
+      - ".github/workflows/check-helm-chart.yml"
+  workflow_dispatch:
 
 jobs:
   lint-and-render:

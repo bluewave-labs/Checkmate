@@ -77,6 +77,14 @@ if grep -q "path: /" <<<"${INGRESS}"; then ok "ingress routes '/'"; else bad "in
 if grep -q "name: checkmate-api" <<<"${INGRESS}"; then ok "ingress backends to checkmate-api"; else bad "ingress backend != checkmate-api"; fi
 if grep -q "number: 52345" <<<"${INGRESS}"; then ok "ingress targets port 52345"; else bad "ingress port != 52345"; fi
 
+# The API must stop the old pod first, and the rollout deadline must outlast the startup probe.
+API_DEPLOY="$(sed -n '/^  name: checkmate-api$/,/^---$/p' <<<"$(sed -n '/^kind: Deployment/,/^---$/p' <<<"${OUT}")")"
+if grep -A1 "^  strategy:" <<<"${API_DEPLOY}" | grep -q "^    type: Recreate$"; then ok "api Deployment uses the Recreate strategy"; else bad "api Deployment strategy != Recreate"; fi
+if [ "$(count '          startupProbe:' "${OUT}")" = "1" ]; then ok "startupProbe on api"; else bad "expected exactly one startupProbe"; fi
+if [ "$(count '  progressDeadlineSeconds: 2100$' "${OUT}")" = "1" ]; then ok "progressDeadlineSeconds outlasts the startup probe (api)"; else bad "expected progressDeadlineSeconds: 2100 once"; fi
+OUT_SLOW="$(render "${BASE[@]}" --set api.probes.startup.failureThreshold=360)"
+if [ "$(count '  progressDeadlineSeconds: 3900$' "${OUT_SLOW}")" = "1" ]; then ok "progressDeadlineSeconds follows api.probes.startup"; else bad "progressDeadlineSeconds does not follow api.probes.startup"; fi
+
 CH_COUNT="$(grep -Fc "value: \"${HOST_URL}\"" <<<"${OUT}" || true)"
 if [ "${CH_COUNT}" = "1" ]; then ok "CLIENT_HOST derived as ${HOST_URL} (api pod)"; else bad "expected CLIENT_HOST ${HOST_URL} once, got ${CH_COUNT}"; fi
 
@@ -84,6 +92,9 @@ echo "== positive: worker enabled =="
 OUT2="$(render "${BASE[@]}" --set worker.enabled=true)"
 if [ "$(grep -c "image: ${APP_IMAGE}" <<<"${OUT2}")" = "2" ]; then ok "api + worker both use ${APP_IMAGE}"; else bad "worker image != api image"; fi
 if [ "$(grep -Fc "value: \"${HOST_URL}\"" <<<"${OUT2}")" = "2" ]; then ok "CLIENT_HOST present on api + worker"; else bad "CLIENT_HOST missing on worker"; fi
+if [ "$(count '          startupProbe:' "${OUT2}")" = "2" ]; then ok "startupProbe on api + worker"; else bad "startupProbe missing on worker"; fi
+if [ "$(count '  progressDeadlineSeconds: 2100$' "${OUT2}")" = "2" ]; then ok "progressDeadlineSeconds on api + worker"; else bad "progressDeadlineSeconds missing on worker"; fi
+if [ "$(count '    type: Recreate$' "${OUT2}")" = "1" ]; then ok "only the api Deployment uses Recreate"; else bad "expected exactly one Recreate strategy"; fi
 
 echo "== positive: ingress disabled with explicit CLIENT_HOST =="
 OUT3="$(render "${BASE[@]}" --set api.ingress.enabled=false \

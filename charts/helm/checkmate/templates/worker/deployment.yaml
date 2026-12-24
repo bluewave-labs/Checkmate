@@ -8,6 +8,8 @@ spec:
   {{- if not .Values.worker.autoscaling.enabled }}
   replicas: {{ .Values.worker.replicas }} # omitted when autoscaling owns the replica count
   {{- end }}
+  # Follows the startup probe (plus 5 min), like the API: the worker runs the same startup migrations.
+  progressDeadlineSeconds: {{ add (mul (int .Values.worker.probes.startup.periodSeconds) (int .Values.worker.probes.startup.failureThreshold)) 300 }}
   selector:
     matchLabels:
       app: checkmate-worker

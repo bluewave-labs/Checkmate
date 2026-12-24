@@ -19,7 +19,7 @@ workload** (plus MongoDB):
 | `checkmate-worker` | Deployment (optional) | `ghcr.io/bluewave-labs/checkmate` | Same image with `QUEUE_MODE=worker`; enable with `worker.enabled: true` |
 | `checkmate-api-ingress` | Ingress | — | Routes `/` to the API service (single public host) |
 | `checkmate-mongodb` | StatefulSet + Service | `mongo:8.2.12` (upstream) | StatefulSet with one PVC (`checkmate-mongo-persistent-storage-checkmate-mongodb-0`) |
-| `checkmate-secrets` | Secret | — | `DB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV`, `LOG_LEVEL`, `TOKEN_TTL` (+ optional `CLIENT_HOST`) |
+| `checkmate-secrets` | Secret | — | `DB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV`, `LOG_LEVEL`, `TOKEN_TTL` (+ optional `CLIENT_HOST` and `SETUP_TOKEN`) |
 
 The client tier that used to run as a separate nginx Deployment (images
 `checkmate-client` / `checkmate-backend` / `checkmate-mongo`) is gone — those images stopped
@@ -47,7 +47,7 @@ Edit `values.yaml`:
   explicitly only when the app is reachable at a different URL than the ingress host (e.g. an
   external TLS proxy).
 - `secrets.SETUP_TOKEN` (recommended): set it to a random value before creating the first account,
-  and enter it on the setup page.
+  and enter it on the setup page. Checkmate v4.3.0 ignores it; it takes effect from the next release.
 - **If upgrading from 0.2.x**: read the [Upgrading from chart 0.2.x](#upgrading-from-chart-02x)
   section first — several keys moved or were removed.
 - `mongodb.tag` — upstream Mongo version, independent of the Checkmate version. The default
@@ -116,12 +116,15 @@ actually gets published, and `appVersion` tracks releases again.
 
 ### Upgrade procedure
 
-1. Dump your current values (keep a backup):
+1. Dump your current values and back up MongoDB (see [Rolling back](#rolling-back-to-02x) for why):
 
 ```bash
 helm get values checkmate -n <namespace> -o yaml > values-0.2.yaml
 cp values-0.2.yaml values-0.3.yaml
+kubectl exec -n <namespace> checkmate-mongodb-0 -- mongodump --quiet --db=uptime_db --archive --gzip > checkmate-0.2.archive.gz
 ```
+
+   Replace `uptime_db` with the database name in your `DB_CONNECTION_STRING` if you customized it.
 
 2. Edit `values-0.3.yaml`:
 
@@ -143,6 +146,9 @@ cp values-0.2.yaml values-0.3.yaml
   to the chart's `appVersion`.
 - Remove `secrets.CLIENT_HOST` unless you deliberately serve the UI from a different URL than
   the ingress host; a leftover `change_me` value is ignored (treated as unset).
+- **If you use the worker tier**: set `worker.enabled: false` for this upgrade, then set it back to
+  `true` and run `helm upgrade` again once the API pod is ready. The API and the worker both run
+  database migrations at startup, and v4.3.0 has no lock to stop them running at the same time.
 - Keep everything else (custom secrets such as notification/API keys, resources, persistence,
   worker settings).
 
@@ -156,10 +162,22 @@ cp values-0.2.yaml values-0.3.yaml
 kubectl delete ingress checkmate-client-ingress -n <namespace> --ignore-not-found
 ```
 
-   The UI is unreachable through the ingress until the next step finishes. If the upgrade already
-   failed with this error, delete the ingress and run step 4 again.
+   The UI is unreachable through the ingress until step 5 finishes. If the upgrade already
+   failed with this error, delete the ingress and run step 5 again.
 
-4. Upgrade — **use `--reset-values` with your migrated file**. Do **not** use `--reuse-values`
+4. **Switch the API deployment to the `Recreate` strategy.** Chart 0.3.0 uses it so that two versions
+   never share the database during migrations. Installs created with Helm 4 still carry Kubernetes'
+   default `rollingUpdate` settings, and the upgrade fails with `spec.strategy.rollingUpdate:
+   Forbidden` unless they are cleared first. This does not restart the API, and is safe on any install.
+
+```bash
+kubectl patch deployment checkmate-api -n <namespace> --type merge \
+  -p '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'
+```
+
+   If the upgrade already failed with this error, run the patch and then step 5 again.
+
+5. Upgrade — **use `--reset-values` with your migrated file**. Do **not** use `--reuse-values`
    for this migration: it would retain the deleted `client:` key (and other removed defaults)
    from the old release, tripping the migration precheck forever.
 
@@ -169,12 +187,36 @@ helm upgrade checkmate . \
   --reset-values \
   --values values-0.3.yaml \
   --wait \
-  --timeout 10m
+  --timeout 35m
 ```
 
-5. Verify: `kubectl get pods` — the API pod restarts on the all-in-one image and MongoDB rolls
+   Database migrations run before the API is ready and can take minutes on a large check history.
+   The startup probe allows them 30 minutes. If you raise `api.probes.startup`, raise `--timeout`
+   too. The old API pod stops before the new one starts, so Checkmate is down until this finishes.
+
+6. Verify: `kubectl get pods` — the API pod restarts on the all-in-one image and MongoDB rolls
    to `mongo:8.2.12` on the **same PVC**. Your data is untouched. The client Deployment,
    Service, Ingress and ConfigMap are deleted.
+
+### Rolling back to 0.2.x
+
+`helm rollback` keeps your data, but webhook alerts (including Slack, Discord, Teams, Rocket.Chat and
+Mattermost) and PagerDuty alerts stop working on v3.8.1. The upgrade moves their webhook URLs and
+integration keys to new fields that v3.8.1 does not read.
+Enter them again after rolling back, or restore the backup from step 1.
+
+Restoring loses everything recorded since the backup. Run these commands **after `helm rollback`**
+(otherwise scaling `checkmate-api` back up restarts v4.3.0 and re-runs migrations), and drop the
+database first: a collection left behind by the upgrade's migrations would otherwise stop you from
+upgrading again.
+
+```bash
+kubectl scale deployment checkmate-api -n <namespace> --replicas=0
+kubectl wait --for=delete pod -l app=checkmate-api -n <namespace> --timeout=60s
+kubectl exec -n <namespace> checkmate-mongodb-0 -- mongosh --quiet uptime_db --eval 'db.dropDatabase()'
+kubectl exec -i -n <namespace> checkmate-mongodb-0 -- mongorestore --quiet --nsInclude='uptime_db.*' --archive --gzip < checkmate-0.2.archive.gz
+kubectl scale deployment checkmate-api -n <namespace> --replicas=1
+```
 
 ### MongoDB: version compatibility (read before upgrading)
 
@@ -314,7 +356,7 @@ upgrade the chart:
 ```yaml
 api:
   image: ghcr.io/bluewave-labs/checkmate   # repo only
-  tag: ""            # empty → Chart.appVersion; set e.g. "v3.11.0" to pin, or "latest" for a dev tag
+  tag: ""            # empty → Chart.appVersion; set e.g. "v4.3.0" to pin, or "latest" for a dev tag
 ```
 
 - `api.tag` overrides the version for the api tier; the `worker` tier inherits `api.image` and
