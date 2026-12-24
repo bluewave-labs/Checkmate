@@ -2337,6 +2337,10 @@
 				"empty": {
 					"title": "Täällä ei ole vielä mitään",
 					"addMonitor": "Lisää monitori aloittaaksesi"
+				},
+				"notFound": {
+					"title": "Tilasivua ei löytynyt",
+					"description": "Tätä sivua ei ole olemassa tai sitä ei ole julkaistu."
 				}
 			},
 			"form": {

@@ -2398,6 +2398,10 @@
 				"empty": {
 					"title": "Här finns inget ännu",
 					"addMonitor": "Lägg till en övervakare för att komma igång"
+				},
+				"notFound": {
+					"title": "Statussidan hittades inte",
+					"description": "Den här sidan finns inte eller är inte publicerad."
 				}
 			},
 			"footer": {

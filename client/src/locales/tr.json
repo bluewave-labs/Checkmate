@@ -2337,6 +2337,10 @@
 				"empty": {
 					"title": "Burada henüz hiçbir şey yok",
 					"addMonitor": "Başlamak için bir monitör ekleyin"
+				},
+				"notFound": {
+					"title": "Durum sayfası bulunamadı",
+					"description": "Bu sayfa mevcut değil veya yayınlanmamış."
 				}
 			},
 			"form": {

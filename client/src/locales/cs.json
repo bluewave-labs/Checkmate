@@ -2343,6 +2343,10 @@
 				"empty": {
 					"title": "Zatím zde nic není",
 					"addMonitor": "Přidejte monitor pro začátek"
+				},
+				"notFound": {
+					"title": "Stavová stránka nenalezena",
+					"description": "Tato stránka neexistuje nebo není zveřejněna."
 				}
 			},
 			"form": {

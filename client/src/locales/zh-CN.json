@@ -2335,6 +2335,10 @@
 				"empty": {
 					"title": "这里还没有内容",
 					"addMonitor": "添加监控以开始"
+				},
+				"notFound": {
+					"title": "未找到状态页面",
+					"description": "此页面不存在或尚未发布。"
 				}
 			},
 			"form": {

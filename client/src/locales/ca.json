@@ -2338,6 +2338,10 @@
 				"empty": {
 					"title": "Encara no hi ha res aquí",
 					"addMonitor": "Afegeix un monitor per començar"
+				},
+				"notFound": {
+					"title": "No s'ha trobat la pàgina d'estat",
+					"description": "Aquesta pàgina no existeix o no està publicada."
 				}
 			},
 			"footer": {
