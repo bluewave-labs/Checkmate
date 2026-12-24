@@ -5,7 +5,6 @@ import type { NotificationMessage } from "@/domain/notifications/notification.ty
 import { getTestMessage, incidentUrl, truncate } from "@/domain/notifications/providers/utils.js";
 import got from "got";
 
-// Slack rejects the whole message when one of its texts is longer than this.
 const SLACK_MAX_HEADER_LENGTH = 150;
 const SLACK_MAX_SECTION_LENGTH = 3000;
 const SLACK_MAX_FIELD_LENGTH = 2000;

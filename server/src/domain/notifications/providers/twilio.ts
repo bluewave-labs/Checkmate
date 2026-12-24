@@ -5,9 +5,7 @@ import type { NotificationMessage } from "@/domain/notifications/notification.ty
 import { getTestMessage, truncate } from "@/domain/notifications/providers/utils.js";
 import got from "got";
 
-// Twilio refuses a longer message (error 21617).
 const TWILIO_MAX_BODY_LENGTH = 1600;
-// A single "…" would make Twilio send the whole text in an encoding that needs more than twice as many SMS segments.
 const SMS_ENDING = "...";
 
 export class TwilioProvider extends NotificationProvider {
@@ -75,7 +73,6 @@ export class TwilioProvider extends NotificationProvider {
 			});
 		}
 
-		// Shorten the title and summary first, so that the URL and status still arrive.
 		const facts = lines.join("\n");
 		const heading = `${message.content.title}\n${message.content.summary}`;
 		const body = truncate(heading, Math.max(TWILIO_MAX_BODY_LENGTH - facts.length, SMS_ENDING.length), SMS_ENDING) + facts;

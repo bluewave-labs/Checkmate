@@ -16,7 +16,6 @@ export const getTestMessage = () => {
 	return "This is a test notification from Checkmate";
 };
 
-// Drop half of a surrogate pair at the cut, so an emoji is never split.
 export const truncate = (text: string, maxLength: number, ending = "…"): string => {
 	if (text.length <= maxLength) return text;
 	return `${text.slice(0, Math.max(0, maxLength - ending.length)).replace(/[\uD800-\uDBFF]$/, "")}${ending}`;
