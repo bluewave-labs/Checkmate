@@ -18,6 +18,7 @@ import { toSecretAction } from "@/utils/secretField.js";
 const SERVICE_NAME = "SettingsService";
 
 export type EnvConfig = {
+	setupToken: string | null;
 	jwtSecret: string;
 	jwtTTL: StringValue;
 	nodeEnv: string;
@@ -69,6 +70,7 @@ export class SettingsService implements ISettingsService {
 		private dbSettingsTTLMs: number = DB_SETTINGS_CACHE_TTL_MS
 	) {
 		this.settings = {
+			setupToken: env.SETUP_TOKEN || null,
 			jwtSecret: env.JWT_SECRET,
 			jwtTTL: env.TOKEN_TTL as StringValue,
 			nodeEnv: env.NODE_ENV,

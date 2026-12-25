@@ -6,6 +6,7 @@ import {
 	getMonitorByIdQueryValidation,
 	getMonitorsByTeamIdQueryValidation,
 	getMonitorsWithChecksQueryValidation,
+	getMonitorGroupsByTeamIdQueryValidation,
 	getDashboardByTeamIdQueryValidation,
 	getCertificateParamValidation,
 	getDomainParamValidation,
@@ -39,6 +40,7 @@ import {
 	dashboardByTeamIdResultSchema,
 	dockerContainerDetailsResultSchema,
 	statusSummariesByTeamIdResultSchema,
+	monitorGroupsByTeamIdResultSchema,
 	dockerDetailsResultSchema,
 	gamesMapSchema,
 	hardwareMetricsResultSchema,
@@ -48,6 +50,7 @@ import {
 	uptimeDetailsResultSchema,
 } from "@/domain/monitors/monitor.schema.js";
 import { monitorErrors } from "@/domain/monitors/monitor.errors.js";
+import { groupErrors } from "@/domain/groups/group.errors.js";
 
 export const monitorRoutes: RouteTable<IMonitorController> = {
 	prefix: "/monitors",
@@ -65,7 +68,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			mcp: {
 				name: "list_monitors",
 				description:
-					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, or by tag. Use this to find a monitor's id.",
+					"List the team's monitors with their configuration and current status. Optionally filter by monitor type, by a search string, by tag, or by group. Use this to find a monitor's id.",
 			},
 		},
 		{
@@ -83,6 +86,14 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			summary: "Get aggregate dashboard data for the caller's team",
 			query: getDashboardByTeamIdQueryValidation,
 			response: dashboardByTeamIdResultSchema,
+		},
+		{
+			method: "get",
+			path: "/team/groups",
+			handler: "getMonitorGroupsByTeamId",
+			summary: "List the groups of the caller's team with the number of monitors in each, by status",
+			query: getMonitorGroupsByTeamIdQueryValidation,
+			response: monitorGroupsByTeamIdResultSchema,
 		},
 		{
 			method: "get",
@@ -234,7 +245,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 			path: "/",
 			handler: "createMonitor",
 			summary: "Create a new monitor (admin/superadmin)",
-			errors: [monitorErrors.encryptionKeyMissing, monitorErrors.heartbeatSlugTaken],
+			errors: [monitorErrors.encryptionKeyMissing, monitorErrors.heartbeatSlugTaken, groupErrors.notFound],
 			roles: ["admin", "superadmin"],
 			body: createMonitorBodyValidation,
 			response: monitorResponseSchema,
@@ -312,6 +323,7 @@ export const monitorRoutes: RouteTable<IMonitorController> = {
 				monitorErrors.headersNotSupported,
 				monitorErrors.encryptionKeyMissing,
 				monitorErrors.heartbeatSlugTaken,
+				groupErrors.notFound,
 			],
 			roles: ["admin", "superadmin"],
 			params: getMonitorByIdParamValidation,

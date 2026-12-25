@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Bir şeyler ters gitti",
-				"description": "Lütfen daha sonra tekrar deneyin"
+				"description": "Lütfen daha sonra tekrar deneyin",
+				"action": "Yeniden yükle"
 			}
 		},
 		"secret": {
@@ -671,6 +672,14 @@
 				"title": "Checkmate'e tekrar hoş geldiniz!",
 				"subtitle": "Başlamak için kaydolun",
 				"submit": "Kaydol",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Kurulum belirteci",
+							"placeholder": "Sunucuda ayarlanan SETUP_TOKEN değeri"
+						}
+					}
+				},
 				"setupNotice": "Bu sayfa yalnızca ilk kurulum sırasında kullanılabilir. Süper yönetici kaydedildikten sonra, ek kullanıcılar takım ayarlarından davet edilebilir."
 			},
 			"forgotPassword": {
@@ -730,6 +739,9 @@
 					"openSite": "Siteyi aç",
 					"pause": "Duraklat",
 					"resume": "Devam et",
+					"addToGroup": "Gruba ekle",
+					"moveToGroup": "Gruba taşı",
+					"removeFromGroup": "Gruptan çıkar",
 					"selectAll": "Tüm monitörleri seç",
 					"selectMonitor": "{{name}}'i seç",
 					"bulkSelected_one": "{{count}} monitör seçildi",
@@ -777,6 +789,28 @@
 					"alreadyRunning_one": "Seçili monitör zaten çalışıyor",
 					"alreadyRunning_other": "Seçili tüm monitörler zaten çalışıyor",
 					"partialFailure": "{{successCount}} monitör güncellendi, ancak {{failedCount}} tanesi iş kuyruğuyla senkronize edilemedi"
+				},
+				"groups": {
+					"ungrouped": "Grupsuz",
+					"monitorCount_one": "{{count}} monitör",
+					"monitorCount_other": "{{count}} monitör",
+					"headline": {
+						"allUp": "Tümü çalışıyor",
+						"down": "{{count}} çalışmıyor",
+						"breached": "{{count}} eşik aşıldı",
+						"checking": "Kontrol ediliyor",
+						"maintenance": "Bakımda",
+						"paused": "Duraklatıldı",
+						"partlyPaused": "Kısmen duraklatıldı"
+					},
+					"counts": {
+						"up": "çalışıyor",
+						"down": "çalışmıyor",
+						"breached": "eşik aşıldı",
+						"paused": "duraklatıldı",
+						"initializing": "başlatılıyor",
+						"maintenance": "bakımda"
+					}
 				}
 			}
 		},
@@ -1109,6 +1143,16 @@
 					"label": "Slug",
 					"hint": "Bu monitörü ping URL'sinde tanımlar. Küçük harfler, rakamlar ve kısa çizgiler.",
 					"editAlert": "Slug'ı değiştirmek ping URL'sini değiştirir. Mevcut URL'yi kullanan işler çalışmayı bırakır."
+				},
+				"group": {
+					"title": "Grup",
+					"description": "Bu monitörü, monitör listesinde kendi bölümünde göstermek için bir gruba ekleyin. Gruplar Ayarlar'da oluşturulur. Grup olmaması için boş bırakın.",
+					"option": {
+						"name": {
+							"label": "Grup",
+							"placeholder": "Bir grup seçin"
+						}
+					}
 				}
 			}
 		},
@@ -1414,6 +1458,28 @@
 					"optionName": "Etiket rengi",
 					"placeholder": "ör. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Henüz grup yok",
+				"description": "Gruplar, ilgili monitörleri monitör listelerinde birlikte gösterir; her grup kendi kartındadır. Burada bir grup oluşturun, ardından bir monitörde seçin.",
+				"actionButton": "Grup oluştur"
+			},
+			"actions": {
+				"rename": "Yeniden adlandır"
+			},
+			"form": {
+				"name": {
+					"title": "Grup adı",
+					"description": "Grubunuz için bir ad seçin. Bir monitör tek bir grupta olabilir.",
+					"optionName": "Grup adı",
+					"placeholder": "örn. Web siteleri"
+				}
+			},
+			"delete": {
+				"title": "{{name}} grubu silinsin mi?",
+				"description": "Monitörleri korunur ve artık bir grupta olmaz. Bu işlem geri alınamaz."
 			}
 		},
 		"logs": {
@@ -1760,6 +1826,7 @@
 				"email": "E-posta",
 				"integrations": "Entegrasyonlar",
 				"tags": "Etiketler",
+				"groups": "Gruplar",
 				"proxies": "Proxy sunucuları",
 				"apiKeys": "API anahtarları",
 				"data": "Veri",
@@ -2270,6 +2337,10 @@
 				"empty": {
 					"title": "Burada henüz hiçbir şey yok",
 					"addMonitor": "Başlamak için bir monitör ekleyin"
+				},
+				"notFound": {
+					"title": "Durum sayfası bulunamadı",
+					"description": "Bu sayfa mevcut değil veya yayınlanmamış."
 				}
 			},
 			"form": {

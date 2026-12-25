@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Jokin meni vikaan",
-				"description": "Yritä myöhemmin uudelleen"
+				"description": "Yritä myöhemmin uudelleen",
+				"action": "Lataa uudelleen"
 			}
 		},
 		"secret": {
@@ -671,6 +672,14 @@
 				"title": "Tervetuloa takaisin Checkmateen!",
 				"subtitle": "Rekisteröidy aloittaaksesi",
 				"submit": "Rekisteröidy",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Asennustunnus",
+							"placeholder": "Palvelimelle asetettu SETUP_TOKEN-arvo"
+						}
+					}
+				},
 				"setupNotice": "Tämä sivu on käytettävissä vain alkuasennuksen aikana. Kun super-admin on rekisteröity, lisäkäyttäjiä voi kutsua tiimiasetuksista."
 			},
 			"forgotPassword": {
@@ -730,6 +739,9 @@
 					"openSite": "Avaa sivusto",
 					"pause": "Keskeytä",
 					"resume": "Jatka",
+					"addToGroup": "Lisää ryhmään",
+					"moveToGroup": "Siirrä ryhmään",
+					"removeFromGroup": "Poista ryhmästä",
 					"selectAll": "Valitse kaikki näytöt",
 					"selectMonitor": "Valitse {{name}}",
 					"bulkSelected_one": "{{count}} näyttö valittu",
@@ -777,6 +789,28 @@
 					"alreadyRunning_one": "Valittu näyttö on jo käynnissä",
 					"alreadyRunning_other": "Kaikki valitut näytöt ovat jo käynnissä",
 					"partialFailure": "{{successCount}} monitoria päivitettiin, mutta {{failedCount}} epäonnistui synkronoinnissa työjonon kanssa"
+				},
+				"groups": {
+					"ungrouped": "Ei ryhmää",
+					"monitorCount_one": "{{count}} monitori",
+					"monitorCount_other": "{{count}} monitoria",
+					"headline": {
+						"allUp": "Kaikki ylhäällä",
+						"down": "{{count}} alhaalla",
+						"breached": "{{count}} ylittänyt rajan",
+						"checking": "Tarkistetaan",
+						"maintenance": "Huollossa",
+						"paused": "Keskeytetty",
+						"partlyPaused": "Osittain keskeytetty"
+					},
+					"counts": {
+						"up": "ylhäällä",
+						"down": "alhaalla",
+						"breached": "raja ylitetty",
+						"paused": "keskeytetty",
+						"initializing": "alustetaan",
+						"maintenance": "huollossa"
+					}
 				}
 			}
 		},
@@ -1109,6 +1143,16 @@
 					"label": "Slug",
 					"hint": "Tunnistaa tämän valvojan ping-URL:ssa. Pienet kirjaimet, numerot ja yhdysmerkit.",
 					"editAlert": "Slugin vaihtaminen muuttaa ping-URL:n. Nykyistä URL:ää käyttävät työt lakkaavat toimimasta."
+				},
+				"group": {
+					"title": "Ryhmä",
+					"description": "Lisää tämä monitori ryhmään, jotta se näkyy omassa osiossaan monitoriluettelossa. Ryhmät luodaan asetuksissa. Jätä tyhjäksi, jos ryhmää ei haluta.",
+					"option": {
+						"name": {
+							"label": "Ryhmä",
+							"placeholder": "Valitse ryhmä"
+						}
+					}
 				}
 			}
 		},
@@ -1414,6 +1458,28 @@
 					"optionName": "Tunnisteen väri",
 					"placeholder": "esim. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Ei vielä ryhmiä",
+				"description": "Ryhmät näyttävät toisiinsa liittyvät monitorit yhdessä monitoriluetteloissa, jokainen ryhmä omana korttinaan. Luo ryhmä täällä ja valitse se sitten monitorille.",
+				"actionButton": "Luo ryhmä"
+			},
+			"actions": {
+				"rename": "Nimeä uudelleen"
+			},
+			"form": {
+				"name": {
+					"title": "Ryhmän nimi",
+					"description": "Valitse ryhmälle nimi. Monitori voi kuulua yhteen ryhmään.",
+					"optionName": "Ryhmän nimi",
+					"placeholder": "esim. Verkkosivustot"
+				}
+			},
+			"delete": {
+				"title": "Poistetaanko ryhmä {{name}}?",
+				"description": "Sen monitorit säilyvät eivätkä enää kuulu ryhmään. Tätä ei voi kumota."
 			}
 		},
 		"logs": {
@@ -1760,6 +1826,7 @@
 				"email": "Sähköposti",
 				"integrations": "Integraatiot",
 				"tags": "Tunnisteet",
+				"groups": "Ryhmät",
 				"proxies": "Välityspalvelimet",
 				"apiKeys": "API-avaimet",
 				"data": "Tiedot",
@@ -2270,6 +2337,10 @@
 				"empty": {
 					"title": "Täällä ei ole vielä mitään",
 					"addMonitor": "Lisää monitori aloittaaksesi"
+				},
+				"notFound": {
+					"title": "Tilasivua ei löytynyt",
+					"description": "Tätä sivua ei ole olemassa tai sitä ei ole julkaistu."
 				}
 			},
 			"form": {

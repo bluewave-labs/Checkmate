@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Alguna cosa ha anat malament",
-				"description": "Torna-ho a provar més tard"
+				"description": "Torna-ho a provar més tard",
+				"action": "Torna a carregar"
 			}
 		},
 		"secret": {
@@ -671,6 +672,14 @@
 			"register": {
 				"title": "Benvingut a Checkmate!",
 				"subtitle": "Registra't per començar",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Testimoni de configuració",
+							"placeholder": "El valor de SETUP_TOKEN definit al servidor"
+						}
+					}
+				},
 				"setupNotice": "Aquesta pàgina només és accessible durant la configuració inicial. Un cop registrat el superadministrador, els usuaris addicionals es poden convidar des de la configuració de l'equip.",
 				"submit": "Registrar"
 			},
@@ -731,6 +740,9 @@
 					"openSite": "Obrir lloc",
 					"pause": "Pausar",
 					"resume": "Reprendre",
+					"addToGroup": "Afegeix al grup",
+					"moveToGroup": "Mou al grup",
+					"removeFromGroup": "Treu del grup",
 					"bulkSelected_one": "{{count}} monitor seleccionat",
 					"bulkSelected_other": "{{count}} monitors seleccionats",
 					"selectAll": "Selecciona tots els monitors",
@@ -778,6 +790,28 @@
 					"resumed_one": "{{count}} monitor reprès",
 					"resumed_other": "{{count}} monitors represos",
 					"partialFailure": "S'han actualitzat {{successCount}} monitors, però {{failedCount}} han fallat en sincronitzar-se amb la cua de tasques"
+				},
+				"groups": {
+					"ungrouped": "Sense grup",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitors",
+					"headline": {
+						"allUp": "Tots actius",
+						"down": "{{count}} caiguts",
+						"breached": "{{count}} amb llindar superat",
+						"checking": "Comprovant",
+						"maintenance": "En manteniment",
+						"paused": "En pausa",
+						"partlyPaused": "Parcialment en pausa"
+					},
+					"counts": {
+						"up": "actius",
+						"down": "caiguts",
+						"breached": "llindar superat",
+						"paused": "en pausa",
+						"initializing": "inicialitzant",
+						"maintenance": "en manteniment"
+					}
 				}
 			}
 		},
@@ -1110,6 +1144,16 @@
 					"label": "Slug",
 					"hint": "Identifica aquest monitor a l'URL de ping. Lletres minúscules, números i guions.",
 					"editAlert": "Canviar l'slug canvia l'URL de ping. Les tasques que fan servir l'URL actual deixaran de funcionar."
+				},
+				"group": {
+					"title": "Grup",
+					"description": "Posa aquest monitor en un grup per mostrar-lo en una secció pròpia de la llista de monitors. Els grups es creen a Configuració. Deixa-ho buit per no assignar cap grup.",
+					"option": {
+						"name": {
+							"label": "Grup",
+							"placeholder": "Tria un grup"
+						}
+					}
 				}
 			}
 		},
@@ -1415,6 +1459,28 @@
 					"optionName": "Color de l'etiqueta",
 					"placeholder": "p. ex. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Encara no hi ha grups",
+				"description": "Els grups mostren junts els monitors relacionats a les llistes de monitors, cada grup en la seva pròpia targeta. Crea un grup aquí i després tria'l en un monitor.",
+				"actionButton": "Crea un grup"
+			},
+			"actions": {
+				"rename": "Canvia el nom"
+			},
+			"form": {
+				"name": {
+					"title": "Nom del grup",
+					"description": "Tria un nom per al grup. Un monitor pot estar en un sol grup.",
+					"optionName": "Nom del grup",
+					"placeholder": "p. ex. Llocs web"
+				}
+			},
+			"delete": {
+				"title": "Vols eliminar el grup {{name}}?",
+				"description": "Els seus monitors es conserven i deixen d'estar en un grup. Aquesta acció no es pot desfer."
 			}
 		},
 		"logs": {
@@ -1761,6 +1827,7 @@
 				"email": "Correu electrònic",
 				"integrations": "Integracions",
 				"tags": "Etiquetes",
+				"groups": "Grups",
 				"proxies": "Proxies",
 				"apiKeys": "Claus d'API",
 				"data": "Dades",
@@ -2271,6 +2338,10 @@
 				"empty": {
 					"title": "Encara no hi ha res aquí",
 					"addMonitor": "Afegeix un monitor per començar"
+				},
+				"notFound": {
+					"title": "No s'ha trobat la pàgina d'estat",
+					"description": "Aquesta pàgina no existeix o no està publicada."
 				}
 			},
 			"footer": {

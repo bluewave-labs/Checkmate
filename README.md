@@ -104,10 +104,12 @@ The quickest way to run Checkmate is the reference Docker Compose file. It start
 
 ```bash
 curl -O https://raw.githubusercontent.com/bluewave-labs/checkmate/master/docker/docker-compose.yaml
-JWT_SECRET="$(openssl rand -hex 32)" docker compose up -d
+export JWT_SECRET="$(openssl rand -hex 32)" SETUP_TOKEN="$(openssl rand -hex 16)"
+docker compose up -d
+echo "Your setup token: $SETUP_TOKEN"
 ```
 
-Then open http://localhost:52345. If the app is reached at another origin (domain or LAN IP), set `CLIENT_HOST` accordingly. To build the image yourself, run `docker build -f docker/Dockerfile -t checkmate .` from a checkout. For TLS, put any reverse proxy (Caddy, Traefik, nginx) in front of port 52345.
+Then open http://localhost:52345 and create the first account with the setup token printed above. The token is only needed once; to replace a lost one, set a new `SETUP_TOKEN` and run `docker compose up -d` again. If the app is reached at another origin (domain or LAN IP), set `CLIENT_HOST` accordingly. To build the image yourself, run `docker build -f docker/Dockerfile -t checkmate .` from a checkout. For TLS, put any reverse proxy (Caddy, Traefik, nginx) in front of port 52345.
 
 ### Install with one click
 
@@ -145,6 +147,7 @@ You can also run Checkmate on any of these platforms:
     <td align="center" width="120"><a href="https://noderings.com/product/compute-instance/checkmate"><img src="https://checkmate.so/img/brands/hosts/noderings.png" height="28" alt="NodeRings"></a><br><sub><b>NodeRings</b></sub></td>
     <td align="center" width="120"><a href="https://appdonia.com/self-host/checkmate"><img src="https://appdonia.com/apple-touch-icon.png" height="28" alt="Appdonia"></a><br><sub><b>Appdonia</b></sub></td>
     <td align="center" width="120"><a href="https://weeny.cloud/recipes/checkmate"><img src="https://weeny.cloud/favicon.svg" height="28" alt="Weeny Cloud"></a><br><sub><b>Weeny Cloud</b></sub></td>
+    <td align="center" width="120"><a href="https://nocthost.com/apps/checkmate"><img src="https://nocthost.com/icon.svg" height="28" alt="NoctHost"></a><br><sub><b>NoctHost</b></sub></td>
   </tr>
 </table>
 
@@ -439,7 +442,7 @@ Feel free to ask questions or share your ideas - we'd love to hear from you!
 - Scheduled maintenance
 - JSON query monitoring
 - [Checkmate Connect](https://checkmate.so/docs/connect) (optional): remote access without opening inbound ports, encrypted cloud backups with scheduled runs and restore, and a watchdog that emails you when your server stops reporting
-- Multi-language support for Arabic, Catalan, Chinese (Simplified), Chinese (Traditional, Taiwan), Czech, English, Finnish, French, German, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Spanish, Thai, Turkish, Ukrainian, and Vietnamese
+- Multi-language support for Arabic, Catalan, Chinese (Simplified), Chinese (Traditional, Taiwan), Czech, English, Finnish, French, German, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Spanish, Swedish, Thai, Turkish, Ukrainian, and Vietnamese
 
 
 ## Monitor Lifecycle

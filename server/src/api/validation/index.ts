@@ -26,3 +26,4 @@ export * from "./proxyValidation.js";
 export * from "./heartbeatValidation.js";
 export * from "./connectValidation.js";
 export * from "./apiKeyValidation.js";
+export * from "./groupValidation.js";

@@ -17,7 +17,7 @@ import type { DnsRecordType, HardwareBreaches, Monitor, MonitorMatchMethod, Moni
 import type { QueryResult } from "gamedig";
 
 export const NETWORK_ERROR = 5000;
-
+export const THRESHOLD_BREACH = 9999;
 export interface MonitorStatusResponse<
 	T =
 		| HttpStatusPayload

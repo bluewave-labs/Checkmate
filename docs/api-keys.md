@@ -10,7 +10,7 @@ You need to be an admin.
 2. Select **Create**.
 3. Give the key a name you will recognise later, such as the tool that uses it.
 4. Choose the key's **Role**:
-   - **User** sees what any team member sees: monitors, checks, incidents, maintenance windows, notification channels, status pages and tags.
+   - **User** sees what any team member sees: monitors, monitor groups, checks, incidents, maintenance windows, notification channels, status pages and tags.
    - **Admin** also sees what only admins see: server diagnostics, Docker container logs and the monitor export. The export contains monitor secrets. An Admin key is needed to change anything.
 5. Choose its **Scope**:
    - **Read-only** can view, and change nothing.
@@ -46,6 +46,7 @@ The full list of endpoints is at `/api-docs` on your Checkmate. Each endpoint th
 | Area                  | User | Admin, Read-only                         | Admin, Read and write                                                   |
 | --------------------- | ---- | ---------------------------------------- | ----------------------------------------------------------------------- |
 | Monitors              | View | View, export, read Docker container logs | View, export, read Docker container logs, create, change, pause, delete |
+| Monitor groups        | View | View                                     | View, create, rename, delete                                            |
 | Checks                | View | View                                     | View, delete                                                            |
 | Geo checks            | View | View                                     | View                                                                    |
 | Incidents             | View | View                                     | View, resolve                                                           |

@@ -10,4 +10,6 @@ export const userErrors = {
 	cannotDeleteSelf: { status: 400, description: "Cannot delete your own account from here" },
 	notOnTeam: { status: 403, description: "The user is not on the caller's team" },
 	roleAboveCaller: { status: 403, description: "The target role is above the caller's" },
+	setupTokenInvalid: { status: 403, description: "Invalid setup token" },
+	registrationInProgress: { status: 409, description: "Another registration is in progress, try again" },
 } satisfies Record<string, ErrorDefinition>;

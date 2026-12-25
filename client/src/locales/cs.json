@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Něco se pokazilo",
-				"description": "Zkuste to prosím později"
+				"description": "Zkuste to prosím později",
+				"action": "Načíst znovu"
 			}
 		},
 		"secret": {
@@ -675,6 +676,14 @@
 				"title": "Vítejte v Checkmate!",
 				"subtitle": "Zaregistrujte se a začněte",
 				"submit": "Registrovat",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Instalační token",
+							"placeholder": "Hodnota SETUP_TOKEN nastavená na serveru"
+						}
+					}
+				},
 				"setupNotice": "Tato stránka je k dispozici pouze během počátečního nastavení. Po zaregistrování super administrátora lze pozvat další uživatele z nastavení týmu."
 			},
 			"forgotPassword": {
@@ -734,6 +743,9 @@
 					"openSite": "Otevřít stránku",
 					"pause": "Pozastavit",
 					"resume": "Obnovit",
+					"addToGroup": "Přidat do skupiny",
+					"moveToGroup": "Přesunout do skupiny",
+					"removeFromGroup": "Odebrat ze skupiny",
 					"selectAll": "Vybrat všechny monitory",
 					"selectMonitor": "Vybrat {{name}}",
 					"bulkSelected_one": "Vybrán {{count}} monitor",
@@ -781,6 +793,30 @@
 					"alreadyRunning_one": "Vybraný monitor již běží",
 					"alreadyRunning_other": "Všechny vybrané monitory již běží",
 					"partialFailure": "Bylo aktualizováno {{successCount}} monitorů, ale u {{failedCount}} se nezdařila synchronizace s frontou úloh"
+				},
+				"groups": {
+					"ungrouped": "Bez skupiny",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_few": "{{count}} monitory",
+					"monitorCount_many": "{{count}} monitoru",
+					"monitorCount_other": "{{count}} monitorů",
+					"headline": {
+						"allUp": "Vše běží",
+						"down": "{{count}} mimo provoz",
+						"breached": "{{count}} nad limitem",
+						"checking": "Kontroluje se",
+						"maintenance": "V údržbě",
+						"paused": "Pozastaveno",
+						"partlyPaused": "Částečně pozastaveno"
+					},
+					"counts": {
+						"up": "běží",
+						"down": "mimo provoz",
+						"breached": "nad limitem",
+						"paused": "pozastaveno",
+						"initializing": "inicializace",
+						"maintenance": "v údržbě"
+					}
 				}
 			}
 		},
@@ -1113,6 +1149,16 @@
 					"label": "Slug",
 					"hint": "Identifikuje tento monitor v URL pingu. Malá písmena, číslice a pomlčky.",
 					"editAlert": "Změna slugu změní URL pingu. Úlohy, které používají současnou URL, přestanou fungovat."
+				},
+				"group": {
+					"title": "Skupina",
+					"description": "Zařaďte tento monitor do skupiny, aby se zobrazil ve vlastní sekci seznamu monitorů. Skupiny se vytvářejí v Nastavení. Nechte prázdné, pokud nemá být ve skupině.",
+					"option": {
+						"name": {
+							"label": "Skupina",
+							"placeholder": "Vyberte skupinu"
+						}
+					}
 				}
 			}
 		},
@@ -1418,6 +1464,28 @@
 					"optionName": "Barva štítku",
 					"placeholder": "např. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Zatím žádné skupiny",
+				"description": "Skupiny zobrazují související monitory pohromadě v seznamech monitorů, každou skupinu jako vlastní kartu. Vytvořte skupinu zde a pak ji vyberte u monitoru.",
+				"actionButton": "Vytvořit skupinu"
+			},
+			"actions": {
+				"rename": "Přejmenovat"
+			},
+			"form": {
+				"name": {
+					"title": "Název skupiny",
+					"description": "Zvolte název skupiny. Monitor může být v jedné skupině.",
+					"optionName": "Název skupiny",
+					"placeholder": "např. Weby"
+				}
+			},
+			"delete": {
+				"title": "Smazat skupinu {{name}}?",
+				"description": "Její monitory zůstanou a nebudou v žádné skupině. Tuto akci nelze vrátit."
 			}
 		},
 		"logs": {
@@ -1764,6 +1832,7 @@
 				"email": "E-mail",
 				"integrations": "Integrace",
 				"tags": "Štítky",
+				"groups": "Skupiny",
 				"proxies": "Proxy",
 				"apiKeys": "Klíče API",
 				"data": "Data",
@@ -2274,6 +2343,10 @@
 				"empty": {
 					"title": "Zatím zde nic není",
 					"addMonitor": "Přidejte monitor pro začátek"
+				},
+				"notFound": {
+					"title": "Stavová stránka nenalezena",
+					"description": "Tato stránka neexistuje nebo není zveřejněna."
 				}
 			},
 			"form": {

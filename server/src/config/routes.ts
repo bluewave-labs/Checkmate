@@ -12,6 +12,7 @@ import { collectMcpTools, createMcpRequestHandler } from "@/api/mcp/mcpHandler.j
 import { AuthMiddlewareLookup, buildRouter } from "@/api/routes/buildRouter.js";
 
 import { tagRoutes } from "@/api/routes/tagRoutes.js";
+import { groupRoutes } from "@/api/routes/groupRoutes.js";
 import { authRoutes } from "@/api/routes/authRoutes.js";
 import { checkRoutes } from "@/api/routes/checkRoutes.js";
 import { diagnosticRoutes } from "@/api/routes/diagnosticRoutes.js";
@@ -56,6 +57,7 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 	app.use("/api/v1/status-page", buildRouter(statusPageRoutes, controllers.statusPageController, authMiddlewareLookup));
 	app.use("/api/v1/notifications", buildRouter(notificationRoutes, controllers.notificationController, authMiddlewareLookup));
 	app.use("/api/v1/tags", buildRouter(tagRoutes, controllers.tagController, authMiddlewareLookup));
+	app.use("/api/v1/groups", buildRouter(groupRoutes, controllers.groupController, authMiddlewareLookup));
 	app.use("/api/v1/diagnostic", buildRouter(diagnosticRoutes, controllers.diagnosticController, authMiddlewareLookup));
 	app.use("/api/v1/incidents", buildRouter(incidentRoutes, controllers.incidentController, authMiddlewareLookup));
 	app.use("/api/v1/proxies", buildRouter(proxyRoutes, controllers.proxyController, authMiddlewareLookup));
@@ -77,6 +79,7 @@ export const setupRoutes = (app: Application, controllers: InitializedController
 		...collectMcpTools(maintenanceWindowRoutes, controllers.maintenanceWindowController),
 		...collectMcpTools(notificationRoutes, controllers.notificationController),
 		...collectMcpTools(tagRoutes, controllers.tagController),
+		...collectMcpTools(groupRoutes, controllers.groupController),
 		...collectMcpTools(statusPageRoutes, controllers.statusPageController),
 		...collectMcpTools(diagnosticRoutes, controllers.diagnosticController),
 	];

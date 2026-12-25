@@ -1,6 +1,6 @@
 import { Select, MenuItem } from "@/Components/inputs";
 
-import { useTranslation } from "react-i18next";
+import { languages } from "@/Utils/i18n";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { setLanguage } from "@/Features/UI/uiSlice";
@@ -17,6 +17,7 @@ export const languageNames: Record<string, string> = {
 	pl: "Polski",
 	cs: "Čeština",
 	fi: "Suomi",
+	sv: "Svenska",
 	tr: "Türkçe",
 	ru: "Русский",
 	uk: "Українська",
@@ -29,15 +30,12 @@ export const languageNames: Record<string, string> = {
 };
 
 export const LanguageSelector = () => {
-	const { i18n } = useTranslation();
 	const { language = "en" } = useSelector((state: RootState) => state.ui);
 	const dispatch = useDispatch();
 	const handleChange = (event: any) => {
 		const newLang = event.target.value;
 		dispatch(setLanguage(newLang));
 	};
-
-	const languages = Object.keys(i18n.options.resources || {});
 
 	return (
 		<Select

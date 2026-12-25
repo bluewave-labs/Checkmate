@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Qualcosa è andato storto",
-				"description": "Riprova più tardi"
+				"description": "Riprova più tardi",
+				"action": "Ricarica"
 			}
 		},
 		"secret": {
@@ -671,6 +672,14 @@
 			"register": {
 				"title": "Bentornato su Checkmate!",
 				"subtitle": "Registrati per iniziare",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Token di configurazione",
+							"placeholder": "Il valore di SETUP_TOKEN impostato sul server"
+						}
+					}
+				},
 				"setupNotice": "Questa pagina è disponibile solo durante la configurazione iniziale. Una volta registrato un super amministratore, gli altri utenti possono essere invitati dalle impostazioni del team.",
 				"submit": "Registrati"
 			},
@@ -731,6 +740,9 @@
 					"openSite": "Apri sito",
 					"pause": "Sospendi",
 					"resume": "Riprendi",
+					"addToGroup": "Aggiungi al gruppo",
+					"moveToGroup": "Sposta nel gruppo",
+					"removeFromGroup": "Rimuovi dal gruppo",
 					"bulkSelected_one": "{{count}} monitor selezionato",
 					"bulkSelected_other": "{{count}} monitor selezionati",
 					"selectAll": "Seleziona tutti i monitor",
@@ -778,6 +790,28 @@
 					"optionWebSocket": "WebSocket",
 					"optionDns": "DNS",
 					"optionHeartbeat": "Heartbeat"
+				},
+				"groups": {
+					"ungrouped": "Senza gruppo",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitor",
+					"headline": {
+						"allUp": "Tutti attivi",
+						"down": "{{count}} non raggiungibili",
+						"breached": "{{count}} oltre soglia",
+						"checking": "Verifica in corso",
+						"maintenance": "In manutenzione",
+						"paused": "In pausa",
+						"partlyPaused": "Parzialmente in pausa"
+					},
+					"counts": {
+						"up": "attivi",
+						"down": "non raggiungibili",
+						"breached": "oltre soglia",
+						"paused": "in pausa",
+						"initializing": "in inizializzazione",
+						"maintenance": "in manutenzione"
+					}
 				}
 			}
 		},
@@ -1110,6 +1144,16 @@
 					"label": "Slug",
 					"hint": "Identifica questo monitor nell'URL di ping. Lettere minuscole, numeri e trattini.",
 					"editAlert": "Cambiare lo slug cambia l'URL di ping. I job che usano l'URL attuale smetteranno di funzionare."
+				},
+				"group": {
+					"title": "Gruppo",
+					"description": "Inserisci questo monitor in un gruppo per mostrarlo in una sezione dedicata dell'elenco dei monitor. I gruppi si creano nelle Impostazioni. Lascia vuoto per nessun gruppo.",
+					"option": {
+						"name": {
+							"label": "Gruppo",
+							"placeholder": "Scegli un gruppo"
+						}
+					}
 				}
 			}
 		},
@@ -1415,6 +1459,28 @@
 					"optionName": "Colore tag",
 					"placeholder": "es. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Ancora nessun gruppo",
+				"description": "I gruppi mostrano insieme i monitor correlati negli elenchi dei monitor, ogni gruppo nella propria scheda. Crea un gruppo qui, poi sceglilo su un monitor.",
+				"actionButton": "Crea un gruppo"
+			},
+			"actions": {
+				"rename": "Rinomina"
+			},
+			"form": {
+				"name": {
+					"title": "Nome del gruppo",
+					"description": "Scegli un nome per il gruppo. Un monitor può appartenere a un solo gruppo.",
+					"optionName": "Nome del gruppo",
+					"placeholder": "es. Siti web"
+				}
+			},
+			"delete": {
+				"title": "Eliminare il gruppo {{name}}?",
+				"description": "I suoi monitor vengono mantenuti e non fanno più parte di un gruppo. L'operazione non può essere annullata."
 			}
 		},
 		"logs": {
@@ -1761,6 +1827,7 @@
 				"email": "Email",
 				"integrations": "Integrazioni",
 				"tags": "Tag",
+				"groups": "Gruppi",
 				"proxies": "Proxy",
 				"apiKeys": "Chiavi API",
 				"data": "Dati",
@@ -2271,6 +2338,10 @@
 				"empty": {
 					"title": "Ancora nulla qui",
 					"addMonitor": "Aggiungi un monitor per iniziare"
+				},
+				"notFound": {
+					"title": "Pagina di stato non trovata",
+					"description": "Questa pagina non esiste o non è pubblicata."
 				}
 			},
 			"footer": {

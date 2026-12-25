@@ -1,6 +1,9 @@
 name: Lint Check (Client)
 on:
   pull_request:
+    paths:
+      - "client/**"
+      - ".github/workflows/check-lint.yml"
   workflow_dispatch:
 
 jobs:

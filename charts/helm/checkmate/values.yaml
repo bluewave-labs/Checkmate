@@ -27,6 +27,10 @@ api:
   protocol: http
   # Liveness/readiness probes hit GET /api/v1/health on the api port (proves the HTTP server is up).
   probes:
+    startup: # time allowed for database migrations before liveness applies (10s x 180 = 30 min)
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 180
     liveness:
       initialDelaySeconds: 10
       periodSeconds: 10
@@ -73,6 +77,10 @@ worker:
   affinity: {}
   tolerations: {}
   probes:
+    startup: # time allowed for database migrations before liveness applies (10s x 180 = 30 min)
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 180
     liveness: # /livez — failureThreshold>=3 so one slow tick never restarts mid-job
       initialDelaySeconds: 10
       periodSeconds: 10
@@ -96,6 +104,7 @@ worker:
 
 secrets:
   JWT_SECRET: change_me
+  SETUP_TOKEN: "" # optional; when set, it must be entered to create the first account
   DB_CONNECTION_STRING: mongodb://checkmate-mongodb:27017/uptime_db
   CLIENT_HOST: change_me
   NODE_ENV: production

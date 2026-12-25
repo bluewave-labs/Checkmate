@@ -1,5 +1,6 @@
 import { Sidebar } from "@/Components/sidebar";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
+import { ErrorBoundary } from "@/Components/layout/ErrorBoundary";
 import Stack from "@mui/material/Stack";
 import { useMediaQuery } from "@mui/material";
 import { useSidebar } from "@/Hooks/useSidebar";
@@ -11,6 +12,7 @@ const RootLayout = () => {
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const { collapsedWidth } = useSidebar();
+	const location = useLocation();
 
 	return (
 		<Stack flexDirection="row">
@@ -33,7 +35,9 @@ const RootLayout = () => {
 					paddingY={theme.spacing(LAYOUT.SM)}
 					flex={1}
 				>
-					<Outlet />
+					<ErrorBoundary resetKey={location.pathname}>
+						<Outlet />
+					</ErrorBoundary>
 				</Stack>
 			</Stack>
 		</Stack>

@@ -76,6 +76,13 @@ describe("NtfyProvider", () => {
 			);
 		});
 
+		it("encodes titles with non-ASCII monitor names", async () => {
+			const { provider } = createProvider();
+			const content = { ...makeMessage().content, title: "Monitor Down: 监控" };
+			await provider.sendMessage(makeNtfyNotification() as any, makeMessage({ content }));
+			expect(mockGotPost.mock.calls[0][1].headers.Title).toBe("=?UTF-8?B?TW9uaXRvciBEb3duOiDnm5Hmjqc=?=");
+		});
+
 		it("url-encodes topics", async () => {
 			const { provider } = createProvider();
 			await provider.sendMessage(makeNtfyNotification({ topic: "ops alerts" }) as any, makeMessage());

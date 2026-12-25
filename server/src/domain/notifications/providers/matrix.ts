@@ -3,7 +3,7 @@ import got from "got";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { AlertMatrixPayload, Notification } from "@/domain/notifications/notification.type.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
+import { escapeHtml, getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
 import { randomUUID } from "crypto";
 import { AppError, internalError } from "@/utils/AppError.js";
 
@@ -115,12 +115,12 @@ export class MatrixProvider extends NotificationProvider {
 
 		// Title
 		plainLines.push(`# ${message.content.title}`);
-		htmlLines.push(`<h2 style="color: ${color};">${this.escapeHtml(message.content.title)}</h2>`);
+		htmlLines.push(`<h2 style="color: ${color};">${escapeHtml(message.content.title)}</h2>`);
 
 		// Summary
 		plainLines.push("");
 		plainLines.push(message.content.summary);
-		htmlLines.push(`<p>${this.escapeHtml(message.content.summary)}</p>`);
+		htmlLines.push(`<p>${escapeHtml(message.content.summary)}</p>`);
 
 		// Monitor details
 		plainLines.push("");
@@ -132,10 +132,10 @@ export class MatrixProvider extends NotificationProvider {
 
 		htmlLines.push(`<h3>Monitor Details</h3>`);
 		htmlLines.push(`<ul>`);
-		htmlLines.push(`<li><strong>Name:</strong> ${this.escapeHtml(message.monitor.name)}</li>`);
-		htmlLines.push(`<li><strong>URL:</strong> <a href="${this.escapeHtml(message.monitor.url)}">${this.escapeHtml(message.monitor.url)}</a></li>`);
-		htmlLines.push(`<li><strong>Type:</strong> ${this.escapeHtml(message.monitor.type)}</li>`);
-		htmlLines.push(`<li><strong>Status:</strong> ${this.escapeHtml(message.monitor.status)}</li>`);
+		htmlLines.push(`<li><strong>Name:</strong> ${escapeHtml(message.monitor.name)}</li>`);
+		htmlLines.push(`<li><strong>URL:</strong> <a href="${escapeHtml(message.monitor.url)}">${escapeHtml(message.monitor.url)}</a></li>`);
+		htmlLines.push(`<li><strong>Type:</strong> ${escapeHtml(message.monitor.type)}</li>`);
+		htmlLines.push(`<li><strong>Status:</strong> ${escapeHtml(message.monitor.status)}</li>`);
 		htmlLines.push(`</ul>`);
 
 		// Threshold breaches (if any)
@@ -148,7 +148,7 @@ export class MatrixProvider extends NotificationProvider {
 			message.content.thresholds.forEach((breach) => {
 				plainLines.push(`- ${breach.metric.toUpperCase()}: ${breach.formattedValue} (threshold: ${breach.threshold}${breach.unit})`);
 				htmlLines.push(
-					`<li><strong>${this.escapeHtml(breach.metric.toUpperCase())}:</strong> ${this.escapeHtml(breach.formattedValue)} (threshold: ${breach.threshold}${this.escapeHtml(breach.unit)})</li>`
+					`<li><strong>${escapeHtml(breach.metric.toUpperCase())}:</strong> ${escapeHtml(breach.formattedValue)} (threshold: ${breach.threshold}${escapeHtml(breach.unit)})</li>`
 				);
 			});
 
@@ -164,7 +164,7 @@ export class MatrixProvider extends NotificationProvider {
 
 			message.content.details.forEach((detail) => {
 				plainLines.push(`- ${detail}`);
-				htmlLines.push(`<li>${this.escapeHtml(detail)}</li>`);
+				htmlLines.push(`<li>${escapeHtml(detail)}</li>`);
 			});
 
 			htmlLines.push(`</ul>`);
@@ -175,7 +175,7 @@ export class MatrixProvider extends NotificationProvider {
 			const url = incidentUrl(message);
 			plainLines.push("");
 			plainLines.push(`View Incident: ${url}`);
-			htmlLines.push(`<p><a href="${this.escapeHtml(url)}">View Incident</a></p>`);
+			htmlLines.push(`<p><a href="${escapeHtml(url)}">View Incident</a></p>`);
 		}
 
 		// Footer with timestamp
@@ -188,12 +188,5 @@ export class MatrixProvider extends NotificationProvider {
 			plainText: plainLines.join("\n"),
 			htmlText: htmlLines.join(""),
 		};
-	}
-
-	/**
-	 * Escape HTML special characters for safe rendering
-	 */
-	private escapeHtml(text: string): string {
-		return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 	}
 }

@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Etwas ist schiefgelaufen",
-				"description": "Bitte versuchen Sie es später erneut"
+				"description": "Bitte versuchen Sie es später erneut",
+				"action": "Neu laden"
 			}
 		},
 		"secret": {
@@ -671,6 +672,14 @@
 				"title": "Willkommen bei Checkmate!",
 				"subtitle": "Registrieren Sie sich, um loszulegen",
 				"submit": "Registrieren",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Setup-Token",
+							"placeholder": "Der auf dem Server gesetzte Wert von SETUP_TOKEN"
+						}
+					}
+				},
 				"setupNotice": "Diese Seite ist nur während der Ersteinrichtung verfügbar. Sobald ein Super-Admin registriert ist, können weitere Benutzer in den Team-Einstellungen eingeladen werden."
 			},
 			"forgotPassword": {
@@ -730,6 +739,9 @@
 					"openSite": "Seite öffnen",
 					"pause": "Pausieren",
 					"resume": "Fortsetzen",
+					"addToGroup": "Zu Gruppe hinzufügen",
+					"moveToGroup": "In Gruppe verschieben",
+					"removeFromGroup": "Aus Gruppe entfernen",
 					"selectAll": "Alle Monitore auswählen",
 					"selectMonitor": "{{name}} auswählen",
 					"bulkSelected_one": "{{count}} Monitor ausgewählt",
@@ -777,6 +789,28 @@
 					"alreadyRunning_one": "Der ausgewählte Monitor wird bereits ausgeführt",
 					"alreadyRunning_other": "Alle ausgewählten Monitore werden bereits ausgeführt",
 					"partialFailure": "{{successCount}} Monitore aktualisiert, aber {{failedCount}} konnten nicht mit der Job-Warteschlange synchronisiert werden"
+				},
+				"groups": {
+					"ungrouped": "Ohne Gruppe",
+					"monitorCount_one": "{{count}} Monitor",
+					"monitorCount_other": "{{count}} Monitore",
+					"headline": {
+						"allUp": "Alle erreichbar",
+						"down": "{{count}} ausgefallen",
+						"breached": "{{count}} über Schwellenwert",
+						"checking": "Wird geprüft",
+						"maintenance": "In Wartung",
+						"paused": "Pausiert",
+						"partlyPaused": "Teilweise pausiert"
+					},
+					"counts": {
+						"up": "erreichbar",
+						"down": "ausgefallen",
+						"breached": "über Schwellenwert",
+						"paused": "pausiert",
+						"initializing": "wird initialisiert",
+						"maintenance": "in Wartung"
+					}
 				}
 			}
 		},
@@ -1109,6 +1143,16 @@
 					"label": "Slug",
 					"hint": "Identifiziert diesen Monitor in der Ping-URL. Kleinbuchstaben, Ziffern und Bindestriche.",
 					"editAlert": "Wenn Sie den Slug ändern, ändert sich die Ping-URL. Jobs mit der aktuellen URL funktionieren dann nicht mehr."
+				},
+				"group": {
+					"title": "Gruppe",
+					"description": "Ordnen Sie diesen Monitor einer Gruppe zu, um ihn in einem eigenen Abschnitt der Monitorliste anzuzeigen. Gruppen werden in den Einstellungen erstellt. Leer lassen für keine Gruppe.",
+					"option": {
+						"name": {
+							"label": "Gruppe",
+							"placeholder": "Gruppe auswählen"
+						}
+					}
 				}
 			}
 		},
@@ -1414,6 +1458,28 @@
 					"optionName": "Tag-Farbe",
 					"placeholder": "z. B. #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Noch keine Gruppen",
+				"description": "Gruppen zeigen zusammengehörige Monitore in den Monitorlisten gemeinsam an, jede Gruppe als eigene Karte. Erstellen Sie hier eine Gruppe und wählen Sie sie dann bei einem Monitor aus.",
+				"actionButton": "Gruppe erstellen"
+			},
+			"actions": {
+				"rename": "Umbenennen"
+			},
+			"form": {
+				"name": {
+					"title": "Gruppenname",
+					"description": "Wählen Sie einen Namen für die Gruppe. Ein Monitor kann in einer Gruppe sein.",
+					"optionName": "Gruppenname",
+					"placeholder": "z. B. Websites"
+				}
+			},
+			"delete": {
+				"title": "Gruppe {{name}} löschen?",
+				"description": "Ihre Monitore bleiben erhalten und gehören keiner Gruppe mehr an. Dies kann nicht rückgängig gemacht werden."
 			}
 		},
 		"logs": {
@@ -1760,6 +1826,7 @@
 				"email": "E-Mail",
 				"integrations": "Integrationen",
 				"tags": "Tags",
+				"groups": "Gruppen",
 				"proxies": "Proxys",
 				"apiKeys": "API-Schlüssel",
 				"data": "Daten",
@@ -2270,6 +2337,10 @@
 				"empty": {
 					"title": "Hier gibt es noch nichts",
 					"addMonitor": "Fügen Sie einen Monitor hinzu, um zu beginnen"
+				},
+				"notFound": {
+					"title": "Statusseite nicht gefunden",
+					"description": "Diese Seite existiert nicht oder ist nicht veröffentlicht."
 				}
 			},
 			"form": {

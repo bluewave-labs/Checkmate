@@ -8,7 +8,10 @@ import { BulkActionsBar } from "@/Components/monitors/BulkActionsBar";
 import { ControlsFilter } from "@/Components/monitors/ControlsFilter";
 import { HeaderMonitorsSummary } from "@/Components/monitors/HeaderMonitorsSummary";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
-import type { MonitorListController } from "@/Hooks/useMonitorListController";
+import type {
+	MonitorListController,
+	MonitorList,
+} from "@/Hooks/useMonitorListController";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 
@@ -18,6 +21,7 @@ import { TextField, Button, Dialog } from "@/Components/inputs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pause, Play } from "lucide-react";
+import { MonitorGroupSections } from "@/Components/monitors/MonitorGroupSections";
 
 const SEARCH_FIELD_WIDTH = 320;
 
@@ -32,7 +36,7 @@ interface MonitorListPageProps {
 	priorityFallback?: ReactNode;
 	extraLoading?: boolean;
 	extraError?: unknown;
-	children: ReactNode;
+	renderTable: (monitorList: MonitorList) => ReactNode;
 }
 
 // Base monitor list page, all monitors pages are nearly identical, but with different tables.
@@ -48,13 +52,14 @@ export const MonitorListPage = ({
 	priorityFallback,
 	extraLoading,
 	extraError,
-	children,
+	renderTable,
 }: MonitorListPageProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const isAdmin = useIsAdmin();
 	const isLoading = controller.isLoading || Boolean(extraLoading);
+	const showGroups = controller.hasGroups && controller.groupSummaries.length > 0;
 
 	return (
 		<MonitorBasePageWithStates
@@ -150,7 +155,13 @@ export const MonitorListPage = ({
 					</Button>
 				</BulkActionsBar>
 			)}
-			{children}
+			{showGroups && (
+				<MonitorGroupSections
+					controller={controller}
+					renderTable={renderTable}
+				/>
+			)}
+			{!showGroups && renderTable(controller.monitorList)}
 			<Dialog
 				open={controller.isDialogOpen}
 				title={t("common.dialogs.delete.title")}

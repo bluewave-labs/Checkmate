@@ -1,7 +1,7 @@
 {
 	"name": "client",
 	"private": true,
-	"version": "4.3.0",
+	"version": "4.4.0",
 	"engines": {
 		"node": ">=24",
 		"npm": ">=11"
@@ -18,7 +18,7 @@
 		"format": "prettier --write .",
 		"format-check": "prettier --check .",
 		"compile": "tsc -b",
-		"version": "npm --prefix ../server version --no-git-tag-version --allow-same-version $npm_package_version && git add ../server/package.json ../server/package-lock.json"
+		"version": "npm --prefix ../server version --no-git-tag-version --allow-same-version $npm_package_version && git add package.json package-lock.json ../server/package.json ../server/package-lock.json"
 	},
 	"lint-staged": {
 		"*.{js,jsx,ts,tsx}": [

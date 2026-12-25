@@ -131,6 +131,27 @@
 				},
 				"required": ["status", "msg"]
 			},
+			"Group": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "teamId", "name", "createdAt", "updatedAt"]
+			},
 			"AuthPayload": {
 				"type": "object",
 				"properties": {
@@ -1420,7 +1441,7 @@
 						"type": "string",
 						"enum": ["desktop", "mobile"]
 					},
-					"group": {
+					"groupId": {
 						"type": "string",
 						"nullable": true
 					},
@@ -1775,7 +1796,7 @@
 					"tempAlertThreshold",
 					"tempAlertCounter",
 					"selectedDisks",
-					"group",
+					"groupId",
 					"recentChecks",
 					"createdAt",
 					"updatedAt",
@@ -1810,7 +1831,7 @@
 					"tempAlertThreshold": 80,
 					"tempAlertCounter": 0,
 					"selectedDisks": [],
-					"group": null,
+					"groupId": null,
 					"geoCheckEnabled": false,
 					"geoCheckLocations": [],
 					"geoCheckInterval": 300000,
@@ -2022,6 +2043,54 @@
 					}
 				},
 				"required": ["summary", "byType", "down", "uptime"]
+			},
+			"MonitorGroups": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"totalMonitors": {
+							"type": "number"
+						},
+						"upMonitors": {
+							"type": "number"
+						},
+						"downMonitors": {
+							"type": "number"
+						},
+						"pausedMonitors": {
+							"type": "number"
+						},
+						"initializingMonitors": {
+							"type": "number"
+						},
+						"maintenanceMonitors": {
+							"type": "number"
+						},
+						"breachedMonitors": {
+							"type": "number"
+						},
+						"groupId": {
+							"type": "string",
+							"nullable": true
+						},
+						"groupName": {
+							"type": "string",
+							"nullable": true
+						}
+					},
+					"required": [
+						"totalMonitors",
+						"upMonitors",
+						"downMonitors",
+						"pausedMonitors",
+						"initializingMonitors",
+						"maintenanceMonitors",
+						"breachedMonitors",
+						"groupId",
+						"groupName"
+					]
+				}
 			},
 			"MonitorsStatus": {
 				"type": "array",
@@ -5107,6 +5176,16 @@
 							}
 						}
 					},
+					"409": {
+						"description": "A tag with that name already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -5237,6 +5316,548 @@
 				}
 			}
 		},
+		"/groups": {
+			"post": {
+				"tags": ["groups"],
+				"summary": "Create a monitor group (admin/superadmin)",
+				"description": "Accepts an admin API key with the `groups:write` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 50
+									}
+								},
+								"required": ["name"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/Group"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A group with that name already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/groups/team": {
+			"get": {
+				"tags": ["groups"],
+				"summary": "List the team's monitor groups, ordered by name",
+				"description": "Accepts an API key with the `groups:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Group"
+											}
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/groups/{id}": {
+			"get": {
+				"tags": ["groups"],
+				"summary": "Get a monitor group",
+				"description": "Accepts an API key with the `groups:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[0-9a-fA-F]{24}$"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/Group"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Group not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"tags": ["groups"],
+				"summary": "Rename a monitor group (admin/superadmin)",
+				"description": "Accepts an admin API key with the `groups:write` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[0-9a-fA-F]{24}$"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 50
+									}
+								},
+								"required": ["name"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/Group"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Group not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A group with that name already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["groups"],
+				"summary": "Delete a monitor group (admin/superadmin)",
+				"description": "Accepts an admin API key with the `groups:write` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[0-9a-fA-F]{24}$"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										}
+									},
+									"required": ["success", "msg"]
+								},
+								"example": {
+									"success": true,
+									"msg": "OK"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Group not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/auth/register": {
 			"post": {
 				"tags": ["auth"],
@@ -5314,8 +5935,28 @@
 							}
 						}
 					},
+					"403": {
+						"description": "Invalid setup token",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "Invite not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Another registration is in progress, try again",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5799,9 +6440,12 @@
 											"properties": {
 												"superAdminExists": {
 													"type": "boolean"
+												},
+												"setupTokenRequired": {
+													"type": "boolean"
 												}
 											},
-											"required": ["superAdminExists"]
+											"required": ["superAdminExists", "setupTokenRequired"]
 										}
 									},
 									"required": ["success", "msg", "data"]
@@ -9776,6 +10420,25 @@
 						"required": false,
 						"name": "tags",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							],
+							"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group."
+						},
+						"required": false,
+						"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.",
+						"name": "group",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -9974,6 +10637,25 @@
 						"schema": {
 							"anyOf": [
 								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							],
+							"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group."
+						},
+						"required": false,
+						"description": "Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.",
+						"name": "group",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
 									"type": "boolean"
 								},
 								{
@@ -10160,6 +10842,157 @@
 										},
 										"data": {
 											"$ref": "#/components/schemas/MonitorsDashboard"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/monitors/team/groups": {
+			"get": {
+				"tags": ["monitors"],
+				"summary": "List the groups of the caller's team with the number of monitors in each, by status",
+				"description": "Accepts an API key with the `monitors:read` scope.",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string",
+									"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+								},
+								{
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": ["http", "ping", "pagespeed", "hardware", "docker", "port", "game", "grpc", "websocket", "dns", "heartbeat", "unknown"]
+									}
+								}
+							]
+						},
+						"required": false,
+						"name": "type",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							]
+						},
+						"required": false,
+						"name": "tags",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							]
+						},
+						"required": false,
+						"name": "filter",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "field",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/MonitorGroups"
 										}
 									},
 									"required": ["success", "msg", "data"]
@@ -12044,20 +12877,21 @@
 											"type": "string"
 										}
 									},
-									"group": {
+									"groupId": {
 										"anyOf": [
 											{
 												"type": "string",
-												"maxLength": 50
-											},
-											{
-												"nullable": true
+												"pattern": "^[0-9a-fA-F]{24}$"
 											},
 											{
 												"type": "string",
 												"enum": [""]
+											},
+											{
+												"nullable": true
 											}
-										]
+										],
+										"description": "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group."
 									},
 									"geoCheckEnabled": {
 										"type": "boolean"
@@ -12183,6 +13017,16 @@
 					},
 					"403": {
 						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Group not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -12787,18 +13631,6 @@
 												"strategy": {
 													"type": "string",
 													"enum": ["desktop", "mobile"]
-												},
-												"group": {
-													"anyOf": [
-														{
-															"type": "string",
-															"maxLength": 50
-														},
-														{
-															"nullable": true
-														}
-													],
-													"default": null
 												},
 												"geoCheckEnabled": {
 													"type": "boolean",
@@ -13435,20 +14267,21 @@
 											"type": "string"
 										}
 									},
-									"group": {
+									"groupId": {
 										"anyOf": [
 											{
 												"type": "string",
-												"maxLength": 50
-											},
-											{
-												"nullable": true
+												"pattern": "^[0-9a-fA-F]{24}$"
 											},
 											{
 												"type": "string",
 												"enum": [""]
+											},
+											{
+												"nullable": true
 											}
-										]
+										],
+										"description": "The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group."
 									},
 									"geoCheckEnabled": {
 										"type": "boolean"
@@ -13582,7 +14415,7 @@
 						}
 					},
 					"404": {
-						"description": "Monitor not found",
+						"description": "Monitor not found, or group not found",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16405,6 +17238,16 @@
 							}
 						}
 					},
+					"404": {
+						"description": "Monitor not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"413": {
 						"description": "File too large",
 						"content": {
@@ -16677,7 +17520,7 @@
 						}
 					},
 					"404": {
-						"description": "Status page not found",
+						"description": "Status page not found, or monitor not found",
 						"content": {
 							"application/json": {
 								"schema": {

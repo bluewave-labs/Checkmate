@@ -22,14 +22,15 @@ class MongoTagsRepository extends MongoRepository implements ITagsRepository {
 		};
 	};
 
+	private nameTaken = (name?: string) =>
+		new AppError(tagErrors.nameTaken, { message: `A tag named "${name}" already exists`, service: SERVICE_NAME });
+
 	async create(tagData: Partial<Tag>): Promise<Tag> {
 		try {
 			const tag = await TagModel.create({ ...tagData });
 			return this.toEntity(tag);
 		} catch (error) {
-			if (this.isDuplicateKeyError(error)) {
-				throw new AppError(tagErrors.nameTaken, { message: `A tag named "${tagData.name}" already exists`, service: SERVICE_NAME });
-			}
+			if (this.isDuplicateKeyError(error)) throw this.nameTaken(tagData.name);
 			throw error;
 		}
 	}
@@ -48,19 +49,24 @@ class MongoTagsRepository extends MongoRepository implements ITagsRepository {
 	}
 
 	async updateById(tagId: string, teamId: string, patch: Partial<Tag>): Promise<Tag> {
-		const updatedTag = await TagModel.findOneAndUpdate(
-			{ _id: tagId, teamId },
-			{
-				$set: {
-					...patch,
+		try {
+			const updatedTag = await TagModel.findOneAndUpdate(
+				{ _id: tagId, teamId },
+				{
+					$set: {
+						...patch,
+					},
 				},
-			},
-			{ new: true, runValidators: true }
-		);
-		if (!updatedTag) {
-			throw new AppError(tagErrors.notFound, { service: SERVICE_NAME });
+				{ new: true, runValidators: true }
+			);
+			if (!updatedTag) {
+				throw new AppError(tagErrors.notFound, { service: SERVICE_NAME });
+			}
+			return this.toEntity(updatedTag);
+		} catch (error) {
+			if (this.isDuplicateKeyError(error)) throw this.nameTaken(patch.name);
+			throw error;
 		}
-		return this.toEntity(updatedTag);
 	}
 
 	async deleteById(tagId: string, teamId: string): Promise<Tag> {

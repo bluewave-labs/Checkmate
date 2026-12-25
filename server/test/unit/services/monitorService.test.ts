@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { MonitorService } from "../../../src/domain/monitors/monitor.service.ts";
+import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { ICheckRollupsRepository } from "../../../src/domain/check-rollups/check-rollup.repository.interface.ts";
 import type { IGeoChecksRepository } from "../../../src/domain/geo-checks/geo-check.repository.interface.ts";
@@ -80,6 +81,11 @@ const createDockerLogsRepositoryMock = () =>
 		deleteByMonitorId: jest.fn().mockResolvedValue(0),
 	}) as unknown as IDockerLogsRepository;
 
+const createMaintenanceWindowsRepositoryMock = () =>
+	({
+		removeMonitorFromMaintenanceWindows: jest.fn<() => Promise<number>>().mockResolvedValue(0),
+	}) as unknown as IMaintenanceWindowsRepository;
+
 const createIncidentsRepositoryMock = () =>
 	({
 		deleteByMonitorId: jest.fn(),
@@ -107,6 +113,7 @@ const createEncryptionServiceMock = (overrides: Partial<IEncryptionService> = {}
 
 const TEAM_ID = "team-1";
 const MONITOR_ID = "monitor-1";
+const GROUP_ID = "group-1";
 const USER_ID = "user-1";
 
 const makeMonitor = (overrides: Record<string, unknown> = {}) => ({
@@ -134,6 +141,7 @@ const createService = (
 		geoChecksRepository?: IGeoChecksRepository;
 		dockerLogsRepository?: IDockerLogsRepository;
 		incidentsRepository?: IIncidentsRepository;
+		maintenanceWindowsRepository?: IMaintenanceWindowsRepository;
 		encryptionService?: IEncryptionService;
 		jobQueue?: ReturnType<typeof createJobQueueMock>;
 		logger?: ReturnType<typeof createMockLogger>;
@@ -142,6 +150,7 @@ const createService = (
 ) => {
 	const jobQueue = overrides.jobQueue ?? createJobQueueMock();
 	const logger = overrides.logger ?? createMockLogger();
+	const groupsRepository = { findById: jest.fn<() => Promise<unknown>>().mockResolvedValue({ id: GROUP_ID }) };
 	const service = new MonitorService({
 		scheduler: jobQueue as any,
 		logger: logger as any,
@@ -154,12 +163,77 @@ const createService = (
 		monitorStatsRepository: overrides.monitorStatsRepository ?? createMonitorStatsRepositoryMock(),
 		statusPagesRepository: overrides.statusPagesRepository ?? createStatusPagesRepositoryMock(),
 		incidentsRepository: overrides.incidentsRepository ?? createIncidentsRepositoryMock(),
+		maintenanceWindowsRepository: overrides.maintenanceWindowsRepository ?? createMaintenanceWindowsRepositoryMock(),
 		encryptionService: overrides.encryptionService ?? createEncryptionServiceMock(),
+		groupsRepository: groupsRepository as any,
 	});
-	return { service, jobQueue, logger };
+	return { service, jobQueue, logger, groupsRepository };
 };
 
 describe("MonitorService", () => {
+	describe("a monitor's group", () => {
+		it("checks on create that the group is one of the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId: GROUP_ID }) as any);
+
+			expect(groupsRepository.findById).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
+			expect(monitorsRepository.create).toHaveBeenCalledTimes(1);
+		});
+
+		it("does not create the monitor when the group is not the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const { service, groupsRepository } = createService({ monitorsRepository });
+			groupsRepository.findById.mockRejectedValue(new Error("Group not found"));
+
+			await expect(service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId: GROUP_ID }) as any)).rejects.toThrow("Group not found");
+			expect(monitorsRepository.create).not.toHaveBeenCalled();
+		});
+
+		it.each([null, undefined])("does not look a group up on create when groupId is %s", async (groupId) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.create as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.createMonitor(TEAM_ID, USER_ID, makeMonitor({ groupId }) as any);
+
+			expect(groupsRepository.findById).not.toHaveBeenCalled();
+		});
+
+		it("checks on edit that the group is one of the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor({ groupId: GROUP_ID }));
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: GROUP_ID } });
+
+			expect(groupsRepository.findById).toHaveBeenCalledWith(GROUP_ID, TEAM_ID);
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { groupId: GROUP_ID }, expect.anything());
+		});
+
+		it("does not save the edit when the group is not the team's", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const { service, groupsRepository } = createService({ monitorsRepository });
+			groupsRepository.findById.mockRejectedValue(new Error("Group not found"));
+
+			await expect(service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: GROUP_ID } })).rejects.toThrow("Group not found");
+			expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		});
+
+		it("takes a monitor out of its group on edit without a lookup", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.updateById as jest.Mock).mockResolvedValue(makeMonitor());
+			const { service, groupsRepository } = createService({ monitorsRepository });
+
+			await service.editMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID, body: { groupId: null } });
+
+			expect(groupsRepository.findById).not.toHaveBeenCalled();
+			expect(monitorsRepository.updateById).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID, { groupId: null }, expect.anything());
+		});
+	});
+
 	describe("createMonitor", () => {
 		it("creates a monitor, adds a job and returns the created document", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
@@ -1207,6 +1281,37 @@ describe("MonitorService", () => {
 		});
 	});
 
+	describe("getMonitorsByTeamId group filter", () => {
+		it("passes the group to the repository", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findByTeamId as jest.Mock).mockResolvedValue([]);
+
+			const { service } = createService({ monitorsRepository });
+			await service.getMonitorsByTeamId({ teamId: TEAM_ID, group: "Websites" });
+
+			expect(monitorsRepository.findByTeamId).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group: "Websites" }));
+		});
+	});
+
+	describe("getMonitorGroupsByTeamId", () => {
+		it("returns the repository's group summaries for the team and filters", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const summaries = [{ groupId: GROUP_ID, groupName: "Websites", totalMonitors: 2 }];
+			monitorsRepository.findGroupSummariesByTeamId = jest.fn().mockResolvedValue(summaries) as never;
+
+			const { service } = createService({ monitorsRepository });
+			const result = await service.getMonitorGroupsByTeamId({ teamId: TEAM_ID, type: "http", tags: ["tag-1"], filter: "api", field: "name" });
+
+			expect(monitorsRepository.findGroupSummariesByTeamId).toHaveBeenCalledWith(TEAM_ID, {
+				type: "http",
+				tags: ["tag-1"],
+				filter: "api",
+				field: "name",
+			});
+			expect(result).toBe(summaries);
+		});
+	});
+
 	describe("getMonitorsWithChecksByTeamId", () => {
 		it("returns summary, count, and monitors with normalized checks", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
@@ -1227,6 +1332,20 @@ describe("MonitorService", () => {
 			expect(result.summary).toMatchObject({ totalMonitors: 1 });
 			expect(result.count).toBe(1);
 			expect(result.monitors).toHaveLength(1);
+		});
+
+		it.each(["Websites", ""])("passes the group %j to the summary, the count and the list", async (group) => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findMonitorsSummaryByTeamId as jest.Mock).mockResolvedValue({ totalMonitors: 0 });
+			(monitorsRepository.findMonitorCountByTeamIdAndType as jest.Mock).mockResolvedValue(0);
+			(monitorsRepository.findByTeamIdWithStats as jest.Mock).mockResolvedValue([]);
+
+			const { service } = createService({ monitorsRepository });
+			await service.getMonitorsWithChecksByTeamId({ teamId: TEAM_ID, group });
+
+			expect(monitorsRepository.findMonitorsSummaryByTeamId).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
+			expect(monitorsRepository.findMonitorCountByTeamIdAndType).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
+			expect(monitorsRepository.findByTeamIdWithStats).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
 		});
 
 		it("returns null summary when repository returns null", async () => {
@@ -1994,6 +2113,7 @@ describe("MonitorService", () => {
 			const statusPagesRepository = createStatusPagesRepositoryMock();
 			const incidentsRepository = createIncidentsRepositoryMock();
 			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const maintenanceWindowsRepository = createMaintenanceWindowsRepositoryMock();
 
 			const monitor = makeMonitor();
 			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(monitor);
@@ -2002,6 +2122,7 @@ describe("MonitorService", () => {
 			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(1);
 			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(2);
 			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(3);
+			(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows as jest.Mock).mockResolvedValue(1);
 
 			const { service, jobQueue } = createService({
 				monitorsRepository,
@@ -2010,6 +2131,7 @@ describe("MonitorService", () => {
 				statusPagesRepository,
 				incidentsRepository,
 				geoChecksRepository,
+				maintenanceWindowsRepository,
 			});
 
 			const result = await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
@@ -2020,6 +2142,46 @@ describe("MonitorService", () => {
 			expect(statusPagesRepository.removeMonitorFromStatusPages).toHaveBeenCalledWith(MONITOR_ID);
 			expect(incidentsRepository.deleteByMonitorId).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
 			expect(geoChecksRepository.deleteByMonitorId).toHaveBeenCalledWith(MONITOR_ID);
+			expect(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows).toHaveBeenCalledWith(MONITOR_ID, TEAM_ID);
+			expect(jobQueue.deleteJob).toHaveBeenCalledWith(monitor);
+		});
+
+		it("logs a warning and still deletes the job when removing the monitor from maintenance windows fails", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			const checksRepository = createChecksRepositoryMock();
+			const monitorStatsRepository = createMonitorStatsRepositoryMock();
+			const statusPagesRepository = createStatusPagesRepositoryMock();
+			const incidentsRepository = createIncidentsRepositoryMock();
+			const geoChecksRepository = createGeoChecksRepositoryMock();
+			const maintenanceWindowsRepository = createMaintenanceWindowsRepositoryMock();
+
+			const monitor = makeMonitor();
+			(monitorsRepository.deleteById as jest.Mock).mockResolvedValue(monitor);
+			(monitorStatsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue({});
+			(checksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(statusPagesRepository.removeMonitorFromStatusPages as jest.Mock).mockResolvedValue(0);
+			(incidentsRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(geoChecksRepository.deleteByMonitorId as jest.Mock).mockResolvedValue(0);
+			(maintenanceWindowsRepository.removeMonitorFromMaintenanceWindows as jest.Mock).mockRejectedValue(new Error("maintenance error"));
+
+			const logger = createMockLogger();
+			const { service, jobQueue } = createService({
+				monitorsRepository,
+				checksRepository,
+				monitorStatsRepository,
+				statusPagesRepository,
+				incidentsRepository,
+				geoChecksRepository,
+				maintenanceWindowsRepository,
+				logger,
+			});
+
+			await service.deleteMonitor({ teamId: TEAM_ID, monitorId: MONITOR_ID });
+
+			expect(logger.warn).toHaveBeenCalledWith(
+				expect.objectContaining({ err: new Error("maintenance error"), monitorId: "monitor-1" }),
+				"Error removing monitor from maintenance windows"
+			);
 			expect(jobQueue.deleteJob).toHaveBeenCalledWith(monitor);
 		});
 
@@ -2478,6 +2640,7 @@ describe("MonitorService", () => {
 				monitorStatsRepository,
 				statusPagesRepository,
 				incidentsRepository,
+				maintenanceWindowsRepository: createMaintenanceWindowsRepositoryMock(),
 				encryptionService: createEncryptionServiceMock(),
 			});
 

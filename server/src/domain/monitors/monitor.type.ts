@@ -21,6 +21,7 @@ import type {
 	monitorsWithChecksByTeamIdResultSchema,
 	pageSpeedDetailsResultSchema,
 	uptimeDetailsResultSchema,
+	monitorGroupSummarySchema,
 } from "@/domain/monitors/monitor.schema.js";
 
 export const HttpStatusCodes = [
@@ -174,6 +175,7 @@ export type Monitor = z.infer<typeof monitorSchema>;
 export type MonitorEdit = Partial<Monitor> & { clearSecret?: boolean };
 export type MonitorHeader = z.infer<typeof monitorHeaderSchema>;
 export type MonitorsSummary = z.infer<typeof monitorsSummarySchema>;
+export type MonitorGroupSummary = z.infer<typeof monitorGroupSummarySchema>;
 export type MonitorTypeCount = z.infer<typeof monitorTypeCountSchema>[];
 export type MonitorsWithChecksByTeamIdResult = z.infer<typeof monitorsWithChecksByTeamIdResultSchema>;
 export type DashboardMonitor = z.infer<typeof dashboardMonitorSchema>;

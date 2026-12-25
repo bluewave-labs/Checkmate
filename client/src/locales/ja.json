@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "問題が発生しました",
-				"description": "しばらくしてからもう一度お試しください"
+				"description": "しばらくしてからもう一度お試しください",
+				"action": "再読み込み"
 			}
 		},
 		"secret": {
@@ -669,6 +670,14 @@
 				"title": "Checkmateへようこそ！",
 				"subtitle": "サインアップして始めましょう",
 				"submit": "登録",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "セットアップトークン",
+							"placeholder": "サーバーに設定されている SETUP_TOKEN の値"
+						}
+					}
+				},
 				"setupNotice": "このページは初期セットアップ中のみ利用できます。スーパー管理者が登録されると、追加のユーザーはチーム設定から招待できます。"
 			},
 			"forgotPassword": {
@@ -728,6 +737,9 @@
 					"openSite": "サイトを開く",
 					"pause": "一時停止",
 					"resume": "再開",
+					"addToGroup": "グループに追加",
+					"moveToGroup": "グループに移動",
+					"removeFromGroup": "グループから削除",
 					"selectAll": "すべてのモニターを選択",
 					"selectMonitor": "{{name}} を選択",
 					"bulkSelected_one": "{{count}} 個のモニターが選択されました",
@@ -775,6 +787,28 @@
 					"alreadyRunning_one": "選択したモニターはすでに実行中です",
 					"alreadyRunning_other": "選択したすべてのモニターはすでに実行中です",
 					"partialFailure": "{{successCount}} 個のモニターが更新されましたが、{{failedCount}} 個はジョブキューとの同期に失敗しました"
+				},
+				"groups": {
+					"ungrouped": "グループなし",
+					"monitorCount_one": "{{count}} 件のモニター",
+					"monitorCount_other": "{{count}} 件のモニター",
+					"headline": {
+						"allUp": "すべて稼働中",
+						"down": "{{count}} 件ダウン",
+						"breached": "{{count}} 件がしきい値超過",
+						"checking": "確認中",
+						"maintenance": "メンテナンス中",
+						"paused": "一時停止中",
+						"partlyPaused": "一部一時停止中"
+					},
+					"counts": {
+						"up": "稼働中",
+						"down": "ダウン",
+						"breached": "しきい値超過",
+						"paused": "一時停止",
+						"initializing": "初期化中",
+						"maintenance": "メンテナンス中"
+					}
 				}
 			}
 		},
@@ -1107,6 +1141,16 @@
 					"label": "スラッグ",
 					"hint": "ping URL でこのモニターを識別します。英小文字、数字、ハイフンが使えます。",
 					"editAlert": "スラッグを変更すると ping URL が変わります。現在の URL を使っているジョブは動作しなくなります。"
+				},
+				"group": {
+					"title": "グループ",
+					"description": "このモニターをグループに入れると、モニター一覧の専用セクションに表示されます。グループは設定で作成します。グループに入れない場合は空のままにしてください。",
+					"option": {
+						"name": {
+							"label": "グループ",
+							"placeholder": "グループを選択"
+						}
+					}
 				}
 			}
 		},
@@ -1412,6 +1456,28 @@
 					"optionName": "タグの色",
 					"placeholder": "例: #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "グループはまだありません",
+				"description": "グループは、関連するモニターをモニター一覧でまとめて表示します。グループごとにカードになります。ここでグループを作成し、モニターで選択してください。",
+				"actionButton": "グループを作成"
+			},
+			"actions": {
+				"rename": "名前を変更"
+			},
+			"form": {
+				"name": {
+					"title": "グループ名",
+					"description": "グループの名前を入力してください。モニターは 1 つのグループに所属できます。",
+					"optionName": "グループ名",
+					"placeholder": "例: ウェブサイト"
+				}
+			},
+			"delete": {
+				"title": "グループ「{{name}}」を削除しますか？",
+				"description": "このグループのモニターは削除されず、グループなしになります。この操作は元に戻せません。"
 			}
 		},
 		"logs": {
@@ -1758,6 +1824,7 @@
 				"email": "メール",
 				"integrations": "連携",
 				"tags": "タグ",
+				"groups": "グループ",
 				"proxies": "プロキシ",
 				"apiKeys": "APIキー",
 				"data": "データ",
@@ -2268,6 +2335,10 @@
 				"empty": {
 					"title": "まだ何もありません",
 					"addMonitor": "開始するにはモニターを追加してください"
+				},
+				"notFound": {
+					"title": "ステータスページが見つかりません",
+					"description": "このページは存在しないか、公開されていません。"
 				}
 			},
 			"form": {

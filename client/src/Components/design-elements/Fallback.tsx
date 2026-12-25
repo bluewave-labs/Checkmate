@@ -2,6 +2,7 @@ import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import { LAYOUT } from "@/Utils/Theme/constants";
 import { EmptyState } from "./EmptyState";
+import { useTranslation } from "react-i18next";
 
 import type { StackProps } from "@mui/material/Stack";
 
@@ -84,6 +85,19 @@ export const EmptyMonitorFallback = ({
 			description={description}
 			actionText={showActionButton ? actionButtonText : undefined}
 			actionTo={showActionButton ? actionLink : undefined}
+		/>
+	);
+};
+
+export const RenderErrorFallback = () => {
+	const { t } = useTranslation();
+	return (
+		<EmptyState
+			fullscreen
+			title={t("common.fallback.error.title")}
+			description={t("common.fallback.error.description")}
+			actionText={t("common.fallback.error.action")}
+			onAction={() => window.location.reload()}
 		/>
 	);
 };

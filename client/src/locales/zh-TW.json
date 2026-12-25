@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "發生錯誤",
-				"description": "請稍後再試"
+				"description": "請稍後再試",
+				"action": "重新載入"
 			}
 		},
 		"secret": {
@@ -669,6 +670,14 @@
 				"title": "歡迎回到 Checkmate！",
 				"subtitle": "註冊以開始使用",
 				"submit": "註冊",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "設定權杖",
+							"placeholder": "伺服器上設定的 SETUP_TOKEN 值"
+						}
+					}
+				},
 				"setupNotice": "此頁面僅在初始設定期間可用。註冊超級管理員後,可以從團隊設定中邀請更多使用者。"
 			},
 			"forgotPassword": {
@@ -728,6 +737,9 @@
 					"openSite": "開啟網站",
 					"pause": "暫停",
 					"resume": "恢復",
+					"addToGroup": "新增至群組",
+					"moveToGroup": "移至群組",
+					"removeFromGroup": "從群組中移除",
 					"selectAll": "選擇所有監視器",
 					"selectMonitor": "選擇 {{name}}",
 					"bulkSelected_one": "已選擇 {{count}} 個監視器",
@@ -775,6 +787,28 @@
 					"alreadyRunning_one": "所選監視器已經在運行",
 					"alreadyRunning_other": "所有選定的監視器均已在運行",
 					"partialFailure": "已更新 {{successCount}} 個監控，但有 {{failedCount}} 個無法與工作佇列同步"
+				},
+				"groups": {
+					"ungrouped": "未分組",
+					"monitorCount_one": "{{count}} 個監控",
+					"monitorCount_other": "{{count}} 個監控",
+					"headline": {
+						"allUp": "全部正常",
+						"down": "{{count}} 個當機",
+						"breached": "{{count}} 個超出閾值",
+						"checking": "檢查中",
+						"maintenance": "維護中",
+						"paused": "已暫停",
+						"partlyPaused": "部分已暫停"
+					},
+					"counts": {
+						"up": "正常",
+						"down": "當機",
+						"breached": "超出閾值",
+						"paused": "已暫停",
+						"initializing": "初始化中",
+						"maintenance": "維護中"
+					}
 				}
 			}
 		},
@@ -1107,6 +1141,16 @@
 					"label": "Slug",
 					"hint": "在 ping URL 中識別此監控。可使用小寫字母、數字和連字號。",
 					"editAlert": "變更 slug 會改變 ping URL。使用目前 URL 的工作將停止運作。"
+				},
+				"group": {
+					"title": "群組",
+					"description": "將此監控放入群組，以便在監控清單中單獨顯示。群組在設定中建立。留空表示不分組。",
+					"option": {
+						"name": {
+							"label": "群組",
+							"placeholder": "選擇群組"
+						}
+					}
 				}
 			}
 		},
@@ -1412,6 +1456,28 @@
 					"optionName": "標籤顏色",
 					"placeholder": "例如：#13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "尚無群組",
+				"description": "群組會在監控清單中把相關的監控放在一起顯示，每個群組是一張卡片。在此建立群組，然後在監控中選擇它。",
+				"actionButton": "建立群組"
+			},
+			"actions": {
+				"rename": "重新命名"
+			},
+			"form": {
+				"name": {
+					"title": "群組名稱",
+					"description": "為群組選擇一個名稱。一個監控只能屬於一個群組。",
+					"optionName": "群組名稱",
+					"placeholder": "例如：網站"
+				}
+			},
+			"delete": {
+				"title": "要刪除群組 {{name}} 嗎？",
+				"description": "其中的監控會保留，並不再屬於任何群組。此操作無法復原。"
 			}
 		},
 		"logs": {
@@ -1758,6 +1824,7 @@
 				"email": "郵件",
 				"integrations": "整合",
 				"tags": "標籤",
+				"groups": "群組",
 				"proxies": "代理",
 				"apiKeys": "API 金鑰",
 				"data": "資料",
@@ -2268,6 +2335,10 @@
 				"empty": {
 					"title": "這裡還沒有任何內容",
 					"addMonitor": "新增一個監控以開始使用"
+				},
+				"notFound": {
+					"title": "找不到狀態頁面",
+					"description": "此頁面不存在或尚未發布。"
 				}
 			},
 			"form": {

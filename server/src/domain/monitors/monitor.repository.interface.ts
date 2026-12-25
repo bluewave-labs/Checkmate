@@ -3,6 +3,7 @@ import type {
 	Monitor,
 	MonitorStatus,
 	MonitorsSummary,
+	MonitorGroupSummary,
 	MonitorTypeCount,
 	CheckSnapshot,
 	MonitorScheduleFields,
@@ -15,6 +16,7 @@ export interface TeamQueryConfig {
 	limit?: number;
 	type?: MonitorType | MonitorType[];
 	tags?: string | string[];
+	group?: string;
 	page?: number;
 	rowsPerPage?: number;
 	filter?: string;
@@ -22,9 +24,12 @@ export interface TeamQueryConfig {
 	order?: "asc" | "desc";
 }
 
+export type GroupSummaryConfig = Pick<TeamQueryConfig, "type" | "tags" | "filter" | "field">;
+
 export interface SummaryConfig {
 	type?: MonitorType | MonitorType[];
 	tags?: string | string[];
+	group?: string;
 }
 
 export type RecentChecksMode = "all" | "latestHardware" | "none";
@@ -46,7 +51,7 @@ export interface IMonitorsRepository {
 	findAllForScheduling(): Promise<MonitorScheduleFields[]>;
 	findByTeamId(teamId: string, config: TeamQueryConfig, options?: { includeRecentChecks?: boolean }): Promise<Monitor[]>;
 	findByTeamIdWithStats(teamId: string, config: TeamQueryConfig): Promise<Monitor[]>;
-	findByIds(monitorIds: string[], options?: { recentChecks?: RecentChecksMode }): Promise<Monitor[]>;
+	findByIds(monitorIds: string[], options?: { teamId?: string; recentChecks?: RecentChecksMode }): Promise<Monitor[]>;
 
 	// update
 	updateById(
@@ -73,6 +78,7 @@ export interface IMonitorsRepository {
 	deleteByTeamId(teamId: string): Promise<{ monitors: Monitor[]; deletedCount: number }>;
 
 	// counts
+	countByIdsAndTeamId(monitorIds: string[], teamId: string): Promise<number>;
 	findMonitorCountByTeamIdAndType(teamId: string, config: TeamQueryConfig): Promise<number>;
 	findMonitorCountByProxyId(proxyId: string): Promise<number>;
 	findMonitorTypeCount(): Promise<MonitorTypeCount>;
@@ -94,6 +100,8 @@ export interface IMonitorsRepository {
 	findMonitorsSummaryByTeamId(teamId: string, config?: SummaryConfig): Promise<MonitorsSummary>;
 	findDashboardByTeamId(teamId: string, config?: Pick<TeamQueryConfig, "limit" | "order">): Promise<DashboardByTeamIdResult>;
 	findStatusSummariesByTeamId(teamId: string): Promise<MonitorStatusSummary[]>;
+	findGroupSummariesByTeamId(teamId: string, config: GroupSummaryConfig): Promise<MonitorGroupSummary[]>;
+	removeGroupFromMonitors(groupId: string, teamId: string): Promise<number>;
 	removeNotificationFromMonitors(notificationId: string, teamId: string): Promise<void>;
 	removeTagFromMonitors(tagId: string, teamId: string): Promise<void>;
 	updateNotifications(teamId: string, monitorIds: string[], notificationIds: string[], action: "add" | "remove" | "set"): Promise<number>;

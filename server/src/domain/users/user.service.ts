@@ -21,7 +21,12 @@ const SERVICE_NAME = "userService";
 
 export interface IUserService {
 	issueToken(payload: Partial<User>, appSettings: EnvConfig): string;
-	registerUser(user: Partial<User>, inviteToken: string, file: Express.Multer.File | null): Promise<{ user: UserResponse; token: string }>;
+	registerUser(
+		user: Partial<User>,
+		inviteToken: string,
+		setupToken: string,
+		file: Express.Multer.File | null
+	): Promise<{ user: UserResponse; token: string }>;
 	createUser(userData: Partial<User>, teamId: string, actorRoles: UserRole[], file: Express.Multer.File | null): Promise<UserResponse>;
 	loginUser(email: string, password: string): Promise<{ user: UserResponse; token: string }>;
 	editUser(
@@ -31,6 +36,7 @@ export interface IUserService {
 		currentUserEmail: string
 	): Promise<UserResponse>;
 	checkSuperadminExists(): Promise<boolean>;
+	getSetupState(): Promise<{ superAdminExists: boolean; setupTokenRequired: boolean }>;
 	requestRecovery(email: string): Promise<string>;
 	validateRecovery(recoveryToken: string): Promise<void>;
 	resetPassword(password: string, recoveryToken: string): Promise<{ user: UserResponse; token: string }>;
@@ -109,7 +115,16 @@ export class UserService implements IUserService {
 		return this.jwt.sign(payload, appSettings.jwtSecret, { expiresIn: appSettings.jwtTTL });
 	};
 
-	registerUser = async (user: Partial<User>, inviteToken: string, file: Express.Multer.File | null) => {
+	private assertSetupToken = (setupToken: string) => {
+		const expectedToken = this.settingsService.getSettings().setupToken;
+		if (!expectedToken) return;
+		const submittedDigest = this.crypto.createHash("sha256").update(setupToken).digest();
+		const expectedDigest = this.crypto.createHash("sha256").update(expectedToken).digest();
+		if (this.crypto.timingSafeEqual(submittedDigest, expectedDigest)) return;
+		throw new AppError(userErrors.setupTokenInvalid, { service: SERVICE_NAME });
+	};
+
+	private createRegisteredUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
 		// Create a new user
 		// If superAdmin exists, a token should be attached to all further register requests
 		const superAdminExists = await this.usersRepository.findSuperAdmin();
@@ -119,6 +134,7 @@ export class UserService implements IUserService {
 			user.teamId = invite.teamId;
 			user.email = invite.email.toLowerCase();
 		} else {
+			this.assertSetupToken(setupToken);
 			// This is the first account, create JWT secret to use if one is not supplied by env
 			const jwtSecret = this.crypto.randomBytes(64).toString("hex");
 			await this.settingsRepository.update({ jwtSecret });
@@ -161,6 +177,20 @@ export class UserService implements IUserService {
 		}
 
 		return { user: newUser, token };
+	};
+
+	private isRegistering = false;
+
+	registerUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
+		if (this.isRegistering) {
+			throw new AppError(userErrors.registrationInProgress, { service: SERVICE_NAME });
+		}
+		this.isRegistering = true;
+		try {
+			return await this.createRegisteredUser(user, inviteToken, setupToken, file);
+		} finally {
+			this.isRegistering = false;
+		}
 	};
 
 	createUser = async (userData: Partial<User>, teamId: string, actorRoles: UserRole[], file: Express.Multer.File | null) => {
@@ -232,6 +262,13 @@ export class UserService implements IUserService {
 
 	checkSuperadminExists = async () => {
 		return await this.usersRepository.findSuperAdmin();
+	};
+
+	getSetupState = async () => {
+		const superAdminExists = await this.usersRepository.findSuperAdmin();
+		const expectedToken = this.settingsService.getSettings().setupToken;
+		const setupTokenRequired = !superAdminExists && Boolean(expectedToken);
+		return { superAdminExists, setupTokenRequired };
 	};
 
 	requestRecovery = async (email: string) => {

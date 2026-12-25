@@ -36,22 +36,24 @@ const PageSpeedMonitorsPage = () => {
 			extraLoading={settingsIsLoading}
 			extraError={settingsError}
 			priorityFallback={showApiKeyWarning ? <PageSpeedKeyPriorityFallback /> : undefined}
-		>
-			<PageSpeedMonitorsTable
-				monitors={c.monitors || []}
-				tags={c.tags || []}
-				refetch={c.refetch}
-				setSelectedMonitor={c.setSelectedMonitor}
-				count={c.count || 0}
-				page={c.page}
-				setPage={c.setPage}
-				rowsPerPage={c.rowsPerPage}
-				sortField={c.sortField}
-				sortOrder={c.sortOrder}
-				setSort={c.setSort}
-				setRowsPerPage={c.handleSetRowsPerPage}
-			/>
-		</MonitorListPage>
+			renderTable={(monitorList) => (
+				<PageSpeedMonitorsTable
+					monitors={monitorList.monitors}
+					tags={c.tags || []}
+					groups={c.teamGroups || []}
+					refetch={monitorList.refetch}
+					setSelectedMonitor={c.setSelectedMonitor}
+					count={monitorList.count}
+					page={monitorList.page}
+					setPage={monitorList.setPage}
+					rowsPerPage={c.rowsPerPage}
+					sortField={c.sortField}
+					sortOrder={c.sortOrder}
+					setSort={c.setSort}
+					setRowsPerPage={c.handleSetRowsPerPage}
+				/>
+			)}
+		/>
 	);
 };
 

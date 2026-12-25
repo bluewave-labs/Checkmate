@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Something went wrong",
-				"description": "Please try again later"
+				"description": "Please try again later",
+				"action": "Reload"
 			}
 		},
 		"secret": {
@@ -670,6 +671,14 @@
 			"register": {
 				"title": "Welcome back to Checkmate!",
 				"subtitle": "Sign up to get started",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Setup token",
+							"placeholder": "The SETUP_TOKEN value set on the server"
+						}
+					}
+				},
 				"setupNotice": "This page is only available during initial setup. Once a super admin is registered, additional users can be invited from team settings.",
 				"submit": "Register"
 			},
@@ -730,6 +739,9 @@
 					"openSite": "Open site",
 					"pause": "Pause",
 					"resume": "Resume",
+					"addToGroup": "Add to group",
+					"moveToGroup": "Move to group",
+					"removeFromGroup": "Remove from group",
 					"bulkSelected_one": "{{count}} monitor selected",
 					"bulkSelected_other": "{{count}} monitors selected",
 					"selectAll": "Select all monitors",
@@ -777,6 +789,28 @@
 					"optionWebSocket": "WebSocket",
 					"optionDns": "DNS",
 					"optionHeartbeat": "Heartbeat"
+				},
+				"groups": {
+					"ungrouped": "Ungrouped",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitors",
+					"headline": {
+						"allUp": "All up",
+						"down": "{{count}} down",
+						"breached": "{{count}} breached",
+						"checking": "Checking",
+						"maintenance": "In maintenance",
+						"paused": "Paused",
+						"partlyPaused": "Partly paused"
+					},
+					"counts": {
+						"up": "up",
+						"down": "down",
+						"breached": "breached",
+						"paused": "paused",
+						"initializing": "initializing",
+						"maintenance": "in maintenance"
+					}
 				}
 			}
 		},
@@ -1109,6 +1143,16 @@
 					"label": "Slug",
 					"hint": "Identifies this monitor in the ping URL. Lowercase letters, numbers and hyphens.",
 					"editAlert": "Changing the slug changes the ping URL. Jobs using the current URL stop working."
+				},
+				"group": {
+					"title": "Group",
+					"description": "Put this monitor in a group to show it in its own section of the monitor list. Groups are created in Settings. Leave empty for no group.",
+					"option": {
+						"name": {
+							"label": "Group",
+							"placeholder": "Choose a group"
+						}
+					}
 				}
 			}
 		},
@@ -1484,6 +1528,28 @@
 				}
 			}
 		},
+		"groups": {
+			"fallback": {
+				"title": "No groups yet",
+				"description": "Groups show related monitors together on the monitor lists, each group as its own card. Create a group here, then choose it on a monitor.",
+				"actionButton": "Create a group"
+			},
+			"actions": {
+				"rename": "Rename"
+			},
+			"form": {
+				"name": {
+					"title": "Group name",
+					"description": "Choose a name for your group. A monitor can be in one group.",
+					"optionName": "Group name",
+					"placeholder": "e.g. Websites"
+				}
+			},
+			"delete": {
+				"title": "Delete the group {{name}}?",
+				"description": "Its monitors are kept and are no longer in a group. This cannot be undone."
+			}
+		},
 		"logs": {
 			"fallback": {
 				"title": "No logs yet",
@@ -1828,6 +1894,7 @@
 				"email": "Email",
 				"integrations": "Integrations",
 				"tags": "Tags",
+				"groups": "Groups",
 				"proxies": "Proxies",
 				"apiKeys": "API keys",
 				"data": "Data",
@@ -2251,6 +2318,7 @@
 		},
 		"statusPages": {
 			"deleteSuccess": "Status page deleted successfully",
+			"documentTitle": "{{health}} · {{companyName}}",
 			"rangeSelectorAria": "History range",
 			"range": {
 				"latest": "Latest",
@@ -2338,6 +2406,10 @@
 				"empty": {
 					"title": "There's nothing here yet",
 					"addMonitor": "Add a monitor to get started"
+				},
+				"notFound": {
+					"title": "Status page not found",
+					"description": "This page does not exist or is not published."
 				}
 			},
 			"footer": {

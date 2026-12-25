@@ -174,7 +174,8 @@
 		"fallback": {
 			"error": {
 				"title": "Đã xảy ra lỗi",
-				"description": "Vui lòng thử lại sau"
+				"description": "Vui lòng thử lại sau",
+				"action": "Tải lại"
 			}
 		},
 		"secret": {
@@ -669,6 +670,14 @@
 				"title": "Chào mừng bạn trở lại Checkmate!",
 				"subtitle": "Đăng ký để bắt đầu",
 				"submit": "Đăng ký",
+				"form": {
+					"option": {
+						"setupToken": {
+							"label": "Mã thiết lập",
+							"placeholder": "Giá trị SETUP_TOKEN được đặt trên máy chủ"
+						}
+					}
+				},
 				"setupNotice": "Trang này chỉ khả dụng trong quá trình thiết lập ban đầu. Sau khi siêu quản trị viên được đăng ký, có thể mời thêm người dùng từ cài đặt nhóm."
 			},
 			"forgotPassword": {
@@ -728,6 +737,9 @@
 					"openSite": "Mở trang web",
 					"pause": "Tạm dừng",
 					"resume": "Tiếp tục",
+					"addToGroup": "Thêm vào nhóm",
+					"moveToGroup": "Chuyển sang nhóm",
+					"removeFromGroup": "Xóa khỏi nhóm",
 					"selectAll": "Chọn tất cả màn hình",
 					"selectMonitor": "Chọn {{name}}",
 					"bulkSelected_one": "Đã chọn {{count}} màn hình",
@@ -775,6 +787,28 @@
 					"alreadyRunning_one": "Màn hình đã chọn đã đang chạy",
 					"alreadyRunning_other": "Tất cả các màn hình đã chọn đã đang chạy",
 					"partialFailure": "Đã cập nhật {{successCount}} trình giám sát, nhưng {{failedCount}} trình giám sát không thể đồng bộ hóa với hàng đợi công việc"
+				},
+				"groups": {
+					"ungrouped": "Chưa có nhóm",
+					"monitorCount_one": "{{count}} monitor",
+					"monitorCount_other": "{{count}} monitor",
+					"headline": {
+						"allUp": "Tất cả đang hoạt động",
+						"down": "{{count}} ngừng hoạt động",
+						"breached": "{{count}} vượt ngưỡng",
+						"checking": "Đang kiểm tra",
+						"maintenance": "Đang bảo trì",
+						"paused": "Đã tạm dừng",
+						"partlyPaused": "Tạm dừng một phần"
+					},
+					"counts": {
+						"up": "hoạt động",
+						"down": "ngừng hoạt động",
+						"breached": "vượt ngưỡng",
+						"paused": "tạm dừng",
+						"initializing": "đang khởi tạo",
+						"maintenance": "đang bảo trì"
+					}
 				}
 			}
 		},
@@ -1107,6 +1141,16 @@
 					"label": "Slug",
 					"hint": "Xác định trình giám sát này trong URL ping. Chữ thường, số và dấu gạch ngang.",
 					"editAlert": "Thay đổi slug sẽ thay đổi URL ping. Các tác vụ dùng URL hiện tại sẽ ngừng hoạt động."
+				},
+				"group": {
+					"title": "Nhóm",
+					"description": "Đưa monitor này vào một nhóm để hiển thị trong phần riêng của danh sách monitor. Nhóm được tạo trong Cài đặt. Để trống nếu không thuộc nhóm nào.",
+					"option": {
+						"name": {
+							"label": "Nhóm",
+							"placeholder": "Chọn một nhóm"
+						}
+					}
 				}
 			}
 		},
@@ -1412,6 +1456,28 @@
 					"optionName": "Màu thẻ",
 					"placeholder": "VD: #13715B"
 				}
+			}
+		},
+		"groups": {
+			"fallback": {
+				"title": "Chưa có nhóm nào",
+				"description": "Nhóm hiển thị các monitor liên quan cùng nhau trong danh sách monitor, mỗi nhóm là một thẻ riêng. Tạo nhóm tại đây, sau đó chọn nhóm cho monitor.",
+				"actionButton": "Tạo nhóm"
+			},
+			"actions": {
+				"rename": "Đổi tên"
+			},
+			"form": {
+				"name": {
+					"title": "Tên nhóm",
+					"description": "Chọn tên cho nhóm. Mỗi monitor thuộc về một nhóm.",
+					"optionName": "Tên nhóm",
+					"placeholder": "vd. Trang web"
+				}
+			},
+			"delete": {
+				"title": "Xóa nhóm {{name}}?",
+				"description": "Các monitor của nhóm được giữ lại và không còn thuộc nhóm nào. Không thể hoàn tác thao tác này."
 			}
 		},
 		"logs": {
@@ -1758,6 +1824,7 @@
 				"email": "Email",
 				"integrations": "Tích hợp",
 				"tags": "Thẻ",
+				"groups": "Nhóm",
 				"proxies": "Proxy",
 				"apiKeys": "Khóa API",
 				"data": "Dữ liệu",
@@ -2268,6 +2335,10 @@
 				"empty": {
 					"title": "Chưa có gì ở đây",
 					"addMonitor": "Thêm trình giám sát để bắt đầu"
+				},
+				"notFound": {
+					"title": "Không tìm thấy trang trạng thái",
+					"description": "Trang này không tồn tại hoặc chưa được xuất bản."
 				}
 			},
 			"form": {

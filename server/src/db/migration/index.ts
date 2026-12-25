@@ -20,11 +20,12 @@ import { splitNotificationAddress } from "./0018_splitNotificationAddress.js";
 import { backfillSecretFlags } from "@/db/migration/0019_backfillSecretFlags.js";
 import { backfillApiKeyRole } from "@/db/migration/0020_backfillApiKeyRole.js";
 
+import { withMigrationLock, type AssertLockHeld } from "@/db/migration/migrationLock.js";
 import type { ILogger } from "@/utils/logger/logger.js";
 
 type MigrationEntry = {
 	name: string;
-	execute: (logger: ILogger) => Promise<void>;
+	execute: (logger: ILogger, assertLockHeld: AssertLockHeld) => Promise<void>;
 };
 
 const migrations: MigrationEntry[] = [
@@ -50,31 +51,43 @@ const migrations: MigrationEntry[] = [
 	{ name: "0020_backfillApiKeyRole", execute: backfillApiKeyRole },
 ];
 
+const runPendingMigrations = async (logger: ILogger, log: ILogger, assertLockHeld: AssertLockHeld) => {
+	for (const migration of migrations) {
+		const exists = await MigrationModel.findOne({ name: migration.name, status: "completed" });
+		if (exists) {
+			log.info({ migration: migration.name }, "Skipping migration");
+			continue;
+		}
+
+		try {
+			await assertLockHeld();
+			await migration.execute(logger, assertLockHeld);
+			await assertLockHeld();
+			await MigrationModel.findOneAndUpdate(
+				{ name: migration.name },
+				{ status: "completed", completedAt: new Date(), error: undefined },
+				{ upsert: true }
+			);
+			log.info({ migration: migration.name }, "Completed migration");
+		} catch (error) {
+			const err = error as Error;
+			const stillOwner = await assertLockHeld().then(
+				() => true,
+				() => false
+			);
+			if (stillOwner) {
+				await MigrationModel.findOneAndUpdate({ name: migration.name }, { status: "failed", error: err?.message }, { upsert: true });
+			}
+			throw error;
+		}
+	}
+};
+
 const runMigrations = async (logger: ILogger) => {
 	const log = logger.child({ service: "Migrations" });
 	try {
 		log.info("Running migrations");
-		for (const migration of migrations) {
-			const exists = await MigrationModel.findOne({ name: migration.name, status: "completed" });
-			if (exists) {
-				log.info({ migration: migration.name }, "Skipping migration");
-				continue;
-			}
-
-			try {
-				await migration.execute(logger);
-				await MigrationModel.findOneAndUpdate(
-					{ name: migration.name },
-					{ status: "completed", completedAt: new Date(), error: undefined },
-					{ upsert: true }
-				);
-				log.info({ migration: migration.name }, "Completed migration");
-			} catch (error) {
-				const err = error as Error;
-				await MigrationModel.findOneAndUpdate({ name: migration.name }, { status: "failed", error: err?.message }, { upsert: true });
-				throw error;
-			}
-		}
+		await withMigrationLock(logger, (assertLockHeld) => runPendingMigrations(logger, log, assertLockHeld));
 		log.info("Migrations completed");
 	} catch (error) {
 		log.error({ err: error }, "Migration failed");

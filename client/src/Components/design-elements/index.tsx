@@ -68,3 +68,5 @@ export { CodeBlock } from "./CodeBlock";
 export { CopyRow } from "./CopyRow";
 export { StepList } from "./StepList";
 export type { StepListItem } from "./StepList";
+export { ProgressBar } from "./ProgressBar";
+export type { ProgressBarSegment } from "./ProgressBar";

@@ -2,6 +2,7 @@ import axios from "axios";
 import type { AxiosError } from "axios";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import { runtimeConfig } from "@/Utils/runtimeConfig";
+import { clearAuthState } from "@/Features/Auth/authSlice";
 
 export const BASE_URL =
 	runtimeConfig.apiBaseUrl || import.meta.env.VITE_APP_API_BASE_URL || "/api/v1";
@@ -12,6 +13,7 @@ const api = axios.create({
 
 type StoreType = {
 	getState: () => { auth?: { authToken?: string } };
+	dispatch: (action: { type: string }) => unknown;
 };
 
 let storeInstance: StoreType | null = null;
@@ -62,10 +64,9 @@ export const initApiClient = (store: StoreType): void => {
 			return Promise.reject(error);
 		}
 
-		if (error.response?.status === 401) {
-			if (window.location.pathname !== "/login") {
-				window.location.href = "/login";
-			}
+		const authToken = storeInstance?.getState().auth?.authToken;
+		if (error.response?.status === 401 && authToken) {
+			storeInstance?.dispatch(clearAuthState());
 		}
 		return Promise.reject(error);
 	};
