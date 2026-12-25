@@ -65,6 +65,8 @@ export const ConnectConfigExcludedCollections = [
 
 export const ConnectRuntimeCollections = [CONNECT_STATE_COLLECTION, "jobs", "queueworkers", "recoverytokens", "dlqitems"] as const;
 
+export const ConnectMigrationBackupCollections = ["checks_backup", "checks_backup_response_time"] as const;
+
 export type ConnectBackupCollection = (typeof ConnectBackupCollections)[number];
 
 export const ConnectVerifyOutcomes = ["ok", "wrong-key", "no-backups", "failed"] as const;

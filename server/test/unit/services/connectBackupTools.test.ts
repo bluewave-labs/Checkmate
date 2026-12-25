@@ -61,6 +61,8 @@ describe("ConnectBackupTools.dump", () => {
 			"--excludeCollection=queueworkers",
 			"--excludeCollection=recoverytokens",
 			"--excludeCollection=dlqitems",
+			"--excludeCollection=checks_backup",
+			"--excludeCollection=checks_backup_response_time",
 		]);
 		expect(args.join(" ")).not.toContain("mongodb://");
 		expect(options.stdio).toEqual(["ignore", "pipe", "pipe"]);
@@ -93,6 +95,15 @@ describe("ConnectBackupTools.dump", () => {
 				"--excludeCollection=dockerlogs",
 			])
 		);
+	});
+
+	it.each(["full", "config"] as const)("excludes the collections left behind by migrations from a %s backup", (kind) => {
+		const { tools, spawnProcess } = setup();
+
+		tools.dump("c", "d", kind);
+
+		const [, args] = spawnProcess.mock.calls[0] as unknown as [string, string[]];
+		expect(args).toEqual(expect.arrayContaining(["--excludeCollection=checks_backup", "--excludeCollection=checks_backup_response_time"]));
 	});
 
 	it("uses the configured mongodump path", () => {
