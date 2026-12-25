@@ -7,6 +7,7 @@ import {
 	ConnectBackupCollections,
 	ConnectBackupToolNames,
 	ConnectConfigExcludedCollections,
+	ConnectMigrationBackupCollections,
 	ConnectRuntimeCollections,
 	type ConnectBackupKind,
 	type ConnectBackupToolName,
@@ -59,7 +60,11 @@ export class ConnectBackupTools implements IConnectBackupTools {
 		});
 
 	private dumpArgs = (configFile: string, dbName: string, kind: ConnectBackupKind): string[] => {
-		const excluded = [...ConnectRuntimeCollections, ...(kind === "config" ? ConnectConfigExcludedCollections : [])];
+		const excluded = [
+			...ConnectRuntimeCollections,
+			...ConnectMigrationBackupCollections,
+			...(kind === "config" ? ConnectConfigExcludedCollections : []),
+		];
 		return [
 			`--config=${configFile}`,
 			"--archive",
