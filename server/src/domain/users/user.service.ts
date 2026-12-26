@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { userErrors } from "@/domain/users/user.errors.js";
 import { IEmailService } from "@/service/emailService.js";
+import { emailErrors } from "@/service/email.errors.js";
 import { EnvConfig, ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
@@ -18,6 +19,7 @@ import crypto from "crypto";
 type CryptoType = typeof crypto;
 type JwtType = typeof jwt;
 const SERVICE_NAME = "userService";
+const UNKNOWN_USER_PASSWORD_HASH = "$2b$10$9ZZ3LLxC.g9.PYzsnJCii.KG5xrZxCVJsoRO8E.Sw3ZWMdAjpH42y";
 
 export interface IUserService {
 	issueToken(payload: Partial<User>, appSettings: EnvConfig): string;
@@ -37,7 +39,7 @@ export interface IUserService {
 	): Promise<UserResponse>;
 	checkSuperadminExists(): Promise<boolean>;
 	getSetupState(): Promise<{ superAdminExists: boolean; setupTokenRequired: boolean }>;
-	requestRecovery(email: string): Promise<string>;
+	requestRecovery(email: string): Promise<void>;
 	validateRecovery(recoveryToken: string): Promise<void>;
 	resetPassword(password: string, recoveryToken: string): Promise<{ user: UserResponse; token: string }>;
 	deleteUser(params: { userId: string; teamId: string; roles: UserRole[] }): Promise<void>;
@@ -219,12 +221,10 @@ export class UserService implements IUserService {
 	};
 
 	loginUser = async (email: string, password: string) => {
-		// Check if user exists
-		const user = await this.usersRepository.findByEmail(email);
-		// Compare password
-		const match = await bcrypt.compare(password, user.password);
+		const user = await this.usersRepository.findByEmailOrNull(email);
+		const match = await bcrypt.compare(password, user?.password ?? UNKNOWN_USER_PASSWORD_HASH);
 
-		if (match !== true) {
+		if (!user || !match) {
 			throw new AppError(userErrors.invalidCredentials, { service: SERVICE_NAME });
 		}
 
@@ -272,17 +272,28 @@ export class UserService implements IUserService {
 	};
 
 	requestRecovery = async (email: string) => {
-		const user = await this.usersRepository.findByEmail(email);
+		const { systemEmailHost } = await this.settingsService.getDBSettings();
+		if (!systemEmailHost) {
+			throw new AppError(emailErrors.notConfigured, { service: SERVICE_NAME });
+		}
 
+		const user = await this.usersRepository.findByEmailOrNull(email);
+		if (!user) return;
+
+		this.sendRecoveryEmail(user).catch((error: unknown) => {
+			this.logger.error({ err: error, userId: user.id }, "Failed to send password recovery email");
+		});
+	};
+
+	private sendRecoveryEmail = async ({ email, firstName }: User) => {
 		// Delete existing tokens
 		await this.recoveryTokensRepository.deleteManyByEmail(email);
 		const recoveryToken = await this.recoveryTokensRepository.create(email);
-		const name = user.firstName;
 		const settings = this.settingsService.getSettings();
 		const url = `${settings.clientHost}/set-new-password/${recoveryToken.token}`;
 
 		const html = await this.emailService.buildEmail("passwordResetTemplate", {
-			name,
+			name: firstName,
 			email,
 			url,
 		});
@@ -292,8 +303,7 @@ export class UserService implements IUserService {
 				service: SERVICE_NAME,
 			});
 		}
-		const msgId = await this.emailService.sendEmail(email, "Checkmate Password Reset", html);
-		return msgId;
+		await this.emailService.sendEmail(email, "Checkmate Password Reset", html);
 	};
 
 	validateRecovery = async (recoveryToken: string) => {

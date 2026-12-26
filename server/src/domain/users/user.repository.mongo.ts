@@ -66,12 +66,17 @@ class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 		return this.toResponse(sanitizedUser);
 	};
 
-	findByEmail = async (email: string) => {
+	findByEmailOrNull = async (email: string) => {
 		const user = await UserModel.findOne({ email: email }).select("-profileImage");
+		return user ? this.toEntity(user) : null;
+	};
+
+	findByEmail = async (email: string) => {
+		const user = await this.findByEmailOrNull(email);
 		if (!user) {
 			throw new AppError(userErrors.notFound, { service: SERVICE_NAME });
 		}
-		return this.toEntity(user);
+		return user;
 	};
 
 	findById = async (id: string) => {

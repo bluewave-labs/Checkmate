@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import crypto from "crypto";
 import { UserService } from "../../../src/domain/users/user.service.ts";
 import { userErrors } from "../../../src/domain/users/user.errors.ts";
+import { emailErrors } from "../../../src/service/email.errors.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import { toUserResponse, type User, type UserRole } from "../../../src/domain/users/user.type.ts";
 
@@ -39,6 +40,7 @@ const createService = (overrides?: Record<string, unknown>) => {
 	const usersRepository = {
 		create: jest.fn().mockResolvedValue(makeUserResponse()),
 		findByEmail: jest.fn().mockResolvedValue(makeUser()),
+		findByEmailOrNull: jest.fn().mockResolvedValue(makeUser()),
 		findById: jest.fn().mockResolvedValue(makeUserResponse()),
 		findAll: jest.fn().mockResolvedValue([makeUserResponse()]),
 		updateById: jest.fn().mockResolvedValue(makeUserResponse()),
@@ -68,6 +70,7 @@ const createService = (overrides?: Record<string, unknown>) => {
 	};
 	const settingsService = {
 		getSettings: jest.fn().mockReturnValue(makeAppSettings()),
+		getDBSettings: jest.fn().mockResolvedValue({ systemEmailHost: "smtp.example.com" }),
 	};
 	const scheduler = {
 		deleteJob: jest.fn().mockResolvedValue(undefined),
@@ -424,11 +427,23 @@ describe("UserService", () => {
 	// ── loginUser ───────────────────────────────────────────────────────────
 
 	describe("loginUser", () => {
+		it("answers an unknown email like a wrong password, after comparing a hash", async () => {
+			const { service, usersRepository } = createService();
+			const bcrypt = (await import("bcryptjs")).default;
+			const compare = jest.spyOn(bcrypt, "compare");
+			(usersRepository.findByEmailOrNull as jest.Mock).mockResolvedValue(null);
+
+			await expect(service.loginUser("unknown@example.com", "any-password")).rejects.toMatchObject({ definition: userErrors.invalidCredentials });
+
+			expect(compare).toHaveBeenCalledWith("any-password", expect.stringMatching(/^\$2[aby]\$10\$.{53}$/));
+			compare.mockRestore();
+		});
+
 		it("returns user and token on correct password", async () => {
 			const { service, usersRepository } = createService();
 			const bcrypt = await import("bcryptjs");
 			const hashed = bcrypt.hashSync("correct-password", 10);
-			(usersRepository.findByEmail as jest.Mock).mockResolvedValue(makeUser({ password: hashed }));
+			(usersRepository.findByEmailOrNull as jest.Mock).mockResolvedValue(makeUser({ password: hashed }));
 
 			const result = await service.loginUser("test@example.com", "correct-password");
 
@@ -440,7 +455,7 @@ describe("UserService", () => {
 			const { service, usersRepository } = createService();
 			const bcrypt = await import("bcryptjs");
 			const hashed = bcrypt.hashSync("correct-password", 10);
-			(usersRepository.findByEmail as jest.Mock).mockResolvedValue(makeUser({ password: hashed }));
+			(usersRepository.findByEmailOrNull as jest.Mock).mockResolvedValue(makeUser({ password: hashed }));
 
 			await expect(service.loginUser("test@example.com", "wrong-password")).rejects.toMatchObject({ definition: userErrors.invalidCredentials });
 		});
@@ -590,46 +605,64 @@ describe("UserService", () => {
 	// ── requestRecovery ─────────────────────────────────────────────────────
 
 	describe("requestRecovery", () => {
+		const flush = () => new Promise((resolve) => setImmediate(resolve));
+
 		it("creates recovery token and sends email", async () => {
 			const { service, recoveryTokensRepository, emailService } = createService();
 
-			const result = await service.requestRecovery("test@example.com");
+			await service.requestRecovery("test@example.com");
+			await flush();
 
 			expect(recoveryTokensRepository.deleteManyByEmail).toHaveBeenCalledWith("test@example.com");
 			expect(recoveryTokensRepository.create).toHaveBeenCalledWith("test@example.com");
-			expect(emailService.buildEmail).toHaveBeenCalledWith(
-				"passwordResetTemplate",
-				expect.objectContaining({
-					name: "Test",
-					email: "test@example.com",
-					url: "http://localhost:5173/set-new-password/recovery-token-123",
-				})
-			);
-			expect(result).toBe("msg-id-123");
+			expect(emailService.buildEmail).toHaveBeenCalledWith("passwordResetTemplate", {
+				name: "Test",
+				email: "test@example.com",
+				url: "http://localhost:5173/set-new-password/recovery-token-123",
+			});
+			expect(emailService.sendEmail).toHaveBeenCalledWith("test@example.com", "Checkmate Password Reset", expect.any(String));
 		});
 
-		it("throws when email HTML fails to build", async () => {
-			const { service } = createService({
-				emailService: {
-					buildEmail: jest.fn().mockResolvedValue(null),
-					sendEmail: jest.fn(),
-				},
-			});
+		it("answers an unknown email the same way and sends nothing", async () => {
+			const { service, usersRepository, recoveryTokensRepository, emailService } = createService();
+			(usersRepository.findByEmailOrNull as jest.Mock).mockResolvedValue(null);
 
-			await expect(service.requestRecovery("test@example.com")).rejects.toThrow("Failed to build password reset email HTML");
+			await expect(service.requestRecovery("unknown@example.com")).resolves.toBeUndefined();
+			await flush();
+
+			expect(recoveryTokensRepository.create).not.toHaveBeenCalled();
+			expect(emailService.sendEmail).not.toHaveBeenCalled();
 		});
 
-		// Previously the send failure was swallowed and the endpoint still reported
-		// "Password recovery email sent successfully" while the user got nothing.
-		it("propagates the failure when the recovery email cannot be sent", async () => {
+		it("does not wait for the mail server", async () => {
 			const { service } = createService({
-				emailService: {
-					buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"),
-					sendEmail: jest.fn().mockRejectedValue(new Error("SMTP auth failed")),
-				},
+				emailService: { buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"), sendEmail: jest.fn(() => new Promise(() => {})) },
 			});
 
-			await expect(service.requestRecovery("test@example.com")).rejects.toThrow("SMTP auth failed");
+			await expect(service.requestRecovery("test@example.com")).resolves.toBeUndefined();
+		});
+
+		it.each([
+			[
+				"the email cannot be sent",
+				{ buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"), sendEmail: jest.fn().mockRejectedValue(new Error("SMTP auth failed")) },
+			],
+			["the email cannot be built", { buildEmail: jest.fn().mockResolvedValue(null), sendEmail: jest.fn() }],
+		])("logs it when %s", async (_label, emailService) => {
+			const { service, logger } = createService({ emailService });
+
+			await service.requestRecovery("test@example.com");
+			await flush();
+
+			expect(logger.error).toHaveBeenCalledWith(expect.objectContaining({ userId: "user-1" }), "Failed to send password recovery email");
+		});
+
+		it("rejects before looking up the user when email is not configured", async () => {
+			const { service, usersRepository, settingsService } = createService();
+			(settingsService.getDBSettings as jest.Mock).mockResolvedValue({ systemEmailHost: undefined });
+
+			await expect(service.requestRecovery("test@example.com")).rejects.toMatchObject({ definition: emailErrors.notConfigured });
+			expect(usersRepository.findByEmailOrNull).not.toHaveBeenCalled();
 		});
 	});
 
