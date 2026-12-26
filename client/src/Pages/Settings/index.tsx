@@ -322,7 +322,10 @@ export const SettingsPage = () => {
 	const { get: fetchMonitorsJson } = useLazyGet();
 
 	// Initialize form with schema and defaults
-	const { schema, defaults } = useSettingsForm({ data: fetchedSettings?.settings });
+	const { schema, defaults } = useSettingsForm({
+		data: fetchedSettings?.settings,
+		canEditEmail: isSuperAdmin,
+	});
 
 	const emailSwitches: { name: FieldPath<SettingsFormInput>; label: string }[] = [
 		{

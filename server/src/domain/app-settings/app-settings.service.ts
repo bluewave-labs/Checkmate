@@ -54,7 +54,7 @@ export interface ISettingsService {
 
 const DB_SETTINGS_CACHE_TTL_MS = MS_PER_MINUTE;
 
-const EMAIL_SETTINGS_FIELDS: ReadonlySet<string> = new Set([...Object.keys(emailTransportConfigSchema.shape), "clearSystemEmailPassword"]);
+const EMAIL_SETTINGS_FIELDS = emailTransportConfigSchema.omit({ systemEmailPassword: true }).keyof().options;
 
 type SecretField = "pagespeedApiKey" | "systemEmailPassword";
 type SecretFlag = "pagespeedKeySet" | "emailPasswordSet";
@@ -132,10 +132,26 @@ export class SettingsService implements ISettingsService {
 		throw new AppError(appSettingsErrors.rollupTTLBelowCheckTTL, { service: SERVICE_NAME });
 	};
 
-	private assertCanEditEmailSettings = (newSettings: SettingsUpdateInput, actorRoles: UserRole[]): void => {
-		if (actorRoles.includes("superadmin")) return;
-		if (!Object.keys(newSettings).some((field) => EMAIL_SETTINGS_FIELDS.has(field))) return;
-		throw new AppError(appSettingsErrors.emailSettingsSuperadminOnly, { service: SERVICE_NAME });
+	private changesEmailSettings = async (newSettings: SettingsUpdateInput): Promise<boolean> => {
+		if (toSecretAction(newSettings.systemEmailPassword ?? undefined, newSettings.clearSystemEmailPassword) !== "keep") return true;
+		const sentFields = EMAIL_SETTINGS_FIELDS.filter((field) => newSettings[field] !== undefined);
+		if (sentFields.length === 0) return false;
+		const stored = await this.getDBSettings();
+		return sentFields.some((field) => (newSettings[field] || null) !== (stored[field] || null));
+	};
+
+	private dropEmailSettings = (newSettings: SettingsUpdateInput): SettingsUpdateInput => {
+		const { systemEmailPassword: _password, clearSystemEmailPassword: _clear, ...rest } = newSettings;
+		for (const field of EMAIL_SETTINGS_FIELDS) delete rest[field];
+		return rest;
+	};
+
+	private restrictEmailSettings = async (newSettings: SettingsUpdateInput, actorRoles: UserRole[]): Promise<SettingsUpdateInput> => {
+		if (actorRoles.includes("superadmin")) return newSettings;
+		if (await this.changesEmailSettings(newSettings)) {
+			throw new AppError(appSettingsErrors.emailSettingsSuperadminOnly, { service: SERVICE_NAME });
+		}
+		return this.dropEmailSettings(newSettings);
 	};
 
 	private applySecret = (update: SettingsUpdate, field: SecretField, flag: SecretFlag, clear: boolean | undefined): void => {
@@ -153,9 +169,9 @@ export class SettingsService implements ISettingsService {
 	};
 
 	updateDbSettings = async (newSettings: SettingsUpdateInput, actorRoles: UserRole[]) => {
-		this.assertCanEditEmailSettings(newSettings, actorRoles);
-		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
-		const { clearPagespeedApiKey, clearSystemEmailPassword, ...update } = newSettings;
+		const allowed = await this.restrictEmailSettings(newSettings, actorRoles);
+		await this.assertRollupTTLNotBelowCheckTTL(allowed);
+		const { clearPagespeedApiKey, clearSystemEmailPassword, ...update } = allowed;
 		this.applySecret(update, "pagespeedApiKey", "pagespeedKeySet", clearPagespeedApiKey);
 		this.applySecret(update, "systemEmailPassword", "emailPasswordSet", clearSystemEmailPassword);
 		const updated = await this.getRepository().update(update);

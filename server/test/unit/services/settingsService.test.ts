@@ -400,9 +400,16 @@ describe("SettingsService", () => {
 	});
 
 	describe("updateDbSettings email settings", () => {
+		const storedEmail = makeSettings({
+			systemEmailHost: "stored.example.com",
+			systemEmailUser: "stored-user",
+			systemEmailRejectUnauthorized: true,
+		});
+
 		it.each([
 			["systemEmailHost", { systemEmailHost: "smtp.example.com" }],
 			["systemEmailHost set to null", { systemEmailHost: null }],
+			["systemEmailUser set to an empty string", { systemEmailUser: "" }],
 			["systemEmailTLSServername", { systemEmailTLSServername: "smtp.example.com" }],
 			["systemEmailRejectUnauthorized", { systemEmailRejectUnauthorized: false }],
 			["systemEmailPassword", { systemEmailPassword: "next-secret" }],
@@ -410,10 +417,31 @@ describe("SettingsService", () => {
 			["an email field beside another setting", { checkTTL: 60, systemEmailUser: "ops" }],
 		])("rejects an admin changing %s and writes nothing", async (_label, input) => {
 			const { service, settingsRepository } = createService();
+			(settingsRepository.findSingleton as jest.Mock).mockResolvedValue(storedEmail);
 
 			await expect(service.updateDbSettings(input, ["admin"])).rejects.toMatchObject({ status: 403 });
 
 			expect(settingsRepository.update).not.toHaveBeenCalled();
+		});
+
+		it("accepts unchanged email values from an admin and does not write them", async () => {
+			const { service, settingsRepository } = createService();
+			(settingsRepository.findSingleton as jest.Mock).mockResolvedValue(storedEmail);
+
+			await service.updateDbSettings(
+				{
+					checkTTL: 60,
+					systemEmailHost: "stored.example.com",
+					systemEmailUser: "stored-user",
+					systemEmailDisplayName: null,
+					systemEmailRejectUnauthorized: true,
+					systemEmailPassword: "",
+					clearSystemEmailPassword: false,
+				},
+				["admin"]
+			);
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 60 });
 		});
 
 		it("lets an admin change the other settings", async () => {

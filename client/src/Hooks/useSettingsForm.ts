@@ -6,23 +6,28 @@ import type { SettingsFormInput } from "@/Validation/settings";
 
 interface UseSettingsFormOptions {
 	data?: Settings | null;
+	canEditEmail?: boolean;
 }
-export const useSettingsForm = ({ data = null }: UseSettingsFormOptions = {}) => {
+export const useSettingsForm = ({
+	data = null,
+	canEditEmail = false,
+}: UseSettingsFormOptions = {}) => {
 	return useMemo(() => {
+		const emailData = canEditEmail ? data : null;
 		const defaults: SettingsFormInput = {
-			systemEmailIgnoreTLS: data?.systemEmailIgnoreTLS ?? false,
-			systemEmailRequireTLS: data?.systemEmailRequireTLS ?? false,
-			systemEmailRejectUnauthorized: data?.systemEmailRejectUnauthorized ?? true,
-			systemEmailSecure: data?.systemEmailSecure ?? false,
-			systemEmailPool: data?.systemEmailPool ?? false,
+			systemEmailIgnoreTLS: emailData?.systemEmailIgnoreTLS ?? false,
+			systemEmailRequireTLS: emailData?.systemEmailRequireTLS ?? false,
+			systemEmailRejectUnauthorized: emailData?.systemEmailRejectUnauthorized ?? true,
+			systemEmailSecure: emailData?.systemEmailSecure ?? false,
+			systemEmailPool: emailData?.systemEmailPool ?? false,
 			showURL: data?.showURL ?? false,
-			systemEmailHost: data?.systemEmailHost || "",
-			systemEmailUser: data?.systemEmailUser || "",
-			systemEmailAddress: data?.systemEmailAddress || "",
-			systemEmailDisplayName: data?.systemEmailDisplayName || "",
-			systemEmailConnectionHost: data?.systemEmailConnectionHost || "localhost",
-			systemEmailTLSServername: data?.systemEmailTLSServername || "",
-			systemEmailPort: data?.systemEmailPort,
+			systemEmailHost: emailData?.systemEmailHost || "",
+			systemEmailUser: emailData?.systemEmailUser || "",
+			systemEmailAddress: emailData?.systemEmailAddress || "",
+			systemEmailDisplayName: emailData?.systemEmailDisplayName || "",
+			systemEmailConnectionHost: emailData?.systemEmailConnectionHost || "localhost",
+			systemEmailTLSServername: emailData?.systemEmailTLSServername || "",
+			systemEmailPort: emailData?.systemEmailPort,
 			globalThresholds: {
 				cpu:
 					data?.globalThresholds?.cpu && data.globalThresholds.cpu >= 1
@@ -54,5 +59,5 @@ export const useSettingsForm = ({ data = null }: UseSettingsFormOptions = {}) =>
 		};
 
 		return { schema: settingsSchema, defaults };
-	}, [data]);
+	}, [data, canEditEmail]);
 };
