@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { handleErrors } from "../../src/api/middleware/handleErrors.ts";
 import { isAllowed } from "../../src/api/middleware/isAllowed.ts";
+import { generalApiLimiter } from "../../src/api/middleware/rateLimiter.ts";
 import { createVerifyJWT } from "../../src/api/middleware/verifyJWT.ts";
 import { UserModel } from "../../src/domain/users/user.model.ts";
 import MongoUsersRepository from "../../src/domain/users/user.repository.mongo.ts";
@@ -30,6 +31,7 @@ beforeAll(async () => {
 
 	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, new MongoUsersRepository());
 	const app = express();
+	app.use(generalApiLimiter(false));
 	app.get("/me", verifyJWT, echo);
 	app.get("/admin", verifyJWT, isAllowed(["admin", "superadmin"]), echo);
 	app.use(handleErrors(createMockLogger()));
