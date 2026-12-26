@@ -5,31 +5,22 @@ import { ImageMimeTypes, MAX_IMAGE_SIZE_BYTES, type UploadField } from "@/types/
 
 const SERVICE_NAME = "uploadMiddleware";
 
-type FormLimits = {
-	fields: number;
-	fieldSize: number;
-	fieldNestingDepth: number;
-	fieldArrayIndexLimit: number;
-};
-
 const FIELD_NAME_SIZE_BYTES = 100;
 
-const FORM_LIMITS: Record<UploadField, FormLimits> = {
+const FORM_LIMITS = {
 	profileImage: { fields: 20, fieldSize: 4 * 1024, fieldNestingDepth: 2, fieldArrayIndexLimit: 10 },
 	logo: { fields: 5000, fieldSize: 512 * 1024, fieldNestingDepth: 1, fieldArrayIndexLimit: 5000 },
 };
 
-const buildLimits = (formLimits: FormLimits) => ({
-	...formLimits,
-	fieldNameSize: FIELD_NAME_SIZE_BYTES,
-	fileSize: MAX_IMAGE_SIZE_BYTES,
-	files: 1,
-	parts: formLimits.fields + 1,
-});
-
-const createImageUpload = (formLimits: FormLimits) =>
+const createImageUpload = (field: UploadField) =>
 	multer({
-		limits: buildLimits(formLimits),
+		limits: {
+			...FORM_LIMITS[field],
+			fieldNameSize: FIELD_NAME_SIZE_BYTES,
+			fileSize: MAX_IMAGE_SIZE_BYTES,
+			files: 1,
+			parts: FORM_LIMITS[field].fields + 1,
+		},
 		fileFilter: (_req, file, cb) => {
 			if (!(ImageMimeTypes as readonly string[]).includes(file.mimetype)) {
 				cb(
@@ -45,8 +36,8 @@ const createImageUpload = (formLimits: FormLimits) =>
 	});
 
 const imageUploads: Record<UploadField, Multer> = {
-	profileImage: createImageUpload(FORM_LIMITS.profileImage),
-	logo: createImageUpload(FORM_LIMITS.logo),
+	profileImage: createImageUpload("profileImage"),
+	logo: createImageUpload("logo"),
 };
 
 export const imageUpload = (field: UploadField) => imageUploads[field].single(field);
