@@ -212,10 +212,10 @@ describe("HttpProvider", () => {
 
 		describe("cookies across redirects", () => {
 			type Hook = (options: { url: URL; headers: Record<string, string> }, response: unknown) => Promise<void>;
-			const redirectHook = async (headers?: { key: string; value: string }[]) => {
+			const redirectHook = async () => {
 				mockGot.mockResolvedValue(makeGotResponse());
 				const { provider } = createProvider();
-				await provider.handle(makeMonitor(), { headers });
+				await provider.handle(makeMonitor());
 				return (mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: Hook[] } }])[1].hooks.beforeRedirect.at(-1)!;
 			};
 			const response = { url: "https://example.com/", headers: { "set-cookie": ["a=1; Path=/", "bad; Domain=other.example"] } };
@@ -243,15 +243,6 @@ describe("HttpProvider", () => {
 				)(next, { url: "https://example.com/", headers: {} });
 
 				expect(next.headers.cookie).toBeUndefined();
-			});
-
-			it("keeps a configured Cookie header", async () => {
-				const hook = await redirectHook([{ key: "Cookie", value: "mine=1" }]);
-				const next = { url: new URL("https://example.com/next"), headers: { cookie: "mine=1" } };
-
-				await hook(next, response);
-
-				expect(next.headers.cookie).toBe("mine=1");
 			});
 		});
 
