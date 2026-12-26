@@ -1,6 +1,6 @@
 import { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { UserModel, type UserDocument } from "@/domain/users/user.model.js";
-import { toUserResponse, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
+import { toUserResponse, type SessionUser, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
 import { GenerateAvatarImage } from "@/utils/imageProcessing.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString, toOptionalDateString } from "@/utils/mongoMappers.js";
@@ -37,6 +37,7 @@ class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 			checkTTL: doc.checkTTL ?? undefined,
 			whatsNewSeen: doc.whatsNewSeen ?? undefined,
 			notificationsSeenAt: toOptionalDateString(doc.notificationsSeenAt),
+			passwordChangedAt: toOptionalDateString(doc.passwordChangedAt),
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
@@ -81,6 +82,20 @@ class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 		}
 
 		return this.toResponse(user);
+	};
+
+	findSessionUser = async (id: string): Promise<SessionUser | null> => {
+		const user = await UserModel.findById(id, { teamId: 1, role: 1, email: 1, firstName: 1, lastName: 1, passwordChangedAt: 1 }).lean();
+		if (!user) return null;
+		return {
+			id: toStringId(user._id),
+			teamId: toStringId(user.teamId),
+			role: user.role ?? [],
+			email: user.email,
+			firstName: user.firstName,
+			lastName: user.lastName,
+			passwordChangedAt: toOptionalDateString(user.passwordChangedAt),
+		};
 	};
 
 	findAll = async () => {

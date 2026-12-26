@@ -5,17 +5,21 @@ import { Button } from "@/Components/inputs";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material";
 import { useForm, FormProvider } from "react-hook-form";
+import { useDispatch } from "react-redux";
 import { usePasswordForm } from "@/Hooks/usePasswordForm";
 import { usePatch } from "@/Hooks/UseApi";
 import type { PasswordFormData } from "@/Validation/password";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { LAYOUT } from "@/Utils/Theme/constants";
+import { setAuthState } from "@/Features/Auth/authSlice";
+import type { User } from "@/Types/User";
 
 export const TabPassword = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const dispatch = useDispatch();
 	const { resolver, defaults } = usePasswordForm();
-	const { patch, loading } = usePatch<FormData, void>();
+	const { patch, loading } = usePatch<FormData, User & { token?: string }>();
 
 	const form = useForm<PasswordFormData>({
 		resolver,
@@ -30,6 +34,10 @@ export const TabPassword = () => {
 
 		const result = await patch("/auth/user", fd);
 		if (result?.success) {
+			if (result.data?.token) {
+				const { token, ...user } = result.data;
+				dispatch(setAuthState({ success: true, msg: result.msg, data: { token, user } }));
+			}
 			reset();
 		}
 	};

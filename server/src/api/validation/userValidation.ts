@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { UserRoles } from "@/domain/users/user.type.js";
 import { nameValidation, lowercaseEmailValidation, passwordValidation, booleanCoercion } from "@/api/validation/shared.js";
-import { userResponseSchema } from "@/domain/users/user.schema.js";
+import { userExample, userResponseSchema } from "@/domain/users/user.schema.js";
 
 //****************************************
 // User Validations
@@ -57,5 +57,7 @@ export const editUserBodyValidation = z
 		message: "Both current password and new password are required to change your password",
 		path: ["newPassword"],
 	});
+
+export const editUserResponseSchema = userResponseSchema.extend({ token: z.string().optional() }).meta({ id: "EditedUser", example: userExample });
 
 export const userListResponseSchema = z.array(userResponseSchema);

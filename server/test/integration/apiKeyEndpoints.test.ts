@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import express from "express";
-import jwt from "jsonwebtoken";
 import nodeCrypto from "node:crypto";
 import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
@@ -17,8 +16,10 @@ import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { APP_VERSION } from "../../src/utils/appVersion.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
+import { createSessionUsers } from "../helpers/createSessionUsers.ts";
 
 const JWT_SECRET = "test-jwt-secret";
+const sessionUsers = createSessionUsers(JWT_SECRET);
 const teamId = new mongoose.Types.ObjectId().toString();
 const otherTeamId = new mongoose.Types.ObjectId().toString();
 const userId = new mongoose.Types.ObjectId().toString();
@@ -35,7 +36,7 @@ beforeAll(async () => {
 
 	const logger = createMockLogger();
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
-	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
+	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, sessionUsers.repository);
 	const verifyApiKey = createVerifyApiKey(service, verifyJWT);
 	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: (scope: `${string}:${"read" | "write"}` | null) => [verifyApiKey(scope)] };
 
@@ -59,7 +60,7 @@ beforeEach(async () => {
 	await ApiKeyModel.deleteMany({});
 });
 
-const session = (role: string, team = teamId) => jwt.sign({ id: userId, teamId: team, role: [role] }, JWT_SECRET);
+const session = (role: string, team = teamId) => sessionUsers.sign({ id: userId, teamId: team, role: [role] });
 
 const call = async (method: string, path: string, token: string, body?: unknown) => {
 	const response = await fetch(`${base}${path}`, {

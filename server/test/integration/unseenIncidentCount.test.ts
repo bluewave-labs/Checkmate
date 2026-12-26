@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import express from "express";
-import jwt from "jsonwebtoken";
 import nodeCrypto from "node:crypto";
 import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
@@ -24,8 +23,10 @@ import MongoUsersRepository from "../../src/domain/users/user.repository.mongo.t
 import { UserService } from "../../src/domain/users/user.service.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
+import { createSessionUsers } from "../helpers/createSessionUsers.ts";
 
 const JWT_SECRET = "test-jwt-secret";
+const sessionUsers = createSessionUsers(JWT_SECRET);
 const HOUR = 3_600_000;
 const teamId = new mongoose.Types.ObjectId();
 const otherTeamId = new mongoose.Types.ObjectId();
@@ -49,7 +50,7 @@ beforeAll(async () => {
 	apiKeys = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
 	const incidentService = new IncidentService(logger, new MongoIncidentsRepository(), {} as never, usersRepository, {} as never);
 	const userService = new UserService({ logger, usersRepository } as never);
-	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
+	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, sessionUsers.repository);
 	const verifyApiKey = createVerifyApiKey(apiKeys, verifyJWT);
 	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: (scope: `${string}:${"read" | "write"}` | null) => [verifyApiKey(scope)] };
 
@@ -96,7 +97,7 @@ const createIncident = async (startTime: Date, endTime: Date | null = null, team
 	await IncidentModel.create({ monitorId, teamId: team, startTime, endTime, status: endTime === null });
 };
 
-const session = (id: string, team = teamId) => jwt.sign({ id, teamId: team.toString(), role: ["user"] }, JWT_SECRET);
+const session = (id: string, team = teamId) => sessionUsers.sign({ id, teamId: team.toString(), role: ["user"] });
 
 const request = async (method: string, path: string, token: string | null) => {
 	const headers: Record<string, string> = {};

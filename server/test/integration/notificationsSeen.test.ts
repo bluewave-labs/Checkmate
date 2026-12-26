@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import express from "express";
-import jwt from "jsonwebtoken";
 import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -13,8 +12,10 @@ import { UserModel } from "../../src/domain/users/user.model.ts";
 import MongoUsersRepository from "../../src/domain/users/user.repository.mongo.ts";
 import { UserService } from "../../src/domain/users/user.service.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
+import { createSessionUsers } from "../helpers/createSessionUsers.ts";
 
 const JWT_SECRET = "test-jwt-secret";
+const sessionUsers = createSessionUsers(JWT_SECRET);
 const PATH = "/user/notifications-seen";
 const teamId = new mongoose.Types.ObjectId().toString();
 const CREATED_SEEN_AT = "2026-12-01T12:00:00.000Z";
@@ -32,7 +33,7 @@ beforeAll(async () => {
 	const logger = createMockLogger();
 	usersRepository = new MongoUsersRepository();
 	const service = new UserService({ logger, usersRepository } as never);
-	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
+	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, sessionUsers.repository);
 	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: () => [verifyJWT] };
 
 	const app = express();
@@ -68,7 +69,7 @@ const createUser = async (email: string, role = "user") => {
 	return user._id.toString();
 };
 
-const session = (id: string, role = "user") => jwt.sign({ id, teamId, role: [role] }, JWT_SECRET);
+const session = (id: string, role = "user") => sessionUsers.sign({ id, teamId, role: [role] });
 
 const markSeen = async (token: string | null, body?: unknown) => {
 	const headers: Record<string, string> = { "Content-Type": "application/json" };

@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import express, { type RequestHandler } from "express";
-import jwt from "jsonwebtoken";
 import nodeCrypto from "node:crypto";
 import { readdirSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -20,12 +19,14 @@ import MongoApiKeysRepository from "../../src/domain/api-keys/api-key.repository
 import { ApiKeysService } from "../../src/domain/api-keys/api-key.service.ts";
 import { EncryptionService } from "../../src/service/encryption/encryptionService.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
+import { createSessionUsers } from "../helpers/createSessionUsers.ts";
 
 type Table = RouteTable<Record<string, unknown>>;
 type Route = RouteDef<Record<string, unknown>>;
 type Case = { label: string; table: Table; route: Route; method: string; url: string };
 
 const JWT_SECRET = "test-jwt-secret";
+const sessionUsers = createSessionUsers(JWT_SECRET);
 const routesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/api/routes");
 
 let mongod: MongoMemoryServer;
@@ -61,7 +62,7 @@ beforeAll(async () => {
 
 	const logger = createMockLogger();
 	service = new ApiKeysService(new MongoApiKeysRepository(), new EncryptionService([], logger, nodeCrypto));
-	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
+	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, sessionUsers.repository);
 	const verifyStatusPageAccess = createVerifyStatusPageAccess({ findByUrl: async () => ({ isPublished: false }) } as never, verifyJWT);
 	const verifyApiKey = createVerifyApiKey(service, verifyJWT);
 	const authMiddlewareLookup: AuthMiddlewareLookup = {
@@ -102,7 +103,7 @@ beforeEach(async () => {
 const createKey = async (scopes: string[], overrides: { expiresAt?: string; name?: string; role?: "user" | "admin" } = {}) =>
 	service.createApiKey({ teamId, userId, name: overrides.name ?? "Home Assistant", role: overrides.role, scopes, expiresAt: overrides.expiresAt });
 
-const sessionToken = (role: string) => jwt.sign({ id: userId, teamId, role: [role], email: "ada@example.com" }, JWT_SECRET);
+const sessionToken = (role: string) => sessionUsers.sign({ id: userId, teamId, role: [role], email: "ada@example.com" });
 
 const call = async ({ method, url }: Pick<Case, "method" | "url">, token?: string) => {
 	const response = await fetch(`${base}${url}`, { method, headers: token ? { Authorization: `Bearer ${token}` } : {} });

@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import express from "express";
-import jwt from "jsonwebtoken";
 import type { AddressInfo } from "node:net";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -13,8 +12,10 @@ import { IncidentModel } from "../../src/domain/incidents/incident.model.ts";
 import MongoIncidentsRepository from "../../src/domain/incidents/incident.repository.mongo.ts";
 import { IncidentService } from "../../src/domain/incidents/incident.service.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
+import { createSessionUsers } from "../helpers/createSessionUsers.ts";
 
 const JWT_SECRET = "test-jwt-secret";
+const sessionUsers = createSessionUsers(JWT_SECRET);
 const teamId = new mongoose.Types.ObjectId();
 const otherTeamId = new mongoose.Types.ObjectId();
 const monitorId = new mongoose.Types.ObjectId();
@@ -31,7 +32,7 @@ beforeAll(async () => {
 
 	const logger = createMockLogger();
 	const service = new IncidentService(logger, new MongoIncidentsRepository(), {} as never, {} as never, {} as never);
-	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never);
+	const verifyJWT = createVerifyJWT({ getSettings: () => ({ jwtSecret: JWT_SECRET }) } as never, sessionUsers.repository);
 	const lookup = { jwt: verifyJWT, statusPage: verifyJWT, apiKey: () => [verifyJWT] };
 
 	const app = express();
@@ -71,7 +72,7 @@ const seed = async (count: number, team = teamId) => {
 	await IncidentModel.collection.insertMany(incidents);
 };
 
-const session = (team = teamId) => jwt.sign({ id: new mongoose.Types.ObjectId().toString(), teamId: team.toString(), role: ["user"] }, JWT_SECRET);
+const session = (team = teamId) => sessionUsers.sign({ id: new mongoose.Types.ObjectId().toString(), teamId: team.toString(), role: ["user"] });
 
 const get = async (path: string, token: string | null) => {
 	const headers: Record<string, string> = {};

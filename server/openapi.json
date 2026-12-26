@@ -243,6 +243,73 @@
 					"updatedAt": "2026-04-15T14:30:00.000Z"
 				}
 			},
+			"EditedUser": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"firstName": {
+						"type": "string"
+					},
+					"lastName": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"avatarImage": {
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"role": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": ["user", "admin", "superadmin", "demo"]
+						}
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"checkTTL": {
+						"type": "number"
+					},
+					"whatsNewSeen": {
+						"type": "string"
+					},
+					"notificationsSeenAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"token": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "firstName", "lastName", "email", "isActive", "isVerified", "role", "teamId", "createdAt", "updatedAt"],
+				"example": {
+					"id": "65f1c2a4d8b9e0123456789a",
+					"firstName": "Ada",
+					"lastName": "Lovelace",
+					"email": "ada@example.com",
+					"isActive": true,
+					"isVerified": true,
+					"role": ["admin"],
+					"teamId": "65f1c2a4d8b9e01234567890",
+					"createdAt": "2026-04-01T10:00:00.000Z",
+					"updatedAt": "2026-04-15T14:30:00.000Z"
+				}
+			},
 			"Check": {
 				"type": "object",
 				"properties": {
@@ -7260,7 +7327,7 @@
 											"type": "string"
 										},
 										"data": {
-											"$ref": "#/components/schemas/User"
+											"$ref": "#/components/schemas/EditedUser"
 										}
 									},
 									"required": ["success", "msg", "data"]

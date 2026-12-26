@@ -12,6 +12,7 @@ import {
 import {
 	createUserBodyValidation,
 	editUserBodyValidation,
+	editUserResponseSchema,
 	editUserByIdBodyValidation,
 	editUserByIdParamValidation,
 	editUserPasswordByIdBodyValidation,
@@ -168,7 +169,7 @@ export const authRoutes: RouteTable<IAuthController> = {
 			roles: ["admin", "superadmin", "user"],
 			upload: "profileImage",
 			body: editUserBodyValidation,
-			response: userResponseSchema,
+			response: editUserResponseSchema,
 		},
 		{
 			method: "post",
