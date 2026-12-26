@@ -16471,7 +16471,7 @@
 			},
 			"patch": {
 				"tags": ["settings"],
-				"summary": "Update application settings (admin/superadmin)",
+				"summary": "Update application settings (admin/superadmin, email settings superadmin only)",
 				"security": [
 					{
 						"bearerAuth": []
@@ -16655,7 +16655,7 @@
 						}
 					},
 					"403": {
-						"description": "Forbidden",
+						"description": "Forbidden, or only a superadmin can change the email settings",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16766,7 +16766,7 @@
 		"/settings/test-email": {
 			"post": {
 				"tags": ["settings"],
-				"summary": "Send a test email using current SMTP settings (admin/superadmin)",
+				"summary": "Send a test email using current SMTP settings (superadmin)",
 				"security": [
 					{
 						"bearerAuth": []

@@ -261,7 +261,7 @@ describe("SettingsService", () => {
 			const { service, settingsRepository } = createService();
 
 			await service.getCachedDBSettings();
-			await service.updateDbSettings({ checkTTL: 60 });
+			await service.updateDbSettings({ checkTTL: 60 }, ["superadmin"]);
 			await service.getCachedDBSettings();
 
 			expect(settingsRepository.findSingleton).toHaveBeenCalledTimes(2);
@@ -276,7 +276,7 @@ describe("SettingsService", () => {
 			const { service, settingsRepository } = createService();
 			(settingsRepository.update as jest.Mock).mockResolvedValue(updated);
 
-			const result = await service.updateDbSettings({ checkTTL: 60 });
+			const result = await service.updateDbSettings({ checkTTL: 60 }, ["superadmin"]);
 
 			expect(result).toBe(updated);
 			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 60 });
@@ -286,13 +286,13 @@ describe("SettingsService", () => {
 			const env = makeEnv();
 			const service = new SettingsService(env);
 
-			await expect(service.updateDbSettings({ checkTTL: 60 })).rejects.toThrow("Settings repository not initialized");
+			await expect(service.updateDbSettings({ checkTTL: 60 }, ["superadmin"])).rejects.toThrow("Settings repository not initialized");
 		});
 
 		it("rejects a summary retention shorter than the check retention sent with it", async () => {
 			const { service, settingsRepository } = createService();
 
-			await expect(service.updateDbSettings({ checkTTL: 90, rollupTTL: 30 })).rejects.toMatchObject({ status: 422 });
+			await expect(service.updateDbSettings({ checkTTL: 90, rollupTTL: 30 }, ["superadmin"])).rejects.toMatchObject({ status: 422 });
 			expect(settingsRepository.update).not.toHaveBeenCalled();
 		});
 
@@ -300,14 +300,14 @@ describe("SettingsService", () => {
 			const { service, settingsRepository } = createService();
 			(settingsRepository.findSingleton as jest.Mock).mockResolvedValue(makeSettings({ checkTTL: 90 }));
 
-			await expect(service.updateDbSettings({ rollupTTL: 30 })).rejects.toMatchObject({ status: 422 });
+			await expect(service.updateDbSettings({ rollupTTL: 30 }, ["superadmin"])).rejects.toMatchObject({ status: 422 });
 			expect(settingsRepository.update).not.toHaveBeenCalled();
 		});
 
 		it("rejects a summary retention in days when check retention is unlimited", async () => {
 			const { service } = createService();
 
-			await expect(service.updateDbSettings({ checkTTL: 366, rollupTTL: 365 })).rejects.toMatchObject({ status: 422 });
+			await expect(service.updateDbSettings({ checkTTL: 366, rollupTTL: 365 }, ["superadmin"])).rejects.toMatchObject({ status: 422 });
 		});
 
 		it.each([
@@ -318,7 +318,7 @@ describe("SettingsService", () => {
 			const { service, settingsRepository } = createService();
 			(settingsRepository.update as jest.Mock).mockResolvedValue(makeSettings(update));
 
-			await service.updateDbSettings(update);
+			await service.updateDbSettings(update, ["superadmin"]);
 
 			expect(settingsRepository.update).toHaveBeenCalledWith(update);
 		});
@@ -327,7 +327,7 @@ describe("SettingsService", () => {
 			const { service, settingsRepository } = createService();
 			(settingsRepository.update as jest.Mock).mockResolvedValue(makeSettings({ checkTTL: 366 }));
 
-			await service.updateDbSettings({ checkTTL: 366 });
+			await service.updateDbSettings({ checkTTL: 366 }, ["superadmin"]);
 
 			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 366 });
 			expect(settingsRepository.findSingleton).not.toHaveBeenCalled();
@@ -352,7 +352,7 @@ describe("SettingsService", () => {
 		])("keeps the stored secret when it is %s", async (_label, fields) => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ checkTTL: 60, ...fields });
+			await service.updateDbSettings({ checkTTL: 60, ...fields }, ["superadmin"]);
 
 			expect(updateArg(settingsRepository)).toEqual({ checkTTL: 60 });
 		});
@@ -360,7 +360,7 @@ describe("SettingsService", () => {
 		it("writes a new secret with its flag true", async () => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ [field]: "next-secret" });
+			await service.updateDbSettings({ [field]: "next-secret" }, ["superadmin"]);
 
 			expect(updateArg(settingsRepository)).toEqual({ [field]: "next-secret", [flag]: true });
 		});
@@ -368,7 +368,7 @@ describe("SettingsService", () => {
 		it("writes a new secret sent with the clear flag false", async () => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ [field]: "next-secret", [clearField]: false });
+			await service.updateDbSettings({ [field]: "next-secret", [clearField]: false }, ["superadmin"]);
 
 			expect(updateArg(settingsRepository)).toEqual({ [field]: "next-secret", [flag]: true });
 		});
@@ -376,7 +376,7 @@ describe("SettingsService", () => {
 		it("clears the secret with null and its flag false", async () => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ [clearField]: true });
+			await service.updateDbSettings({ [clearField]: true }, ["superadmin"]);
 
 			expect(updateArg(settingsRepository)).toEqual({ [field]: null, [flag]: false });
 		});
@@ -384,7 +384,7 @@ describe("SettingsService", () => {
 		it("passes other fields through beside the secret", async () => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ checkTTL: 60, systemEmailHost: null, [field]: "next-secret" });
+			await service.updateDbSettings({ checkTTL: 60, systemEmailHost: null, [field]: "next-secret" }, ["superadmin"]);
 
 			expect(updateArg(settingsRepository)).toEqual({ checkTTL: 60, systemEmailHost: null, [field]: "next-secret", [flag]: true });
 		});
@@ -393,9 +393,43 @@ describe("SettingsService", () => {
 			const { service } = createService();
 			const input = { [field]: "", [clearField]: false };
 
-			await service.updateDbSettings(input);
+			await service.updateDbSettings(input, ["superadmin"]);
 
 			expect(input).toEqual({ [field]: "", [clearField]: false });
+		});
+	});
+
+	describe("updateDbSettings email settings", () => {
+		it.each([
+			["systemEmailHost", { systemEmailHost: "smtp.example.com" }],
+			["systemEmailHost set to null", { systemEmailHost: null }],
+			["systemEmailTLSServername", { systemEmailTLSServername: "smtp.example.com" }],
+			["systemEmailRejectUnauthorized", { systemEmailRejectUnauthorized: false }],
+			["systemEmailPassword", { systemEmailPassword: "next-secret" }],
+			["clearSystemEmailPassword", { clearSystemEmailPassword: true }],
+			["an email field beside another setting", { checkTTL: 60, systemEmailUser: "ops" }],
+		])("rejects an admin changing %s and writes nothing", async (_label, input) => {
+			const { service, settingsRepository } = createService();
+
+			await expect(service.updateDbSettings(input, ["admin"])).rejects.toMatchObject({ status: 403 });
+
+			expect(settingsRepository.update).not.toHaveBeenCalled();
+		});
+
+		it("lets an admin change the other settings", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ checkTTL: 60, showURL: true }, ["admin"]);
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ checkTTL: 60, showURL: true });
+		});
+
+		it("lets a superadmin change them", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateDbSettings({ systemEmailHost: "smtp.example.com" }, ["superadmin"]);
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ systemEmailHost: "smtp.example.com" });
 		});
 	});
 
@@ -403,7 +437,7 @@ describe("SettingsService", () => {
 		it("replaces one and clears the other in the same update", async () => {
 			const { service, settingsRepository } = createService();
 
-			await service.updateDbSettings({ pagespeedApiKey: "next-key", clearSystemEmailPassword: true });
+			await service.updateDbSettings({ pagespeedApiKey: "next-key", clearSystemEmailPassword: true }, ["superadmin"]);
 
 			expect(settingsRepository.update).toHaveBeenCalledWith({
 				pagespeedApiKey: "next-key",

@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { Handler } from "@/api/controllers/controllerUtils.js";
+import { Handler, requireUserRoles } from "@/api/controllers/controllerUtils.js";
 import { updateAppSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
 import { sendTestEmailBodyValidation } from "@/api/validation/notificationValidation.js";
 import { AppError, internalError } from "@/utils/AppError.js";
@@ -76,7 +76,7 @@ class SettingsController implements ISettingsController {
 			}
 		}
 
-		const updatedSettings = await this.settingsService.updateDbSettings(validatedBody);
+		const updatedSettings = await this.settingsService.updateDbSettings(validatedBody, requireUserRoles(req.user?.role));
 		await this.checkService.applyRetention(updatedSettings.checkTTL, updatedSettings.rollupTTL);
 		const data = await this.buildAppSettings(updatedSettings);
 		res.json({ success: true, msg: "App settings updated successfully", data });

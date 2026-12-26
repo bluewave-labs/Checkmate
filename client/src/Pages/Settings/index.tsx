@@ -40,7 +40,7 @@ import { ApiKeysSettings } from "@/Pages/Settings/components/ApiKeys/ApiKeysSett
 import { useGet, usePatch, usePost, useLazyGet } from "@/Hooks/UseApi";
 import { useToast } from "@/Hooks/UseToast";
 import { useSettingsForm } from "@/Hooks/useSettingsForm";
-import { useIsAdmin } from "@/Hooks/useIsAdmin.js";
+import { useIsAdmin, useIsSuperAdmin } from "@/Hooks/useIsAdmin.js";
 import type { SettingsFormData, SettingsFormInput } from "@/Validation/settings";
 import { useState } from "react";
 import { Button } from "@/Components/inputs";
@@ -99,7 +99,7 @@ const SETTINGS_TABS = [
 		labelKey: "pages.settings.tabs.email",
 		icon: Mail,
 		isList: false,
-		adminOnly: true,
+		superAdminOnly: true,
 	},
 	{
 		key: "integrations",
@@ -169,6 +169,14 @@ const tabForField = (field: string): SettingsTabKey =>
 		? "email"
 		: (FIELD_TAB[field.split(".")[0]] ?? "general");
 
+const omitEmailSettings = (data: SettingsFormData): Partial<SettingsFormData> =>
+	Object.fromEntries(
+		Object.entries(data).filter(
+			([field]) =>
+				field !== "clearSystemEmailPassword" && !field.startsWith("systemEmail")
+		)
+	);
+
 const FIELD_LABEL_KEY: Record<string, string> = {
 	checkTTL: "pages.settings.form.retention.option.days.label",
 	rollupTTL: "pages.settings.form.retention.option.summaryDays.label",
@@ -232,12 +240,17 @@ export const SettingsPage = () => {
 	};
 	const dispatch = useDispatch();
 	const isAdmin = useIsAdmin();
+	const isSuperAdmin = useIsSuperAdmin();
 	const { toastError } = useToast();
 	const [searchParams, setSearchParams] = useSearchParams();
 
 	const visibleTabs = useMemo(
-		() => SETTINGS_TABS.filter((tab) => !("adminOnly" in tab) || isAdmin),
-		[isAdmin]
+		() =>
+			SETTINGS_TABS.filter((tab) => {
+				if ("superAdminOnly" in tab) return isSuperAdmin;
+				return !("adminOnly" in tab) || isAdmin;
+			}),
+		[isAdmin, isSuperAdmin]
 	);
 
 	const requestedTab = searchParams.get("tab");
@@ -290,7 +303,10 @@ export const SettingsPage = () => {
 	);
 
 	// Form submission
-	const { patch, loading: isSaving } = usePatch<SettingsFormData, AppSettingsResponse>();
+	const { patch, loading: isSaving } = usePatch<
+		Partial<SettingsFormData>,
+		AppSettingsResponse
+	>();
 
 	// Secrets
 	const isApiKeySet = fetchedSettings?.settings.pagespeedKeySet ?? false;
@@ -494,7 +510,8 @@ export const SettingsPage = () => {
 	const onSubmit = async (data: SettingsFormData) => {
 		// The server is the one full parser of egress targets. Its validation message reads
 		// "egressCheckTargets.<index>: <message>", joined by "; " when there are several.
-		const result = await patch("/settings", data, undefined, (message) => {
+		const payload = isSuperAdmin ? data : omitEmailSettings(data);
+		const result = await patch("/settings", payload, undefined, (message) => {
 			const targetError = message
 				.split("; ")
 				.find((part) => part.startsWith("egressCheckTargets"));
@@ -860,8 +877,8 @@ export const SettingsPage = () => {
 						{/* email tab */}
 						{activeTab === "email" && (
 							<Stack gap={theme.spacing(LAYOUT.LG)}>
-								{/* Email Settings - Admin Only */}
-								{isAdmin && (
+								{/* Email Settings - Superadmin Only */}
+								{isSuperAdmin && (
 									<ConfigBox
 										title={t("pages.settings.form.email.title")}
 										subtitle={t("pages.settings.form.email.description")}

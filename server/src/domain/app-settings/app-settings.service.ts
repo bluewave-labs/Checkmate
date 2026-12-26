@@ -10,6 +10,8 @@ import {
 } from "@/domain/app-settings/app-settings.type.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { appSettingsErrors } from "@/domain/app-settings/app-settings.errors.js";
+import { emailTransportConfigSchema } from "@/domain/app-settings/app-settings.schema.js";
+import type { UserRole } from "@/domain/users/user.type.js";
 import { ValidatedEnv } from "@/config/envValidation.js";
 import type { StringValue } from "ms";
 import { MS_PER_MINUTE } from "@/utils/time.js";
@@ -45,12 +47,14 @@ export interface ISettingsService {
 	areStatusPageThemesEnabled(): boolean;
 	getDBSettings(): Promise<Settings>;
 	getCachedDBSettings(): Promise<Settings>;
-	updateDbSettings(newSettings: SettingsUpdateInput): Promise<Settings>;
+	updateDbSettings(newSettings: SettingsUpdateInput, actorRoles: UserRole[]): Promise<Settings>;
 	getPagespeedApiKey(): Promise<string | null>;
 	getSystemEmailPassword(): Promise<string | null>;
 }
 
 const DB_SETTINGS_CACHE_TTL_MS = MS_PER_MINUTE;
+
+const EMAIL_SETTINGS_FIELDS: ReadonlySet<string> = new Set([...Object.keys(emailTransportConfigSchema.shape), "clearSystemEmailPassword"]);
 
 type SecretField = "pagespeedApiKey" | "systemEmailPassword";
 type SecretFlag = "pagespeedKeySet" | "emailPasswordSet";
@@ -128,6 +132,12 @@ export class SettingsService implements ISettingsService {
 		throw new AppError(appSettingsErrors.rollupTTLBelowCheckTTL, { service: SERVICE_NAME });
 	};
 
+	private assertCanEditEmailSettings = (newSettings: SettingsUpdateInput, actorRoles: UserRole[]): void => {
+		if (actorRoles.includes("superadmin")) return;
+		if (!Object.keys(newSettings).some((field) => EMAIL_SETTINGS_FIELDS.has(field))) return;
+		throw new AppError(appSettingsErrors.emailSettingsSuperadminOnly, { service: SERVICE_NAME });
+	};
+
 	private applySecret = (update: SettingsUpdate, field: SecretField, flag: SecretFlag, clear: boolean | undefined): void => {
 		const action = toSecretAction(update[field] ?? undefined, clear);
 		if (action === "keep") {
@@ -142,7 +152,8 @@ export class SettingsService implements ISettingsService {
 		update[flag] = true;
 	};
 
-	updateDbSettings = async (newSettings: SettingsUpdateInput) => {
+	updateDbSettings = async (newSettings: SettingsUpdateInput, actorRoles: UserRole[]) => {
+		this.assertCanEditEmailSettings(newSettings, actorRoles);
 		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
 		const { clearPagespeedApiKey, clearSystemEmailPassword, ...update } = newSettings;
 		this.applySecret(update, "pagespeedApiKey", "pagespeedKeySet", clearPagespeedApiKey);
