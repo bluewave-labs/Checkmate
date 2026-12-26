@@ -599,12 +599,7 @@ describe("NotificationsService", () => {
 					{ topic: "stored", accessToken: "stored" },
 					{ type: "ntfy", address: "https://other.example.net", topic: "next", clearAccessToken: true },
 				],
-				[
-					"only the path or trailing slash differs",
-					matrix,
-					{ accessToken: "stored" },
-					{ type: "matrix", homeserverUrl: "https://matrix.example.com/" },
-				],
+				["only the trailing slash differs", matrix, { accessToken: "stored" }, { type: "matrix", homeserverUrl: "https://matrix.example.com/" }],
 				["a telegram chat id changes", telegram, { accessToken: "stored" }, { type: "telegram", address: "-200" }],
 			] as const)("accepts it when %s", async (_label, stored, credentials, edit) => {
 				const { service } = setup(stored, credentials);
