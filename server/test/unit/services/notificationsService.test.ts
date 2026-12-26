@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { NotificationsService } from "../../../src/domain/notifications/notification.service.ts";
+import { notificationErrors } from "../../../src/domain/notifications/notification.errors.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { Monitor } from "../../../src/domain/monitors/monitor.type.ts";
 import type { Notification } from "../../../src/domain/notifications/notification.type.ts";
@@ -544,6 +545,68 @@ describe("NotificationsService", () => {
 			const merged = await service.mergeWithStored("notif-1", "team-1", { type: "telegram", telegramThreadId: "" });
 
 			expect(merged.telegramThreadId).toBe("");
+		});
+
+		describe("when the server changes", () => {
+			const matrix = makeNotification({
+				type: "matrix",
+				notificationName: "Matrix",
+				homeserverUrl: "https://matrix.example.com",
+				roomId: "!room:example.com",
+				accessTokenSet: true,
+			});
+
+			it.each([
+				["a matrix homeserver without a token", matrix, { accessToken: "stored" }, { type: "matrix", homeserverUrl: "https://other.example.net" }],
+				[
+					"a matrix homeserver with an empty token",
+					matrix,
+					{ accessToken: "stored" },
+					{ type: "matrix", homeserverUrl: "https://other.example.net", accessToken: " " },
+				],
+				["a matrix homeserver to http", matrix, { accessToken: "stored" }, { type: "matrix", homeserverUrl: "http://matrix.example.com" }],
+				["an ntfy server without a topic", ntfy, { topic: "stored" }, { type: "ntfy", address: "https://other.example.net" }],
+				[
+					"an ntfy server without a token",
+					ntfy,
+					{ topic: "stored", accessToken: "stored" },
+					{ type: "ntfy", address: "https://other.example.net", topic: "next" },
+				],
+			] as const)("rejects changing %s", async (_label, stored, credentials, edit) => {
+				const { service } = setup(stored, credentials);
+
+				await expect(service.mergeWithStored("notif-1", "team-1", edit)).rejects.toMatchObject({
+					definition: notificationErrors.credentialsNeededForNewServer,
+				});
+			});
+
+			it.each([
+				[
+					"the credentials are sent again",
+					ntfy,
+					{ topic: "stored", accessToken: "stored" },
+					{ type: "ntfy", address: "https://other.example.net", topic: "next", accessToken: "next" },
+				],
+				[
+					"the token is cleared and the topic sent",
+					ntfy,
+					{ topic: "stored", accessToken: "stored" },
+					{ type: "ntfy", address: "https://other.example.net", topic: "next", clearAccessToken: true },
+				],
+				[
+					"only the path or trailing slash differs",
+					matrix,
+					{ accessToken: "stored" },
+					{ type: "matrix", homeserverUrl: "https://matrix.example.com/" },
+				],
+				["a telegram chat id changes", telegram, { accessToken: "stored" }, { type: "telegram", address: "-200" }],
+			] as const)("accepts it when %s", async (_label, stored, credentials, edit) => {
+				const { service } = setup(stored, credentials);
+
+				await expect(service.mergeWithStored("notif-1", "team-1", edit)).resolves.toMatchObject(
+					edit.type === "telegram" ? { address: "-200" } : { type: edit.type }
+				);
+			});
 		});
 
 		it("has no credentials when none are stored", async () => {

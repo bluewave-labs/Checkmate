@@ -1,5 +1,5 @@
 import type { Monitor } from "@/domain/monitors/monitor.type.js";
-import type { Notification, NotificationEdit, NotificationResponse } from "@/domain/notifications/notification.type.js";
+import type { Notification, NotificationCredentials, NotificationEdit, NotificationResponse } from "@/domain/notifications/notification.type.js";
 import { notificationFieldsSchema } from "@/domain/notifications/notification.schema.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
@@ -13,6 +13,8 @@ import type { NotificationChannel } from "@/domain/notifications/notification.ty
 import { CLIENT_HOST_FALLBACK } from "@/domain/notifications/providers/utils.js";
 import type { Check } from "@/domain/checks/check.type.js";
 import { toSecretAction } from "@/utils/secretField.js";
+import { AppError } from "@/utils/AppError.js";
+import { notificationErrors } from "@/domain/notifications/notification.errors.js";
 
 export type NotificationProviderRegistry = Record<NotificationChannel, INotificationProvider>;
 
@@ -39,6 +41,18 @@ const resolveSecret = (sent: string | undefined, clear: boolean | undefined, sto
 	if (action === "clear") return undefined;
 	return stored;
 };
+
+const toOrigin = (url: string | undefined): string | undefined => {
+	if (!url || !URL.canParse(url)) return url;
+	return new URL(url).origin;
+};
+
+const serverOrigin = (notification: Partial<Notification>): string | undefined => {
+	if (notification.type === "matrix") return toOrigin(notification.homeserverUrl);
+	if (notification.type === "ntfy") return toOrigin(notification.address);
+	return undefined;
+};
+
 export class NotificationsService implements INotificationsService {
 	static SERVICE_NAME = SERVICE_NAME;
 
@@ -177,6 +191,19 @@ export class NotificationsService implements INotificationsService {
 		return await this.notificationsRepository.findByTeamId(teamId);
 	};
 
+	private assertCredentialsSentForNewServer = (
+		stored: Notification,
+		merged: Partial<Notification>,
+		credentials: NotificationCredentials | null,
+		edit: NotificationEdit
+	) => {
+		if (serverOrigin(stored) === serverOrigin(merged)) return;
+		const keepsToken = Boolean(credentials?.accessToken) && toSecretAction(edit.accessToken, edit.clearAccessToken) === "keep";
+		const keepsTopic = Boolean(credentials?.topic) && toSecretAction(edit.topic, false) === "keep";
+		if (!keepsToken && !keepsTopic) return;
+		throw new AppError(notificationErrors.credentialsNeededForNewServer, { service: SERVICE_NAME });
+	};
+
 	mergeWithStored = async (id: string, teamId: string, edit: NotificationEdit): Promise<Partial<Notification>> => {
 		const { clearAccessToken, ...sent } = edit;
 		const stored = await this.notificationsRepository.findById(id, teamId);
@@ -190,13 +217,15 @@ export class NotificationsService implements INotificationsService {
 			};
 		}
 		const credentials = await this.notificationsRepository.findCredentialsById(id, teamId);
-		return {
+		const merged = {
 			...stored,
 			...sent,
 			accessToken: resolveSecret(sent.accessToken, clearAccessToken, credentials?.accessToken),
 			webhookUrl: resolveSecret(sent.webhookUrl, false, credentials?.webhookUrl),
 			topic: resolveSecret(sent.topic, false, credentials?.topic),
 		};
+		this.assertCredentialsSentForNewServer(stored, merged, credentials, edit);
+		return merged;
 	};
 
 	updateById = async (id: string, teamId: string, updateData: Partial<Notification>): Promise<NotificationResponse> => {

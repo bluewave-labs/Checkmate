@@ -54,7 +54,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			method: "post",
 			path: "/test",
 			handler: "testNotification",
-			errors: [notificationErrors.notFound],
+			errors: [notificationErrors.notFound, notificationErrors.credentialsNeededForNewServer],
 			summary: "Send a test alert through a single notification channel (admin/superadmin)",
 			roles: ["admin", "superadmin"],
 			body: testNotificationBodyValidation,
@@ -71,7 +71,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			mcp: {
 				name: "test_notification_channel",
 				description:
-					"Send a test alert through one notification channel. This sends a real message. To test a saved channel send its id and type; anything left out, credentials included, comes from the saved channel. To test settings that are not saved, leave id out and send the whole channel as for create_notification_channel.",
+					"Send a test alert through one notification channel. This sends a real message. To test a saved channel send its id and type; anything left out, credentials included, comes from the saved channel. A different Matrix or ntfy server needs its credentials sent too. To test settings that are not saved, leave id out and send the whole channel as for create_notification_channel.",
 			},
 		},
 		{
@@ -118,7 +118,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			path: "/:id",
 			handler: "editNotification",
 			summary: "Edit a notification channel (admin/superadmin)",
-			errors: [notificationErrors.notFound],
+			errors: [notificationErrors.notFound, notificationErrors.credentialsNeededForNewServer],
 			roles: ["admin", "superadmin"],
 			params: editNotificationParamValidation,
 			body: editNotificationBodyValidation,
@@ -126,7 +126,7 @@ export const notificationRoutes: RouteTable<INotificationController> = {
 			mcp: {
 				name: "edit_notification_channel",
 				description:
-					"Change a notification channel. Needs its id and its type from list_notification_channels. Send only the fields to change; the rest keep their values, and a credential that is left out or empty is kept. Sending a different type replaces the channel: its old settings are removed and the new type's fields must all be sent. clearAccessToken removes an ntfy channel's access token.",
+					"Change a notification channel. Needs its id and its type from list_notification_channels. Send only the fields to change; the rest keep their values, and a credential that is left out or empty is kept. Changing the server of a Matrix or ntfy channel needs its access token and topic sent again. Sending a different type replaces the channel: its old settings are removed and the new type's fields must all be sent. clearAccessToken removes an ntfy channel's access token.",
 			},
 		},
 	],
