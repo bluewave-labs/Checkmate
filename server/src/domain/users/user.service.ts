@@ -261,8 +261,8 @@ export class UserService implements IUserService {
 			Object.assign(updates, this.newPasswordPatch(updates.newPassword));
 			delete updates.newPassword;
 
+			await this.recoveryTokensRepository.deleteManyByEmail(user.email);
 			const updatedUser = await this.usersRepository.updateById(currentUserId, updates, file);
-			await this.recoveryTokensRepository.deleteManyByEmail(updatedUser.email);
 			const token = this.issueToken({ ...updatedUser, avatarImage: "" }, this.settingsService.getSettings());
 			return { user: updatedUser, token };
 		}
@@ -397,8 +397,9 @@ export class UserService implements IUserService {
 	};
 
 	setPasswordByUserId = async (userId: string, password: string) => {
+		const { email } = await this.usersRepository.findById(userId);
+		await this.recoveryTokensRepository.deleteManyByEmail(email);
 		const updatedUser = await this.usersRepository.updateById(userId, this.newPasswordPatch(password), null);
-		await this.recoveryTokensRepository.deleteManyByEmail(updatedUser.email);
 		return updatedUser;
 	};
 
