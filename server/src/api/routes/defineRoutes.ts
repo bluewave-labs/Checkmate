@@ -2,6 +2,7 @@ import type { ZodType, ZodObject } from "zod";
 import type { UserRole } from "@/domain/users/user.type.js";
 import type { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { ErrorDefinition } from "@/utils/AppError.js";
+import type { UploadField } from "@/types/upload.js";
 import type { ApiKeyScope } from "@/domain/api-keys/api-key.type.js";
 
 export type Method = "get" | "post" | "put" | "patch" | "delete";
@@ -19,7 +20,7 @@ export type RouteDef<C> = {
 	roles?: UserRole[];
 	scope?: ApiKeyScope | null;
 	mcp?: { name: string; description: string }; // Exposes a route as an MCP tool
-	upload?: string; // multer field name; body is documented as multipart
+	upload?: UploadField; // multer field name; body is documented as multipart
 	params?: ZodObject;
 	query?: ZodObject;
 	body?: ZodType;

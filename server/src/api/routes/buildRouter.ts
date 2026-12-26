@@ -32,7 +32,7 @@ export const buildRouter = <C>(table: RouteTable<C>, controller: C, authMiddlewa
 			r.path,
 			...getAuthMiddleware(table, r, authMiddlewareLookup),
 			...(r.roles ? [isAllowed(r.roles)] : []),
-			...(r.upload ? [imageUpload.single(r.upload)] : []),
+			...(r.upload ? [imageUpload(r.upload)] : []),
 			controller[r.handler] as RequestHandler
 		);
 	}
