@@ -10121,7 +10121,8 @@
 										"type": "string"
 									},
 									"repeat": {
-										"type": "number"
+										"type": "number",
+										"minimum": 0
 									},
 									"start": {
 										"type": "string"

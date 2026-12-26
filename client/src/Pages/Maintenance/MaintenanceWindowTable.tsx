@@ -38,11 +38,10 @@ const getTimeToNextWindow = (
 	let end = dayjs(endTime);
 
 	// For repeating windows, advance to next occurrence
-	if (repeat > 0) {
-		while (end.isBefore(now)) {
-			start = start.add(repeat, "milliseconds");
-			end = end.add(repeat, "milliseconds");
-		}
+	if (repeat > 0 && end.isBefore(now)) {
+		const elapsed = Math.ceil(now.diff(end) / repeat) * repeat;
+		start = start.add(elapsed, "milliseconds");
+		end = end.add(elapsed, "milliseconds");
 	}
 
 	// Currently in maintenance window

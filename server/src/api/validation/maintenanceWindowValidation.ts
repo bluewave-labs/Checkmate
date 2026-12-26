@@ -73,7 +73,7 @@ export const editMaintenanceByIdWindowBodyValidation = z
 	.object({
 		active: z.boolean().optional(),
 		name: z.string().optional(),
-		repeat: z.number().optional(),
+		repeat: z.number().min(0, "Repeat must be a non-negative number").optional(),
 		start: dateToString.optional(),
 		end: dateToString.optional(),
 		expiry: dateToString.optional(),

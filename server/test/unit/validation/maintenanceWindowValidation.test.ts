@@ -155,6 +155,11 @@ describe("editMaintenanceByIdWindowBodyValidation", () => {
 		}
 	});
 
+	it("rejects a negative repeat", () => {
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ repeat: -1 }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ repeat: 0 }).success).toBe(true);
+	});
+
 	it("does not apply the start/end ordering rule when only end is provided", () => {
 		const result = editMaintenanceByIdWindowBodyValidation.safeParse({
 			end: new Date("2020-01-01T00:00:00Z").toISOString(),
