@@ -1,5 +1,5 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import authReducer from "@/Features/Auth/authSlice";
+import authReducer, { setAuthState, type AuthState } from "@/Features/Auth/authSlice";
 import uiReducer from "@/Features/UI/uiSlice";
 import storage from "redux-persist/lib/storage";
 import autoMergeLevel2 from "redux-persist/lib/stateReconciler/autoMergeLevel2";
@@ -51,4 +51,25 @@ export type RootState = ReturnType<typeof rootReducer>;
 export type AppDispatch = typeof store.dispatch;
 
 export const persistor = persistStore(store);
+
+const parsePersistedAuth = (persisted: string): AuthState | null => {
+	try {
+		return JSON.parse(JSON.parse(persisted).auth);
+	} catch {
+		return null;
+	}
+};
+
+window.addEventListener("storage", ({ key, newValue }) => {
+	if (key !== `persist:${persistConfig.key}` || !newValue) return;
+	const persistedAuth = parsePersistedAuth(newValue);
+	if (!persistedAuth?.authToken || !persistedAuth.user) return;
+	const { authToken, user, msg } = persistedAuth;
+	const current = store.getState().auth;
+	if (!current?.authToken || current.authToken === authToken) return;
+	if (current.user?.id !== user.id) return;
+	store.dispatch(
+		setAuthState({ success: true, msg: msg ?? "", data: { token: authToken, user } })
+	);
+});
 export default store;

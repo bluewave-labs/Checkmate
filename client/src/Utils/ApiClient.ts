@@ -65,7 +65,9 @@ export const initApiClient = (store: StoreType): void => {
 		}
 
 		const authToken = storeInstance?.getState().auth?.authToken;
-		if (error.response?.status === 401 && authToken) {
+		const isCurrentToken =
+			error.config?.headers.get("Authorization") === `Bearer ${authToken}`;
+		if (error.response?.status === 401 && authToken && isCurrentToken) {
 			storeInstance?.dispatch(clearAuthState());
 		}
 		return Promise.reject(error);
