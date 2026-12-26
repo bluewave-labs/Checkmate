@@ -42,14 +42,15 @@ const resolveSecret = (sent: string | undefined, clear: boolean | undefined, sto
 	return stored;
 };
 
-const toOrigin = (url: string | undefined): string | undefined => {
+const toServerAddress = (url: string | undefined): string | undefined => {
 	if (!url || !URL.canParse(url)) return url;
-	return new URL(url).origin;
+	const { origin, pathname } = new URL(url);
+	return `${origin}${pathname.replace(/\/+$/, "")}`;
 };
 
-const serverOrigin = (notification: Partial<Notification>): string | undefined => {
-	if (notification.type === "matrix") return toOrigin(notification.homeserverUrl);
-	if (notification.type === "ntfy") return toOrigin(notification.address);
+const serverAddress = (notification: Partial<Notification>): string | undefined => {
+	if (notification.type === "matrix") return toServerAddress(notification.homeserverUrl);
+	if (notification.type === "ntfy") return toServerAddress(notification.address);
 	return undefined;
 };
 
@@ -197,7 +198,7 @@ export class NotificationsService implements INotificationsService {
 		credentials: NotificationCredentials | null,
 		edit: NotificationEdit
 	) => {
-		if (serverOrigin(stored) === serverOrigin(merged)) return;
+		if (serverAddress(stored) === serverAddress(merged)) return;
 		const keepsToken = Boolean(credentials?.accessToken) && toSecretAction(edit.accessToken, edit.clearAccessToken) === "keep";
 		const keepsTopic = Boolean(credentials?.topic) && toSecretAction(edit.topic, false) === "keep";
 		if (!keepsToken && !keepsTopic) return;

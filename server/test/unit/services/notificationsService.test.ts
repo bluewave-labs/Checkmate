@@ -565,6 +565,12 @@ describe("NotificationsService", () => {
 					{ type: "matrix", homeserverUrl: "https://other.example.net", accessToken: " " },
 				],
 				["a matrix homeserver to http", matrix, { accessToken: "stored" }, { type: "matrix", homeserverUrl: "http://matrix.example.com" }],
+				[
+					"a matrix homeserver to another path",
+					matrix,
+					{ accessToken: "stored" },
+					{ type: "matrix", homeserverUrl: "https://matrix.example.com/app" },
+				],
 				["an ntfy server without a topic", ntfy, { topic: "stored" }, { type: "ntfy", address: "https://other.example.net" }],
 				[
 					"an ntfy server without a token",
