@@ -6,6 +6,7 @@ import got from "got";
 import jmespath from "jmespath";
 import { HttpProvider, MAX_RESPONSE_BYTES } from "../../src/service/networkProviders/HttpProvider.ts";
 import { AdvancedMatcher } from "../../src/service/networkProviders/AdvancedMatcher.ts";
+import type { CheckContext } from "../../src/types/network.ts";
 import type { Monitor } from "../../src/domain/monitors/monitor.type.ts";
 
 const oversized = Buffer.alloc(MAX_RESPONSE_BYTES * 4, "a");
@@ -34,6 +35,20 @@ beforeAll(async () => {
 			res.end();
 			return;
 		}
+		if (path === "/retry") {
+			if (req.headers.cookie !== "pass=1") {
+				res.writeHead(503, { "set-cookie": "pass=1; Path=/", "retry-after": "0" });
+				res.end();
+				return;
+			}
+			res.end("passed");
+			return;
+		}
+		if (path === "/to-other-site") {
+			res.writeHead(302, { location: `${baseUrl.replace("127.0.0.1", "localhost")}/login` });
+			res.end();
+			return;
+		}
 		if (path === "/echo-cookie") {
 			res.end(req.headers.cookie ?? "none");
 			return;
@@ -50,7 +65,7 @@ afterAll(async () => {
 	await new Promise((resolve) => server.close(resolve));
 });
 
-const check = (path: string, overrides: Partial<Monitor> = {}) => {
+const check = (path: string, overrides: Partial<Monitor> = {}, ctx?: CheckContext) => {
 	const provider = new HttpProvider(got, new AdvancedMatcher(jmespath));
 	const monitor = {
 		id: "mon-1",
@@ -61,7 +76,7 @@ const check = (path: string, overrides: Partial<Monitor> = {}) => {
 		customUpCodes: [],
 		...overrides,
 	} as Monitor;
-	return provider.handle(monitor);
+	return provider.handle(monitor, ctx);
 };
 
 describe("HTTP response size limit", () => {
@@ -90,6 +105,17 @@ describe("HTTP response size limit", () => {
 
 	it("sends cookies set by a redirect to the next page", async () => {
 		expect(await check("/login")).toMatchObject({ status: true, payload: "session=abc" });
+	});
+
+	it("sends cookies set by an error response with the retry", async () => {
+		expect(await check("/retry")).toMatchObject({ status: true, payload: "passed" });
+	});
+
+	it("keeps another site's cookies when the monitor has its own Cookie header", async () => {
+		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
+
+		expect(await check("/to-other-site", {}, ctx)).toMatchObject({ status: true, payload: "session=abc" });
+		expect(await check("/login", {}, ctx)).toMatchObject({ status: true, payload: "mine=1" });
 	});
 
 	it("reports the status code of an oversized error response", async () => {

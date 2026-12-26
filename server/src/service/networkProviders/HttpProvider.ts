@@ -1,4 +1,14 @@
-import { type BeforeRedirectHook, type RequestPromise, type Got, type HandlerFunction, HTTPError, RequestError } from "got";
+import {
+	type BeforeRedirectHook,
+	type BeforeRetryHook,
+	type Options,
+	type PlainResponse,
+	type RequestPromise,
+	type Got,
+	type HandlerFunction,
+	HTTPError,
+	RequestError,
+} from "got";
 import { IAdvancedMatcher } from "@/service/networkProviders/AdvancedMatcher.js";
 import { IStatusProvider } from "@/service/networkProviders/IStatusProvider.js";
 import { HttpStatusPayload } from "@/types/network.js";
@@ -264,16 +274,24 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		};
 	};
 
-	private keepCookiesOnRedirect = (configuredCookie: string | undefined): BeforeRedirectHook => {
+	private cookieHooks = (url: string, configuredCookie: string | undefined): { beforeRedirect: BeforeRedirectHook; beforeRetry: BeforeRetryHook } => {
 		const jar = new CookieJar();
-		return async (options, response) => {
-			for (const cookie of response.headers["set-cookie"] ?? []) {
-				await jar.setCookie(cookie, response.url, { ignoreError: true });
+		const startOrigin = new URL(url).origin;
+
+		const updateCookies = async (options: Pick<Options, "url" | "headers">, response: PlainResponse | undefined) => {
+			for (const cookie of response?.headers["set-cookie"] ?? []) {
+				await jar.setCookie(cookie, response?.url ?? url, { ignoreError: true });
 			}
-			if (configuredCookie || !(options.url instanceof URL)) return;
+			if (!(options.url instanceof URL)) return;
+			if (configuredCookie && options.url.origin === startOrigin) return;
 			const cookies = await jar.getCookieString(options.url.href);
 			if (cookies) options.headers.cookie = cookies;
 			else delete options.headers.cookie;
+		};
+
+		return {
+			beforeRedirect: updateCookies,
+			beforeRetry: (error) => updateCookies(error.options, error.response),
 		};
 	};
 
@@ -303,9 +321,10 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		options.method = monitor.method;
 
 		const configuredCookie = configured.find(({ key }) => key.toLowerCase() === "cookie")?.value;
-		const beforeRedirect = [this.keepCookiesOnRedirect(configuredCookie)];
-		if (ctx?.headers?.length) beforeRedirect.push(this.stripHeadersOnOriginChange(url, ctx.headers));
-		options.hooks = { beforeRedirect };
+		const cookies = this.cookieHooks(url, configuredCookie);
+		const beforeRedirect = [cookies.beforeRedirect];
+		if (ctx?.headers?.length) beforeRedirect.unshift(this.stripHeadersOnOriginChange(url, ctx.headers));
+		options.hooks = { beforeRedirect, beforeRetry: [cookies.beforeRetry] };
 
 		try {
 			const response = await this.got<string>(url, options);

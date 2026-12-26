@@ -216,7 +216,7 @@ describe("HttpProvider", () => {
 				mockGot.mockResolvedValue(makeGotResponse());
 				const { provider } = createProvider();
 				await provider.handle(makeMonitor(), { headers });
-				return (mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: Hook[] } }])[1].hooks.beforeRedirect[0]!;
+				return (mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: Hook[] } }])[1].hooks.beforeRedirect.at(-1)!;
 			};
 			const response = { url: "https://example.com/", headers: { "set-cookie": ["a=1; Path=/", "bad; Domain=other.example"] } };
 
@@ -714,7 +714,7 @@ describe("HttpProvider", () => {
 			const { provider } = createProvider();
 			await provider.handle(makeMonitor(), { headers });
 			const [, options] = mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: ((options: unknown) => void)[] } }];
-			return options.hooks.beforeRedirect[1];
+			return options.hooks.beforeRedirect[0];
 		};
 
 		it("drops the configured headers when a redirect leaves the monitored origin", async () => {
@@ -751,7 +751,7 @@ describe("HttpProvider", () => {
 			await provider.handle(makeMonitor());
 
 			const [, options] = mockGot.mock.calls.at(-1) as [string, Record<string, unknown>];
-			expect(options.hooks).toEqual({ beforeRedirect: [expect.any(Function)] });
+			expect(options.hooks).toEqual({ beforeRedirect: [expect.any(Function)], beforeRetry: [expect.any(Function)] });
 		});
 	});
 
