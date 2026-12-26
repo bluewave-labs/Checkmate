@@ -1,6 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { HttpProxyAgent, HttpsProxyAgent } from "hpagent";
-import { CookieJar } from "tough-cookie";
 import { testStatusProviderContract } from "../../../helpers/statusProviderContract.ts";
 import { NETWORK_ERROR } from "../../../../src/types/network.ts";
 import type { Monitor } from "../../../../src/domain/monitors/monitor.type.ts";
@@ -211,26 +210,49 @@ describe("HttpProvider", () => {
 			);
 		});
 
-		it("passes a fresh cookie jar on every check", async () => {
-			mockGot.mockResolvedValue(makeGotResponse());
-			const { provider } = createProvider();
+		describe("cookies across redirects", () => {
+			type Hook = (options: { url: URL; headers: Record<string, string> }, response: unknown) => Promise<void>;
+			const redirectHook = async (headers?: { key: string; value: string }[]) => {
+				mockGot.mockResolvedValue(makeGotResponse());
+				const { provider } = createProvider();
+				await provider.handle(makeMonitor(), { headers });
+				return (mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: Hook[] } }])[1].hooks.beforeRedirect[0]!;
+			};
+			const response = { url: "https://example.com/", headers: { "set-cookie": ["a=1; Path=/", "bad; Domain=other.example"] } };
 
-			await provider.handle(makeMonitor());
-			await provider.handle(makeMonitor());
+			it("sends a cookie to the site that set it and to no other", async () => {
+				const hook = await redirectHook();
+				const same = { url: new URL("https://example.com/next"), headers: {} as Record<string, string> };
+				const other = { url: new URL("https://other.example/"), headers: { cookie: "a=1" } as Record<string, string> };
 
-			const jars = mockGot.mock.calls.slice(-2).map((call: any[]) => call[1].cookieJar);
-			expect(jars[0]).toBeInstanceOf(CookieJar);
-			expect(jars[1]).toBeInstanceOf(CookieJar);
-			expect(jars[0]).not.toBe(jars[1]);
-		});
+				await hook(same, response);
+				await hook(other, { url: "https://example.com/next", headers: {} });
 
-		it("ignores invalid cookies instead of failing the check", async () => {
-			mockGot.mockResolvedValue(makeGotResponse());
-			const { provider } = createProvider();
+				expect(same.headers.cookie).toContain("a=1");
+				expect(other.headers.cookie ?? "").not.toContain("a=1");
+			});
 
-			await provider.handle(makeMonitor());
+			it("starts every check without cookies", async () => {
+				await (
+					await redirectHook()
+				)({ url: new URL("https://example.com/next"), headers: {} }, response);
+				const next = { url: new URL("https://example.com/next"), headers: {} as Record<string, string> };
 
-			expect((mockGot.mock.calls.at(-1) as any[])[1].ignoreInvalidCookies).toBe(true);
+				await (
+					await redirectHook()
+				)(next, { url: "https://example.com/", headers: {} });
+
+				expect(next.headers.cookie).toBeUndefined();
+			});
+
+			it("keeps a configured Cookie header", async () => {
+				const hook = await redirectHook([{ key: "Cookie", value: "mine=1" }]);
+				const next = { url: new URL("https://example.com/next"), headers: { cookie: "mine=1" } };
+
+				await hook(next, response);
+
+				expect(next.headers.cookie).toBe("mine=1");
+			});
 		});
 
 		it("does not read a secret from the monitor", async () => {
@@ -692,7 +714,7 @@ describe("HttpProvider", () => {
 			const { provider } = createProvider();
 			await provider.handle(makeMonitor(), { headers });
 			const [, options] = mockGot.mock.calls.at(-1) as [string, { hooks: { beforeRedirect: ((options: unknown) => void)[] } }];
-			return options.hooks.beforeRedirect[0];
+			return options.hooks.beforeRedirect[1];
 		};
 
 		it("drops the configured headers when a redirect leaves the monitored origin", async () => {
@@ -722,14 +744,14 @@ describe("HttpProvider", () => {
 			expect(redirect.headers).toEqual({});
 		});
 
-		it("registers no redirect hook for a monitor without headers", async () => {
+		it("registers only the cookie hook for a monitor without headers", async () => {
 			mockGot.mockResolvedValue(makeGotResponse());
 			const { provider } = createProvider();
 
 			await provider.handle(makeMonitor());
 
 			const [, options] = mockGot.mock.calls.at(-1) as [string, Record<string, unknown>];
-			expect(options).not.toHaveProperty("hooks");
+			expect(options.hooks).toEqual({ beforeRedirect: [expect.any(Function)] });
 		});
 	});
 

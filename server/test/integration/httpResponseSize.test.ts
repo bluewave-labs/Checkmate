@@ -12,6 +12,8 @@ const oversized = Buffer.alloc(MAX_RESPONSE_BYTES * 4, "a");
 const bodies: Record<string, Buffer> = {
 	"/plain": oversized,
 	"/gzip": zlib.gzipSync(oversized),
+	"/gzip-cookie": zlib.gzipSync(oversized),
+	"/gzip-json": zlib.gzipSync(oversized),
 	"/gzip-error": zlib.gzipSync(oversized),
 	"/small": Buffer.from("hello"),
 };
@@ -26,7 +28,17 @@ beforeAll(async () => {
 		const path = req.url as string;
 		if (path.startsWith("/gzip")) res.setHeader("content-encoding", "gzip");
 		if (path === "/gzip-error") res.statusCode = 500;
-		res.setHeader("content-type", "text/html");
+		if (path === "/gzip-cookie") res.setHeader("set-cookie", "session=abc");
+		if (path === "/login") {
+			res.writeHead(302, { "set-cookie": ["session=abc; Path=/", "invalid; Domain=other.example"], location: "/echo-cookie" });
+			res.end();
+			return;
+		}
+		if (path === "/echo-cookie") {
+			res.end(req.headers.cookie ?? "none");
+			return;
+		}
+		res.setHeader("content-type", path === "/gzip-json" ? "application/json" : "text/html");
 		res.end(bodies[path]);
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -57,11 +69,27 @@ describe("HTTP response size limit", () => {
 		expect(await check("/small")).toMatchObject({ status: true, code: 200, payload: "hello" });
 	});
 
-	it.each(["/plain", "/gzip"])("keeps the monitor up and drops the body of an oversized response (%s)", async (path) => {
+	it.each(["/plain", "/gzip", "/gzip-cookie"])("keeps the monitor up and drops the body of an oversized response (%s)", async (path) => {
 		requests = 0;
 
 		expect(await check(path)).toMatchObject({ status: true, code: 200, message: "OK", payload: null });
 		expect(requests).toBe(1);
+	});
+
+	it.each(["hardware", "pagespeed", "docker"] as const)("fails an oversized response of a %s monitor, which needs the body", async (type) => {
+		expect(await check("/gzip", { type })).toMatchObject({ status: false, message: "Response is larger than 10 MB, so its content was not checked" });
+	});
+
+	it("reports an oversized response that is not JSON as such when a JSON path is set", async () => {
+		expect(await check("/gzip", { jsonPath: "a" })).toMatchObject({ status: false, message: "Response is not JSON" });
+	});
+
+	it("ignores a stored JSON path when advanced matching is off", async () => {
+		expect(await check("/gzip-json", { jsonPath: "a", useAdvancedMatching: false })).toMatchObject({ status: true, message: "OK" });
+	});
+
+	it("sends cookies set by a redirect to the next page", async () => {
+		expect(await check("/login")).toMatchObject({ status: true, payload: "session=abc" });
 	});
 
 	it("reports the status code of an oversized error response", async () => {

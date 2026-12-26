@@ -17,6 +17,7 @@ export const PROXY_CONNECT_ERROR_CODES = new Set(["ECONNREFUSED", "ECONNRESET", 
 const MAX_RESPONSE_MB = 10;
 export const MAX_RESPONSE_BYTES = MAX_RESPONSE_MB * 1024 * 1024;
 const RESPONSE_TOO_LARGE_CODE = "ERR_ABORTED";
+const NOT_JSON_MESSAGE = "Response is not JSON";
 
 const limitResponseSize: HandlerFunction = (options, next) => {
 	const controller = new AbortController();
@@ -26,6 +27,11 @@ const limitResponseSize: HandlerFunction = (options, next) => {
 		if (transferred > MAX_RESPONSE_BYTES) controller.abort();
 	});
 	return request;
+};
+
+const isJsonContentType = (contentType: string): boolean => {
+	const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+	return mediaType.includes("application/json") || mediaType === "text/json" || mediaType.endsWith("+json");
 };
 
 export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
@@ -129,8 +135,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 			};
 		}
 
-		const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
-		const isJson = mediaType.includes("application/json") || mediaType === "text/json" || mediaType.endsWith("+json");
+		const isJson = isJsonContentType(contentType);
 
 		if (monitor.jsonPath && !isJson) {
 			return {
@@ -140,7 +145,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 				status: false,
 				code: statusCode,
 				peerResponded: true,
-				message: "Response is not JSON",
+				message: NOT_JSON_MESSAGE,
 				responseTime,
 				timings,
 				payload: body,
@@ -175,19 +180,23 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		};
 	}
 
+	private contentFailureWithoutBody = (monitor: Monitor, contentType: string): string | undefined => {
+		if (monitor.jsonPath && !isJsonContentType(contentType)) return NOT_JSON_MESSAGE;
+		const checksContent = Boolean(monitor.useAdvancedMatching && (monitor.jsonPath || monitor.expectedValue));
+		if (monitor.type === "http" && !checksContent) return undefined;
+		return `Response is larger than ${MAX_RESPONSE_MB} MB, so its content was not checked`;
+	};
+
 	private buildTooLargeResponse<T>(monitor: Monitor, error: RequestError, statusCode: number, statusUp: boolean): MonitorStatusResponse<T> {
-		const needsBody = Boolean(monitor.jsonPath || (monitor.useAdvancedMatching && monitor.expectedValue));
-		const message = needsBody
-			? `Response is larger than ${MAX_RESPONSE_MB} MB, so its content was not checked`
-			: (error.response?.statusMessage ?? "OK");
+		const contentFailure = this.contentFailureWithoutBody(monitor, error.response?.headers["content-type"] ?? "");
 		return {
 			monitorId: monitor.id,
 			teamId: monitor.teamId,
 			type: monitor.type,
-			status: statusUp && !needsBody,
+			status: statusUp && !contentFailure,
 			code: statusCode,
 			peerResponded: true,
-			message,
+			message: contentFailure ?? error.response?.statusMessage ?? "OK",
 			responseTime: error.timings?.phases.total ?? 0,
 			timings: error.timings,
 			payload: null as T,
@@ -255,6 +264,19 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		};
 	};
 
+	private keepCookiesOnRedirect = (configuredCookie: string | undefined): BeforeRedirectHook => {
+		const jar = new CookieJar();
+		return async (options, response) => {
+			for (const cookie of response.headers["set-cookie"] ?? []) {
+				await jar.setCookie(cookie, response.url, { ignoreError: true });
+			}
+			if (configuredCookie || !(options.url instanceof URL)) return;
+			const cookies = await jar.getCookieString(options.url.href);
+			if (cookies) options.headers.cookie = cookies;
+			else delete options.headers.cookie;
+		};
+	};
+
 	async handle<T>(monitor: Monitor, ctx?: CheckContext): Promise<MonitorStatusResponse<T>> {
 		const { url, ignoreTlsErrors } = monitor;
 
@@ -279,12 +301,11 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 				};
 
 		options.method = monitor.method;
-		options.cookieJar = new CookieJar();
-		options.ignoreInvalidCookies = true;
 
-		if (ctx?.headers?.length) {
-			options.hooks = { beforeRedirect: [this.stripHeadersOnOriginChange(url, ctx.headers)] };
-		}
+		const configuredCookie = configured.find(({ key }) => key.toLowerCase() === "cookie")?.value;
+		const beforeRedirect = [this.keepCookiesOnRedirect(configuredCookie)];
+		if (ctx?.headers?.length) beforeRedirect.push(this.stripHeadersOnOriginChange(url, ctx.headers));
+		options.hooks = { beforeRedirect };
 
 		try {
 			const response = await this.got<string>(url, options);
