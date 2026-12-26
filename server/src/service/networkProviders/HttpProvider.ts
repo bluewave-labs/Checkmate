@@ -1,4 +1,4 @@
-import { type BeforeRedirectHook, type Got, HTTPError, RequestError } from "got";
+import { type BeforeRedirectHook, type RequestPromise, type Got, type HandlerFunction, HTTPError, RequestError } from "got";
 import { IAdvancedMatcher } from "@/service/networkProviders/AdvancedMatcher.js";
 import { IStatusProvider } from "@/service/networkProviders/IStatusProvider.js";
 import { HttpStatusPayload } from "@/types/network.js";
@@ -13,6 +13,20 @@ import { HttpProxyAgent, HttpsProxyAgent } from "hpagent";
 import { CheckContext } from "@/types/network.js";
 
 export const PROXY_CONNECT_ERROR_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND", "EAI_AGAIN", "EPIPE"]);
+
+const MAX_RESPONSE_MB = 10;
+export const MAX_RESPONSE_BYTES = MAX_RESPONSE_MB * 1024 * 1024;
+const RESPONSE_TOO_LARGE_CODE = "ERR_ABORTED";
+
+const limitResponseSize: HandlerFunction = (options, next) => {
+	const controller = new AbortController();
+	options.signal = controller.signal;
+	const request = next(options);
+	(request as RequestPromise).on("downloadProgress", ({ transferred }) => {
+		if (transferred > MAX_RESPONSE_BYTES) controller.abort();
+	});
+	return request;
+};
 
 export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 	readonly type = "http";
@@ -34,6 +48,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 				request: 30000,
 			},
 			retry: { limit: 1 },
+			handlers: [limitResponseSize],
 		});
 
 		const agentOptions = { keepAlive: true, maxSockets: 256, maxFreeSockets: 256 };
@@ -160,11 +175,34 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		};
 	}
 
+	private buildTooLargeResponse<T>(monitor: Monitor, error: RequestError, statusCode: number, statusUp: boolean): MonitorStatusResponse<T> {
+		const needsBody = Boolean(monitor.jsonPath || (monitor.useAdvancedMatching && monitor.expectedValue));
+		const message = needsBody
+			? `Response is larger than ${MAX_RESPONSE_MB} MB, so its content was not checked`
+			: (error.response?.statusMessage ?? "OK");
+		return {
+			monitorId: monitor.id,
+			teamId: monitor.teamId,
+			type: monitor.type,
+			status: statusUp && !needsBody,
+			code: statusCode,
+			peerResponded: true,
+			message,
+			responseTime: error.timings?.phases.total ?? 0,
+			timings: error.timings,
+			payload: null as T,
+		};
+	}
+
 	private handleHttpError<T>(error: unknown, monitor: Monitor, ctx?: CheckContext): MonitorStatusResponse<T> {
 		if (error instanceof HTTPError || error instanceof RequestError) {
 			const statusCode = error.response?.statusCode;
 			const statusUp = isStatusUp(statusCode, monitor.customUpCodes);
 			const responseTime = error.timings?.phases?.total ?? 0;
+
+			if (error instanceof RequestError && error.code === RESPONSE_TOO_LARGE_CODE && statusCode !== undefined) {
+				return this.buildTooLargeResponse<T>(monitor, error, statusCode, statusUp);
+			}
 
 			if (!statusUp) {
 				const message = (ctx?.proxyUrl && error instanceof RequestError && this.proxyFailureMessage(error, ctx.proxyUrl)) || error.message;
