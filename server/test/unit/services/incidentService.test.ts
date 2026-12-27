@@ -1,5 +1,7 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { IncidentService } from "../../../src/domain/incidents/incident.service.ts";
+import { AppError } from "../../../src/utils/AppError.ts";
+import { incidentErrors } from "../../../src/domain/incidents/incident.errors.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
@@ -216,7 +218,7 @@ describe("IncidentService", () => {
 			const active = makeIncident();
 			const resolved = makeIncident({ status: false });
 			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockResolvedValue(active);
+			(incidentsRepository.findById as jest.Mock).mockResolvedValue(active);
 			(incidentsRepository.updateById as jest.Mock).mockResolvedValue(resolved);
 
 			const result = await service.resolveIncident("inc-1", "user-1", "team-1", "Fixed it", "user@test.com");
@@ -239,7 +241,7 @@ describe("IncidentService", () => {
 			const active = makeIncident();
 			const resolved = makeIncident({ status: false });
 			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockResolvedValue(active);
+			(incidentsRepository.findById as jest.Mock).mockResolvedValue(active);
 			(incidentsRepository.updateById as jest.Mock).mockResolvedValue(resolved);
 
 			await service.resolveIncident("inc-1", "user-1", "team-1");
@@ -256,24 +258,25 @@ describe("IncidentService", () => {
 
 		it("throws when incident is not found", async () => {
 			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockResolvedValue(null);
+			(incidentsRepository.findById as jest.Mock).mockRejectedValue(new AppError(incidentErrors.notFound, { service: "incidentService" }));
 
 			await expect(service.resolveIncident("inc-1", "user-1", "team-1")).rejects.toMatchObject({ status: 404, message: "Incident not found" });
 		});
 
 		it("throws when incident is already resolved", async () => {
 			const { service, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockResolvedValue(makeIncident({ status: false }));
+			(incidentsRepository.findById as jest.Mock).mockResolvedValue(makeIncident({ status: false }));
 
 			await expect(service.resolveIncident("inc-1", "user-1", "team-1")).rejects.toMatchObject({
 				status: 409,
 				message: "Incident is already resolved",
 			});
+			expect(incidentsRepository.updateById).not.toHaveBeenCalled();
 		});
 
 		it("logs error and rethrows on unexpected failure", async () => {
 			const { service, logger, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockRejectedValue(new Error("db error"));
+			(incidentsRepository.findById as jest.Mock).mockRejectedValue(new Error("db error"));
 
 			await expect(service.resolveIncident("inc-1", "user-1", "team-1")).rejects.toThrow("db error");
 			expect(logger.error).toHaveBeenCalledWith({ err: new Error("db error"), incidentId: "inc-1" }, "Failed to resolve incident");
@@ -282,7 +285,7 @@ describe("IncidentService", () => {
 
 		it("logs non-Error exceptions under err", async () => {
 			const { service, logger, incidentsRepository } = createService();
-			(incidentsRepository.findActiveByIncidentId as jest.Mock).mockRejectedValue("string error");
+			(incidentsRepository.findById as jest.Mock).mockRejectedValue("string error");
 
 			await expect(service.resolveIncident("inc-1", "user-1", "team-1")).rejects.toBe("string error");
 			expect(logger.error).toHaveBeenCalledWith({ err: "string error", incidentId: "inc-1" }, "Failed to resolve incident");
