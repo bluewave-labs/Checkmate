@@ -9,6 +9,7 @@ import { monitorRoutes } from "../../src/api/routes/monitorRoutes.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
 
 const TEAM_ID = "team-1";
+const TAG_ID = "64d000000000000000000001";
 const SUMMARIES = [
 	{
 		groupName: "Websites",
@@ -75,12 +76,12 @@ describe("GET /monitors/team/groups", () => {
 	});
 
 	it("passes the filters to the service", async () => {
-		await fetch(`${base}/team/groups?type=http&type=ping&tags=tag-1&filter=api&field=name`);
+		await fetch(`${base}/team/groups?type=http&type=ping&tags=${TAG_ID}&filter=api&field=name`);
 
 		expect(getMonitorGroupsByTeamId).toHaveBeenCalledWith({
 			teamId: TEAM_ID,
 			type: ["http", "ping"],
-			tags: "tag-1",
+			tags: TAG_ID,
 			filter: "api",
 			field: "name",
 		});
