@@ -39,9 +39,9 @@ const getTimeToNextWindow = (
 
 	// For repeating windows, advance to next occurrence
 	if (repeat > 0 && end.isBefore(now)) {
-		const elapsed = Math.ceil(now.diff(end) / repeat) * repeat;
-		start = start.add(elapsed, "milliseconds");
-		end = end.add(elapsed, "milliseconds");
+		const shift = Math.ceil(now.diff(end) / repeat) * repeat;
+		start = start.add(shift, "milliseconds");
+		end = end.add(shift, "milliseconds");
 	}
 
 	// Currently in maintenance window
