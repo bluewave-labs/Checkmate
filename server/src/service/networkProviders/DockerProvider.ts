@@ -227,7 +227,7 @@ export class DockerProvider implements IStatusProvider<DockerStatusPayload> {
 		const captureUrl = new URL(monitor.url.trim());
 		captureUrl.searchParams.set("all", "true");
 		const response = await this.httpProvider.handle<CaptureDockerStatusPayload>({ ...monitor, url: captureUrl.toString() }, ctx);
-		if (!response.status) return this.failed(monitor, response.code, response.message, response.responseTime ?? 0);
+		if (!response.status) return this.failed(monitor, response.code, response.message, response.responseTime ?? 0, response.peerResponded);
 
 		const payload = response.payload;
 		if (!this.isCapturePayload(payload)) {
