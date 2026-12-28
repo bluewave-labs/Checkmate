@@ -92,11 +92,7 @@ export class IncidentService implements IIncidentService {
 
 	resolveIncident = async (incidentId: string, userId: string, teamId: string, comment?: string, userEmail?: string) => {
 		try {
-			const incident = await this.incidentsRepository.findActiveByIncidentId(incidentId, teamId);
-
-			if (!incident) {
-				throw new AppError(incidentErrors.notFound, { service: SERVICE_NAME });
-			}
+			const incident = await this.incidentsRepository.findById(incidentId, teamId);
 
 			if (incident.status === false) {
 				throw new AppError(incidentErrors.alreadyResolved, { service: SERVICE_NAME });

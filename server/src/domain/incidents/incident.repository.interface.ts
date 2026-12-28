@@ -5,7 +5,6 @@ export interface IIncidentsRepository {
 	create(incident: Partial<Incident>): Promise<Incident>;
 	// fetch
 	findById(incidentId: string, teamId: string): Promise<Incident>;
-	findActiveByIncidentId(incidentId: string, teamId: string): Promise<Incident | null>;
 	findActiveByMonitorId(monitorId: string, teamId: string): Promise<Incident | null>;
 	findByTeamId(
 		teamId: string,

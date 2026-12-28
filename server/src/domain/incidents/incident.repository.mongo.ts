@@ -85,18 +85,6 @@ class MongoIncidentsRepository extends MongoRepository implements IIncidentsRepo
 		return this.toEntity(incident);
 	};
 
-	findActiveByIncidentId = async (incidentId: string, teamId: string): Promise<Incident | null> => {
-		const incident = await IncidentModel.findOne({
-			_id: this.toObjectId(incidentId),
-			teamId: this.toObjectId(teamId),
-			status: true,
-		});
-		if (!incident) {
-			return null;
-		}
-		return this.toEntity(incident);
-	};
-
 	findActiveByMonitorId = async (monitorId: string, teamId: string): Promise<Incident | null> => {
 		const incident = await IncidentModel.findOne({
 			monitorId: this.toObjectId(monitorId),
