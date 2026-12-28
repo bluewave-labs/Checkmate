@@ -20,8 +20,6 @@ export type UserProfileImage = z.infer<typeof userProfileImageSchema>;
 export type User = z.infer<typeof userSchema>;
 export type AuthenticatedUser = Pick<User, "id" | "teamId" | "role"> & Partial<User>;
 
-export type SessionUser = Pick<User, "id" | "teamId" | "role" | "email" | "firstName" | "lastName" | "passwordChangedAt">;
-
 export type UserResponse = z.infer<typeof userResponseSchema>;
 
 export const toUserResponse = ({

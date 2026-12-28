@@ -1,6 +1,6 @@
 import { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { UserModel, type UserDocument } from "@/domain/users/user.model.js";
-import { toUserResponse, type SessionUser, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
+import { toUserResponse, type AuthenticatedUser, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
 import { GenerateAvatarImage } from "@/utils/imageProcessing.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { toStringId, toDateString, toOptionalDateString } from "@/utils/mongoMappers.js";
@@ -84,7 +84,7 @@ class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 		return this.toResponse(user);
 	};
 
-	findSessionUser = async (id: string): Promise<SessionUser | null> => {
+	findAuthenticatedUser = async (id: string): Promise<AuthenticatedUser | null> => {
 		const user = await UserModel.findById(id, { teamId: 1, role: 1, email: 1, firstName: 1, lastName: 1, passwordChangedAt: 1 }).lean();
 		if (!user) return null;
 		return {

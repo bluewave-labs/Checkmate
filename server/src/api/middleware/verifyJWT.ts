@@ -4,44 +4,27 @@ import jwt from "jsonwebtoken";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { middlewareErrors } from "@/api/middleware/middleware.errors.js";
 import type { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
-import type { SessionUser } from "@/domain/users/user.type.js";
+import type { AuthenticatedUser } from "@/domain/users/user.type.js";
 import type { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { API_KEY_PREFIX } from "@/domain/api-keys/api-key.type.js";
 
 const SERVICE_NAME = "verifyJWT";
 export const TOKEN_PREFIX = "Bearer ";
 
-type SessionPayload = jwt.JwtPayload & { id: string };
+type TokenPayload = jwt.JwtPayload & { id: string };
 
-const isSessionPayload = (payload: unknown): payload is SessionPayload => {
+const isTokenPayload = (payload: unknown): payload is TokenPayload => {
 	return typeof payload === "object" && payload !== null && "id" in payload && typeof payload.id === "string";
 };
 
-const isIssuedBeforePasswordChange = (payload: SessionPayload, user: SessionUser): boolean => {
+const isIssuedBeforePasswordChange = (payload: TokenPayload, user: AuthenticatedUser): boolean => {
 	if (!user.passwordChangedAt) return false;
 	const changedAtSeconds = Math.floor(Date.parse(user.passwordChangedAt) / 1000);
 	return payload.iat === undefined || payload.iat < changedAtSeconds;
 };
 
-const verifyToken = (token: string, jwtSecret: string): SessionPayload => {
-	let decoded: jwt.JwtPayload | string;
-	try {
-		decoded = jwt.verify(token, jwtSecret);
-	} catch (error: unknown) {
-		throw new AppError(middlewareErrors.unauthenticated, {
-			message: error instanceof Error ? error.message : "Failed to authenticate token",
-			service: SERVICE_NAME,
-			details: error instanceof Error ? { error } : undefined,
-		});
-	}
-	if (!isSessionPayload(decoded)) {
-		throw new AppError(middlewareErrors.unauthenticated, { message: "Invalid token payload", service: SERVICE_NAME });
-	}
-	return decoded;
-};
-
 export const createVerifyJWT = (settingsService: ISettingsService, usersRepository: IUsersRepository) => {
-	return async (req: Request, res: Response, next: NextFunction) => {
+	return (req: Request, res: Response, next: NextFunction) => {
 		const token = req.headers["authorization"];
 		// Make sure a token is provided
 		if (!token) {
@@ -71,17 +54,31 @@ export const createVerifyJWT = (settingsService: ISettingsService, usersReposito
 			next(error);
 			return;
 		}
-		try {
-			const payload = verifyToken(parsedToken, jwtSecret);
-			const user = await usersRepository.findSessionUser(payload.id);
-			if (!user || isIssuedBeforePasswordChange(payload, user)) {
-				throw new AppError(middlewareErrors.unauthenticated, { message: "Session is no longer valid", service: SERVICE_NAME });
+		jwt.verify(parsedToken, jwtSecret, async (err: jwt.VerifyErrors | null, decoded: jwt.JwtPayload | string | undefined) => {
+			if (err) {
+				const error = new AppError(middlewareErrors.unauthenticated, {
+					message: err instanceof Error ? err.message : "Failed to authenticate token",
+					service: SERVICE_NAME,
+					details: err instanceof Error ? { error: err } : undefined,
+				});
+				next(error);
+				return;
+			} else if (isTokenPayload(decoded)) {
+				try {
+					const user = await usersRepository.findAuthenticatedUser(decoded.id);
+					if (!user || isIssuedBeforePasswordChange(decoded, user)) {
+						next(new AppError(middlewareErrors.unauthenticated, { message: "Token is no longer valid", service: SERVICE_NAME }));
+						return;
+					}
+					const { passwordChangedAt: _passwordChangedAt, ...authenticatedUser } = user;
+					req.user = authenticatedUser;
+					next();
+				} catch (error: unknown) {
+					next(error);
+				}
+			} else {
+				next(new AppError(middlewareErrors.unauthenticated, { message: "Invalid token payload", service: SERVICE_NAME }));
 			}
-			const { passwordChangedAt: _passwordChangedAt, ...sessionUser } = user;
-			req.user = sessionUser;
-			next();
-		} catch (error: unknown) {
-			next(error);
-		}
+		});
 	};
 };

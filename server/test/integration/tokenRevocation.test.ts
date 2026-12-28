@@ -63,26 +63,26 @@ beforeEach(async () => {
 const token = (overrides: Record<string, unknown> = {}) =>
 	jwt.sign({ id: userId, teamId, role: ["admin"], email: "ada@example.com", iat: nowSeconds - 60, ...overrides }, JWT_SECRET);
 
-const get = async (path: string, session = token()) => {
-	const res = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${session}` } });
+const get = async (path: string, signed = token()) => {
+	const res = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${signed}` } });
 	return { status: res.status, body: (await res.json()) as { user?: Record<string, unknown> } };
 };
 
-describe("session revocation", () => {
-	it("accepts a session of an existing user and exposes only identity fields", async () => {
+describe("token revocation", () => {
+	it("accepts a token of an existing user and exposes only identity fields", async () => {
 		const { status, body } = await get("/me");
 
 		expect(status).toBe(200);
 		expect(body.user).toEqual({ id: userId, teamId, role: ["admin"], email: "ada@example.com", firstName: "Ada", lastName: "Lovelace" });
 	});
 
-	it("rejects the session of a deleted user", async () => {
+	it("rejects the token of a deleted user", async () => {
 		await UserModel.deleteOne({ _id: userId });
 
 		expect((await get("/me")).status).toBe(401);
 	});
 
-	it("applies a demotion to a session issued before it", async () => {
+	it("applies a demotion to a token issued before it", async () => {
 		await UserModel.updateOne({ _id: userId }, { role: ["user"] });
 
 		expect((await get("/admin")).status).toBe(403);
@@ -99,7 +99,7 @@ describe("session revocation", () => {
 		["before", -1, 401],
 		["in the same second as", 0, 200],
 		["after", 1, 200],
-	])("answers a session issued %s the password change", async (_label, offset, expected) => {
+	])("answers a token issued %s the password change", async (_label, offset, expected) => {
 		await UserModel.updateOne({ _id: userId }, { passwordChangedAt: new Date(nowSeconds * 1000 + 500) });
 
 		expect((await get("/me", token({ iat: nowSeconds + offset }))).status).toBe(expected);
