@@ -2014,6 +2014,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Endast en superadmin kan visa eller ändra e-postinställningarna.",
 					"title": "E-postinställningar",
 					"description": "Konfigurera e-postinställningarna för ditt system. Dessa används för att skicka aviseringar och larm.",
 					"descriptionTransport": "Detta skapar en SMTP-transport för NodeMailer",

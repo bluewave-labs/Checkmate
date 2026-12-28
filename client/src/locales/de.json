@@ -1954,6 +1954,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Nur ein Superadmin kann die E-Mail-Einstellungen ansehen oder ändern.",
 					"title": "E-Mail-Einstellungen",
 					"description": "Konfigurieren Sie die E-Mail-Einstellungen für Ihr System. Dies wird zum Senden von Benachrichtigungen und Alarmen verwendet.",
 					"descriptionTransport": "Dies erstellt einen SMTP-Transport für NodeMailer",

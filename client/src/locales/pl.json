@@ -1723,6 +1723,7 @@
 					"title": "Monitory demonstracyjne"
 				},
 				"email": {
+					"superadminOnly": "Tylko superadministrator może wyświetlać lub zmieniać ustawienia poczty e-mail.",
 					"description": "Skonfiguruj ustawienia e-mail dla swojego systemu. Służą one do wysyłania powiadomień i alertów.",
 					"descriptionTransport": "To tworzy transport SMTP dla NodeMailera",
 					"descriptionTransportLink": "Zobacz specyfikacje tutaj",

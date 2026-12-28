@@ -5,7 +5,6 @@ import {
 	Tabs,
 	Tab,
 	TabIcon,
-	CodeBlock,
 } from "@/Components/design-elements";
 import {
 	Activity,
@@ -24,7 +23,7 @@ import { logger } from "@/Utils/logger";
 import { LAYOUT, SPACING } from "@/Utils/Theme/constants";
 import { Stack, useTheme, Link, Alert, type SelectChangeEvent } from "@mui/material";
 import { useEffect, useMemo } from "react";
-import { FormProvider, useForm, type FieldPath } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { languages } from "@/Utils/i18n";
@@ -37,6 +36,8 @@ import { TagsSettings } from "@/Pages/Settings/components/Tags/TagsSettings";
 import { GroupsSettings } from "@/Pages/Settings/components/Groups/GroupsSettings";
 import { ProxiesSettings } from "@/Pages/Settings/components/Proxies/ProxiesSettings";
 import { ApiKeysSettings } from "@/Pages/Settings/components/ApiKeys/ApiKeysSettings";
+import { EmailSettings } from "@/Pages/Settings/components/Email/EmailSettings";
+
 import { useGet, usePatch, usePost, useLazyGet } from "@/Hooks/UseApi";
 import { useToast } from "@/Hooks/UseToast";
 import { useSettingsForm } from "@/Hooks/useSettingsForm";
@@ -66,7 +67,6 @@ import { FormTextField } from "@/Components/inputs/forms/FormTextField";
 import { FormSecretField } from "@/Components/inputs/forms/FormSecretField";
 import { FormSliderField } from "@/Components/inputs/forms/FormSliderField";
 import { FormSwitchField } from "@/Components/inputs/forms/FormSwitchField";
-import { FormNumberField } from "@/Components/inputs/forms/FormNumberField";
 import { FormSelectField } from "@/Components/inputs/forms/FormSelectField";
 import type { ProxyResponse } from "@/Types/Proxy";
 import type { AppSettingsResponse } from "@/Types/Settings";
@@ -98,7 +98,7 @@ const SETTINGS_TABS = [
 		key: "email",
 		labelKey: "pages.settings.tabs.email",
 		icon: Mail,
-		isList: false,
+		isList: true,
 		adminOnly: true,
 	},
 	{
@@ -165,10 +165,7 @@ const FIELD_TAB: Record<string, SettingsTabKey> = {
 };
 
 const tabForField = (field: string): SettingsTabKey =>
-	field.startsWith("systemEmail")
-		? "email"
-		: (FIELD_TAB[field.split(".")[0]] ?? "general");
-
+	FIELD_TAB[field.split(".")[0]] ?? "general";
 const FIELD_LABEL_KEY: Record<string, string> = {
 	checkTTL: "pages.settings.form.retention.option.days.label",
 	rollupTTL: "pages.settings.form.retention.option.summaryDays.label",
@@ -182,20 +179,6 @@ const FIELD_LABEL_KEY: Record<string, string> = {
 	egressCheckEnabled: "pages.settings.form.egress.option.enabled.label",
 	egressCheckTargets: "pages.settings.form.egress.option.targets.label",
 	showURL: "pages.settings.form.url.option.showURL.label",
-	systemEmailHost: "pages.settings.form.email.option.host.label",
-	systemEmailPort: "pages.settings.form.email.option.port.label",
-	systemEmailAddress: "pages.settings.form.email.option.address.label",
-	systemEmailDisplayName: "pages.settings.form.email.option.displayName.label",
-	systemEmailUser: "pages.settings.form.email.option.user.label",
-	systemEmailPassword: "pages.settings.form.email.option.password.label",
-	systemEmailTLSServername: "pages.settings.form.email.option.tlsServername.label",
-	systemEmailConnectionHost: "pages.settings.form.email.option.connectionHost.label",
-	systemEmailSecure: "pages.settings.form.email.option.secure.label",
-	systemEmailPool: "pages.settings.form.email.option.pool.label",
-	systemEmailIgnoreTLS: "pages.settings.form.email.option.ignoreTLS.label",
-	systemEmailRequireTLS: "pages.settings.form.email.option.requireTLS.label",
-	systemEmailRejectUnauthorized:
-		"pages.settings.form.email.option.rejectUnauthorized.label",
 };
 
 type FieldErrorLeaf = { path: string; message?: string };
@@ -294,11 +277,8 @@ export const SettingsPage = () => {
 
 	// Secrets
 	const isApiKeySet = fetchedSettings?.settings.pagespeedKeySet ?? false;
-	const isEmailPasswordSet = fetchedSettings?.settings.emailPasswordSet ?? false;
 	const settingsVersion = fetchedSettings?.settings.updatedAt;
 
-	// Test email functionality
-	const { post: sendTestEmail, loading: isSendingTestEmail } = usePost();
 	// Local state for clear stats dialog
 	const [isStatsDialogOpen, setIsStatsDialogOpen] = useState(false);
 	const { deleteFn: deleteStats, loading: isDeletingStats } = useDelete();
@@ -307,26 +287,6 @@ export const SettingsPage = () => {
 
 	// Initialize form with schema and defaults
 	const { schema, defaults } = useSettingsForm({ data: fetchedSettings?.settings });
-
-	const emailSwitches: { name: FieldPath<SettingsFormInput>; label: string }[] = [
-		{
-			name: "systemEmailSecure",
-			label: t("pages.settings.form.email.option.secure.label"),
-		},
-		{ name: "systemEmailPool", label: t("pages.settings.form.email.option.pool.label") },
-		{
-			name: "systemEmailIgnoreTLS",
-			label: t("pages.settings.form.email.option.ignoreTLS.label"),
-		},
-		{
-			name: "systemEmailRequireTLS",
-			label: t("pages.settings.form.email.option.requireTLS.label"),
-		},
-		{
-			name: "systemEmailRejectUnauthorized",
-			label: t("pages.settings.form.email.option.rejectUnauthorized.label"),
-		},
-	];
 
 	const form = useForm<SettingsFormInput, unknown, SettingsFormData>({
 		resolver: zodResolver(schema),
@@ -348,8 +308,6 @@ export const SettingsPage = () => {
 		language = "en",
 		chartType = "histogram",
 	} = useSelector((state: RootState) => state.ui);
-
-	const user = useSelector((state: RootState) => state.auth.user);
 
 	// An empty id is the browser default; resolveTimezone falls back to SYSTEM_TIMEZONE
 	const timezoneSelectOptions: TimezoneOption[] = [
@@ -386,53 +344,6 @@ export const SettingsPage = () => {
 
 	const handleChartTypeChange = (e: SelectChangeEvent<ChartType>) => {
 		dispatch(setChartType(e.target.value));
-	};
-
-	const typedEmailPassword = watch("systemEmailPassword");
-	const isClearingEmailPassword = watch("clearSystemEmailPassword");
-	const hasEmailPassword =
-		Boolean(typedEmailPassword) || (isEmailPasswordSet && !isClearingEmailPassword);
-
-	const handleSendTestEmail = async () => {
-		const formValues = form.getValues();
-		if (!user) {
-			alert("User not authenticated");
-			return;
-		}
-		if (
-			!formValues.systemEmailHost ||
-			!formValues.systemEmailPort ||
-			!formValues.systemEmailAddress ||
-			!hasEmailPassword
-		) {
-			alert("Please fill in all required email fields before testing.");
-			return;
-		}
-
-		await sendTestEmail("/settings/test-email", {
-			to: user.email,
-			systemEmailHost: formValues.systemEmailHost,
-			systemEmailPort: formValues.systemEmailPort,
-			systemEmailAddress: formValues.systemEmailAddress,
-			systemEmailSecure: formValues.systemEmailSecure,
-			systemEmailPool: formValues.systemEmailPool,
-			systemEmailIgnoreTLS: formValues.systemEmailIgnoreTLS,
-			systemEmailRequireTLS: formValues.systemEmailRequireTLS,
-			systemEmailRejectUnauthorized: formValues.systemEmailRejectUnauthorized,
-			...(formValues.systemEmailPassword && {
-				systemEmailPassword: formValues.systemEmailPassword,
-			}),
-			...(formValues.systemEmailUser && { systemEmailUser: formValues.systemEmailUser }),
-			...(formValues.systemEmailDisplayName && {
-				systemEmailDisplayName: formValues.systemEmailDisplayName,
-			}),
-			...(formValues.systemEmailTLSServername && {
-				systemEmailTLSServername: formValues.systemEmailTLSServername,
-			}),
-			...(formValues.systemEmailConnectionHost && {
-				systemEmailConnectionHost: formValues.systemEmailConnectionHost,
-			}),
-		});
 	};
 
 	const handleClearStats = async () => {
@@ -566,6 +477,8 @@ export const SettingsPage = () => {
 				{activeTab === "proxies" && <ProxiesSettings />}
 
 				{activeTab === "apiKeys" && <ApiKeysSettings />}
+
+				{activeTab === "email" && <EmailSettings />}
 
 				{!isListTab && (
 					<Stack
@@ -851,196 +764,6 @@ export const SettingsPage = () => {
 													{t("common.buttons.addDemo")}
 												</Button>
 											</Box>
-										}
-									/>
-								)}
-							</Stack>
-						)}
-
-						{/* email tab */}
-						{activeTab === "email" && (
-							<Stack gap={theme.spacing(LAYOUT.LG)}>
-								{/* Email Settings - Admin Only */}
-								{isAdmin && (
-									<ConfigBox
-										title={t("pages.settings.form.email.title")}
-										subtitle={t("pages.settings.form.email.description")}
-										leftContent={
-											<Stack gap={theme.spacing(LAYOUT.MD)}>
-												<TextLink
-													text={t("pages.settings.form.email.descriptionTransport")}
-													linkText={t(
-														"pages.settings.form.email.descriptionTransportLink"
-													)}
-													href="https://nodemailer.com/smtp/"
-													target="_blank"
-												/>
-												{(() => {
-													const address = form.watch("systemEmailAddress") || "";
-													const displayName = form
-														.watch("systemEmailDisplayName")
-														?.trim();
-													return (
-														<>
-															<CodeBlock>
-																{JSON.stringify(
-																	{
-																		host: form.watch("systemEmailHost") || "",
-																		port: form.watch("systemEmailPort") || "",
-																		secure: form.watch("systemEmailSecure") ?? false,
-																		auth: {
-																			user: form.watch("systemEmailUser") || address,
-																			pass: "<your_password>",
-																		},
-																		name:
-																			form.watch("systemEmailConnectionHost") ||
-																			"localhost",
-																		pool: form.watch("systemEmailPool") ?? false,
-																		tls: {
-																			rejectUnauthorized:
-																				form.watch("systemEmailRejectUnauthorized") ??
-																				true,
-																			ignoreTLS:
-																				form.watch("systemEmailIgnoreTLS") ?? false,
-																			requireTLS:
-																				form.watch("systemEmailRequireTLS") ?? false,
-																			servername:
-																				form.watch("systemEmailTLSServername") || "",
-																		},
-																	},
-																	null,
-																	2
-																)}
-															</CodeBlock>
-															{address && (
-																<CodeBlock>
-																	{`From: ${displayName ? `"${displayName}" <${address}>` : address}`}
-																</CodeBlock>
-															)}
-														</>
-													);
-												})()}
-											</Stack>
-										}
-										rightContent={
-											<Stack gap={theme.spacing(LAYOUT.MD)}>
-												{/* Email Host */}
-												<FormTextField
-													name="systemEmailHost"
-													fieldLabel={t("pages.settings.form.email.option.host.label")}
-													placeholder={t(
-														"pages.settings.form.email.option.host.placeholder"
-													)}
-												/>
-
-												{/* Email Port */}
-												<FormNumberField
-													name="systemEmailPort"
-													fieldLabel={t("pages.settings.form.email.option.port.label")}
-													placeholder={t(
-														"pages.settings.form.email.option.port.placeholder"
-													)}
-												/>
-
-												{/* Email Address */}
-												<FormTextField
-													name="systemEmailAddress"
-													type="email"
-													fieldLabel={t("pages.settings.form.email.option.address.label")}
-													placeholder={t(
-														"pages.settings.form.email.option.address.placeholder"
-													)}
-												/>
-
-												{/* Email Display Name (Optional) */}
-												<FormTextField
-													name="systemEmailDisplayName"
-													fieldLabel={t(
-														"pages.settings.form.email.option.displayName.label"
-													)}
-													placeholder={t(
-														"pages.settings.form.email.option.displayName.placeholder"
-													)}
-												/>
-
-												{/* Email User (Optional) */}
-												<FormTextField
-													name="systemEmailUser"
-													fieldLabel={t("pages.settings.form.email.option.user.label")}
-													placeholder={t(
-														"pages.settings.form.email.option.user.placeholder"
-													)}
-												/>
-
-												{/* Email Password with Reset Pattern */}
-												<FormSecretField
-													key={settingsVersion}
-													name="systemEmailPassword"
-													clearName="clearSystemEmailPassword"
-													isSet={isEmailPasswordSet}
-													fieldLabel={t(
-														"pages.settings.form.email.option.password.label"
-													)}
-													placeholder={t(
-														"pages.settings.form.email.option.password.placeholder"
-													)}
-												/>
-
-												{/* TLS Servername (Optional) */}
-												<FormTextField
-													name="systemEmailTLSServername"
-													fieldLabel={t(
-														"pages.settings.form.email.option.tlsServername.label"
-													)}
-													placeholder={t(
-														"pages.settings.form.email.option.tlsServername.placeholder"
-													)}
-												/>
-
-												{/* Connection Host (Optional) */}
-												<FormTextField
-													name="systemEmailConnectionHost"
-													fieldLabel={t(
-														"pages.settings.form.email.option.connectionHost.label"
-													)}
-													placeholder={t(
-														"pages.settings.form.email.option.connectionHost.placeholder"
-													)}
-												/>
-
-												{/* Boolean Switches */}
-												<Box
-													display={"flex"}
-													flexDirection={"column"}
-													gap={theme.spacing(LAYOUT.XS)}
-												>
-													{emailSwitches.map(({ name, label }) => (
-														<FormSwitchField
-															key={name}
-															name={name}
-															label={label}
-															labelPlacement="start"
-														/>
-													))}
-												</Box>
-
-												{/* Test Email Button */}
-												<Box>
-													<Button
-														variant="contained"
-														loading={isSendingTestEmail}
-														onClick={handleSendTestEmail}
-														disabled={
-															!form.watch("systemEmailHost") ||
-															!form.watch("systemEmailPort") ||
-															!form.watch("systemEmailAddress") ||
-															!hasEmailPassword
-														}
-													>
-														{t("common.buttons.sendTestEmail")}
-													</Button>
-												</Box>
-											</Stack>
 										}
 									/>
 								)}

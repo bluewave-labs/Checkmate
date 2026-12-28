@@ -1955,6 +1955,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Solo un superadmin può visualizzare o modificare le impostazioni email.",
 					"title": "Impostazioni email",
 					"description": "Configura le impostazioni email per il tuo sistema. Vengono utilizzate per inviare notifiche e avvisi.",
 					"descriptionTransport": "Costruisce un trasporto SMTP per NodeMailer",
