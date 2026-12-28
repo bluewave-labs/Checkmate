@@ -46,6 +46,7 @@ export interface ISettingsService {
 	getDBSettings(): Promise<Settings>;
 	getCachedDBSettings(): Promise<Settings>;
 	updateDbSettings(newSettings: SettingsUpdateInput): Promise<Settings>;
+	updateEmailSettings(newSettings: SettingsUpdateInput): Promise<Settings>;
 	getPagespeedApiKey(): Promise<string | null>;
 	getSystemEmailPassword(): Promise<string | null>;
 }
@@ -142,14 +143,22 @@ export class SettingsService implements ISettingsService {
 		update[flag] = true;
 	};
 
-	updateDbSettings = async (newSettings: SettingsUpdateInput) => {
-		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
+	private writeSettings = async (newSettings: SettingsUpdateInput): Promise<Settings> => {
 		const { clearPagespeedApiKey, clearSystemEmailPassword, ...update } = newSettings;
 		this.applySecret(update, "pagespeedApiKey", "pagespeedKeySet", clearPagespeedApiKey);
 		this.applySecret(update, "systemEmailPassword", "emailPasswordSet", clearSystemEmailPassword);
 		const updated = await this.getRepository().update(update);
 		this.dbSettingsCache = null;
 		return updated;
+	};
+
+	updateDbSettings = async (newSettings: SettingsUpdateInput) => {
+		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
+		return this.writeSettings(newSettings);
+	};
+
+	updateEmailSettings = async (newSettings: SettingsUpdateInput) => {
+		return this.writeSettings(newSettings);
 	};
 
 	getPagespeedApiKey = async () => {

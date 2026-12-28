@@ -1,6 +1,11 @@
 import { ISettingsController } from "@/api/controllers/settingsController.js";
 import { RouteTable } from "@/api/routes/defineRoutes.js";
-import { appSettingsResponseSchema, testEmailResponseSchema, updateAppSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
+import {
+	appSettingsResponseSchema,
+	testEmailResponseSchema,
+	updateAppSettingsBodyValidation,
+	updateEmailSettingsBodyValidation,
+} from "@/api/validation/settingsValidation.js";
 import { sendTestEmailBodyValidation } from "@/api/validation/notificationValidation.js";
 import { appVersionInfoSchema } from "@/domain/app-version/app-version.schema.js";
 import { appSettingsErrors } from "@/domain/app-settings/app-settings.errors.js";
@@ -36,12 +41,21 @@ export const settingsRoutes: RouteTable<ISettingsController> = {
 			response: appSettingsResponseSchema,
 		},
 		{
+			method: "patch",
+			path: "/email",
+			handler: "updateEmailSettings",
+			summary: "Update the email settings (superadmin)",
+			roles: ["superadmin"],
+			body: updateEmailSettingsBodyValidation,
+			response: appSettingsResponseSchema,
+		},
+		{
 			method: "post",
 			path: "/test-email",
 			handler: "sendTestEmail",
-			summary: "Send a test email using current SMTP settings (admin/superadmin)",
+			summary: "Send a test email using current SMTP settings (superadmin)",
 			errors: [emailErrors.notConfigured, emailErrors.sendFailed],
-			roles: ["admin", "superadmin"],
+			roles: ["superadmin"],
 			body: sendTestEmailBodyValidation,
 			response: testEmailResponseSchema,
 		},
