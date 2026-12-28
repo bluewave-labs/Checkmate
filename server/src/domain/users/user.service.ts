@@ -35,7 +35,7 @@ export interface IUserService {
 		file: Express.Multer.File | null,
 		currentUserId: string,
 		currentUserEmail: string
-	): Promise<UserResponse>;
+	): Promise<{ user: UserResponse; token?: string }>;
 	checkSuperadminExists(): Promise<boolean>;
 	getSetupState(): Promise<{ superAdminExists: boolean; setupTokenRequired: boolean }>;
 	requestRecovery(email: string): Promise<void>;
@@ -65,6 +65,11 @@ export class UserService implements IUserService {
 		this.unknownUserPasswordHash = this.hashPassword(UNKNOWN_USER_PASSWORD);
 		return this.unknownUserPasswordHash;
 	};
+
+	private newPasswordPatch = (password: string): { password: string; passwordChangedAt: string } => ({
+		password: this.hashPassword(password),
+		passwordChangedAt: new Date().toISOString(),
+	});
 
 	private emailService: IEmailService;
 	private settingsService: ISettingsService;
@@ -261,11 +266,16 @@ export class UserService implements IUserService {
 				throw new AppError(userErrors.incorrectCurrentPassword, { service: SERVICE_NAME });
 			}
 			// If a match, update the password
-			updates.password = this.hashPassword(updates.newPassword);
+			Object.assign(updates, this.newPasswordPatch(updates.newPassword));
 			delete updates.newPassword;
+
+			await this.recoveryTokensRepository.deleteManyByEmail(user.email);
+			const updatedUser = await this.usersRepository.updateById(currentUserId, updates, file);
+			const token = this.issueToken({ ...updatedUser, avatarImage: "" }, this.settingsService.getSettings());
+			return { user: updatedUser, token };
 		}
 
-		return await this.usersRepository.updateById(currentUserId, updates, file);
+		return { user: await this.usersRepository.updateById(currentUserId, updates, file) };
 	};
 
 	checkSuperadminExists = async () => {
@@ -325,8 +335,7 @@ export class UserService implements IUserService {
 			throw new AppError(userErrors.passwordUnchanged, { service: SERVICE_NAME });
 		}
 
-		const hashedPassword = this.hashPassword(password);
-		await this.usersRepository.updateById(existingUser.id, { password: hashedPassword }, null);
+		await this.usersRepository.updateById(existingUser.id, this.newPasswordPatch(password), null);
 		await this.recoveryTokensRepository.deleteManyByEmail(existingUser.email);
 
 		const userResponse = toUserResponse(existingUser);
@@ -403,8 +412,9 @@ export class UserService implements IUserService {
 	};
 
 	setPasswordByUserId = async (userId: string, password: string) => {
-		const hashedPassword = this.hashPassword(password);
-		const updatedUser = await this.usersRepository.updateById(userId, { password: hashedPassword }, null);
+		const { email } = await this.usersRepository.findById(userId);
+		await this.recoveryTokensRepository.deleteManyByEmail(email);
+		const updatedUser = await this.usersRepository.updateById(userId, this.newPasswordPatch(password), null);
 		return updatedUser;
 	};
 

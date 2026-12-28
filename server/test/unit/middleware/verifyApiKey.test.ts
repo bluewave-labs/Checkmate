@@ -113,7 +113,7 @@ describe("verifyApiKey", () => {
 describe("verifyJWT", () => {
 	it("answers 403 for an API key without verifying it as a session token", () => {
 		const getSettings = jest.fn(() => ({ jwtSecret: "secret" }));
-		const verifyJWT = createVerifyJWT({ getSettings } as never);
+		const verifyJWT = createVerifyJWT({ getSettings } as never, {} as never);
 		const next = jest.fn<NextFunction>();
 		const req = { headers: { authorization: `Bearer ${KEY}` } } as Request;
 

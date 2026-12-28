@@ -46,6 +46,12 @@ export const timezoneValidation = z
 // the client-side regex in client/src/Validation/monitor.ts.
 export const dnsHostnameRegex = /^(?=.{1,253}$)([a-zA-Z0-9_](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
 
+export const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+export const objectIdValidation = (message: string) => z.string().regex(objectIdRegex, message);
+
+export const monitorIdValidation = objectIdValidation("Must be a valid monitor ID");
+export const groupIdValidation = objectIdValidation("Group ID must be a valid id");
+
 export const booleanCoercion = z
 	.union([z.boolean(), z.enum(["true", "false"])], { error: "Expected true or false" })
 	.transform((value) => value === true || value === "true");

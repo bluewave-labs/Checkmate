@@ -34,7 +34,7 @@ import { connectRoutes } from "@/api/routes/connectRoutes.js";
 import { apiKeyRoutes } from "@/api/routes/apiKeyRoutes.js";
 
 export const setupRoutes = (app: Application, controllers: InitializedControllers, apiServices: ApiServices) => {
-	const verifyJWT = createVerifyJWT(apiServices.settingsService);
+	const verifyJWT = createVerifyJWT(apiServices.settingsService, apiServices.usersRepository);
 	const verifyStatusPageAccess = createVerifyStatusPageAccess(apiServices.statusPagesRepository, verifyJWT);
 	const verifyApiKey = createVerifyApiKey(apiServices.apiKeysService, verifyJWT);
 

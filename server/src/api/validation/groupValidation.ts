@@ -1,3 +1,4 @@
+import { groupIdValidation } from "@/api/validation/shared.js";
 import { groupSchema } from "@/domain/groups/group.schema.js";
 import { z } from "zod";
 
@@ -10,7 +11,7 @@ export const groupBodyValidation = z.object({
 });
 
 export const groupIdParamValidation = z.object({
-	id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Group ID must be a valid id"),
+	id: groupIdValidation,
 });
 
 export const groupListResponseSchema = z.array(groupSchema);

@@ -21,6 +21,7 @@ export const userSchema = z.object({
 	checkTTL: z.number().optional(),
 	whatsNewSeen: z.string().optional(),
 	notificationsSeenAt: z.string().optional(),
+	passwordChangedAt: z.string().optional(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });
@@ -38,4 +39,6 @@ export const userExample = {
 	updatedAt: "2026-04-15T14:30:00.000Z",
 };
 
-export const userResponseSchema = userSchema.omit({ password: true, profileImage: true }).meta({ id: "User", example: userExample });
+export const userResponseSchema = userSchema
+	.omit({ password: true, profileImage: true, passwordChangedAt: true })
+	.meta({ id: "User", example: userExample });

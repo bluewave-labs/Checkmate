@@ -1,5 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
-import { appSettingsResponseSchema, updateAppSettingsBodyValidation } from "../../../src/api/validation/settingsValidation.ts";
+import {
+	appSettingsResponseSchema,
+	updateAppSettingsBodyValidation,
+	updateEmailSettingsBodyValidation,
+} from "../../../src/api/validation/settingsValidation.ts";
 import { MAX_EGRESS_TARGETS } from "../../../src/domain/egress/egress.type.ts";
 
 describe("settingsValidation", () => {
@@ -85,43 +89,43 @@ describe("settingsValidation", () => {
 		});
 	});
 
-	describe("updateAppSettingsBodyValidation secrets", () => {
+	describe("settings secrets", () => {
 		const SECRETS = [
-			["pagespeedApiKey", "clearPagespeedApiKey"],
-			["systemEmailPassword", "clearSystemEmailPassword"],
+			["pagespeedApiKey", "clearPagespeedApiKey", updateAppSettingsBodyValidation],
+			["systemEmailPassword", "clearSystemEmailPassword", updateEmailSettingsBodyValidation],
 		] as const;
 
-		it.each(SECRETS)("accepts %s alone", (field) => {
-			expect(updateAppSettingsBodyValidation.parse({ [field]: "next-secret" })).toEqual({ [field]: "next-secret" });
+		it.each(SECRETS)("accepts %s alone", (field, _clearField, schema) => {
+			expect(schema.parse({ [field]: "next-secret" })).toEqual({ [field]: "next-secret" });
 		});
 
-		it.each(SECRETS)("accepts an empty %s", (field) => {
-			expect(updateAppSettingsBodyValidation.safeParse({ [field]: "" }).success).toBe(true);
+		it.each(SECRETS)("accepts an empty %s", (field, _clearField, schema) => {
+			expect(schema.safeParse({ [field]: "" }).success).toBe(true);
 		});
 
-		it.each(SECRETS)("rejects %s as null", (field) => {
-			const result = updateAppSettingsBodyValidation.safeParse({ [field]: null });
+		it.each(SECRETS)("rejects %s as null", (field, _clearField, schema) => {
+			const result = schema.safeParse({ [field]: null });
 
 			expect(result.success).toBe(false);
 			expect(result.error?.issues[0]?.path).toEqual([field]);
 		});
 
-		it.each(SECRETS)("accepts the clear flag for %s alone", (_field, clearField) => {
-			expect(updateAppSettingsBodyValidation.parse({ [clearField]: true })).toEqual({ [clearField]: true });
+		it.each(SECRETS)("accepts the clear flag for %s alone", (_field, clearField, schema) => {
+			expect(schema.parse({ [clearField]: true })).toEqual({ [clearField]: true });
 		});
 
-		it.each(SECRETS)("accepts the clear flag for %s with an empty or blank value", (field, clearField) => {
+		it.each(SECRETS)("accepts the clear flag for %s with an empty or blank value", (field, clearField, schema) => {
 			for (const value of ["", "   "]) {
-				expect(updateAppSettingsBodyValidation.safeParse({ [field]: value, [clearField]: true }).success).toBe(true);
+				expect(schema.safeParse({ [field]: value, [clearField]: true }).success).toBe(true);
 			}
 		});
 
-		it.each(SECRETS)("accepts %s with its clear flag false", (field, clearField) => {
-			expect(updateAppSettingsBodyValidation.safeParse({ [field]: "next-secret", [clearField]: false }).success).toBe(true);
+		it.each(SECRETS)("accepts %s with its clear flag false", (field, clearField, schema) => {
+			expect(schema.safeParse({ [field]: "next-secret", [clearField]: false }).success).toBe(true);
 		});
 
-		it.each(SECRETS)("rejects %s sent with its clear flag", (field, clearField) => {
-			const result = updateAppSettingsBodyValidation.safeParse({ [field]: "next-secret", [clearField]: true });
+		it.each(SECRETS)("rejects %s sent with its clear flag", (field, clearField, schema) => {
+			const result = schema.safeParse({ [field]: "next-secret", [clearField]: true });
 
 			expect(result.success).toBe(false);
 			expect(result.error?.issues).toEqual([expect.objectContaining({ path: [clearField], message: `Send ${field} or ${clearField}, not both` })]);
@@ -131,25 +135,8 @@ describe("settingsValidation", () => {
 			expect(updateAppSettingsBodyValidation.safeParse({ clearPagespeedApiKey: "yes" }).success).toBe(false);
 		});
 
-		it("accepts one secret replaced while the other is cleared", () => {
-			const result = updateAppSettingsBodyValidation.safeParse({ pagespeedApiKey: "next-secret", clearSystemEmailPassword: true });
-
-			expect(result.success).toBe(true);
-		});
-
-		it("reports both secrets when both are sent with their clear flags", () => {
-			const result = updateAppSettingsBodyValidation.safeParse({
-				pagespeedApiKey: "a",
-				clearPagespeedApiKey: true,
-				systemEmailPassword: "b",
-				clearSystemEmailPassword: true,
-			});
-
-			expect(result.error?.issues.map((issue) => issue.path)).toEqual([["clearPagespeedApiKey"], ["clearSystemEmailPassword"]]);
-		});
-
 		it("still accepts null for a field that is not a secret", () => {
-			expect(updateAppSettingsBodyValidation.parse({ systemEmailHost: null, systemEmailUser: null })).toEqual({
+			expect(updateEmailSettingsBodyValidation.parse({ systemEmailHost: null, systemEmailUser: null })).toEqual({
 				systemEmailHost: null,
 				systemEmailUser: null,
 			});
@@ -159,6 +146,23 @@ describe("settingsValidation", () => {
 			const parsed = updateAppSettingsBodyValidation.parse({ checkTTL: 30, pagespeedKeySet: true, emailPasswordSet: true });
 
 			expect(parsed).toEqual({ checkTTL: 30 });
+		});
+
+		it("drops email settings sent to the general update", () => {
+			const parsed = updateAppSettingsBodyValidation.parse({
+				checkTTL: 30,
+				systemEmailHost: "smtp.example.com",
+				systemEmailPassword: "next-secret",
+				clearSystemEmailPassword: true,
+			});
+
+			expect(parsed).toEqual({ checkTTL: 30 });
+		});
+
+		it("drops other settings sent to the email update", () => {
+			const parsed = updateEmailSettingsBodyValidation.parse({ systemEmailHost: "smtp.example.com", checkTTL: 30, mcpEnabled: true });
+
+			expect(parsed).toEqual({ systemEmailHost: "smtp.example.com" });
 		});
 	});
 

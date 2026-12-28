@@ -1960,6 +1960,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Nastavení e-mailu může zobrazit nebo změnit pouze superadministrátor.",
 					"title": "Nastavení emailu",
 					"description": "Nastavte emailovou konfiguraci pro váš systém. Používá se k odesílání oznámení a upozornění.",
 					"descriptionTransport": "Toto vytvoří SMTP transport pro NodeMailer",

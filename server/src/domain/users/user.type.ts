@@ -22,4 +22,9 @@ export type AuthenticatedUser = Pick<User, "id" | "teamId" | "role"> & Partial<U
 
 export type UserResponse = z.infer<typeof userResponseSchema>;
 
-export const toUserResponse = ({ password: _password, profileImage: _profileImage, ...rest }: User): UserResponse => rest;
+export const toUserResponse = ({
+	password: _password,
+	profileImage: _profileImage,
+	passwordChangedAt: _passwordChangedAt,
+	...rest
+}: User): UserResponse => rest;

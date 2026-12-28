@@ -1954,6 +1954,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "E-posta ayarlarını yalnızca bir süper yönetici görüntüleyebilir veya değiştirebilir.",
 					"title": "E-posta ayarları",
 					"description": "Sisteminiz için e-posta ayarlarını yapılandırın. Bu, bildirim ve uyarı göndermek için kullanılır.",
 					"descriptionTransport": "Bu, NodeMailer için SMTP aktarımı oluşturur",

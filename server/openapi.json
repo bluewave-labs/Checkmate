@@ -243,6 +243,73 @@
 					"updatedAt": "2026-04-15T14:30:00.000Z"
 				}
 			},
+			"EditedUser": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"firstName": {
+						"type": "string"
+					},
+					"lastName": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"avatarImage": {
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"role": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": ["user", "admin", "superadmin", "demo"]
+						}
+					},
+					"teamId": {
+						"type": "string"
+					},
+					"checkTTL": {
+						"type": "number"
+					},
+					"whatsNewSeen": {
+						"type": "string"
+					},
+					"notificationsSeenAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"token": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "firstName", "lastName", "email", "isActive", "isVerified", "role", "teamId", "createdAt", "updatedAt"],
+				"example": {
+					"id": "65f1c2a4d8b9e0123456789a",
+					"firstName": "Ada",
+					"lastName": "Lovelace",
+					"email": "ada@example.com",
+					"isActive": true,
+					"isVerified": true,
+					"role": ["admin"],
+					"teamId": "65f1c2a4d8b9e01234567890",
+					"createdAt": "2026-04-01T10:00:00.000Z",
+					"updatedAt": "2026-04-15T14:30:00.000Z"
+				}
+			},
 			"Check": {
 				"type": "object",
 				"properties": {
@@ -7230,7 +7297,7 @@
 											"type": "string"
 										},
 										"data": {
-											"$ref": "#/components/schemas/User"
+											"$ref": "#/components/schemas/EditedUser"
 										}
 									},
 									"required": ["success", "msg", "data"]
@@ -7887,7 +7954,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8120,7 +8187,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8311,7 +8378,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8599,7 +8666,16 @@
 					},
 					{
 						"schema": {
-							"type": "string"
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							]
 						},
 						"required": false,
 						"name": "monitorId",
@@ -8817,7 +8893,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "incidentId",
@@ -9127,7 +9203,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "incidentId",
@@ -10091,7 +10167,8 @@
 										"type": "string"
 									},
 									"repeat": {
-										"type": "number"
+										"type": "number",
+										"minimum": 0
 									},
 									"start": {
 										"type": "string"
@@ -10377,17 +10454,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -10589,17 +10670,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -10907,17 +10992,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -11114,7 +11203,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11231,7 +11320,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11349,7 +11438,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11467,7 +11556,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11585,7 +11674,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11712,7 +11801,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11858,7 +11947,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12067,7 +12156,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12181,7 +12270,7 @@
 										"type": "array",
 										"items": {
 											"type": "string",
-											"minLength": 1
+											"pattern": "^[0-9a-fA-F]{24}$"
 										},
 										"minItems": 1,
 										"maxItems": 100
@@ -12298,7 +12387,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12413,7 +12502,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -13931,7 +14020,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14037,7 +14126,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14449,7 +14538,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14828,6 +14917,16 @@
 					},
 					"404": {
 						"description": "Notification not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Changing the server address needs the credentials again",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15238,6 +15337,16 @@
 					},
 					"404": {
 						"description": "Notification not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Changing the server address needs the credentials again",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16463,10 +16572,6 @@
 										"minimum": 1,
 										"maximum": 366
 									},
-									"systemEmailPort": {
-										"type": "number",
-										"nullable": true
-									},
 									"pagespeedApiKey": {
 										"type": "string"
 									},
@@ -16479,53 +16584,7 @@
 									"timezone": {
 										"type": "string"
 									},
-									"systemEmailHost": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailAddress": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailDisplayName": {
-										"type": "string",
-										"nullable": true,
-										"maxLength": 100
-									},
-									"systemEmailPassword": {
-										"type": "string"
-									},
-									"clearSystemEmailPassword": {
-										"type": "boolean"
-									},
-									"systemEmailUser": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailConnectionHost": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailTLSServername": {
-										"type": "string",
-										"nullable": true
-									},
 									"showURL": {
-										"type": "boolean"
-									},
-									"systemEmailSecure": {
-										"type": "boolean"
-									},
-									"systemEmailPool": {
-										"type": "boolean"
-									},
-									"systemEmailIgnoreTLS": {
-										"type": "boolean"
-									},
-									"systemEmailRequireTLS": {
-										"type": "boolean"
-									},
-									"systemEmailRejectUnauthorized": {
 										"type": "boolean"
 									},
 									"globalThresholds": {
@@ -16733,10 +16792,157 @@
 				}
 			}
 		},
+		"/settings/email": {
+			"patch": {
+				"tags": ["settings"],
+				"summary": "Update the email settings (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"systemEmailPort": {
+										"type": "number",
+										"nullable": true
+									},
+									"systemEmailHost": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailAddress": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailDisplayName": {
+										"type": "string",
+										"nullable": true,
+										"maxLength": 100
+									},
+									"systemEmailPassword": {
+										"type": "string"
+									},
+									"clearSystemEmailPassword": {
+										"type": "boolean"
+									},
+									"systemEmailUser": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailConnectionHost": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailTLSServername": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailSecure": {
+										"type": "boolean"
+									},
+									"systemEmailPool": {
+										"type": "boolean"
+									},
+									"systemEmailIgnoreTLS": {
+										"type": "boolean"
+									},
+									"systemEmailRequireTLS": {
+										"type": "boolean"
+									},
+									"systemEmailRejectUnauthorized": {
+										"type": "boolean"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/AppSettings"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/settings/test-email": {
 			"post": {
 				"tags": ["settings"],
-				"summary": "Send a test email using current SMTP settings (admin/superadmin)",
+				"summary": "Send a test email using current SMTP settings (superadmin)",
 				"security": [
 					{
 						"bearerAuth": []

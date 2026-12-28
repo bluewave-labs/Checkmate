@@ -5,24 +5,13 @@ export const isWindowActive = (window: MaintenanceWindow, now: Date = new Date()
 		return false;
 	}
 
-	const start = new Date(window.start);
-	const end = new Date(window.end);
-	const repeatInterval = window.repeat || 0;
-
-	if (start <= now && end >= now) {
-		return true;
+	const start = new Date(window.start).getTime();
+	const duration = new Date(window.end).getTime() - start;
+	const elapsed = now.getTime() - start;
+	if (elapsed < 0) {
+		return false;
 	}
 
-	// For a recurring window whose first occurrence is in the past,
-	// advance start/end by the repeat interval until we either catch
-	// an occurrence covering `now` or move past it.
-	while (start < now && repeatInterval !== 0) {
-		start.setTime(start.getTime() + repeatInterval);
-		end.setTime(end.getTime() + repeatInterval);
-		if (start <= now && end >= now) {
-			return true;
-		}
-	}
-
-	return false;
+	const sinceLatestStart = window.repeat > 0 ? elapsed % window.repeat : elapsed;
+	return sinceLatestStart <= duration;
 };

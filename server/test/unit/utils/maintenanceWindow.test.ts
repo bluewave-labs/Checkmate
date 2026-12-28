@@ -83,6 +83,31 @@ describe("isWindowActive", () => {
 		).toBe(false);
 	});
 
+	it("answers at once for a tiny repeat on an old window", () => {
+		const win = makeWindow({ start: "1970-01-01T00:00:00Z", end: "1970-01-01T00:00:01Z", repeat: 1e-6 });
+
+		expect(isWindowActive(win, new Date("2026-01-15T12:00:00Z"))).toBe(true);
+	});
+
+	it("treats a negative repeat as a window that does not repeat", () => {
+		const win = makeWindow({ start: "2026-01-15T11:00:00Z", end: "2026-01-15T13:00:00Z", repeat: -3_600_000 });
+
+		expect(isWindowActive(win, new Date("2026-01-15T12:00:00Z"))).toBe(true);
+		expect(isWindowActive(win, new Date("2026-01-16T12:00:00Z"))).toBe(false);
+	});
+
+	it.each([
+		["at the start of a later occurrence", "2026-03-15T11:00:00Z", true],
+		["at the end of a later occurrence", "2026-03-15T13:00:00Z", true],
+		["just after a later occurrence", "2026-03-15T13:00:01Z", false],
+		["just before a later occurrence", "2026-03-15T10:59:59Z", false],
+		["before the first occurrence", "2026-01-14T12:00:00Z", false],
+	])("evaluates a daily window %s", (_label, now, expected) => {
+		const win = makeWindow({ start: "2026-01-15T11:00:00Z", end: "2026-01-15T13:00:00Z", repeat: 86_400_000 });
+
+		expect(isWindowActive(win, new Date(now))).toBe(expected);
+	});
+
 	it("respects the explicit `now` parameter for comparisons", () => {
 		const win = makeWindow({
 			start: "2026-01-15T11:00:00Z",

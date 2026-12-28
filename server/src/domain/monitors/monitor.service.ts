@@ -639,7 +639,7 @@ export class MonitorService implements IMonitorService {
 		order?: "asc" | "desc";
 	}): Promise<MonitorsWithChecksByTeamIdResult> => {
 		const summary = await this.monitorsRepository.findMonitorsSummaryByTeamId(teamId, { type, tags, group });
-		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, group, filter });
+		const count = await this.monitorsRepository.findMonitorCountByTeamIdAndType(teamId, { type, tags, group, filter, field });
 		const monitors = await this.monitorsRepository.findByTeamIdWithStats(teamId, {
 			limit,
 			type,

@@ -1952,6 +1952,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "メール設定を表示または変更できるのはスーパー管理者のみです。",
 					"title": "メール設定",
 					"description": "システムのメール設定を構成します。通知とアラートの送信に使用されます。",
 					"descriptionTransport": "これはNodeMailer用のSMTPトランスポートを構築します",

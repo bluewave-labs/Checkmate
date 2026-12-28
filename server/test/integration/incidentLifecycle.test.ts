@@ -141,7 +141,10 @@ describe("Incident lifecycle (integration)", () => {
 
 		await service.resolveIncident(created!.id, "user-1", "team-1");
 
-		await expect(service.resolveIncident(created!.id, "user-1", "team-1")).rejects.toThrow("Incident not found");
+		await expect(service.resolveIncident(created!.id, "user-1", "team-1")).rejects.toMatchObject({
+			status: 409,
+			message: "Incident is already resolved",
+		});
 	});
 
 	// ── Threshold breach ─────────────────────────────────────────────────────

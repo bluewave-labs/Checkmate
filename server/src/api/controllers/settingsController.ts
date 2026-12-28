@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { Handler } from "@/api/controllers/controllerUtils.js";
-import { updateAppSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
+import { updateAppSettingsBodyValidation, updateEmailSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
 import { sendTestEmailBodyValidation } from "@/api/validation/notificationValidation.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
@@ -17,6 +17,7 @@ export interface ISettingsController {
 	getAppSettings: RequestHandler;
 	getVersionInfo: RequestHandler;
 	updateAppSettings: RequestHandler;
+	updateEmailSettings: RequestHandler;
 	sendTestEmail: RequestHandler;
 }
 
@@ -80,6 +81,13 @@ class SettingsController implements ISettingsController {
 		await this.checkService.applyRetention(updatedSettings.checkTTL, updatedSettings.rollupTTL);
 		const data = await this.buildAppSettings(updatedSettings);
 		res.json({ success: true, msg: "App settings updated successfully", data });
+	};
+
+	updateEmailSettings: Handler = async (req, res) => {
+		const validatedBody = updateEmailSettingsBodyValidation.parse(req.body);
+		const updatedSettings = await this.settingsService.updateEmailSettings(validatedBody);
+		const data = await this.buildAppSettings(updatedSettings);
+		res.json({ success: true, msg: "Email settings updated successfully", data });
 	};
 
 	sendTestEmail: Handler = async (req, res) => {

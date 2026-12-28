@@ -10,19 +10,7 @@ interface UseSettingsFormOptions {
 export const useSettingsForm = ({ data = null }: UseSettingsFormOptions = {}) => {
 	return useMemo(() => {
 		const defaults: SettingsFormInput = {
-			systemEmailIgnoreTLS: data?.systemEmailIgnoreTLS ?? false,
-			systemEmailRequireTLS: data?.systemEmailRequireTLS ?? false,
-			systemEmailRejectUnauthorized: data?.systemEmailRejectUnauthorized ?? true,
-			systemEmailSecure: data?.systemEmailSecure ?? false,
-			systemEmailPool: data?.systemEmailPool ?? false,
 			showURL: data?.showURL ?? false,
-			systemEmailHost: data?.systemEmailHost || "",
-			systemEmailUser: data?.systemEmailUser || "",
-			systemEmailAddress: data?.systemEmailAddress || "",
-			systemEmailDisplayName: data?.systemEmailDisplayName || "",
-			systemEmailConnectionHost: data?.systemEmailConnectionHost || "localhost",
-			systemEmailTLSServername: data?.systemEmailTLSServername || "",
-			systemEmailPort: data?.systemEmailPort,
 			globalThresholds: {
 				cpu:
 					data?.globalThresholds?.cpu && data.globalThresholds.cpu >= 1
@@ -45,8 +33,6 @@ export const useSettingsForm = ({ data = null }: UseSettingsFormOptions = {}) =>
 			rollupTTL: data?.rollupTTL ?? ROLLUP_TTL_DEFAULT_DAYS,
 			pagespeedApiKey: "",
 			clearPagespeedApiKey: false,
-			systemEmailPassword: "",
-			clearSystemEmailPassword: false,
 			globalProxyEnabled: data?.globalProxyEnabled ?? false,
 			globalProxyId: data?.globalProxyId ?? null,
 			egressCheckEnabled: data?.egressCheckEnabled ?? false,

@@ -414,6 +414,60 @@ describe("SettingsService", () => {
 		});
 	});
 
+	describe("updateEmailSettings", () => {
+		it("writes the email settings and returns the updated settings", async () => {
+			const updated = makeSettings({ systemEmailHost: "smtp.example.com" });
+			const { service, settingsRepository } = createService();
+			(settingsRepository.update as jest.Mock).mockResolvedValue(updated);
+
+			const result = await service.updateEmailSettings({ systemEmailHost: "smtp.example.com", systemEmailPort: 587 });
+
+			expect(result).toBe(updated);
+			expect(settingsRepository.update).toHaveBeenCalledWith({ systemEmailHost: "smtp.example.com", systemEmailPort: 587 });
+		});
+
+		it("keeps the stored password when it is empty", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateEmailSettings({ systemEmailHost: "smtp.example.com", systemEmailPassword: "", clearSystemEmailPassword: false });
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ systemEmailHost: "smtp.example.com" });
+		});
+
+		it("writes a new password with its flag true", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateEmailSettings({ systemEmailPassword: "next-secret" });
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ systemEmailPassword: "next-secret", emailPasswordSet: true });
+		});
+
+		it("clears the password with null and its flag false", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.updateEmailSettings({ clearSystemEmailPassword: true });
+
+			expect(settingsRepository.update).toHaveBeenCalledWith({ systemEmailPassword: null, emailPasswordSet: false });
+		});
+
+		it("does not run the retention check", async () => {
+			const { service } = createService();
+
+			await expect(service.updateEmailSettings({ checkTTL: 30, rollupTTL: 1 })).resolves.toBeDefined();
+			await expect(service.updateDbSettings({ checkTTL: 30, rollupTTL: 1 })).rejects.toMatchObject({ status: 422 });
+		});
+
+		it("refetches afterwards so the write is visible immediately", async () => {
+			const { service, settingsRepository } = createService();
+
+			await service.getCachedDBSettings();
+			await service.updateEmailSettings({ systemEmailHost: "smtp.example.com" });
+			await service.getCachedDBSettings();
+
+			expect(settingsRepository.findSingleton).toHaveBeenCalledTimes(2);
+		});
+	});
+
 	describe("getPagespeedApiKey", () => {
 		it("returns the repository's key", async () => {
 			const { service, settingsRepository } = createService();

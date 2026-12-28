@@ -1348,6 +1348,20 @@ describe("MonitorService", () => {
 			expect(monitorsRepository.findByTeamIdWithStats).toHaveBeenCalledWith(TEAM_ID, expect.objectContaining({ group }));
 		});
 
+		it("passes the filter and its field to the count and the list", async () => {
+			const monitorsRepository = createMonitorsRepositoryMock();
+			(monitorsRepository.findMonitorsSummaryByTeamId as jest.Mock).mockResolvedValue({ totalMonitors: 0 });
+			(monitorsRepository.findMonitorCountByTeamIdAndType as jest.Mock).mockResolvedValue(0);
+			(monitorsRepository.findByTeamIdWithStats as jest.Mock).mockResolvedValue([]);
+
+			const { service } = createService({ monitorsRepository });
+			await service.getMonitorsWithChecksByTeamId({ teamId: TEAM_ID, filter: "down", field: "status" });
+
+			const search = expect.objectContaining({ filter: "down", field: "status" });
+			expect(monitorsRepository.findMonitorCountByTeamIdAndType).toHaveBeenCalledWith(TEAM_ID, search);
+			expect(monitorsRepository.findByTeamIdWithStats).toHaveBeenCalledWith(TEAM_ID, search);
+		});
+
 		it("returns null summary when repository returns null", async () => {
 			const monitorsRepository = createMonitorsRepositoryMock();
 			(monitorsRepository.findMonitorsSummaryByTeamId as jest.Mock).mockResolvedValue(null);

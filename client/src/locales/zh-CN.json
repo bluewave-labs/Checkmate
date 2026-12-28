@@ -1952,6 +1952,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "只有超级管理员可以查看或更改邮件设置。",
 					"title": "邮件设置",
 					"description": "配置系统的邮件设置。用于发送通知和告警。",
 					"descriptionTransport": "这将为 NodeMailer 构建 SMTP 传输",

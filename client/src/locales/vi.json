@@ -1952,6 +1952,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Chỉ quản trị viên cấp cao mới có thể xem hoặc thay đổi cài đặt email.",
 					"title": "Cài đặt email",
 					"description": "Cấu hình cài đặt email cho hệ thống. Được sử dụng để gửi thông báo và cảnh báo.",
 					"descriptionTransport": "Điều này xây dựng một SMTP transport cho NodeMailer",
