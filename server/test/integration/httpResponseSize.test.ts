@@ -17,6 +17,8 @@ const bodies: Record<string, Buffer> = {
 	"/gzip-json": zlib.gzipSync(oversized),
 	"/gzip-error": zlib.gzipSync(oversized),
 	"/small": Buffer.from("hello"),
+	"/at-limit": Buffer.alloc(MAX_RESPONSE_BYTES, "a"),
+	"/over-limit": Buffer.alloc(MAX_RESPONSE_BYTES + 1, "a"),
 };
 
 let server: http.Server;
@@ -56,6 +58,21 @@ beforeAll(async () => {
 		}
 		if (path === "/back") {
 			res.writeHead(302, { location: `${baseUrl}/echo-cookie` });
+			res.end();
+			return;
+		}
+		if (path === "/round-trip-twice") {
+			res.writeHead(302, { "set-cookie": "a=1; Path=/", location: `${baseUrl.replace("127.0.0.1", "localhost")}/back-to-second` });
+			res.end();
+			return;
+		}
+		if (path === "/back-to-second") {
+			res.writeHead(302, { location: `${baseUrl}/second` });
+			res.end();
+			return;
+		}
+		if (path === "/second") {
+			res.writeHead(302, { "set-cookie": "b=2; Path=/", location: "/echo-cookie" });
 			res.end();
 			return;
 		}
@@ -101,6 +118,22 @@ describe("HTTP response size limit", () => {
 		expect(requests).toBe(1);
 	});
 
+	it("reads a response of exactly the limit in full and stops one byte over it", async () => {
+		const atLimit = await check("/at-limit");
+		const overLimit = await check("/over-limit");
+
+		expect(atLimit).toMatchObject({ status: true, code: 200 });
+		expect(atLimit.payload).toHaveLength(MAX_RESPONSE_BYTES);
+		expect(overLimit).toMatchObject({ status: true, code: 200, payload: null });
+	});
+
+	it("keeps the timings of an oversized response", async () => {
+		const result = await check("/gzip");
+
+		expect(result.timings?.phases.total).toBeGreaterThan(0);
+		expect(result.responseTime).toBe(result.timings?.phases.total);
+	});
+
 	it.each(["hardware", "pagespeed", "docker"] as const)("fails an oversized response of a %s monitor, which needs the body", async (type) => {
 		expect(await check("/gzip", { type })).toMatchObject({ status: false, message: "Response is larger than 10 MB, so its content was not checked" });
 	});
@@ -132,6 +165,12 @@ describe("HTTP response size limit", () => {
 		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
 
 		expect(await check("/round-trip", {}, ctx)).toMatchObject({ status: true, payload: "a=1" });
+	});
+
+	it("keeps the site's cookies up to date after a visit to another site when the monitor has its own Cookie header", async () => {
+		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
+
+		expect(await check("/round-trip-twice", {}, ctx)).toMatchObject({ status: true, payload: "a=1; b=2" });
 	});
 
 	it("reports the status code of an oversized error response", async () => {

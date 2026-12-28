@@ -283,7 +283,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 				await jar.setCookie(cookie, response?.url ?? url, { ignoreError: true });
 			}
 			if (!(options.url instanceof URL)) return;
-			if (configuredCookie && options.url.origin === startOrigin && options.headers.cookie !== undefined) return;
+			if (configuredCookie && options.url.origin === startOrigin && options.headers.cookie === configuredCookie) return;
 			const cookies = await jar.getCookieString(options.url.href);
 			if (cookies) options.headers.cookie = cookies;
 			else delete options.headers.cookie;
