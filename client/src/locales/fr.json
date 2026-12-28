@@ -1955,6 +1955,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Seul un superadministrateur peut consulter ou modifier les paramètres d'e-mail.",
 					"title": "Paramètres email",
 					"description": "Configurez les paramètres email de votre système. Ils sont utilisés pour envoyer des notifications et des alertes.",
 					"descriptionTransport": "Ceci créé un transport SMTP pour NodeMailer",

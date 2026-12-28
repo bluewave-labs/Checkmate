@@ -1955,6 +1955,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Només un superadministrador pot veure o canviar la configuració del correu electrònic.",
 					"title": "Configuració de correu electrònic",
 					"description": "Configura els paràmetres de correu electrònic del teu sistema. S'usa per enviar notificacions i alertes.",
 					"descriptionTransport": "Això crea un transport SMTP per a NodeMailer",

@@ -2023,6 +2023,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Somente um superadministrador pode ver ou alterar as configurações de e-mail.",
 					"title": "Configurações de e-mail",
 					"description": "Configure o e-mail do sistema. Essas configurações são usadas para enviar notificações e alertas.",
 					"descriptionTransport": "Isso cria um transporte SMTP para o NodeMailer",

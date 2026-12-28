@@ -1954,6 +1954,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Vain pääylläpitäjä voi tarkastella tai muuttaa sähköpostiasetuksia.",
 					"title": "Sähköpostiasetukset",
 					"description": "Määritä järjestelmäsi sähköpostiasetukset. Niitä käytetään ilmoitusten ja hälytysten lähettämiseen.",
 					"descriptionTransport": "Tämä rakentaa SMTP-kuljetuksen NodeMailerille",

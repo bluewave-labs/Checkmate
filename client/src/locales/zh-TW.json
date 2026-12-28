@@ -1952,6 +1952,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "只有超級管理員可以檢視或變更電子郵件設定。",
 					"title": "電子郵件設定",
 					"description": "設定系統的電子郵件設定。此設定用於發送通知和警報。",
 					"descriptionTransport": "這會為 NodeMailer 建立 SMTP 傳輸",

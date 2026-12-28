@@ -2022,6 +2022,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Only a superadmin can view or change the email settings.",
 					"title": "Email settings",
 					"description": "Configure the email settings for your system. This is used to send notifications and alerts.",
 					"descriptionTransport": "This builds an SMTP transport for NodeMailer",

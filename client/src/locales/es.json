@@ -1955,6 +1955,7 @@
 					}
 				},
 				"email": {
+					"superadminOnly": "Solo un superadministrador puede ver o cambiar la configuración de correo electrónico.",
 					"title": "Configuración de correo electrónico",
 					"description": "Configure los ajustes de correo electrónico de su sistema. Se usa para enviar notificaciones y alertas.",
 					"descriptionTransport": "Esto crea un transporte SMTP para NodeMailer",
