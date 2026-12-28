@@ -27,6 +27,7 @@ const setup = () => {
 		getSettings: jest.fn().mockReturnValue({}),
 		getDBSettings: jest.fn(),
 		updateDbSettings: jest.fn(),
+		updateEmailSettings: jest.fn<() => Promise<Settings>>(),
 	};
 	const emailService = { buildEmail: jest.fn(), sendEmail: jest.fn() };
 	const proxiesService = {
@@ -103,6 +104,38 @@ describe("SettingsController", () => {
 
 			expect(proxiesService.getProxySummary).toHaveBeenCalledWith("proxy-1");
 			expect(result.globalProxy).toEqual({ id: "proxy-1", name: "Egress", host: "proxy.internal", port: 3128 });
+		});
+	});
+
+	describe("updateEmailSettings", () => {
+		it("writes the email settings and returns the updated settings", async () => {
+			const { controller, settingsService } = setup();
+			settingsService.updateEmailSettings.mockResolvedValue(makeSettings({ systemEmailHost: "smtp.example.com" }));
+			const res = { json: jest.fn() };
+
+			await controller.updateEmailSettings({ body: { systemEmailHost: "smtp.example.com" } } as any, res as any, jest.fn());
+
+			expect(settingsService.updateEmailSettings).toHaveBeenCalledWith({ systemEmailHost: "smtp.example.com" });
+			expect(res.json).toHaveBeenCalledWith(
+				expect.objectContaining({
+					success: true,
+					data: expect.objectContaining({ settings: expect.objectContaining({ systemEmailHost: "smtp.example.com" }) }),
+				})
+			);
+		});
+
+		it("passes no general setting to the service", async () => {
+			const { controller, settingsService } = setup();
+			settingsService.updateEmailSettings.mockResolvedValue(makeSettings());
+
+			await controller.updateEmailSettings(
+				{ body: { systemEmailHost: "smtp.example.com", checkTTL: 1 } } as any,
+				{ json: jest.fn() } as any,
+				jest.fn()
+			);
+
+			expect(settingsService.updateEmailSettings).toHaveBeenCalledWith({ systemEmailHost: "smtp.example.com" });
+			expect(settingsService.updateDbSettings).not.toHaveBeenCalled();
 		});
 	});
 });

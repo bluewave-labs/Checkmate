@@ -16602,10 +16602,6 @@
 										"minimum": 1,
 										"maximum": 366
 									},
-									"systemEmailPort": {
-										"type": "number",
-										"nullable": true
-									},
 									"pagespeedApiKey": {
 										"type": "string"
 									},
@@ -16618,53 +16614,7 @@
 									"timezone": {
 										"type": "string"
 									},
-									"systemEmailHost": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailAddress": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailDisplayName": {
-										"type": "string",
-										"nullable": true,
-										"maxLength": 100
-									},
-									"systemEmailPassword": {
-										"type": "string"
-									},
-									"clearSystemEmailPassword": {
-										"type": "boolean"
-									},
-									"systemEmailUser": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailConnectionHost": {
-										"type": "string",
-										"nullable": true
-									},
-									"systemEmailTLSServername": {
-										"type": "string",
-										"nullable": true
-									},
 									"showURL": {
-										"type": "boolean"
-									},
-									"systemEmailSecure": {
-										"type": "boolean"
-									},
-									"systemEmailPool": {
-										"type": "boolean"
-									},
-									"systemEmailIgnoreTLS": {
-										"type": "boolean"
-									},
-									"systemEmailRequireTLS": {
-										"type": "boolean"
-									},
-									"systemEmailRejectUnauthorized": {
 										"type": "boolean"
 									},
 									"globalThresholds": {
@@ -16872,10 +16822,157 @@
 				}
 			}
 		},
+		"/settings/email": {
+			"patch": {
+				"tags": ["settings"],
+				"summary": "Update the email settings (superadmin)",
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"systemEmailPort": {
+										"type": "number",
+										"nullable": true
+									},
+									"systemEmailHost": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailAddress": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailDisplayName": {
+										"type": "string",
+										"nullable": true,
+										"maxLength": 100
+									},
+									"systemEmailPassword": {
+										"type": "string"
+									},
+									"clearSystemEmailPassword": {
+										"type": "boolean"
+									},
+									"systemEmailUser": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailConnectionHost": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailTLSServername": {
+										"type": "string",
+										"nullable": true
+									},
+									"systemEmailSecure": {
+										"type": "boolean"
+									},
+									"systemEmailPool": {
+										"type": "boolean"
+									},
+									"systemEmailIgnoreTLS": {
+										"type": "boolean"
+									},
+									"systemEmailRequireTLS": {
+										"type": "boolean"
+									},
+									"systemEmailRejectUnauthorized": {
+										"type": "boolean"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean",
+											"enum": [true]
+										},
+										"msg": {
+											"type": "string"
+										},
+										"data": {
+											"$ref": "#/components/schemas/AppSettings"
+										}
+									},
+									"required": ["success", "msg", "data"]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/settings/test-email": {
 			"post": {
 				"tags": ["settings"],
-				"summary": "Send a test email using current SMTP settings (admin/superadmin)",
+				"summary": "Send a test email using current SMTP settings (superadmin)",
 				"security": [
 					{
 						"bearerAuth": []
