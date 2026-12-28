@@ -277,16 +277,22 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 	private cookieHooks = (url: string, configuredCookie: string | undefined): { beforeRedirect: BeforeRedirectHook; beforeRetry: BeforeRetryHook } => {
 		const jar = new CookieJar();
 		const startOrigin = new URL(url).origin;
+		let leftStartOrigin = false;
 
 		const updateCookies = async (options: Pick<Options, "url" | "headers">, response: PlainResponse | undefined) => {
 			for (const cookie of response?.headers["set-cookie"] ?? []) {
 				await jar.setCookie(cookie, response?.url ?? url, { ignoreError: true });
 			}
 			if (!(options.url instanceof URL)) return;
-			if (configuredCookie && options.url.origin === startOrigin && options.headers.cookie === configuredCookie) return;
-			const cookies = await jar.getCookieString(options.url.href);
-			if (cookies) options.headers.cookie = cookies;
-			else delete options.headers.cookie;
+			if (options.url.origin !== startOrigin) leftStartOrigin = true;
+			const cookies = [await jar.getCookieString(options.url.href)];
+			if (configuredCookie && !leftStartOrigin) cookies.unshift(configuredCookie);
+			const header = cookies.filter(Boolean).join("; ");
+			if (!header) {
+				delete options.headers.cookie;
+				return;
+			}
+			options.headers.cookie = header;
 		};
 
 		return {
