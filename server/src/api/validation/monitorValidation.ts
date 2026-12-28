@@ -1,6 +1,15 @@
 import { z } from "zod";
 import RE2 from "re2";
-import { booleanCoercion, dnsHostnameRegex, dnsServerValidation, monitorIdValidation, objectIdValidation, refineSecretClear } from "./shared.js";
+import {
+	booleanCoercion,
+	dnsHostnameRegex,
+	dnsServerValidation,
+	groupIdValidation,
+	monitorIdValidation,
+	objectIdRegex,
+	objectIdValidation,
+	refineSecretClear,
+} from "./shared.js";
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import {
 	DnsRecordTypes,
@@ -65,7 +74,7 @@ const proxyIdValidation = z
 	.string()
 	.optional()
 	.transform((value) => (value === "" ? undefined : value))
-	.refine((value) => value === undefined || /^[0-9a-f]{24}$/i.test(value), { message: "Invalid proxy ID" });
+	.refine((value) => value === undefined || objectIdRegex.test(value), { message: "Invalid proxy ID" });
 
 export const getMonitorByIdParamValidation = z.object({
 	monitorId: monitorIdValidation,
@@ -88,13 +97,13 @@ const toGroupId = (value: string | null) => {
 };
 
 const monitorGroupIdValidation = z
-	.union([z.string().regex(/^[0-9a-fA-F]{24}$/, "Group ID must be a valid id"), z.literal(""), z.null()])
+	.union([groupIdValidation, z.literal(""), z.null()])
 	.transform(toGroupId)
 	.optional()
 	.describe("The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group.");
 
 const monitorGroupQuery = z
-	.union([z.string().regex(/^[0-9a-fA-F]{24}$/, "Group ID must be a valid id"), z.literal("")])
+	.union([groupIdValidation, z.literal("")])
 	.optional()
 	.describe("Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.");
 

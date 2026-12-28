@@ -1039,7 +1039,7 @@ describe("MCP pause_monitors", () => {
 	it.each([
 		["no pause", { monitorIds: [MONITOR_ID] }],
 		["no monitors", { monitorIds: [], pause: true }],
-		["101 monitors", { monitorIds: Array.from({ length: 101 }, (_value, index) => `m${index}`), pause: true }],
+		["101 monitors", { monitorIds: Array.from({ length: 101 }, (_value, index) => index.toString(16).padStart(24, "0")), pause: true }],
 	])("rejects a call with %s without calling the service", async (_label, args) => {
 		const key = await createKey(scopes);
 
