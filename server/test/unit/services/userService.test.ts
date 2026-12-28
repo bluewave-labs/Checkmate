@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { UserService } from "../../../src/domain/users/user.service.ts";
 import { userErrors } from "../../../src/domain/users/user.errors.ts";
 import { emailErrors } from "../../../src/service/email.errors.ts";
+import { AppError } from "../../../src/utils/AppError.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import { toUserResponse, type User, type UserRole } from "../../../src/domain/users/user.type.ts";
 
@@ -67,10 +68,10 @@ const createService = (overrides?: Record<string, unknown>) => {
 	const emailService = {
 		buildEmail: jest.fn().mockResolvedValue("<html>Welcome</html>"),
 		sendEmail: jest.fn().mockResolvedValue("msg-id-123"),
+		assertConfigured: jest.fn().mockResolvedValue(undefined),
 	};
 	const settingsService = {
 		getSettings: jest.fn().mockReturnValue(makeAppSettings()),
-		getDBSettings: jest.fn().mockResolvedValue({ systemEmailHost: "smtp.example.com" }),
 	};
 	const scheduler = {
 		deleteJob: jest.fn().mockResolvedValue(undefined),
@@ -636,7 +637,11 @@ describe("UserService", () => {
 
 		it("does not wait for the mail server", async () => {
 			const { service } = createService({
-				emailService: { buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"), sendEmail: jest.fn(() => new Promise(() => {})) },
+				emailService: {
+					buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"),
+					sendEmail: jest.fn(() => new Promise(() => {})),
+					assertConfigured: jest.fn().mockResolvedValue(undefined),
+				},
 			});
 
 			await expect(service.requestRecovery("test@example.com")).resolves.toBeUndefined();
@@ -645,9 +650,16 @@ describe("UserService", () => {
 		it.each([
 			[
 				"the email cannot be sent",
-				{ buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"), sendEmail: jest.fn().mockRejectedValue(new Error("SMTP auth failed")) },
+				{
+					buildEmail: jest.fn().mockResolvedValue("<html>Reset</html>"),
+					sendEmail: jest.fn().mockRejectedValue(new Error("SMTP auth failed")),
+					assertConfigured: jest.fn().mockResolvedValue(undefined),
+				},
 			],
-			["the email cannot be built", { buildEmail: jest.fn().mockResolvedValue(null), sendEmail: jest.fn() }],
+			[
+				"the email cannot be built",
+				{ buildEmail: jest.fn().mockResolvedValue(null), sendEmail: jest.fn(), assertConfigured: jest.fn().mockResolvedValue(undefined) },
+			],
 		])("logs it when %s", async (_label, emailService) => {
 			const { service, logger } = createService({ emailService });
 
@@ -658,8 +670,8 @@ describe("UserService", () => {
 		});
 
 		it("rejects before looking up the user when email is not configured", async () => {
-			const { service, usersRepository, settingsService } = createService();
-			(settingsService.getDBSettings as jest.Mock).mockResolvedValue({ systemEmailHost: undefined });
+			const { service, usersRepository, emailService } = createService();
+			(emailService.assertConfigured as jest.Mock).mockRejectedValue(new AppError(emailErrors.notConfigured, { service: "EmailService" }));
 
 			await expect(service.requestRecovery("test@example.com")).rejects.toMatchObject({ definition: emailErrors.notConfigured });
 			expect(usersRepository.findByEmailOrNull).not.toHaveBeenCalled();

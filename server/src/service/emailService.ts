@@ -40,6 +40,7 @@ export interface IEmailService {
 	init(): void;
 	buildEmail(template: string, context: Record<string, unknown>): Promise<string | undefined>;
 	sendEmail(to: string, subject: string, html: string, transportConfig?: EmailTransportConfig): Promise<string>;
+	assertConfigured(): Promise<void>;
 }
 
 export class EmailService implements IEmailService {
@@ -122,6 +123,19 @@ export class EmailService implements IEmailService {
 		return { ...transportConfig, systemEmailPassword: stored.systemEmailPassword };
 	};
 
+	private notConfiguredError = (): AppError => {
+		return new AppError(emailErrors.notConfigured, {
+			message: "Email is not configured. Set the system email host in settings.",
+			service: SERVICE_NAME,
+		});
+	};
+
+	assertConfigured = async (): Promise<void> => {
+		const { systemEmailHost } = await this.settingsService.getDBSettings();
+		if (systemEmailHost) return;
+		throw this.notConfiguredError();
+	};
+
 	sendEmail = async (to: string, subject: string, html: string, transportConfig?: EmailTransportConfig) => {
 		const config = await this.resolveConfig(transportConfig);
 		const {
@@ -141,10 +155,7 @@ export class EmailService implements IEmailService {
 		} = config;
 
 		if (!systemEmailHost) {
-			throw new AppError(emailErrors.notConfigured, {
-				message: "Email is not configured. Set the system email host in settings.",
-				service: SERVICE_NAME,
-			});
+			throw this.notConfiguredError();
 		}
 
 		const emailConfig = {

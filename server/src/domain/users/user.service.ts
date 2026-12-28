@@ -10,7 +10,6 @@ import bcrypt from "bcryptjs";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { userErrors } from "@/domain/users/user.errors.js";
 import { IEmailService } from "@/service/emailService.js";
-import { emailErrors } from "@/service/email.errors.js";
 import { EnvConfig, ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { IJobScheduler } from "@/worker/worker.interface.js";
@@ -19,7 +18,7 @@ import crypto from "crypto";
 type CryptoType = typeof crypto;
 type JwtType = typeof jwt;
 const SERVICE_NAME = "userService";
-const UNKNOWN_USER_PASSWORD_HASH = "$2b$10$9ZZ3LLxC.g9.PYzsnJCii.KG5xrZxCVJsoRO8E.Sw3ZWMdAjpH42y";
+const UNKNOWN_USER_PASSWORD = "unknown-user-password";
 
 export interface IUserService {
 	issueToken(payload: Partial<User>, appSettings: EnvConfig): string;
@@ -57,6 +56,14 @@ export class UserService implements IUserService {
 	private hashPassword = (password: string): string => {
 		const salt = bcrypt.genSaltSync(10);
 		return bcrypt.hashSync(password, salt);
+	};
+
+	private unknownUserPasswordHash: string | null = null;
+
+	private getUnknownUserPasswordHash = (): string => {
+		if (this.unknownUserPasswordHash) return this.unknownUserPasswordHash;
+		this.unknownUserPasswordHash = this.hashPassword(UNKNOWN_USER_PASSWORD);
+		return this.unknownUserPasswordHash;
 	};
 
 	private emailService: IEmailService;
@@ -222,7 +229,8 @@ export class UserService implements IUserService {
 
 	loginUser = async (email: string, password: string) => {
 		const user = await this.usersRepository.findByEmailOrNull(email);
-		const match = await bcrypt.compare(password, user?.password ?? UNKNOWN_USER_PASSWORD_HASH);
+		const passwordHash = user?.password ?? this.getUnknownUserPasswordHash();
+		const match = await bcrypt.compare(password, passwordHash);
 
 		if (!user || !match) {
 			throw new AppError(userErrors.invalidCredentials, { service: SERVICE_NAME });
@@ -272,10 +280,7 @@ export class UserService implements IUserService {
 	};
 
 	requestRecovery = async (email: string) => {
-		const { systemEmailHost } = await this.settingsService.getDBSettings();
-		if (!systemEmailHost) {
-			throw new AppError(emailErrors.notConfigured, { service: SERVICE_NAME });
-		}
+		await this.emailService.assertConfigured();
 
 		const user = await this.usersRepository.findByEmailOrNull(email);
 		if (!user) return;

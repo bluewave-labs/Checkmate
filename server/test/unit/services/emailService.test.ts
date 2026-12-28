@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { EmailService } from "../../../src/service/emailService.ts";
+import { emailErrors } from "../../../src/service/email.errors.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { ISettingsService } from "../../../src/domain/app-settings/app-settings.service.ts";
 import type { EmailTransportConfig } from "../../../src/domain/app-settings/app-settings.type.ts";
@@ -205,6 +206,25 @@ describe("EmailService", () => {
 	});
 
 	// ── sendEmail ────────────────────────────────────────────────────────
+
+	describe("assertConfigured", () => {
+		it("resolves when a system email host is stored", async () => {
+			const { service } = createService();
+
+			await expect(service.assertConfigured()).resolves.toBeUndefined();
+		});
+
+		it.each([undefined, null, ""])("rejects when the stored host is %p", async (systemEmailHost) => {
+			const settingsService = createMockSettingsService();
+			settingsService.getDBSettings.mockResolvedValue(makeTransportConfig({ systemEmailHost }));
+			const { service } = createService({ settingsService });
+
+			await expect(service.assertConfigured()).rejects.toMatchObject({
+				definition: emailErrors.notConfigured,
+				message: "Email is not configured. Set the system email host in settings.",
+			});
+		});
+	});
 
 	describe("sendEmail", () => {
 		it("sends email with provided transport config and returns messageId", async () => {
