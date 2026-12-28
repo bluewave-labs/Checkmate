@@ -38,12 +38,21 @@ beforeAll(async () => {
 			return;
 		}
 		if (path === "/retry") {
-			if (req.headers.cookie !== "pass=1") {
+			if (!req.headers.cookie?.includes("pass=1")) {
 				res.writeHead(503, { "set-cookie": "pass=1; Path=/", "retry-after": "0" });
 				res.end();
 				return;
 			}
 			res.end("passed");
+			return;
+		}
+		if (path === "/challenge") {
+			if (!req.headers.cookie?.includes("sid=1")) {
+				res.writeHead(302, { "set-cookie": "sid=1; Path=/", location: "/challenge" });
+				res.end();
+				return;
+			}
+			res.end(req.headers.cookie);
 			return;
 		}
 		if (path === "/to-other-site") {
@@ -158,7 +167,19 @@ describe("HTTP response size limit", () => {
 		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
 
 		expect(await check("/to-other-site", {}, ctx)).toMatchObject({ status: true, payload: "session=abc" });
-		expect(await check("/login", {}, ctx)).toMatchObject({ status: true, payload: "mine=1" });
+		expect(await check("/login", {}, ctx)).toMatchObject({ status: true, payload: "mine=1; session=abc" });
+	});
+
+	it("passes a cookie challenge when the monitor has its own Cookie header", async () => {
+		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
+
+		expect(await check("/challenge", {}, ctx)).toMatchObject({ status: true, code: 200, payload: "mine=1; sid=1" });
+	});
+
+	it("sends cookies set by an error response with the retry when the monitor has its own Cookie header", async () => {
+		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
+
+		expect(await check("/retry", {}, ctx)).toMatchObject({ status: true, payload: "passed" });
 	});
 
 	it("sends the site's own cookies after a visit to another site when the monitor has its own Cookie header", async () => {
