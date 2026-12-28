@@ -4,6 +4,7 @@ export interface IUsersRepository {
 	create(user: Partial<User>, imageFile?: Express.Multer.File | null): Promise<UserResponse>;
 	// fetch
 	findByEmail(email: string): Promise<User>;
+	findByEmailOrNull(email: string): Promise<User | null>;
 	findById(id: string): Promise<UserResponse>;
 	findAuthenticatedUser(id: string): Promise<AuthenticatedUser | null>;
 	findAll(): Promise<UserResponse[]>;

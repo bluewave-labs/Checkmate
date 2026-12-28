@@ -6166,16 +6166,6 @@
 							}
 						}
 					},
-					"404": {
-						"description": "User not found",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6257,16 +6247,6 @@
 							}
 						}
 					},
-					"404": {
-						"description": "User not found",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -6279,16 +6259,6 @@
 					},
 					"500": {
 						"description": "Internal server error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"502": {
-						"description": "The mail server rejected the message",
 						"content": {
 							"application/json": {
 								"schema": {

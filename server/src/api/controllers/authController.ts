@@ -88,7 +88,7 @@ class AuthController implements IAuthController {
 	requestRecovery: Handler = async (req, res) => {
 		const { email } = recoveryValidation.parse(req.body);
 		await this.userService.requestRecovery(email);
-		res.json({ success: true, msg: "Password recovery email sent successfully" });
+		res.json({ success: true, msg: "If an account exists for this email, a recovery link is on its way" });
 	};
 
 	validateRecovery: Handler = async (req, res) => {
