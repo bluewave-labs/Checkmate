@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { booleanCoercion } from "./shared.js";
+import { booleanCoercion, monitorIdValidation, objectIdValidation } from "./shared.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
 import { incidentSchema, incidentSummaryItemSchema } from "@/domain/incidents/incident.schema.js";
 import { monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
@@ -16,7 +16,7 @@ export const getIncidentsByTeamQueryValidation = z.object({
 	page: z.coerce.number().int().min(0),
 	rowsPerPage: z.coerce.number().int().min(1),
 	status: booleanCoercion.optional(),
-	monitorId: z.string().optional(),
+	monitorId: z.union([monitorIdValidation, z.literal("")]).optional(),
 	resolutionType: z.enum(IncidentResolutionTypes).optional(),
 });
 
@@ -25,7 +25,7 @@ export const getIncidentSummaryQueryValidation = z.object({
 });
 
 export const incidentIdParamValidation = z.object({
-	incidentId: z.string().min(1, "Incident ID is required"),
+	incidentId: objectIdValidation("Must be a valid incident ID"),
 });
 
 export const resolveIncidentBodyValidation = z.object({

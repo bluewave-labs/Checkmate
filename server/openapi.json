@@ -7984,7 +7984,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8217,7 +8217,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8408,7 +8408,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -8696,7 +8696,16 @@
 					},
 					{
 						"schema": {
-							"type": "string"
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
+								},
+								{
+									"type": "string",
+									"enum": [""]
+								}
+							]
 						},
 						"required": false,
 						"name": "monitorId",
@@ -8914,7 +8923,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "incidentId",
@@ -9224,7 +9233,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "incidentId",
@@ -10475,17 +10484,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -10687,17 +10700,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -11005,17 +11022,21 @@
 						"schema": {
 							"anyOf": [
 								{
-									"type": "string"
+									"type": "string",
+									"pattern": "^[0-9a-fA-F]{24}$"
 								},
 								{
 									"type": "array",
 									"items": {
-										"type": "string"
+										"type": "string",
+										"pattern": "^[0-9a-fA-F]{24}$"
 									}
 								}
-							]
+							],
+							"description": "Only monitors with at least one of the tags with these ids, from list_tags."
 						},
 						"required": false,
+						"description": "Only monitors with at least one of the tags with these ids, from list_tags.",
 						"name": "tags",
 						"in": "query"
 					},
@@ -11212,7 +11233,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11329,7 +11350,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11447,7 +11468,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11565,7 +11586,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11683,7 +11704,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11810,7 +11831,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -11956,7 +11977,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12165,7 +12186,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12279,7 +12300,7 @@
 										"type": "array",
 										"items": {
 											"type": "string",
-											"minLength": 1
+											"pattern": "^[0-9a-fA-F]{24}$"
 										},
 										"minItems": 1,
 										"maxItems": 100
@@ -12396,7 +12417,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -12511,7 +12532,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14029,7 +14050,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14135,7 +14156,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
@@ -14547,7 +14568,7 @@
 					{
 						"schema": {
 							"type": "string",
-							"minLength": 1
+							"pattern": "^[0-9a-fA-F]{24}$"
 						},
 						"required": true,
 						"name": "monitorId",
