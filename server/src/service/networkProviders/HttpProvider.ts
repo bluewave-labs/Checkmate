@@ -283,7 +283,7 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 				await jar.setCookie(cookie, response?.url ?? url, { ignoreError: true });
 			}
 			if (!(options.url instanceof URL)) return;
-			if (configuredCookie && options.url.origin === startOrigin) return;
+			if (configuredCookie && options.url.origin === startOrigin && options.headers.cookie !== undefined) return;
 			const cookies = await jar.getCookieString(options.url.href);
 			if (cookies) options.headers.cookie = cookies;
 			else delete options.headers.cookie;
@@ -321,12 +321,12 @@ export class HttpProvider implements IStatusProvider<HttpStatusPayload> {
 		options.method = monitor.method;
 
 		const configuredCookie = configured.find(({ key }) => key.toLowerCase() === "cookie")?.value;
-		const cookies = this.cookieHooks(url, configuredCookie);
-		const beforeRedirect = [cookies.beforeRedirect];
-		if (ctx?.headers?.length) beforeRedirect.unshift(this.stripHeadersOnOriginChange(url, ctx.headers));
-		options.hooks = { beforeRedirect, beforeRetry: [cookies.beforeRetry] };
 
 		try {
+			const cookies = this.cookieHooks(url, configuredCookie);
+			const beforeRedirect = [cookies.beforeRedirect];
+			if (ctx?.headers?.length) beforeRedirect.unshift(this.stripHeadersOnOriginChange(url, ctx.headers));
+			options.hooks = { beforeRedirect, beforeRetry: [cookies.beforeRetry] };
 			const response = await this.got<string>(url, options);
 			const statusUp = isStatusUp(response.statusCode, monitor.customUpCodes);
 

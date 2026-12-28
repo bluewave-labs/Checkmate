@@ -49,6 +49,16 @@ beforeAll(async () => {
 			res.end();
 			return;
 		}
+		if (path === "/round-trip") {
+			res.writeHead(302, { "set-cookie": "a=1; Path=/", location: `${baseUrl.replace("127.0.0.1", "localhost")}/back` });
+			res.end();
+			return;
+		}
+		if (path === "/back") {
+			res.writeHead(302, { location: `${baseUrl}/echo-cookie` });
+			res.end();
+			return;
+		}
 		if (path === "/echo-cookie") {
 			res.end(req.headers.cookie ?? "none");
 			return;
@@ -116,6 +126,12 @@ describe("HTTP response size limit", () => {
 
 		expect(await check("/to-other-site", {}, ctx)).toMatchObject({ status: true, payload: "session=abc" });
 		expect(await check("/login", {}, ctx)).toMatchObject({ status: true, payload: "mine=1" });
+	});
+
+	it("sends the site's own cookies after a visit to another site when the monitor has its own Cookie header", async () => {
+		const ctx = { headers: [{ key: "Cookie", value: "mine=1" }] } as CheckContext;
+
+		expect(await check("/round-trip", {}, ctx)).toMatchObject({ status: true, payload: "a=1" });
 	});
 
 	it("reports the status code of an oversized error response", async () => {

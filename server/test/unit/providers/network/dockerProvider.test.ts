@@ -280,6 +280,18 @@ describe("DockerProvider", () => {
 			expect(result).toMatchObject({ status: false, code: NETWORK_ERROR, message: "Docker daemon unavailable", payload: null });
 		});
 
+		it.each([
+			["answered", true],
+			["did not answer", false],
+		])("reports a failed Capture request whose host %s", async (_label, peerResponded) => {
+			const response = makeCaptureResponse({ status: false, code: 500, message: "Internal Server Error", payload: null, peerResponded });
+			const { provider } = setup({ httpHandle: jest.fn().mockResolvedValue(response) });
+
+			const result = await provider.handle(makeMonitor({ url: "http://capture:59232/api/v1/metrics/docker", secret: "secret" }));
+
+			expect(result).toMatchObject({ status: false, code: 500, message: "Internal Server Error", peerResponded });
+		});
+
 		it("accepts an empty Capture host and rejects malformed payloads", async () => {
 			const emptyHandle = jest.fn().mockResolvedValue(makeCaptureResponse({ payload: { data: [], errors: null } }));
 			const { provider } = setup({ httpHandle: emptyHandle });
