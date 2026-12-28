@@ -75,9 +75,9 @@ class AuthController implements IAuthController {
 		const validatedBody = editUserBodyValidation.parse(req.body);
 		const userId = requireUserId(req.user?.id);
 		const userEmail = requireUserEmail(req.user?.email);
-		const updatedUser = await this.userService.editUser(validatedBody, req?.file ?? null, userId, userEmail);
+		const { user, token } = await this.userService.editUser(validatedBody, req?.file ?? null, userId, userEmail);
 
-		res.json({ success: true, msg: "User updated successfully", data: updatedUser });
+		res.json({ success: true, msg: "User updated successfully", data: { ...user, ...(token && { token }) } });
 	};
 
 	checkSuperadminExists: Handler = async (req, res) => {

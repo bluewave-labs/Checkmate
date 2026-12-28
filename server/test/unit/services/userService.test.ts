@@ -452,8 +452,9 @@ describe("UserService", () => {
 		it("updates user without password change", async () => {
 			const { service, usersRepository } = createService();
 
-			await service.editUser({ firstName: "Updated" }, null, "user-1", "test@example.com");
+			const result = await service.editUser({ firstName: "Updated" }, null, "user-1", "test@example.com");
 
+			expect(result.token).toBeUndefined();
 			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", { firstName: "Updated" }, null);
 		});
 
@@ -475,17 +476,20 @@ describe("UserService", () => {
 		});
 
 		it("changes password when old and new password provided", async () => {
-			const { service, usersRepository } = createService();
+			const { service, usersRepository, recoveryTokensRepository } = createService();
 			const bcrypt = await import("bcryptjs");
 			const hashed = bcrypt.hashSync("old-password", 10);
 			(usersRepository.findByEmail as jest.Mock).mockResolvedValue(makeUser({ password: hashed }));
 
-			await service.editUser({ password: "old-password", newPassword: "new-password" }, null, "user-1", "test@example.com");
+			const result = await service.editUser({ password: "old-password", newPassword: "new-password" }, null, "user-1", "test@example.com");
 
+			expect(result.token).toBe("jwt-token-123");
 			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", expect.objectContaining({ email: "test@example.com" }), null);
+			expect(recoveryTokensRepository.deleteManyByEmail).toHaveBeenCalledWith("test@example.com");
 			const call = (usersRepository.updateById as jest.Mock).mock.calls[0] as any[];
 			expect(call[1].newPassword).toBeUndefined();
 			expect(call[1].password).not.toBe("old-password");
+			expect(call[1].passwordChangedAt).toEqual(expect.any(String));
 		});
 
 		it("throws when current password is incorrect", async () => {
@@ -656,7 +660,11 @@ describe("UserService", () => {
 			const result = await service.resetPassword("new-password", "recovery-token-123");
 
 			expect(recoveryTokensRepository.findByToken).toHaveBeenCalledWith("recovery-token-123");
-			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", expect.objectContaining({ password: expect.any(String) }), null);
+			expect(usersRepository.updateById).toHaveBeenCalledWith(
+				"user-1",
+				expect.objectContaining({ password: expect.any(String), passwordChangedAt: expect.any(String) }),
+				null
+			);
 			expect(recoveryTokensRepository.deleteManyByEmail).toHaveBeenCalledWith("test@example.com");
 			expect(result.token).toBe("jwt-token-123");
 			expect(result.user).not.toHaveProperty("password");
@@ -810,14 +818,19 @@ describe("UserService", () => {
 
 	describe("setPasswordByUserId", () => {
 		it("hashes and sets password", async () => {
-			const { service, usersRepository } = createService();
+			const { service, usersRepository, recoveryTokensRepository } = createService();
 
 			const result = await service.setPasswordByUserId("user-1", "new-password");
 
-			expect(usersRepository.updateById).toHaveBeenCalledWith("user-1", expect.objectContaining({ password: expect.any(String) }), null);
+			expect(usersRepository.updateById).toHaveBeenCalledWith(
+				"user-1",
+				expect.objectContaining({ password: expect.any(String), passwordChangedAt: expect.any(String) }),
+				null
+			);
 			// Ensure the stored password is hashed, not plaintext
 			const call = (usersRepository.updateById as jest.Mock).mock.calls[0] as any[];
 			expect(call[1].password).not.toBe("new-password");
+			expect(recoveryTokensRepository.deleteManyByEmail).toHaveBeenCalledWith("test@example.com");
 			expect(result).toEqual(makeUserResponse());
 		});
 	});
