@@ -136,7 +136,7 @@ class MongoMonitorsRepository extends MongoRepository implements IMonitorsReposi
 	};
 
 	private queryBuilder = (config: TeamQueryConfig, teamId: string): FilterQuery<MonitorDocument> => {
-		const { filter, field = "createdAt", type, tags, group } = config ?? {};
+		const { filter, field = "name", type, tags, group } = config ?? {};
 
 		const query: FilterQuery<MonitorDocument> = { teamId: this.toObjectId(teamId) };
 

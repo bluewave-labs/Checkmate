@@ -111,6 +111,31 @@ describe("MongoMonitorsRepository", () => {
 
 			expect(monitors.map((monitor) => monitor.name)).toEqual(["api.v1"]);
 		});
+
+		it("searches name and URL, newest first, when no field is given", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+			const base = { userId: new mongoose.Types.ObjectId(), teamId, type: "http", url: "https://example.com" };
+
+			await MonitorModel.create([
+				{ ...base, name: "Payments", url: "https://example.com/checkout", createdAt: new Date(2026, 7, 1) },
+				{ ...base, name: "Checkout API", createdAt: new Date(2026, 7, 2) },
+				{ ...base, name: "Marketing Site", createdAt: new Date(2026, 7, 3) },
+			]);
+
+			const monitors = await repo.findByTeamId(teamId.toString(), { filter: "checkout" });
+
+			expect(monitors.map((monitor) => monitor.name)).toEqual(["Checkout API", "Payments"]);
+		});
+
+		it("returns nothing when no monitor matches and no field is given", async () => {
+			const repo = new MongoMonitorsRepository();
+			const teamId = new mongoose.Types.ObjectId();
+
+			await seedMonitor(teamId, "Marketing Site", []);
+
+			await expect(repo.findByTeamId(teamId.toString(), { filter: "no-such-monitor" })).resolves.toEqual([]);
+		});
 	});
 
 	describe("tag and notification cleanup", () => {
