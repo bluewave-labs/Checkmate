@@ -25,32 +25,11 @@ export const updateAppSettingsBodyValidation = z
 	.object({
 		checkTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
 		rollupTTL: z.number().int().min(1).max(CHECK_TTL_SENTINEL).optional(),
-		systemEmailPort: z.number().nullable().optional(),
 		pagespeedApiKey: z.string().optional(),
 		clearPagespeedApiKey: z.boolean().optional(),
 		language: z.string().optional(),
 		timezone: z.string().optional(),
-		systemEmailHost: z.string().nullable().optional(),
-		systemEmailAddress: z.string().nullable().optional(),
-		systemEmailDisplayName: z
-			.string()
-			.max(100)
-			.transform((val) => (val.trim() === "" ? null : val.trim()))
-			.nullable()
-			.optional(),
-		systemEmailPassword: z.string().optional(),
-		clearSystemEmailPassword: z.boolean().optional(),
-		systemEmailUser: z.string().nullable().optional(),
-		systemEmailConnectionHost: z.string().nullable().optional(),
-		systemEmailTLSServername: z.string().nullable().optional(),
-
 		showURL: z.boolean().optional(),
-		systemEmailSecure: z.boolean().optional(),
-		systemEmailPool: z.boolean().optional(),
-		systemEmailIgnoreTLS: z.boolean().optional(),
-		systemEmailRequireTLS: z.boolean().optional(),
-		systemEmailRejectUnauthorized: z.boolean().optional(),
-
 		globalThresholds: z
 			.object({
 				cpu: z.number().min(1).max(100).optional(),
@@ -76,7 +55,32 @@ export const updateAppSettingsBodyValidation = z
 			});
 		}
 	})
-	.superRefine(refineSecretClear("pagespeedApiKey", "clearPagespeedApiKey"))
+	.superRefine(refineSecretClear("pagespeedApiKey", "clearPagespeedApiKey"));
+
+export const updateEmailSettingsBodyValidation = z
+	.object({
+		systemEmailPort: z.number().nullable().optional(),
+		systemEmailHost: z.string().nullable().optional(),
+		systemEmailAddress: z.string().nullable().optional(),
+		systemEmailDisplayName: z
+			.string()
+			.max(100)
+			.transform((val) => (val.trim() === "" ? null : val.trim()))
+			.nullable()
+			.optional(),
+		systemEmailPassword: z.string().optional(),
+		clearSystemEmailPassword: z.boolean().optional(),
+		systemEmailUser: z.string().nullable().optional(),
+		systemEmailConnectionHost: z.string().nullable().optional(),
+		systemEmailTLSServername: z.string().nullable().optional(),
+
+		systemEmailSecure: z.boolean().optional(),
+		systemEmailPool: z.boolean().optional(),
+		systemEmailIgnoreTLS: z.boolean().optional(),
+		systemEmailRequireTLS: z.boolean().optional(),
+		systemEmailRejectUnauthorized: z.boolean().optional(),
+	})
+	.strip()
 	.superRefine(refineSecretClear("systemEmailPassword", "clearSystemEmailPassword"));
 
 export const testEmailResponseSchema = z.object({ messageId: z.string() });
