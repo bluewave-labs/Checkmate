@@ -14867,6 +14867,16 @@
 							}
 						}
 					},
+					"422": {
+						"description": "Changing the server address needs the credentials again",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"429": {
 						"description": "Too many requests",
 						"content": {
@@ -15269,6 +15279,16 @@
 					},
 					"404": {
 						"description": "Notification not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Changing the server address needs the credentials again",
 						"content": {
 							"application/json": {
 								"schema": {
