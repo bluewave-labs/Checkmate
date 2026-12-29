@@ -62,7 +62,7 @@ export const MonitorActionsMenu = ({
 			id: "incidents",
 			label: t("pages.common.monitors.actions.incidents"),
 			action: () => {
-				navigate(`/incidents?monitorId=${monitor.id}`);
+				navigate(`/incidents/${monitor.id}`);
 			},
 		},
 		{
