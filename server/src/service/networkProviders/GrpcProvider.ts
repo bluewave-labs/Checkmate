@@ -104,6 +104,7 @@ export class GrpcProvider implements IStatusProvider<GrpcStatusPayload> {
 			if (ignoreTlsErrors) {
 				credentials = this.grpc.credentials.createSsl(null, null, null, {
 					checkServerIdentity: () => undefined,
+					rejectUnauthorized: false,
 				});
 			} else {
 				credentials = this.grpc.credentials.createInsecure();
