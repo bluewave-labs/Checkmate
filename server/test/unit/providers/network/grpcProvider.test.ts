@@ -241,13 +241,14 @@ describe("GrpcProvider", () => {
 			expect(grpc.credentials.createInsecure).toHaveBeenCalled();
 		});
 
-		it("uses SSL credentials with checkServerIdentity override when ignoreTlsErrors is true", async () => {
+		it("uses SSL credentials that accept any certificate when ignoreTlsErrors is true", async () => {
 			const { provider, grpc } = createProvider();
 
 			await provider.handle(makeMonitor({ ignoreTlsErrors: true }));
 
 			expect(grpc.credentials.createSsl).toHaveBeenCalledWith(null, null, null, {
 				checkServerIdentity: expect.any(Function),
+				rejectUnauthorized: false,
 			});
 
 			// Verify checkServerIdentity returns undefined
