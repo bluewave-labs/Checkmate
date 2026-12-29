@@ -63,6 +63,11 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		this.scheduler = scheduler;
 	}
 
+	private moveMonitorsToMaintenance = async (monitorIds: string[], teamId: string): Promise<void> => {
+		// Clear the status window like the worker does, so that results from before the maintenance don't create an incident after it
+		await this.monitorsRepository.updateByIds(monitorIds, teamId, { status: "maintenance", statusWindow: [] }, ["paused"]);
+	};
+
 	private flipMonitorsLeavingMaintenance = async (monitorIds: string[], teamId: string, excludeWindowId: string, now: Date): Promise<void> => {
 		if (monitorIds.length === 0) return;
 
@@ -139,7 +144,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		});
 
 		if (isWindowActive(created)) {
-			await this.monitorsRepository.updateByIds(created.monitorIds, teamId, { status: "maintenance" }, ["paused"]);
+			await this.moveMonitorsToMaintenance(created.monitorIds, teamId);
 		}
 	};
 
@@ -222,7 +227,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		const leavingCandidates = wasActive ? existing.monitorIds.filter((monitorId) => !isActive || !updated.monitorIds.includes(monitorId)) : [];
 
 		if (enteringMaintenance.length > 0) {
-			await this.monitorsRepository.updateByIds(enteringMaintenance, teamId, { status: "maintenance" }, ["paused"]);
+			await this.moveMonitorsToMaintenance(enteringMaintenance, teamId);
 		}
 
 		if (leavingCandidates.length > 0) {
