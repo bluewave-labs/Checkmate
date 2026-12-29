@@ -72,7 +72,7 @@ const EditUserPage = () => {
 		const result = await deleteFn(`/auth/users/${userId}`);
 		setShowDeleteDialog(false);
 		if (result) {
-			navigate("/account", { state: { tab: "team" } });
+			navigate("/account/team");
 		}
 	};
 
