@@ -8,6 +8,7 @@ import { fontWeights } from "@/Utils/Theme/Palette";
 
 export const BulletPointCheck = ({
 	text,
+	noHighlightText,
 	variant = "info",
 }: {
 	text: string;
@@ -42,6 +43,14 @@ export const BulletPointCheck = ({
 					opacity: 0.9,
 				}}
 			>
+				{noHighlightText && (
+					<Typography
+						component="span"
+						fontWeight={fontWeights.regular}
+					>
+						{noHighlightText}{" "}
+					</Typography>
+				)}
 				{text}
 			</Typography>
 		</Stack>

@@ -82,27 +82,33 @@ const SetNewPasswordPage = () => {
 
 				<Stack gap={theme.spacing(LAYOUT.XS)}>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.length")}
+						noHighlightText={t("pages.auth.common.passwordRules.length.beginning")}
+						text={t("pages.auth.common.passwordRules.length.highlighted")}
 						variant={getVariant(hasLength)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.special")}
+						noHighlightText={t("pages.auth.common.passwordRules.special.beginning")}
+						text={t("pages.auth.common.passwordRules.special.highlighted")}
 						variant={getVariant(hasSpecial)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.number")}
+						noHighlightText={t("pages.auth.common.passwordRules.number.beginning")}
+						text={t("pages.auth.common.passwordRules.number.highlighted")}
 						variant={getVariant(hasNumber)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.uppercase")}
+						noHighlightText={t("pages.auth.common.passwordRules.uppercase.beginning")}
+						text={t("pages.auth.common.passwordRules.uppercase.highlighted")}
 						variant={getVariant(hasUppercase)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.lowercase")}
+						noHighlightText={t("pages.auth.common.passwordRules.lowercase.beginning")}
+						text={t("pages.auth.common.passwordRules.lowercase.highlighted")}
 						variant={getVariant(hasLowercase)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.match")}
+						noHighlightText={t("pages.auth.common.passwordRules.match.beginning")}
+						text={t("pages.auth.common.passwordRules.match.highlighted")}
 						variant={getVariant(passwordsMatch)}
 					/>
 				</Stack>
