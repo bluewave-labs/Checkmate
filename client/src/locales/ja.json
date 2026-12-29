@@ -880,6 +880,10 @@
 						"alert": "今後のチェックでは新しいURLが使用されます。このモニターの履歴データは保持されますが、それらは以前のURLから収集されたものです。"
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com または https://grpc.example.com",
+							"hint": "TLS で接続するには https:// で始めてください。"
+						},
 						"host": {
 							"label": "ホスト",
 							"placeholder": "192.168.1.100 または example.com"
@@ -991,6 +995,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "このモニターは TLS なしで接続します。接続を暗号化するには、ホストを https:// で始めてください。",
 					"description": "HTTPS接続のTLS/SSL証明書検証を設定します。",
 					"option": {
 						"tls": {

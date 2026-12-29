@@ -882,6 +882,10 @@
 						"alert": "Gelecekteki kontroller yeni URL'yi kullanacak. Bu monitörün geçmiş verileri korunur, ancak bu veriler eski URL'den toplanmıştır."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com veya https://grpc.example.com",
+							"hint": "TLS üzerinden bağlanmak için https:// ile başlayın."
+						},
 						"host": {
 							"label": "Ana bilgisayar",
 							"placeholder": "192.168.1.100 veya example.com"
@@ -993,6 +997,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Bu monitör TLS olmadan bağlanıyor. Bağlantıyı şifrelemek için ana bilgisayarı https:// ile başlatın.",
 					"description": "HTTPS bağlantıları için TLS/SSL sertifika doğrulamasını yapılandırın.",
 					"option": {
 						"tls": {

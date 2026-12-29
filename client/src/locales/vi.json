@@ -880,6 +880,10 @@
 						"alert": "Các lần kiểm tra sau sẽ dùng URL mới. Dữ liệu lịch sử của trình giám sát này vẫn được giữ lại, nhưng được thu thập từ URL cũ."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com hoặc https://grpc.example.com",
+							"hint": "Bắt đầu bằng https:// để kết nối qua TLS."
+						},
 						"host": {
 							"label": "Máy chủ",
 							"placeholder": "192.168.1.100 hoặc example.com"
@@ -991,6 +995,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Monitor này kết nối không dùng TLS. Hãy bắt đầu máy chủ bằng https:// để mã hóa kết nối.",
 					"description": "Cấu hình xác thực chứng chỉ TLS/SSL cho kết nối HTTPS.",
 					"option": {
 						"tls": {

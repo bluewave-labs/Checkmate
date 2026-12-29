@@ -897,6 +897,10 @@
 						"websocket": "Wprowadź adres URL WebSocket do monitorowania (np. wss://example.com/socket) i dodaj nazwę."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com lub https://grpc.example.com",
+							"hint": "Zacznij od https://, aby połączyć się przez TLS."
+						},
 						"captureUrl": {
 							"label": "Punkt końcowy przechwytywania",
 							"placeholder": "http://192.168.1.10:5001/api/v1/metrics"
@@ -1025,6 +1029,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Ten monitor łączy się bez TLS. Zacznij nazwę hosta od https://, aby szyfrować połączenie.",
 					"description": "Skonfiguruj weryfikację certyfikatu TLS/SSL dla połączeń HTTPS.",
 					"option": {
 						"tls": {

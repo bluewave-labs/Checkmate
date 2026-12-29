@@ -880,6 +880,10 @@
 						"alert": "การตรวจสอบครั้งต่อไปจะใช้ URL ใหม่ ข้อมูลย้อนหลังของมอนิเตอร์นี้ยังคงเก็บไว้ แต่เป็นข้อมูลที่รวบรวมจาก URL เดิม"
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com หรือ https://grpc.example.com",
+							"hint": "ขึ้นต้นด้วย https:// เพื่อเชื่อมต่อผ่าน TLS"
+						},
 						"host": {
 							"label": "โฮสต์",
 							"placeholder": "192.168.1.100 หรือ example.com"
@@ -991,6 +995,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "มอนิเตอร์นี้เชื่อมต่อโดยไม่ใช้ TLS ขึ้นต้นโฮสต์ด้วย https:// เพื่อเข้ารหัสการเชื่อมต่อ",
 					"description": "กำหนดค่าการตรวจสอบใบรับรอง TLS/SSL สำหรับการเชื่อมต่อ HTTPS",
 					"option": {
 						"tls": {

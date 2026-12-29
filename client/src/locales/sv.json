@@ -874,6 +874,10 @@
 						"alert": "Framtida kontroller använder den nya URL:en. Historik för den här övervakaren behålls, men den samlades in från den gamla URL:en."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com eller https://grpc.example.com",
+							"hint": "Börja med https:// för att ansluta via TLS."
+						},
 						"dockerHost": {
 							"label": "Docker-värd",
 							"placeholder": "unix:///var/run/docker.sock"
@@ -985,6 +989,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Den här övervakaren ansluter utan TLS. Börja värdnamnet med https:// för att kryptera anslutningen.",
 					"description": "Konfigurera validering av TLS/SSL-certifikat för HTTPS-anslutningar.",
 					"option": {
 						"tls": {
