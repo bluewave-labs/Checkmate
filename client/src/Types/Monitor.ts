@@ -222,6 +222,11 @@ export interface Monitor {
 	heartbeatSlug?: string;
 	recentChecks: CheckSnapshot[];
 	dailyChecks?: DailyCheckBucket[];
+	expiration?: {
+		certificateDate: string | null;
+		domain: string | null;
+		expiryDate: string | null;
+	};
 	createdAt: string;
 	updatedAt: string;
 }

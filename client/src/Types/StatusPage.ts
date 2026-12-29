@@ -78,6 +78,7 @@ export interface StatusPage {
 	showUptimePercentage: boolean;
 	showAdminLoginLink: boolean;
 	showInfrastructure: boolean;
+	showExpirationDates: boolean;
 	customCSS: string;
 	theme: StatusPageTheme;
 	themeMode: StatusPageThemeMode;

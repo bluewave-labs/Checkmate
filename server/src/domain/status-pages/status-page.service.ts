@@ -38,11 +38,22 @@ export interface IStatusPageService {
 	deleteStatusPage(statusPageId: string, teamId: string): Promise<StatusPage>;
 }
 const SERVICE_NAME = "StatusPageService";
+const MONITOR_EXPIRATION_CACHE_TTL_MS = 60 * 60 * 1000;
+
+export interface StatusPageMonitorExpiration {
+	certificateDate: string | null;
+	domain: string | null;
+	expiryDate: string | null;
+}
+
+export type StatusPageMonitorExpirationLookup = (monitor: Monitor) => Promise<StatusPageMonitorExpiration>;
 
 const referencedMonitorIds = (page: Partial<StatusPage>): string[] => {
 	const ids = [...(page.monitors ?? []), ...(page.subMonitors ?? []), ...(page.originalMonitors ?? [])];
 	return [...new Set(ids.map((id) => id.toLowerCase()))];
 };
+
+const isHttpsMonitor = (monitor: Monitor): boolean => monitor.type === "http" && new URL(monitor.url).protocol === "https:";
 
 export class StatusPageService implements IStatusPageService {
 	static SERVICE_NAME = SERVICE_NAME;
@@ -52,8 +63,11 @@ export class StatusPageService implements IStatusPageService {
 		private settingsService: ISettingsService,
 		private monitorsRepository: IMonitorsRepository,
 		private checksRepository: IChecksRepository,
-		private incidentsRepository: IIncidentsRepository
+		private incidentsRepository: IIncidentsRepository,
+		private monitorExpirationLookup: StatusPageMonitorExpirationLookup
 	) {}
+
+	private monitorExpirationCache = new Map<string, { monitorUrl: string; expiresAt: number; value: Promise<StatusPageMonitorExpiration> }>();
 
 	private assertCustomDomainAllowed = (customDomain: string | null | undefined) => {
 		if (!customDomain) {
@@ -120,6 +134,35 @@ export class StatusPageService implements IStatusPageService {
 		}
 		return base;
 	};
+
+	private getPublicMonitors = async (monitors: Monitor[], showURL: boolean, showExpirationDates: boolean) =>
+		Promise.all(
+			monitors.map(async (monitor) => {
+				const publicMonitor = this.toPublicMonitor(monitor, showURL);
+				if (!showExpirationDates || !isHttpsMonitor(monitor)) {
+					return publicMonitor;
+				}
+
+				const cached = this.monitorExpirationCache.get(monitor.id);
+				if (cached && cached.monitorUrl === monitor.url && cached.expiresAt > Date.now()) {
+					return { ...publicMonitor, expiration: await cached.value };
+				}
+
+				const value = this.monitorExpirationLookup(monitor);
+				const entry = {
+					monitorUrl: monitor.url,
+					expiresAt: Date.now() + MONITOR_EXPIRATION_CACHE_TTL_MS,
+					value,
+				};
+				this.monitorExpirationCache.set(monitor.id, entry);
+				void value.catch(() => {
+					if (this.monitorExpirationCache.get(monitor.id) === entry) {
+						this.monitorExpirationCache.delete(monitor.id);
+					}
+				});
+				return { ...publicMonitor, expiration: await value };
+			})
+		);
 
 	private toPublicIncident = (incident: Incident): PublicIncident => ({
 		id: incident.id,
@@ -195,7 +238,7 @@ export class StatusPageService implements IStatusPageService {
 			return {
 				statusPage: publicPage,
 				bucketTimezone: statusPage.timezone,
-				monitors: sorted.map((monitor) => this.toPublicMonitor(monitor, showURL)),
+				monitors: await this.getPublicMonitors(sorted, showURL, statusPage.showExpirationDates),
 			};
 		}
 
@@ -211,14 +254,15 @@ export class StatusPageService implements IStatusPageService {
 			}
 			return grouped;
 		}, new Map<string, DailyCheckBucket[]>());
+		const publicMonitors = await this.getPublicMonitors(sorted, showURL, statusPage.showExpirationDates);
 
 		return {
 			statusPage: publicPage,
 			range,
 			bucketTimezone,
 			checkTTLDays: dbSettings.checkTTL,
-			monitors: sorted.map((monitor) => ({
-				...this.toPublicMonitor(monitor, showURL),
+			monitors: publicMonitors.map((monitor) => ({
+				...monitor,
 				dailyChecks: bucketsByMonitor.get(monitor.id) ?? [],
 			})),
 		};

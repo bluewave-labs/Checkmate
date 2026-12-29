@@ -52,6 +52,7 @@ class MongoStatusPagesRepository implements IStatusPagesRepository {
 			showUptimePercentage: doc.showUptimePercentage,
 			showAdminLoginLink: doc.showAdminLoginLink,
 			showInfrastructure: doc.showInfrastructure,
+			showExpirationDates: doc.showExpirationDates ?? false,
 			customCSS: doc.customCSS,
 			theme: doc.theme,
 			themeMode: doc.themeMode,
