@@ -86,12 +86,14 @@ export class DiscordProvider extends NotificationProvider {
 			inline: true,
 		});
 
-		// Add monitor URL
-		fields.push({
-			name: "URL",
-			value: message.monitor.url,
-			inline: false,
-		});
+		// Heartbeat monitors have no URL, and Discord rejects an embed with an empty field value
+		if (message.monitor.url) {
+			fields.push({
+				name: "URL",
+				value: message.monitor.url,
+				inline: false,
+			});
+		}
 
 		// Add threshold breaches if present
 		if (message.content.thresholds && message.content.thresholds.length > 0) {

@@ -171,5 +171,15 @@ describe("DiscordProvider", () => {
 			expect(embed.fields.find((f: any) => f.name === "Monitor").value).toBe(message.monitor.name);
 			expect(embed.fields.find((f: any) => f.name === "URL").value).toBe(message.monitor.url);
 		});
+
+		it("sends no empty field for a heartbeat monitor, which has no URL", async () => {
+			const { provider } = createProvider();
+			const message = makeMessage();
+			message.monitor = { ...message.monitor, type: "heartbeat", url: "" };
+			await provider.sendMessage(makeNotification() as any, message);
+			const { fields } = mockGotPost.mock.calls[0][1].json.embeds[0];
+			expect(fields.map((f: any) => f.name)).toEqual(["Monitor", "Type", "Status", "Details"]);
+			expect(fields.every((f: any) => f.value.length > 0)).toBe(true);
+		});
 	});
 });
