@@ -117,5 +117,52 @@ describe("PushoverProvider", () => {
 			expect(text).not.toContain("Additional");
 			expect(text).not.toContain("View Incident");
 		});
+
+		it("keeps the title and message within the limits of Pushover", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.title = "t".repeat(400);
+			msg.content.details = Array.from({ length: 300 }, (_, i) => `Container service-${i} is stopped`);
+			await provider.sendMessage(makeNotification() as any, msg);
+			const { title, message } = mockGotPost.mock.calls[0][1].form;
+			expect(title).toHaveLength(250);
+			expect(title.endsWith("t…")).toBe(true);
+			expect(message).toHaveLength(1024);
+			expect(message).toContain("Container service-0 is stopped");
+			expect(message.endsWith("…")).toBe(true);
+		});
+
+		it("keeps the incident link when the message is shortened", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessageWithIncident();
+			msg.content.details = Array.from({ length: 300 }, (_, i) => `Container service-${i} is stopped`);
+			await provider.sendMessage(makeNotification() as any, msg);
+			const { message } = mockGotPost.mock.calls[0][1].form;
+			expect(message).toHaveLength(1024);
+			expect(message.endsWith("…\n\nView Incident: https://app.example.com/incidents/mon-1")).toBe(true);
+		});
+
+		it("sends a message that fits unchanged", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessageWithIncident();
+			msg.content.thresholds = undefined;
+			msg.content.details = undefined;
+			await provider.sendMessage(makeNotification() as any, msg);
+			const { title, message } = mockGotPost.mock.calls[0][1].form;
+			expect(title).toBe(msg.content.title);
+			expect(message).toBe(
+				[
+					msg.content.summary,
+					"",
+					"Monitor Details:",
+					`• Name: ${msg.monitor.name}`,
+					`• URL: ${msg.monitor.url}`,
+					`• Type: ${msg.monitor.type}`,
+					`• Status: ${msg.monitor.status}`,
+					"",
+					"View Incident: https://app.example.com/incidents/mon-1",
+				].join("\n")
+			);
+		});
 	});
 });

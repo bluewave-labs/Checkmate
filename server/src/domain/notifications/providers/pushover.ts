@@ -2,8 +2,11 @@ const SERVICE_NAME = "PushoverProvider";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage, incidentUrl } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, incidentUrl, truncate } from "@/domain/notifications/providers/utils.js";
 import got from "got";
+
+const PUSHOVER_MAX_TITLE_LENGTH = 250;
+const PUSHOVER_MAX_MESSAGE_LENGTH = 1024;
 
 export class PushoverProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
@@ -43,7 +46,7 @@ export class PushoverProvider extends NotificationProvider {
 					token: notification.accessToken,
 					user: notification.address,
 					message: text,
-					title: message.content.title,
+					title: truncate(message.content.title, PUSHOVER_MAX_TITLE_LENGTH),
 				},
 				...this.gotRequestOptions(),
 			});
@@ -81,11 +84,7 @@ export class PushoverProvider extends NotificationProvider {
 			});
 		}
 
-		if (message.content.incident) {
-			lines.push("");
-			lines.push(`View Incident: ${incidentUrl(message)}`);
-		}
-
-		return lines.join("\n");
+		const footer = message.content.incident ? `\n\nView Incident: ${incidentUrl(message)}` : "";
+		return truncate(lines.join("\n"), PUSHOVER_MAX_MESSAGE_LENGTH - footer.length) + footer;
 	}
 }
