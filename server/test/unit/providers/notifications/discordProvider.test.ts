@@ -128,5 +128,48 @@ describe("DiscordProvider", () => {
 			expect(fields.some((f: any) => f.name === "Threshold Breaches")).toBe(false);
 			expect(fields.some((f: any) => f.name === "Details")).toBe(false);
 		});
+
+		it("keeps every text within the limits of Discord", async () => {
+			const { provider } = createProvider();
+			const name = "n".repeat(5000);
+			const message = makeMessageWithThresholds();
+			message.monitor = { ...message.monitor, name, url: `https://example.com/${name}` };
+			message.content.title = `Container Alert: ${name}`;
+			message.content.summary = name;
+			message.content.details = Array.from({ length: 300 }, (_, i) => `Container service-${i} is stopped`);
+			message.content.thresholds = Array.from({ length: 200 }, () => message.content.thresholds![0]!);
+			await provider.sendMessage(makeNotification() as any, message);
+			const embed = mockGotPost.mock.calls[0][1].json.embeds[0];
+			expect(embed.title).toHaveLength(256);
+			expect(embed.title).toMatch(/^Container Alert: n+…$/);
+			const values = Object.fromEntries(embed.fields.map((f: any) => [f.name, f.value]));
+			expect(values.Monitor).toHaveLength(1024);
+			expect(values.URL).toHaveLength(1024);
+			expect(values["Threshold Breaches"]).toHaveLength(1024);
+			expect(values.Details).toHaveLength(1024);
+			expect(values.Details).toContain("Container service-0 is stopped");
+			const fieldsLength = embed.fields.reduce((total: number, f: any) => total + f.name.length + f.value.length, 0);
+			expect(embed.title.length + embed.description.length + fieldsLength).toBe(6000);
+			expect(embed.description).toMatch(/^n+…$/);
+		});
+
+		it("allows a description up to the limit of Discord when the rest is short", async () => {
+			const { provider } = createProvider();
+			const message = makeMessage();
+			message.content.summary = "s".repeat(5000);
+			await provider.sendMessage(makeNotification() as any, message);
+			expect(mockGotPost.mock.calls[0][1].json.embeds[0].description).toHaveLength(4096);
+		});
+
+		it("sends texts that fit unchanged", async () => {
+			const { provider } = createProvider();
+			const message = makeMessage();
+			await provider.sendMessage(makeNotification() as any, message);
+			const embed = mockGotPost.mock.calls[0][1].json.embeds[0];
+			expect(embed.title).toBe(message.content.title);
+			expect(embed.description).toBe(message.content.summary);
+			expect(embed.fields.find((f: any) => f.name === "Monitor").value).toBe(message.monitor.name);
+			expect(embed.fields.find((f: any) => f.name === "URL").value).toBe(message.monitor.url);
+		});
 	});
 });
