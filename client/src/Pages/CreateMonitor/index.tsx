@@ -837,7 +837,7 @@ const CreateMonitorPage = () => {
 										)}
 									/>
 								)}
-								{isCaptureDocker && (
+								{(isCaptureDocker || watchedType === "hardware") && (
 									<FormSwitchField
 										name="ignoreTlsErrors"
 										label={t("pages.createMonitor.form.ignoreTls.option.tls.label")}
