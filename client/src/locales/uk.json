@@ -888,6 +888,10 @@
 						"alert": "Майбутні перевірки використовуватимуть новий URL. Історичні дані цього монітора зберігаються, але їх було зібрано зі старого URL."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com або https://grpc.example.com",
+							"hint": "Почніть з https://, щоб підключатися через TLS."
+						},
 						"host": {
 							"label": "Хост",
 							"placeholder": "192.168.1.100 або example.com"
@@ -999,6 +1003,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Цей монітор підключається без TLS. Почніть хост з https://, щоб зашифрувати з’єднання.",
 					"description": "Налаштуйте перевірку сертифікатів TLS/SSL для HTTPS-з'єднань.",
 					"option": {
 						"tls": {

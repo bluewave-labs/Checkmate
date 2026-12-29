@@ -129,6 +129,7 @@ const filterIntervalOptions = (
 interface GeneralSettingsConfig {
 	urlLabel: string;
 	urlPlaceholder: string;
+	urlHelperText?: string;
 	namePlaceholder: string;
 	showUrl: boolean;
 	showProxy: boolean;
@@ -224,7 +225,8 @@ const getGeneralSettingsConfig = (
 		},
 		grpc: {
 			urlLabel: t("pages.createMonitor.form.general.option.host.label"),
-			urlPlaceholder: t("pages.createMonitor.form.general.option.host.placeholder"),
+			urlPlaceholder: t("pages.createMonitor.form.general.option.grpcHost.placeholder"),
+			urlHelperText: t("pages.createMonitor.form.general.option.grpcHost.hint"),
 			namePlaceholder: t("pages.createMonitor.form.general.option.name.placeholder"),
 			showUrl: true,
 			showProxy: false,
@@ -387,6 +389,7 @@ const CreateMonitorPage = () => {
 	const watchedType = watch("type") as MonitorType;
 	const watchedUrl = watch("url") as string;
 	const isCaptureDocker = watchedType === "docker" && isCaptureDockerUrl(watchedUrl);
+	const isPlaintextGrpc = watchedType === "grpc" && !watchedUrl.startsWith("https://");
 	const watchedDockerTlsEnabled =
 		(watch("dockerTlsEnabled") as boolean | undefined) ?? true;
 	const showDockerTlsFields = usesDockerTls(watchedUrl, watchedDockerTlsEnabled);
@@ -745,6 +748,7 @@ const CreateMonitorPage = () => {
 										name="url"
 										fieldLabel={generalSettingsConfig.urlLabel}
 										placeholder={generalSettingsConfig.urlPlaceholder}
+										helperText={generalSettingsConfig.urlHelperText}
 									/>
 								)}
 								{isEditMode && formState.dirtyFields.url && (
@@ -1164,10 +1168,20 @@ const CreateMonitorPage = () => {
 							title={t("pages.createMonitor.form.ignoreTls.title")}
 							subtitle={t("pages.createMonitor.form.ignoreTls.description")}
 							rightContent={
-								<FormSwitchField
-									name="ignoreTlsErrors"
-									label={t("pages.createMonitor.form.ignoreTls.option.tls.label")}
-								/>
+								<Stack spacing={theme.spacing(LAYOUT.MD)}>
+									<FormSwitchField
+										name="ignoreTlsErrors"
+										label={t("pages.createMonitor.form.ignoreTls.option.tls.label")}
+									/>
+									{isPlaintextGrpc && (
+										<Alert
+											severity="warning"
+											sx={{ alignItems: "center" }}
+										>
+											{t("pages.createMonitor.form.ignoreTls.grpcPlainWarning")}
+										</Alert>
+									)}
+								</Stack>
 							}
 						/>
 					)}

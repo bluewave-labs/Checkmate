@@ -882,6 +882,10 @@
 						"alert": "Künftige Checks verwenden die neue URL. Die bisherigen Daten dieses Monitors bleiben erhalten, wurden aber über die alte URL erfasst."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com oder https://grpc.example.com",
+							"hint": "Mit https:// beginnen, um über TLS zu verbinden."
+						},
 						"host": {
 							"label": "Host",
 							"placeholder": "192.168.1.100 oder example.com"
@@ -993,6 +997,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Dieser Monitor verbindet sich ohne TLS. Beginnen Sie den Host mit https://, um die Verbindung zu verschlüsseln.",
 					"description": "Konfigurieren Sie die TLS/SSL-Zertifikatsvalidierung für HTTPS-Verbindungen.",
 					"option": {
 						"tls": {

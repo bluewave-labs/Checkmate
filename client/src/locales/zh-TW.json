@@ -880,6 +880,10 @@
 						"alert": "之後的檢查將使用新的 URL。此監控的歷史資料會保留，但這些資料是從舊 URL 收集的。"
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com 或 https://grpc.example.com",
+							"hint": "以 https:// 開頭即可透過 TLS 連線。"
+						},
 						"host": {
 							"label": "主機",
 							"placeholder": "192.168.1.100 或 example.com"
@@ -991,6 +995,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "此監控未使用 TLS 連線。請在主機前加上 https:// 以加密連線。",
 					"description": "設定 HTTPS 連線的 TLS/SSL 憑證驗證。",
 					"option": {
 						"tls": {

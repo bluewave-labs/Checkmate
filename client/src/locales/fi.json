@@ -882,6 +882,10 @@
 						"alert": "Tulevat tarkistukset käyttävät uutta URL-osoitetta. Tämän monitorin historiatiedot säilytetään, mutta ne on kerätty vanhasta URL-osoitteesta."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com tai https://grpc.example.com",
+							"hint": "Aloita https://-etuliitteellä, jos haluat yhdistää TLS:n kautta."
+						},
 						"host": {
 							"label": "Isäntä",
 							"placeholder": "192.168.1.100 tai example.com"
@@ -993,6 +997,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Tämä monitori yhdistää ilman TLS:ää. Aloita isäntänimi https://-etuliitteellä salataksesi yhteyden.",
 					"description": "Määritä TLS/SSL-varmenteen vahvistus HTTPS-yhteyksiä varten.",
 					"option": {
 						"tls": {

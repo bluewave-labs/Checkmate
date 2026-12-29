@@ -883,6 +883,10 @@
 						"alert": "As próximas verificações usarão a nova URL. Os dados históricos deste monitor são mantidos, mas foram coletados da URL antiga."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com ou https://grpc.example.com",
+							"hint": "Comece com https:// para conectar via TLS."
+						},
 						"dockerHost": {
 							"label": "Host Docker",
 							"placeholder": "unix:///var/run/docker.sock"
@@ -994,6 +998,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Este monitor se conecta sem TLS. Comece o host com https:// para criptografar a conexão.",
 					"description": "Configure a validação de certificados TLS/SSL para conexões HTTPS.",
 					"option": {
 						"tls": {

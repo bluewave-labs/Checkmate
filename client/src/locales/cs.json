@@ -888,6 +888,10 @@
 						"alert": "Budoucí kontroly budou používat novou URL. Historická data tohoto monitoru zůstanou zachována, byla však shromážděna ze staré URL."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com nebo https://grpc.example.com",
+							"hint": "Pro připojení přes TLS začněte https://."
+						},
 						"host": {
 							"label": "Hostitel",
 							"placeholder": "192.168.1.100 nebo example.com"
@@ -999,6 +1003,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "Tento monitor se připojuje bez TLS. Chcete-li spojení šifrovat, začněte hostitele https://.",
 					"description": "Nastavte ověřování TLS/SSL certifikátů pro HTTPS připojení.",
 					"option": {
 						"tls": {

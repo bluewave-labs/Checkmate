@@ -894,6 +894,10 @@
 						"alert": "ستستخدم الفحوصات القادمة عنوان URL الجديد. يتم الاحتفاظ بالبيانات السابقة لهذا المراقب، لكنها جُمعت من عنوان URL القديم."
 					},
 					"option": {
+						"grpcHost": {
+							"placeholder": "grpc.example.com أو https://grpc.example.com",
+							"hint": "ابدأ بـ https:// للاتصال عبر TLS."
+						},
 						"host": {
 							"label": "المضيف",
 							"placeholder": "192.168.1.100 أو example.com"
@@ -1005,6 +1009,7 @@
 					}
 				},
 				"ignoreTls": {
+					"grpcPlainWarning": "يتصل هذا المراقب بدون TLS. ابدأ اسم المضيف بـ https:// لتشفير الاتصال.",
 					"description": "تهيئة التحقق من شهادة TLS/SSL لاتصالات HTTPS.",
 					"option": {
 						"tls": {
