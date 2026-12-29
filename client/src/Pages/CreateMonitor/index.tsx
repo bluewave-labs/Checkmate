@@ -837,12 +837,13 @@ const CreateMonitorPage = () => {
 										)}
 									/>
 								)}
-								{isCaptureDocker && (
-									<FormSwitchField
-										name="ignoreTlsErrors"
-										label={t("pages.createMonitor.form.ignoreTls.option.tls.label")}
-									/>
-								)}
+								{isCaptureDocker ||
+									(watchedType === "hardware" && (
+										<FormSwitchField
+											name="ignoreTlsErrors"
+											label={t("pages.createMonitor.form.ignoreTls.option.tls.label")}
+										/>
+									))}
 								{generalSettingsConfig.showDnsServer && (
 									<FormTextField
 										name="dnsServer"

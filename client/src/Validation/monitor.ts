@@ -255,6 +255,7 @@ const pagespeedSchema = baseSchema.extend({
 const hardwareSchema = baseSchema.extend({
 	type: z.literal("hardware"),
 	url: urlSchema,
+	ignoreTlsErrors: z.boolean(),
 	secret: z.string(),
 	secretSet: z.boolean(),
 	cpuAlertThreshold: z

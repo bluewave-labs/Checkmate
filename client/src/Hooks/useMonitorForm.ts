@@ -126,6 +126,7 @@ export const getMonitorDefaults = (
 				...base,
 				type: "hardware",
 				url: data?.url || "",
+				ignoreTlsErrors: data?.ignoreTlsErrors || false,
 				secret: "",
 				secretSet: data?.secretSet ?? false,
 				cpuAlertThreshold: data?.cpuAlertThreshold ?? 100,
