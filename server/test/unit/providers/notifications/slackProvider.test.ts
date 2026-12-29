@@ -56,6 +56,39 @@ describe("SlackProvider", () => {
 			expect(payload.attachments).toBeDefined();
 		});
 
+		it("keeps every text within the limits of Slack", async () => {
+			const { provider } = createProvider();
+			const name = "n".repeat(4000);
+			const message = makeMessageWithThresholds();
+			message.monitor = { ...message.monitor, name, url: `https://example.com/${name}` };
+			message.content.title = `Container Alert: ${name}`;
+			message.content.summary = name;
+			message.content.details = Array.from({ length: 300 }, (_, i) => `Container service-${i} is stopped`);
+			message.content.thresholds = Array.from({ length: 200 }, () => message.content.thresholds![0]!);
+			await provider.sendMessage(makeNotification() as any, message);
+			const { blocks } = mockGotPost.mock.calls[0][1].json;
+			const header = blocks.find((b: any) => b.type === "header").text.text;
+			expect(header).toHaveLength(150);
+			expect(header).toMatch(/^Container Alert: n+…$/);
+			const sections = blocks.filter((b: any) => b.type === "section");
+			const texts = sections.flatMap((b: any) => (b.text ? [b.text.text] : []));
+			expect(texts.map((text: string) => text.length)).toEqual([3000, 3000, 3000]);
+			expect(texts[2]).toContain("Container service-0 is stopped");
+			const fields = sections.flatMap((b: any) => b.fields ?? []);
+			expect(Math.max(...fields.map((f: any) => f.text.length))).toBe(2000);
+		});
+
+		it("does not split an emoji or change a text that fits", async () => {
+			const { provider } = createProvider();
+			const send = async (title: string) => {
+				mockGotPost.mockClear();
+				await provider.sendMessage(makeNotification() as any, makeMessage({ content: { ...makeMessage().content, title } }));
+				return mockGotPost.mock.calls[0][1].json.blocks[0].text.text;
+			};
+			expect(await send("n".repeat(150))).toBe("n".repeat(150));
+			expect(await send(`${"n".repeat(148)}🔥🔥`)).toBe(`${"n".repeat(148)}…`);
+		});
+
 		it("returns false when the webhook URL is missing", async () => {
 			expect(await createProvider().provider.sendMessage(makeNotification({ webhookUrl: "" }) as any, makeMessage())).toBe(false);
 		});

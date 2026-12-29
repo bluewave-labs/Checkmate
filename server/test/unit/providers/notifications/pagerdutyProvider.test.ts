@@ -109,6 +109,16 @@ describe("PagerDutyProvider", () => {
 			expect(payload.payload.custom_details.threshold_breaches).toBeDefined();
 		});
 
+		it("keeps the summary within PagerDuty's limit", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.summary = "x".repeat(5000);
+			await provider.sendMessage(makeNotification() as any, msg);
+			const { summary } = mockGotPost.mock.calls[0][1].json.payload;
+			expect(summary).toHaveLength(1024);
+			expect(summary.endsWith("x…")).toBe(true);
+		});
+
 		it("includes details in custom_details", async () => {
 			const { provider } = createProvider();
 			await provider.sendMessage(makeNotification() as any, makeMessage());
