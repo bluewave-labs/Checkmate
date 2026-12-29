@@ -95,16 +95,17 @@ export class BufferService implements IBufferService {
 	}
 
 	async flushGeoBuffer() {
+		if (this.geoBuffer.length === 0) {
+			return;
+		}
+		// Take the batch first so a write that drains it can't be appended to mid-flush
+		const batch = this.geoBuffer;
+		this.geoBuffer = [];
 		try {
-			if (this.geoBuffer.length > 0) {
-				this.logger.debug({ count: this.geoBuffer.length }, "Flushing geo checks to database");
-				await this.geoChecksService.createGeoChecks(this.geoBuffer);
-				this.geoBuffer = [];
-			}
+			this.logger.debug({ count: batch.length }, "Flushing geo checks to database");
+			await this.geoChecksService.createGeoChecks(batch);
 		} catch (error: unknown) {
 			this.logger.error({ err: error }, "Failed to flush geo checks to database");
-			// Clear buffer even on error to prevent infinite retry loops
-			this.geoBuffer = [];
 		}
 	}
 
