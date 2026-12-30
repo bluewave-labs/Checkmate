@@ -1695,6 +1695,10 @@
 							"label": "Name",
 							"placeholder": "e.g. Weekly Maintenance"
 						},
+						"description": {
+							"label": "Description",
+							"placeholder": "Optional details about this maintenance window"
+						},
 						"repeat": {
 							"label": "Repeat"
 						}
@@ -2379,6 +2383,12 @@
 					"ongoing": "Ongoing",
 					"errorLoading": "Failed to load incidents."
 				}
+			},
+			"maintenance": {
+				"sectionLabel": "Scheduled maintenance",
+				"inProgress": "In progress",
+				"scheduled": "Scheduled",
+				"startsIn": "Starts in {{duration}}"
 			},
 			"statusBar": {
 				"monitoringSummary": "Monitoring {{count}} service · Updates every 10 seconds",

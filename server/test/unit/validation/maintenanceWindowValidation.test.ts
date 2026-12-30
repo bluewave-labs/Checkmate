@@ -124,6 +124,21 @@ describe("createMaintenanceWindowBodyValidation", () => {
 		const result = createMaintenanceWindowBodyValidation.safeParse(withoutName);
 		expect(result.success).toBe(false);
 	});
+
+	it("accepts an optional description string", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		const result = createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "Planned database upgrade" }));
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.description).toBe("Planned database upgrade");
+		}
+	});
+
+	it("rejects a non-string description", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		const result = createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: 123 }));
+		expect(result.success).toBe(false);
+	});
 });
 
 describe("editMaintenanceByIdWindowBodyValidation", () => {
@@ -182,6 +197,21 @@ describe("editMaintenanceByIdWindowBodyValidation", () => {
 	it("accepts a body with one or more monitors", () => {
 		const result = editMaintenanceByIdWindowBodyValidation.safeParse({ monitors: ["mon-1"] });
 		expect(result.success).toBe(true);
+	});
+
+	it("accepts an optional description string on edit", () => {
+		const result = editMaintenanceByIdWindowBodyValidation.safeParse({
+			description: "Updated maintenance details",
+		});
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.description).toBe("Updated maintenance details");
+		}
+	});
+
+	it("rejects a non-string description on edit", () => {
+		const result = editMaintenanceByIdWindowBodyValidation.safeParse({ description: true });
+		expect(result.success).toBe(false);
 	});
 
 	it("rejects an empty monitors array", () => {

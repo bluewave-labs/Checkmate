@@ -1965,6 +1965,9 @@
 					"name": {
 						"type": "string"
 					},
+					"description": {
+						"type": "string"
+					},
 					"duration": {
 						"type": "number"
 					},
@@ -4307,6 +4310,12 @@
 							"required": ["id", "name", "type", "status", "recentChecks"]
 						}
 					},
+					"maintenanceWindows": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PublicMaintenanceWindow"
+						}
+					},
 					"range": {
 						"type": "string",
 						"enum": ["30d", "60d", "90d"]
@@ -4318,7 +4327,7 @@
 						"type": "number"
 					}
 				},
-				"required": ["statusPage", "monitors"],
+				"required": ["statusPage", "monitors", "maintenanceWindows"],
 				"example": {
 					"statusPage": {
 						"id": "65f1c2a4d8b9e0123456789c",
@@ -4366,8 +4375,42 @@
 								}
 							]
 						}
-					]
+					],
+					"maintenanceWindows": []
 				}
+			},
+			"PublicMaintenanceWindow": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"monitorIds": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"start": {
+						"type": "string"
+					},
+					"end": {
+						"type": "string"
+					},
+					"repeat": {
+						"type": "number"
+					},
+					"isActive": {
+						"type": "boolean"
+					}
+				},
+				"required": ["id", "name", "monitorIds", "start", "end", "repeat", "isActive"]
 			},
 			"LogEntry": {
 				"type": "object",
@@ -9664,6 +9707,9 @@
 										"type": "string",
 										"minLength": 1
 									},
+									"description": {
+										"type": "string"
+									},
 									"active": {
 										"type": "boolean",
 										"default": true
@@ -10164,6 +10210,9 @@
 										"type": "boolean"
 									},
 									"name": {
+										"type": "string"
+									},
+									"description": {
 										"type": "string"
 									},
 									"repeat": {

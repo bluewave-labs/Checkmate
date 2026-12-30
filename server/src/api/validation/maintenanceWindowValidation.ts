@@ -17,6 +17,7 @@ export const createMaintenanceWindowBodyValidation = z
 	.object({
 		monitors: z.array(z.string()).min(1, "At least one monitor is required"),
 		name: z.string().min(1, "Name is required"),
+		description: z.string().optional(),
 		active: z.boolean().default(true),
 		duration: z.number().min(1, "Duration is required"),
 		durationUnit: z.enum(DurationUnits),
@@ -73,6 +74,7 @@ export const editMaintenanceByIdWindowBodyValidation = z
 	.object({
 		active: z.boolean().optional(),
 		name: z.string().optional(),
+		description: z.string().optional(),
 		repeat: z.number().min(0, "Repeat must be a non-negative number").optional(),
 		start: dateToString.optional(),
 		end: dateToString.optional(),

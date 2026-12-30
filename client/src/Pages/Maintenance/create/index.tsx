@@ -79,6 +79,7 @@ const CreateMaintenanceWindowPage = () => {
 
 		const payload: Record<string, unknown> = {
 			name: data.name,
+			description: data.description,
 			duration: data.duration,
 			durationUnit: data.durationUnit,
 			monitors: data.monitors,
@@ -130,6 +131,17 @@ const CreateMaintenanceWindowPage = () => {
 								fieldLabel={t("pages.maintenanceWindow.form.general.option.name.label")}
 								placeholder={t(
 									"pages.maintenanceWindow.form.general.option.name.placeholder"
+								)}
+							/>
+							<FormTextField
+								name="description"
+								multiline
+								minRows={3}
+								fieldLabel={t(
+									"pages.maintenanceWindow.form.general.option.description.label"
+								)}
+								placeholder={t(
+									"pages.maintenanceWindow.form.general.option.description.placeholder"
 								)}
 							/>
 							<FormSelectField

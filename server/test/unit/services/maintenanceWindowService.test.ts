@@ -148,6 +148,22 @@ describe("MaintenanceWindowService", () => {
 			await expect(service.createMaintenanceWindow(defaultCreateParams)).resolves.toBeUndefined();
 		});
 
+		it("forwards optional description to repository create", async () => {
+			const { service, maintenanceWindowsRepository } = createService();
+
+			await service.createMaintenanceWindow({
+				...defaultCreateParams,
+				description: "Database failover test",
+			});
+
+			expect(maintenanceWindowsRepository.create).toHaveBeenCalledWith(
+				expect.objectContaining({
+					name: "Scheduled Maintenance",
+					description: "Database failover test",
+				})
+			);
+		});
+
 		it("passes a single-element monitorIds array when only one monitor is provided", async () => {
 			const { service, maintenanceWindowsRepository } = createService();
 
@@ -400,6 +416,23 @@ describe("MaintenanceWindowService", () => {
 			});
 
 			expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", { active: false, repeat: 3600000 });
+		});
+
+		it("forwards updated description to repository updateById", async () => {
+			const updated = makeWindow({ description: "Updated maintenance details" });
+			const { service, maintenanceWindowsRepository } = createService();
+			(maintenanceWindowsRepository.updateById as jest.Mock).mockResolvedValue(updated);
+
+			const result = await service.editMaintenanceWindow({
+				id: "mw-1",
+				teamId: "team-1",
+				body: { description: "Updated maintenance details" },
+			});
+
+			expect(result).toBe(updated);
+			expect(maintenanceWindowsRepository.updateById).toHaveBeenCalledWith("mw-1", "team-1", {
+				description: "Updated maintenance details",
+			});
 		});
 
 		it("maps the monitors body field to monitorIds when calling the repository", async () => {

@@ -26,9 +26,30 @@ class MaintenanceWindowController implements IMaintenanceWindowController {
 	}
 
 	createMaintenanceWindows: Handler = async (req, res) => {
-		const { monitors: monitorIDs, name, active, duration, durationUnit, repeat, start, end } = createMaintenanceWindowBodyValidation.parse(req.body);
+		const {
+			monitors: monitorIDs,
+			name,
+			description,
+			active,
+			duration,
+			durationUnit,
+			repeat,
+			start,
+			end,
+		} = createMaintenanceWindowBodyValidation.parse(req.body);
 		const teamId = requireTeamId(req?.user?.teamId);
-		await this.maintenanceWindowService.createMaintenanceWindow({ teamId, monitorIDs, name, active, duration, durationUnit, repeat, start, end });
+		await this.maintenanceWindowService.createMaintenanceWindow({
+			teamId,
+			monitorIDs,
+			name,
+			description,
+			active,
+			duration,
+			durationUnit,
+			repeat,
+			start,
+			end,
+		});
 		res.json({ success: true, msg: "Maintenance window created successfully" });
 	};
 

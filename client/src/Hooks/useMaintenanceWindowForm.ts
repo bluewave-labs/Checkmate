@@ -28,6 +28,7 @@ export const useMaintenanceWindowForm = ({
 
 			defaults = {
 				name: data.name,
+				description: data.description ?? "",
 				repeat: getRepeatId(data.repeat),
 				startDate: startDate.format("YYYY-MM-DD"),
 				startTime: startDate.format("HH:mm"),
@@ -39,6 +40,7 @@ export const useMaintenanceWindowForm = ({
 			const now = dayjs();
 			defaults = {
 				name: "",
+				description: "",
 				repeat: "none",
 				startDate: now.format("YYYY-MM-DD"),
 				startTime: now.format("HH:mm"),

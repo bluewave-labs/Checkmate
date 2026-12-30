@@ -5,6 +5,8 @@ import type { ISettingsService } from "../../../src/domain/app-settings/app-sett
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
+import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
+import type { MaintenanceWindow } from "../../../src/domain/maintenance-windows/maintenance-window.type.ts";
 import type { CheckSnapshot } from "../../../src/domain/checks/check.type.ts";
 import type { Monitor } from "../../../src/domain/monitors/monitor.type.ts";
 import type { StatusPage } from "../../../src/domain/status-pages/status-page.type.ts";
@@ -92,14 +94,37 @@ const createIncidentsRepo = () =>
 		findByMonitorIdAndDate: jest.fn().mockResolvedValue([]),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
+const createMaintenanceWindowsRepo = () =>
+	({
+		findByMonitorIds: jest.fn().mockResolvedValue([]),
+	}) as unknown as jest.Mocked<IMaintenanceWindowsRepository>;
+
+const makeMaintenanceWindow = (overrides?: Partial<MaintenanceWindow>): MaintenanceWindow => ({
+	id: "mw-1",
+	monitorIds: ["mon-1"],
+	teamId: "team-1",
+	active: true,
+	name: "Scheduled Maintenance",
+	description: "Routine database maintenance",
+	duration: 60,
+	durationUnit: "minutes",
+	repeat: 0,
+	start: "2026-06-01T11:30:00.000Z",
+	end: "2026-06-01T12:30:00.000Z",
+	createdAt: "2026-05-01T00:00:00.000Z",
+	updatedAt: "2026-05-01T00:00:00.000Z",
+	...overrides,
+});
+
 const createService = (themesEnabled = true, clientHost = "http://localhost:5173", showURL = false) => {
 	const repo = createRepo();
 	const settingsService = createSettingsService(themesEnabled, clientHost, showURL);
 	const monitorsRepo = createMonitorsRepo();
 	const checksRepo = createChecksRepo();
 	const incidentsRepo = createIncidentsRepo();
-	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo);
-	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo };
+	const maintenanceWindowsRepo = createMaintenanceWindowsRepo();
+	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo);
+	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo };
 };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -534,6 +559,391 @@ describe("StatusPageService", () => {
 			expect(results[0]).not.toHaveProperty("teamId");
 			expect(results[0]).not.toHaveProperty("resolvedBy");
 			expect(results[0]).not.toHaveProperty("updatedAt");
+		});
+	});
+
+	describe("public maintenance windows", () => {
+		const FROZEN_NOW = new Date("2026-06-01T12:00:00.000Z");
+
+		const runWithFrozenNow = async <T>(fn: () => Promise<T>): Promise<T> => {
+			jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+			try {
+				return await fn();
+			} finally {
+				jest.useRealTimers();
+			}
+		};
+
+		it("returns empty maintenanceWindows when none exist", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(maintenanceWindowsRepo.findByMonitorIds).toHaveBeenCalledWith(["mon-1"], "team-1");
+				expect(payload.maintenanceWindows).toEqual([]);
+			});
+		});
+
+		it("includes active one-time maintenance and strips internal metadata", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-active",
+						name: "Active Upgrade",
+						description: "Upgrading API nodes",
+						start: "2026-06-01T11:30:00.000Z",
+						end: "2026-06-01T12:30:00.000Z",
+						repeat: 0,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toEqual([
+					{
+						id: "mw-active",
+						name: "Active Upgrade",
+						description: "Upgrading API nodes",
+						monitorIds: ["mon-1"],
+						start: "2026-06-01T11:30:00.000Z",
+						end: "2026-06-01T12:30:00.000Z",
+						repeat: 0,
+						isActive: true,
+					},
+				]);
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("teamId");
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("createdAt");
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("updatedAt");
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("duration");
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("durationUnit");
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("active");
+			});
+		});
+
+		it("includes upcoming one-time maintenance with isActive false", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-upcoming",
+						start: "2026-06-01T14:00:00.000Z",
+						end: "2026-06-01T15:00:00.000Z",
+						repeat: 0,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toHaveLength(1);
+				expect(payload.maintenanceWindows[0]).toMatchObject({
+					id: "mw-upcoming",
+					isActive: false,
+				});
+			});
+		});
+
+		it("excludes expired one-time maintenance windows", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-expired",
+						start: "2026-06-01T09:00:00.000Z",
+						end: "2026-06-01T10:00:00.000Z",
+						repeat: 0,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toEqual([]);
+			});
+		});
+
+		it("excludes paused maintenance windows even when dates span now", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-paused",
+						active: false,
+						start: "2026-06-01T11:30:00.000Z",
+						end: "2026-06-01T12:30:00.000Z",
+						repeat: 0,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toEqual([]);
+			});
+		});
+
+		it("includes active recurring maintenance window preserving original start/end/repeat", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				// Started 2 days ago from 11:30 to 12:30 daily — active at 2026-06-01T12:00:00Z
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-rec-active",
+						start: "2026-05-30T11:30:00.000Z",
+						end: "2026-05-30T12:30:00.000Z",
+						repeat: 86_400_000,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toHaveLength(1);
+				expect(payload.maintenanceWindows[0]).toMatchObject({
+					id: "mw-rec-active",
+					start: "2026-05-30T11:30:00.000Z",
+					end: "2026-05-30T12:30:00.000Z",
+					repeat: 86_400_000,
+					isActive: true,
+				});
+			});
+		});
+
+		it("includes upcoming recurring maintenance window with past initial start", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				// Daily 14:00-15:00 starting 2 days ago — next occurrence is today at 14:00
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-rec-upcoming",
+						start: "2026-05-30T14:00:00.000Z",
+						end: "2026-05-30T15:00:00.000Z",
+						repeat: 86_400_000,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toHaveLength(1);
+				expect(payload.maintenanceWindows[0]).toMatchObject({
+					id: "mw-rec-upcoming",
+					start: "2026-05-30T14:00:00.000Z",
+					end: "2026-05-30T15:00:00.000Z",
+					repeat: 86_400_000,
+					isActive: false,
+				});
+			});
+		});
+
+		it("intersects mixed public and private monitor IDs", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-mixed",
+						monitorIds: ["mon-1", "mon-private-99"],
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toHaveLength(1);
+				expect(payload.maintenanceWindows[0].monitorIds).toEqual(["mon-1"]);
+			});
+		});
+
+		it("excludes maintenance windows with no publicly visible affected monitors", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-private-only",
+						monitorIds: ["mon-private-1", "mon-private-2"],
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toEqual([]);
+			});
+		});
+
+		it("includes public maintenance windows in day-range responses", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+					makeMaintenanceWindow({
+						id: "mw-range",
+						name: "Range Maintenance",
+						description: "Applies during 30d view",
+						start: "2026-06-01T14:00:00.000Z",
+						end: "2026-06-01T15:00:00.000Z",
+						repeat: 0,
+					}),
+				]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "30d");
+
+				expect(payload.range).toBe("30d");
+				expect(payload.maintenanceWindows).toEqual([
+					{
+						id: "mw-range",
+						name: "Range Maintenance",
+						description: "Applies during 30d view",
+						monitorIds: ["mon-1"],
+						start: "2026-06-01T14:00:00.000Z",
+						end: "2026-06-01T15:00:00.000Z",
+						repeat: 0,
+						isActive: false,
+					},
+				]);
+			});
+		});
+
+		it("omits description property for legacy maintenance windows without one", async () => {
+			await runWithFrozenNow(async () => {
+				const { service, maintenanceWindowsRepo } = createService(true);
+				const legacy = makeMaintenanceWindow({
+					id: "mw-legacy",
+					name: "Legacy Maintenance",
+				});
+				delete legacy.description;
+				(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([legacy]);
+
+				const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+				expect(payload.maintenanceWindows).toHaveLength(1);
+				expect(payload.maintenanceWindows[0]).toMatchObject({
+					id: "mw-legacy",
+					name: "Legacy Maintenance",
+				});
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty("description");
+			});
+		});
+
+		describe("recurrence boundaries", () => {
+			const DAILY = 86_400_000;
+			const HOUR = 3_600_000;
+
+			it("includes recurring window with isActive true when now equals an occurrence start", async () => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					// Second occurrence starts exactly at FROZEN_NOW (2026-06-01T12:00:00.000Z)
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-exact-start",
+							start: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() - DAILY + HOUR).toISOString(),
+							repeat: DAILY,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toHaveLength(1);
+					expect(payload.maintenanceWindows[0]).toMatchObject({ id: "mw-exact-start", isActive: true });
+				});
+			});
+
+			it("includes recurring window with isActive true when now equals an occurrence end", async () => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					// Second occurrence ends exactly at FROZEN_NOW (2026-06-01T12:00:00.000Z)
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-exact-end",
+							start: new Date(FROZEN_NOW.getTime() - DAILY - HOUR).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
+							repeat: DAILY,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toHaveLength(1);
+					expect(payload.maintenanceWindows[0]).toMatchObject({ id: "mw-exact-end", isActive: true });
+				});
+			});
+
+			it("includes recurring window with isActive false 1ms before the next occurrence", async () => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					// Next occurrence starts at FROZEN_NOW + 1ms
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-before-next",
+							start: new Date(FROZEN_NOW.getTime() + 1 - DAILY).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() + 1 - DAILY + HOUR).toISOString(),
+							repeat: DAILY,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toHaveLength(1);
+					expect(payload.maintenanceWindows[0]).toMatchObject({ id: "mw-before-next", isActive: false });
+				});
+			});
+
+			it("includes recurring window with isActive false 1ms after an occurrence ends", async () => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					// Second occurrence ended at FROZEN_NOW - 1ms
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-after-end",
+							start: new Date(FROZEN_NOW.getTime() - 1 - DAILY - HOUR).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() - 1 - DAILY).toISOString(),
+							repeat: DAILY,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toHaveLength(1);
+					expect(payload.maintenanceWindows[0]).toMatchObject({ id: "mw-after-end", isActive: false });
+				});
+			});
+
+			it.each([
+				["smaller than duration", HOUR, 2 * HOUR],
+				["equal to duration", HOUR, HOUR],
+			])("includes recurring window with isActive true when repeat is %s", async (_label, repeat, duration) => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-overlap",
+							start: new Date(FROZEN_NOW.getTime() - 5 * HOUR).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() - 5 * HOUR + duration).toISOString(),
+							repeat,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toHaveLength(1);
+					expect(payload.maintenanceWindows[0]).toMatchObject({ id: "mw-overlap", isActive: true });
+				});
+			});
+
+			it.each([
+				["zero", 0],
+				["negative", -DAILY],
+			])("excludes expired window when repeat is %s", async (_label, repeat) => {
+				await runWithFrozenNow(async () => {
+					const { service, maintenanceWindowsRepo } = createService(true);
+					(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue([
+						makeMaintenanceWindow({
+							id: "mw-expired-repeat",
+							start: new Date(FROZEN_NOW.getTime() - 3 * HOUR).toISOString(),
+							end: new Date(FROZEN_NOW.getTime() - 2 * HOUR).toISOString(),
+							repeat,
+						}),
+					]);
+
+					const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), "latest");
+
+					expect(payload.maintenanceWindows).toEqual([]);
+				});
+			});
 		});
 	});
 
