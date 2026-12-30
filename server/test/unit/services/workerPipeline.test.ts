@@ -884,6 +884,17 @@ describe("WorkerPipeline", () => {
 			expect(result.decision).toEqual({ transition: null });
 		});
 
+		it("skips a buffered check when the monitor is in maintenance by the time it is flushed", async () => {
+			const check = makeCheck({ status: false, statusCode: 500, message: "Error" });
+			const monitor = makeMonitor({ status: "maintenance" });
+			const { pipeline, deps } = createPipeline();
+
+			const result = await pipeline.evaluateCheck(check, monitor);
+
+			expect(deps.statusService.updateMonitorStatus).not.toHaveBeenCalled();
+			expect(result).toEqual({ monitor, check, decision: { transition: null } });
+		});
+
 		// ── degraded egress ───────────────────────────────────────────────────
 
 		it("short-circuits a check flagged with degraded egress without touching monitor status", async () => {

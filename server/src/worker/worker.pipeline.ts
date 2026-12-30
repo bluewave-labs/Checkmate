@@ -279,6 +279,11 @@ export class WorkerPipeline implements IWorkerPipeline {
 			return this.skipDegradedEgressCheck(check, monitor);
 		}
 
+		if (monitor.status === "maintenance") {
+			this.logger.debug({ checkId: check.id, monitorId: monitor.id }, "Skipping evaluation of check, monitor is in maintenance");
+			return { monitor, check, decision: { transition: null } };
+		}
+
 		const statusChange = await this.deps.statusService.updateMonitorStatus(check, monitor);
 
 		const decision = this.decide(statusChange);

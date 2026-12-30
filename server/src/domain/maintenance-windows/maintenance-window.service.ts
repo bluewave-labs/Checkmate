@@ -64,7 +64,6 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 	}
 
 	private moveMonitorsToMaintenance = async (monitorIds: string[], teamId: string): Promise<void> => {
-		// Clear the status window like the worker does, so that results from before the maintenance don't create an incident after it
 		await this.monitorsRepository.updateByIds(monitorIds, teamId, { status: "maintenance", statusWindow: [] }, ["paused"]);
 	};
 
