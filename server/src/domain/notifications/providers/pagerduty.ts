@@ -114,7 +114,7 @@ export class PagerDutyProvider extends NotificationProvider {
 			payload: {
 				summary: truncate(summary, PAGERDUTY_MAX_SUMMARY_LENGTH),
 				severity,
-				source: message.monitor.url || message.monitor.name, // Required by PagerDuty, heartbeat monitors have no URL
+				source: message.monitor.url || message.monitor.name,
 				timestamp: message.content.timestamp.toISOString(),
 				custom_details: customDetails,
 			},
