@@ -670,47 +670,27 @@ describe("StatusPageService", () => {
 			],
 			[
 				"recurring window at exact occurrence start",
-				{
-					start: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
-					end: new Date(FROZEN_NOW.getTime() - DAILY + HOUR).toISOString(),
-					repeat: DAILY,
-				},
+				{ start: "2026-05-31T12:00:00.000Z", end: "2026-05-31T13:00:00.000Z", repeat: DAILY },
 				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
 			],
 			[
 				"recurring window at exact occurrence end",
-				{
-					start: new Date(FROZEN_NOW.getTime() - DAILY - HOUR).toISOString(),
-					end: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
-					repeat: DAILY,
-				},
+				{ start: "2026-05-31T11:00:00.000Z", end: "2026-05-31T12:00:00.000Z", repeat: DAILY },
 				{ start: "2026-06-01T11:00:00.000Z", end: "2026-06-01T12:00:00.000Z", isActive: true },
 			],
 			[
 				"recurring window 1ms before next occurrence",
-				{
-					start: new Date(FROZEN_NOW.getTime() + 1 - DAILY).toISOString(),
-					end: new Date(FROZEN_NOW.getTime() + 1 - DAILY + HOUR).toISOString(),
-					repeat: DAILY,
-				},
+				{ start: "2026-05-31T12:00:00.001Z", end: "2026-05-31T13:00:00.001Z", repeat: DAILY },
 				{ start: "2026-06-01T12:00:00.001Z", end: "2026-06-01T13:00:00.001Z", isActive: false },
 			],
 			[
 				"recurring window 1ms after occurrence end",
-				{
-					start: new Date(FROZEN_NOW.getTime() - 1 - DAILY - HOUR).toISOString(),
-					end: new Date(FROZEN_NOW.getTime() - 1 - DAILY).toISOString(),
-					repeat: DAILY,
-				},
+				{ start: "2026-05-31T10:59:59.999Z", end: "2026-05-31T11:59:59.999Z", repeat: DAILY },
 				{ start: "2026-06-02T10:59:59.999Z", end: "2026-06-02T11:59:59.999Z", isActive: false },
 			],
 			[
 				"recurring window with repeat equal to duration",
-				{
-					start: new Date(FROZEN_NOW.getTime() - 5 * HOUR).toISOString(),
-					end: new Date(FROZEN_NOW.getTime() - 4 * HOUR).toISOString(),
-					repeat: HOUR,
-				},
+				{ start: "2026-06-01T07:00:00.000Z", end: "2026-06-01T08:00:00.000Z", repeat: HOUR },
 				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
 			],
 		])("includes %s with resolved occurrence", async (_label, overrides, expected) => {
