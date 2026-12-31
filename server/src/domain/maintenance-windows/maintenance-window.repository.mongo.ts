@@ -26,6 +26,7 @@ class MongoMaintenanceWindowsRepository extends MongoRepository implements IMain
 			teamId: toStringId(doc.teamId),
 			active: doc.active,
 			name: doc.name,
+			...(doc.description !== undefined ? { description: doc.description } : {}),
 			duration: doc.duration,
 			durationUnit: doc.durationUnit,
 			repeat: doc.repeat,

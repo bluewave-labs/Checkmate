@@ -146,4 +146,52 @@ describe("MongoMaintenanceWindowsRepository", () => {
 			expect(await readExpiry(id)).toBe(oldEnd);
 		});
 	});
+
+	describe("description persistence", () => {
+		const repo = new MongoMaintenanceWindowsRepository();
+
+		it("persists and returns description on create and update", async () => {
+			const teamId = makeId().toString();
+			const created = await repo.create({
+				teamId,
+				monitorIds: [makeId().toString()],
+				name: "Database Upgrade",
+				description: "Upgrading primary cluster",
+				duration: 60,
+				durationUnit: "minutes",
+				repeat: 0,
+				start: "2099-01-01T02:00:00.000Z",
+				end: "2099-01-01T03:00:00.000Z",
+			});
+
+			expect(created.description).toBe("Upgrading primary cluster");
+
+			const fetched = await repo.findById(created.id, teamId);
+			expect(fetched.description).toBe("Upgrading primary cluster");
+
+			const updated = await repo.updateById(created.id, teamId, {
+				description: "Upgrading primary and replica clusters",
+			});
+			expect(updated.description).toBe("Upgrading primary and replica clusters");
+		});
+
+		it("omits description for existing windows without one", async () => {
+			const teamId = makeId().toString();
+			const legacy = await MaintenanceWindowModel.create({
+				teamId: new mongoose.Types.ObjectId(teamId),
+				monitorIds: [makeId()],
+				active: true,
+				name: "Legacy Window",
+				duration: 30,
+				durationUnit: "minutes",
+				repeat: 0,
+				start: new Date("2099-01-01T02:00:00Z"),
+				end: new Date("2099-01-01T02:30:00Z"),
+			});
+
+			const fetched = await repo.findById(legacy._id.toString(), teamId);
+			expect(fetched.description).toBeUndefined();
+			expect("description" in fetched).toBe(false);
+		});
+	});
 });

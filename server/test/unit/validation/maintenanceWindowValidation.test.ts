@@ -124,9 +124,39 @@ describe("createMaintenanceWindowBodyValidation", () => {
 		const result = createMaintenanceWindowBodyValidation.safeParse(withoutName);
 		expect(result.success).toBe(false);
 	});
+
+	it("accepts an optional description string", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		const result = createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "Planned database upgrade" }));
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.description).toBe("Planned database upgrade");
+		}
+	});
+
+	it("accepts a description at the 500-character limit and rejects 501", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "a".repeat(500) })).success).toBe(true);
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "a".repeat(501) })).success).toBe(false);
+	});
 });
 
 describe("editMaintenanceByIdWindowBodyValidation", () => {
+	it("validates optional description on edit", () => {
+		const valid = editMaintenanceByIdWindowBodyValidation.safeParse({
+			description: "Updated maintenance details",
+		});
+
+		expect(valid.success).toBe(true);
+		if (valid.success) {
+			expect(valid.data.description).toBe("Updated maintenance details");
+		}
+
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: true }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(500) }).success).toBe(true);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(501) }).success).toBe(false);
+	});
+
 	it("accepts an empty body (all fields optional)", () => {
 		const result = editMaintenanceByIdWindowBodyValidation.safeParse({});
 		expect(result.success).toBe(true);

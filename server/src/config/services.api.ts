@@ -124,7 +124,14 @@ export const buildApi = (shared: SharedServices, jobScheduler: IJobScheduler): A
 		emailService,
 	});
 
-	const statusPageService = new StatusPageService(statusPagesRepository, settingsService, monitorsRepository, checksRepository, incidentsRepository);
+	const statusPageService = new StatusPageService(
+		statusPagesRepository,
+		settingsService,
+		monitorsRepository,
+		checksRepository,
+		incidentsRepository,
+		maintenanceWindowsRepository
+	);
 	const tagsService = new TagsService(tagsRepository, monitorsRepository);
 	const groupsService = new GroupsService(groupsRepository, monitorsRepository);
 	const diagnosticService = new DiagnosticService(diagnosticsRepository, logger);
