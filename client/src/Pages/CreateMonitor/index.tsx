@@ -1038,7 +1038,7 @@ const CreateMonitorPage = () => {
 										"pages.createMonitor.form.thresholds.option.tempThreshold.label"
 									)}
 									min={0}
-									max={100}
+									max={150}
 									step={1}
 									valueLabelDisplay="auto"
 									valueLabelFormat={(value) => `${value}°C`}
