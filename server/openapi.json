@@ -5963,7 +5963,7 @@
 										"default": ""
 									}
 								},
-								"required": ["firstName", "lastName", "email", "password", "profileImage"]
+								"required": ["firstName", "lastName", "email", "password"]
 							}
 						}
 					}
@@ -6637,7 +6637,7 @@
 										"format": "binary"
 									}
 								},
-								"required": ["firstName", "lastName", "email", "password", "role", "profileImage"]
+								"required": ["firstName", "lastName", "email", "password", "role"]
 							}
 						}
 					}
@@ -7275,8 +7275,7 @@
 										"type": "string",
 										"format": "binary"
 									}
-								},
-								"required": ["profileImage"]
+								}
 							}
 						}
 					}
@@ -17355,7 +17354,7 @@
 										"format": "binary"
 									}
 								},
-								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage", "logo"]
+								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage"]
 							}
 						}
 					}
@@ -17636,7 +17635,7 @@
 										"format": "binary"
 									}
 								},
-								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage", "logo"]
+								"required": ["type", "companyName", "url", "monitors", "isPublished", "showUptimePercentage"]
 							}
 						}
 					}

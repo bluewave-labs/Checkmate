@@ -184,8 +184,10 @@ describe("registerRoutes", () => {
 		expect(Object.keys(json.request?.body?.content ?? {})).toEqual(["application/json"]);
 		expect(json.request?.body?.content["application/json"].schema).toBe(body);
 		expect(Object.keys(multipart.request?.body?.content ?? {})).toEqual(["multipart/form-data"]);
-		const multipartShape = (multipart.request?.body?.content["multipart/form-data"].schema as z.ZodObject).shape;
+		const multipartSchema = multipart.request?.body?.content["multipart/form-data"].schema as z.ZodObject;
+		const multipartShape = multipartSchema.shape;
 		expect(Object.keys(multipartShape)).toEqual(["name", "logo"]);
+		expect(multipartSchema.safeParse({ name: "example" }).success).toBe(true);
 	});
 
 	it("passes the derived config through spec and registers what it returns", () => {
