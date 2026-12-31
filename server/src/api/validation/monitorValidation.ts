@@ -12,6 +12,7 @@ import {
 } from "./shared.js";
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import {
+	DefaultHardwareAlertThreshold,
 	DnsRecordTypes,
 	ForbiddenMonitorHeaderNameSet,
 	HttpMethods,
@@ -342,10 +343,10 @@ export const createMonitorBodyValidation = z
 		port: z.number().optional(),
 		isActive: z.boolean().optional(),
 		interval: z.number().optional(),
-		cpuAlertThreshold: z.number().optional(),
-		memoryAlertThreshold: z.number().optional(),
-		diskAlertThreshold: z.number().optional(),
-		tempAlertThreshold: z.number().optional(),
+		cpuAlertThreshold: z.number().default(DefaultHardwareAlertThreshold),
+		memoryAlertThreshold: z.number().default(DefaultHardwareAlertThreshold),
+		diskAlertThreshold: z.number().default(DefaultHardwareAlertThreshold),
+		tempAlertThreshold: z.number().default(DefaultHardwareAlertThreshold),
 		notifications: z.array(z.string()).optional(),
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).default([]),

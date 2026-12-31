@@ -12864,16 +12864,20 @@
 										"type": "number"
 									},
 									"cpuAlertThreshold": {
-										"type": "number"
+										"type": "number",
+										"default": 80
 									},
 									"memoryAlertThreshold": {
-										"type": "number"
+										"type": "number",
+										"default": 80
 									},
 									"diskAlertThreshold": {
-										"type": "number"
+										"type": "number",
+										"default": 80
 									},
 									"tempAlertThreshold": {
-										"type": "number"
+										"type": "number",
+										"default": 80
 									},
 									"notifications": {
 										"type": "array",

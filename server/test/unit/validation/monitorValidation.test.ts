@@ -1315,3 +1315,28 @@ describe("createMonitorBodyValidation: groupId", () => {
 		expect("group" in createMonitorBodyValidation.parse({ ...body, group: "Websites" })).toBe(false);
 	});
 });
+
+describe("hardware alert thresholds", () => {
+	const hardwareBody = { name: "Server", type: "hardware", url: "http://server:59232/api/v1/metrics", secret: "secret" };
+
+	it("defaults to 80 for a new monitor", () => {
+		expect(createMonitorBodyValidation.parse(hardwareBody)).toMatchObject({
+			cpuAlertThreshold: 80,
+			memoryAlertThreshold: 80,
+			diskAlertThreshold: 80,
+			tempAlertThreshold: 80,
+		});
+	});
+
+	it("keeps the thresholds sent with a new monitor", () => {
+		const thresholds = { cpuAlertThreshold: 100, memoryAlertThreshold: 60, diskAlertThreshold: 0, tempAlertThreshold: 120 };
+
+		expect(createMonitorBodyValidation.parse({ ...hardwareBody, ...thresholds })).toMatchObject(thresholds);
+	});
+
+	it("does not add thresholds when editing a monitor", () => {
+		const parsed = editMonitorBodyValidation.parse({ name: "Renamed" });
+
+		expect(Object.keys(parsed).filter((key) => key.endsWith("AlertThreshold"))).toEqual([]);
+	});
+});

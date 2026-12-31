@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { monitorSchema, type MonitorFormData } from "@/Validation/monitor";
 import {
+	DefaultHardwareAlertThreshold,
 	DefaultHttpMethod,
 	DefaultMonitorMatchMethod,
 	DefaultPageSpeedStrategy,
@@ -129,10 +130,10 @@ export const getMonitorDefaults = (
 				ignoreTlsErrors: data?.ignoreTlsErrors || false,
 				secret: "",
 				secretSet: data?.secretSet ?? false,
-				cpuAlertThreshold: data?.cpuAlertThreshold ?? 100,
-				memoryAlertThreshold: data?.memoryAlertThreshold ?? 100,
-				diskAlertThreshold: data?.diskAlertThreshold ?? 100,
-				tempAlertThreshold: data?.tempAlertThreshold ?? 100,
+				cpuAlertThreshold: data?.cpuAlertThreshold ?? DefaultHardwareAlertThreshold,
+				memoryAlertThreshold: data?.memoryAlertThreshold ?? DefaultHardwareAlertThreshold,
+				diskAlertThreshold: data?.diskAlertThreshold ?? DefaultHardwareAlertThreshold,
+				tempAlertThreshold: data?.tempAlertThreshold ?? DefaultHardwareAlertThreshold,
 				selectedDisks: data?.selectedDisks || [],
 			};
 			break;
