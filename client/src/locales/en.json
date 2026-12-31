@@ -2004,28 +2004,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Global thresholds",
-					"description": "Set global CPU, Memory, Disk, and Temperature thresholds for infrastructure monitoring. These apply to all hardware monitors unless overridden.",
-					"option": {
-						"cpu": {
-							"label": "CPU threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Memory threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Disk threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Temperature threshold (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Only a superadmin can view or change the email settings.",
 					"title": "Email settings",

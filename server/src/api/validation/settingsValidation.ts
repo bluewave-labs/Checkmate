@@ -30,14 +30,6 @@ export const updateAppSettingsBodyValidation = z
 		language: z.string().optional(),
 		timezone: z.string().optional(),
 		showURL: z.boolean().optional(),
-		globalThresholds: z
-			.object({
-				cpu: z.number().min(1).max(100).optional(),
-				memory: z.number().min(1).max(100).optional(),
-				disk: z.number().min(1).max(100).optional(),
-				temperature: z.number().min(1).max(150).optional(),
-			})
-			.optional(),
 		globalProxyEnabled: z.boolean().optional(),
 		globalProxyId: z.string().nullable().optional(),
 

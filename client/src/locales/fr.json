@@ -1937,28 +1937,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Seuils globaux",
-					"description": "Définissez les seuils globaux de CPU, mémoire, disque et température pour la surveillance d'infrastructure. Ils s'appliquent à tous les moniteurs d'infrastructure sauf remplacement.",
-					"option": {
-						"cpu": {
-							"label": "Seuil CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Seuil mémoire (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Seuil disque (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Seuil température (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Seul un superadministrateur peut consulter ou modifier les paramètres d'e-mail.",
 					"title": "Paramètres email",

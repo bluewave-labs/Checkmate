@@ -1936,28 +1936,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Yleiset kynnysarvot",
-					"description": "Aseta yleiset CPU:n, muistin, levyn ja lämpötilan kynnysarvot infrastruktuurin monitorointiin. Nämä koskevat kaikkia laitemonitoreja, ellei niitä ohiteta.",
-					"option": {
-						"cpu": {
-							"label": "CPU-kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Muistin kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Levyn kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Lämpötilan kynnysarvo (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Vain pääylläpitäjä voi tarkastella tai muuttaa sähköpostiasetuksia.",
 					"title": "Sähköpostiasetukset",

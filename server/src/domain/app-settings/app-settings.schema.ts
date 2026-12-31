@@ -1,12 +1,5 @@
 import { z } from "zod";
 
-export const settingsThresholdsSchema = z.object({
-	cpu: z.number().optional(),
-	memory: z.number().optional(),
-	disk: z.number().optional(),
-	temperature: z.number().optional(),
-});
-
 export const settingsSchema = z.object({
 	id: z.string(),
 	checkTTL: z.number(),
@@ -32,7 +25,6 @@ export const settingsSchema = z.object({
 	showURL: z.boolean(),
 	singleton: z.boolean(),
 	version: z.number(),
-	globalThresholds: settingsThresholdsSchema.optional(),
 	globalProxyEnabled: z.boolean(),
 	globalProxyId: z.string().nullable().optional(),
 	egressCheckEnabled: z.boolean(),

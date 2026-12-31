@@ -1,21 +1,11 @@
 import { Schema, model, type Types } from "mongoose";
-import type { Settings, SettingsThresholds } from "@/domain/app-settings/app-settings.type.js";
+import type { Settings } from "@/domain/app-settings/app-settings.type.js";
 import { ROLLUP_TTL_DEFAULT_DAYS } from "@/domain/check-rollups/check-rollup.type.js";
 interface AppSettingsDocument extends Omit<Settings, "id" | "createdAt" | "updatedAt"> {
 	_id: Types.ObjectId;
 	createdAt: Date;
 	updatedAt: Date;
 }
-
-const thresholdsSchema = new Schema<SettingsThresholds>(
-	{
-		cpu: { type: Number },
-		memory: { type: Number },
-		disk: { type: Number },
-		temperature: { type: Number },
-	},
-	{ _id: false }
-);
 
 const AppSettingsSchema = new Schema<AppSettingsDocument>(
 	{
@@ -42,7 +32,6 @@ const AppSettingsSchema = new Schema<AppSettingsDocument>(
 		showURL: { type: Boolean, default: false },
 		singleton: { type: Boolean, required: true, unique: true, default: true },
 		version: { type: Number, default: 1 },
-		globalThresholds: { type: thresholdsSchema },
 		globalProxyEnabled: { type: Boolean, default: false },
 		globalProxyId: { type: String, default: null },
 		egressCheckEnabled: { type: Boolean, default: false },

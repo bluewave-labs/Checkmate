@@ -1934,28 +1934,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "全域閾值",
-					"description": "設定基礎架構監控的全域 CPU、記憶體、磁碟和溫度閾值。這些設定將套用到所有硬體監控，除非被個別覆寫。",
-					"option": {
-						"cpu": {
-							"label": "CPU 閾值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "記憶體閾值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "磁碟閾值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "溫度閾值 (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "只有超級管理員可以檢視或變更電子郵件設定。",
 					"title": "電子郵件設定",

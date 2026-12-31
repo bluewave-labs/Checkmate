@@ -2005,28 +2005,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Limites globais",
-					"description": "Defina limites globais de CPU, memória, disco e temperatura para monitoramento de infraestrutura. Eles se aplicam a todos os monitores de hardware, a menos que sejam substituídos.",
-					"option": {
-						"cpu": {
-							"label": "Limite de CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Limite de memória (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Limite de disco (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Limite de temperatura (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Somente um superadministrador pode ver ou alterar as configurações de e-mail.",
 					"title": "Configurações de e-mail",

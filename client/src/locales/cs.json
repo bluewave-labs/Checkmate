@@ -1942,28 +1942,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Globální prahové hodnoty",
-					"description": "Nastavte globální prahové hodnoty CPU, paměti, disku a teploty pro sledování infrastruktury. Platí pro všechny monitory infrastruktury, pokud nejsou přepsány.",
-					"option": {
-						"cpu": {
-							"label": "Prahová hodnota CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Prahová hodnota paměti (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Prahová hodnota disku (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Prahová hodnota teploty (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Nastavení e-mailu může zobrazit nebo změnit pouze superadministrátor.",
 					"title": "Nastavení emailu",

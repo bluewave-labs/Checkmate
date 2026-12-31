@@ -1936,28 +1936,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Globale Schwellenwerte",
-					"description": "Legen Sie globale CPU-, Arbeitsspeicher-, Festplatten- und Temperaturschwellenwerte für die Infrastrukturüberwachung fest. Diese gelten für alle Hardware-Monitore, sofern nicht überschrieben.",
-					"option": {
-						"cpu": {
-							"label": "CPU-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Arbeitsspeicher-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Festplatten-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Temperatur-Schwellenwert (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Nur ein Superadmin kann die E-Mail-Einstellungen ansehen oder ändern.",
 					"title": "E-Mail-Einstellungen",

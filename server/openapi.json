@@ -3769,23 +3769,6 @@
 							"singleton": {
 								"type": "boolean"
 							},
-							"globalThresholds": {
-								"type": "object",
-								"properties": {
-									"cpu": {
-										"type": "number"
-									},
-									"memory": {
-										"type": "number"
-									},
-									"disk": {
-										"type": "number"
-									},
-									"temperature": {
-										"type": "number"
-									}
-								}
-							},
 							"globalProxyEnabled": {
 								"type": "boolean"
 							},
@@ -16639,31 +16622,6 @@
 									},
 									"showURL": {
 										"type": "boolean"
-									},
-									"globalThresholds": {
-										"type": "object",
-										"properties": {
-											"cpu": {
-												"type": "number",
-												"minimum": 1,
-												"maximum": 100
-											},
-											"memory": {
-												"type": "number",
-												"minimum": 1,
-												"maximum": 100
-											},
-											"disk": {
-												"type": "number",
-												"minimum": 1,
-												"maximum": 100
-											},
-											"temperature": {
-												"type": "number",
-												"minimum": 1,
-												"maximum": 150
-											}
-										}
 									},
 									"globalProxyEnabled": {
 										"type": "boolean"

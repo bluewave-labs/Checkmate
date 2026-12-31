@@ -1934,28 +1934,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "グローバルしきい値",
-					"description": "インフラストラクチャ監視のグローバルなCPU、メモリ、ディスク、温度しきい値を設定します。オーバーライドしない限り、すべてのハードウェアモニターに適用されます。",
-					"option": {
-						"cpu": {
-							"label": "CPUしきい値（%）",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "メモリしきい値（%）",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "ディスクしきい値（%）",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "温度しきい値（°C）",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "メール設定を表示または変更できるのはスーパー管理者のみです。",
 					"title": "メール設定",

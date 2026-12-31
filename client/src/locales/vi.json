@@ -1934,28 +1934,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Ngưỡng toàn cục",
-					"description": "Đặt ngưỡng CPU, Bộ nhớ, Ổ đĩa và Nhiệt độ toàn cục cho giám sát hạ tầng. Áp dụng cho tất cả trình giám sát phần cứng trừ khi bị ghi đè.",
-					"option": {
-						"cpu": {
-							"label": "Ngưỡng CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Ngưỡng bộ nhớ (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Ngưỡng ổ đĩa (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Ngưỡng nhiệt độ (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Chỉ quản trị viên cấp cao mới có thể xem hoặc thay đổi cài đặt email.",
 					"title": "Cài đặt email",

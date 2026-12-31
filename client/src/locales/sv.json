@@ -1996,28 +1996,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Globala gränsvärden",
-					"description": "Ange globala gränsvärden för CPU, minne, disk och temperatur vid infrastrukturövervakning. De gäller alla hårdvaruövervakare om de inte åsidosätts.",
-					"option": {
-						"cpu": {
-							"label": "CPU-gräns (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Minnesgräns (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Diskgräns (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Temperaturgräns (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Endast en superadmin kan visa eller ändra e-postinställningarna.",
 					"title": "E-postinställningar",

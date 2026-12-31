@@ -1936,28 +1936,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Genel eşikler",
-					"description": "Altyapı izleme için genel CPU, bellek, disk ve sıcaklık eşiklerini ayarlayın. Bunlar, geçersiz kılınmadığı sürece tüm donanım monitörlerine uygulanır.",
-					"option": {
-						"cpu": {
-							"label": "CPU eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Bellek eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Disk eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Sıcaklık eşiği (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "E-posta ayarlarını yalnızca bir süper yönetici görüntüleyebilir veya değiştirebilir.",
 					"title": "E-posta ayarları",

@@ -1934,28 +1934,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "全局阈值",
-					"description": "设置基础设施监控的全局 CPU、内存、磁盘和温度阈值。除非被覆盖，否则适用于所有硬件监控。",
-					"option": {
-						"cpu": {
-							"label": "CPU 阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "内存阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "磁盘阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "温度阈值 (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "只有超级管理员可以查看或更改邮件设置。",
 					"title": "邮件设置",

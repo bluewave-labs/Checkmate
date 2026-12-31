@@ -2033,28 +2033,6 @@
 					},
 					"title": "Monitoruj historię"
 				},
-				"thresholds": {
-					"description": "Ustaw globalne progi CPU, pamięci, dysku i temperatury dla monitorowania infrastruktury. Mają one zastosowanie do wszystkich monitorów sprzętu, o ile nie zostaną zastąpione.",
-					"option": {
-						"cpu": {
-							"label": "Próg CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Próg dysku (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Próg pamięci (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Próg temperatury (°C)",
-							"placeholder": "1 - 150"
-						}
-					},
-					"title": "Progi globalne"
-				},
 				"timezone": {
 					"description": "Wybierz strefę czasową i format zegara używane do wyświetlania dat i godzin w całej aplikacji.",
 					"option": {

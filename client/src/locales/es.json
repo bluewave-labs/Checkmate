@@ -1937,28 +1937,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Umbrales globales",
-					"description": "Establezca umbrales globales de CPU, memoria, disco y temperatura para monitoreo de infraestructura. Se aplican a todos los monitores de hardware a menos que se anulen.",
-					"option": {
-						"cpu": {
-							"label": "Umbral de CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Umbral de memoria (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Umbral de disco (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Umbral de temperatura (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Solo un superadministrador puede ver o cambiar la configuración de correo electrónico.",
 					"title": "Configuración de correo electrónico",

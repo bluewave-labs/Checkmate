@@ -1937,28 +1937,6 @@
 						}
 					}
 				},
-				"thresholds": {
-					"title": "Soglie globali",
-					"description": "Imposta soglie globali di CPU, memoria, disco e temperatura per il monitoraggio infrastrutturale. Si applicano a tutti i monitor hardware a meno che non vengano sovrascritte.",
-					"option": {
-						"cpu": {
-							"label": "Soglia CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Soglia memoria (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Soglia disco (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Soglia temperatura (°C)",
-							"placeholder": "1 - 150"
-						}
-					}
-				},
 				"email": {
 					"superadminOnly": "Solo un superadmin può visualizzare o modificare le impostazioni email.",
 					"title": "Impostazioni email",
