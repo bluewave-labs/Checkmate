@@ -1,10 +1,11 @@
-import { describe, expect, it, jest } from "@jest/globals";
-import { StatusPageService } from "../../../src/domain/status-pages/status-page.service.ts";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";import { StatusPageService } from "../../../src/domain/status-pages/status-page.service.ts";
 import type { IStatusPagesRepository } from "../../../src/domain/status-pages/status-page-repository.interface.ts";
 import type { ISettingsService } from "../../../src/domain/app-settings/app-settings.service.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
+import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
+import type { MaintenanceWindow } from "../../../src/domain/maintenance-windows/maintenance-window.type.ts";
 import type { CheckSnapshot } from "../../../src/domain/checks/check.type.ts";
 import type { Monitor } from "../../../src/domain/monitors/monitor.type.ts";
 import type { StatusPage } from "../../../src/domain/status-pages/status-page.type.ts";
@@ -92,14 +93,37 @@ const createIncidentsRepo = () =>
 		findByMonitorIdAndDate: jest.fn().mockResolvedValue([]),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
+const createMaintenanceWindowsRepo = () =>
+	({
+		findByMonitorIds: jest.fn().mockResolvedValue([]),
+	}) as unknown as jest.Mocked<IMaintenanceWindowsRepository>;
+
+const makeMaintenanceWindow = (overrides?: Partial<MaintenanceWindow>): MaintenanceWindow => ({
+	id: "mw-1",
+	monitorIds: ["mon-1"],
+	teamId: "team-1",
+	active: true,
+	name: "Scheduled Maintenance",
+	description: "Routine database maintenance",
+	duration: 60,
+	durationUnit: "minutes",
+	repeat: 0,
+	start: "2026-06-01T11:30:00.000Z",
+	end: "2026-06-01T12:30:00.000Z",
+	createdAt: "2026-05-01T00:00:00.000Z",
+	updatedAt: "2026-05-01T00:00:00.000Z",
+	...overrides,
+});
+
 const createService = (themesEnabled = true, clientHost = "http://localhost:5173", showURL = false) => {
 	const repo = createRepo();
 	const settingsService = createSettingsService(themesEnabled, clientHost, showURL);
 	const monitorsRepo = createMonitorsRepo();
 	const checksRepo = createChecksRepo();
 	const incidentsRepo = createIncidentsRepo();
-	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo);
-	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo };
+	const maintenanceWindowsRepo = createMaintenanceWindowsRepo();
+	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo);
+	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo };
 };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -304,22 +328,12 @@ describe("StatusPageService", () => {
 
 		const publishedPage = () => makeStatusPage({ isPublished: true });
 
-		it("never exposes secret or internal fields — even when showURL is ON (regression)", async () => {
-			const { service } = createService(true, "http://localhost:5173", true);
+		it.each([true, false])("never exposes sensitive monitor fields when showURL is %s", async (showURL) => {
+			const { service } = createService(true, "http://localhost:5173", showURL);
 
 			const { monitors } = await service.getPublicStatusPagePayload(publishedPage());
 
 			expect(monitors).toHaveLength(1);
-			for (const field of SENSITIVE_FIELDS) {
-				expect(monitors[0]).not.toHaveProperty(field);
-			}
-		});
-
-		it("withholds the same fields when showURL is OFF", async () => {
-			const { service } = createService(true, "http://localhost:5173", false);
-
-			const { monitors } = await service.getPublicStatusPagePayload(publishedPage());
-
 			for (const field of SENSITIVE_FIELDS) {
 				expect(monitors[0]).not.toHaveProperty(field);
 			}
@@ -534,6 +548,179 @@ describe("StatusPageService", () => {
 			expect(results[0]).not.toHaveProperty("teamId");
 			expect(results[0]).not.toHaveProperty("resolvedBy");
 			expect(results[0]).not.toHaveProperty("updatedAt");
+		});
+	});
+
+	describe("public maintenance windows", () => {
+		const FROZEN_NOW = new Date("2026-06-01T12:00:00.000Z");
+
+		beforeEach(() => {
+			jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		const getPayload = async (windows: MaintenanceWindow[] = [], range = "latest") => {
+			const { service, maintenanceWindowsRepo } = createService(true);
+
+			(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue(windows);
+
+			const payload = await service.getPublicStatusPagePayload(
+				makeStatusPage({ monitors: ["mon-1"] }),
+				range,
+			);
+
+			return { payload, maintenanceWindowsRepo };
+		};
+
+		it("returns empty maintenanceWindows when none exist", async () => {
+			const { payload, maintenanceWindowsRepo } = await getPayload();
+
+			expect(maintenanceWindowsRepo.findByMonitorIds).toHaveBeenCalledWith(["mon-1"], "team-1");
+			expect(payload.maintenanceWindows).toEqual([]);
+		});
+
+		it("strips internal metadata, trims description, and intersects mixed monitor IDs", async () => {
+			const { payload } = await getPayload([
+				makeMaintenanceWindow({
+					id: "mw-active",
+					name: "Active Upgrade",
+					description: "  Upgrading API nodes  ",
+					monitorIds: ["mon-1", "mon-private-99"],
+					start: "2026-06-01T11:30:00.000Z",
+					end: "2026-06-01T12:30:00.000Z",
+					repeat: 0,
+				}),
+			]);
+
+			expect(payload.maintenanceWindows).toEqual([
+				{
+					id: "mw-active",
+					name: "Active Upgrade",
+					description: "Upgrading API nodes",
+					monitorIds: ["mon-1"],
+					start: "2026-06-01T11:30:00.000Z",
+					end: "2026-06-01T12:30:00.000Z",
+					repeat: 0,
+					isActive: true,
+				},
+			]);
+
+			for (const field of ["teamId", "createdAt", "updatedAt", "duration", "durationUnit", "active"]) {
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty(field);
+			}
+		});
+
+		it("includes public maintenance windows in day-range responses", async () => {
+			const { payload } = await getPayload([
+				makeMaintenanceWindow({
+					id: "mw-range",
+					name: "Range Maintenance",
+					description: "Applies during 30d view",
+					start: "2026-06-01T14:00:00.000Z",
+					end: "2026-06-01T15:00:00.000Z",
+					repeat: 0,
+				}),
+			], "30d");
+
+			expect(payload.range).toBe("30d");
+			expect(payload.maintenanceWindows).toEqual([
+				{
+					id: "mw-range",
+					name: "Range Maintenance",
+					description: "Applies during 30d view",
+					monitorIds: ["mon-1"],
+					start: "2026-06-01T14:00:00.000Z",
+					end: "2026-06-01T15:00:00.000Z",
+					repeat: 0,
+					isActive: false,
+				},
+			]);
+		});
+
+		const DAILY = 86_400_000;
+		const HOUR = 3_600_000;
+
+		it.each([
+			["missing description", { description: undefined }],
+			["empty description", { description: "" }],
+			["whitespace-only description", { description: "   \n\t  " }],
+			["paused window", { active: false }],
+			["expired one-time window", { start: "2026-06-01T09:00:00.000Z", end: "2026-06-01T10:00:00.000Z", repeat: 0 }],
+			["private monitors only", { monitorIds: ["mon-private-1", "mon-private-2"] }],
+			["invalid start date", { start: "not-a-date" }],
+		])("excludes %s", async (_label, overrides) => {
+			const { payload } = await getPayload([
+				makeMaintenanceWindow(overrides),
+			]);
+
+			expect(payload.maintenanceWindows).toEqual([]);
+		});
+		it.each([
+			[
+				"active recurring window shifted to current occurrence",
+				{ start: "2026-05-30T11:30:00.000Z", end: "2026-05-30T12:30:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T11:30:00.000Z", end: "2026-06-01T12:30:00.000Z", isActive: true },
+			],
+			[
+				"upcoming recurring window shifted to next occurrence",
+				{ start: "2026-05-30T14:00:00.000Z", end: "2026-05-30T15:00:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T14:00:00.000Z", end: "2026-06-01T15:00:00.000Z", isActive: false },
+			],
+			[
+				"recurring window at exact occurrence start",
+				{
+					start: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
+					end: new Date(FROZEN_NOW.getTime() - DAILY + HOUR).toISOString(),
+					repeat: DAILY,
+				},
+				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
+			],
+			[
+				"recurring window at exact occurrence end",
+				{
+					start: new Date(FROZEN_NOW.getTime() - DAILY - HOUR).toISOString(),
+					end: new Date(FROZEN_NOW.getTime() - DAILY).toISOString(),
+					repeat: DAILY,
+				},
+				{ start: "2026-06-01T11:00:00.000Z", end: "2026-06-01T12:00:00.000Z", isActive: true },
+			],
+			[
+				"recurring window 1ms before next occurrence",
+				{
+					start: new Date(FROZEN_NOW.getTime() + 1 - DAILY).toISOString(),
+					end: new Date(FROZEN_NOW.getTime() + 1 - DAILY + HOUR).toISOString(),
+					repeat: DAILY,
+				},
+				{ start: "2026-06-01T12:00:00.001Z", end: "2026-06-01T13:00:00.001Z", isActive: false },
+			],
+			[
+				"recurring window 1ms after occurrence end",
+				{
+					start: new Date(FROZEN_NOW.getTime() - 1 - DAILY - HOUR).toISOString(),
+					end: new Date(FROZEN_NOW.getTime() - 1 - DAILY).toISOString(),
+					repeat: DAILY,
+				},
+				{ start: "2026-06-02T10:59:59.999Z", end: "2026-06-02T11:59:59.999Z", isActive: false },
+			],
+			[
+				"recurring window with repeat equal to duration",
+				{
+					start: new Date(FROZEN_NOW.getTime() - 5 * HOUR).toISOString(),
+					end: new Date(FROZEN_NOW.getTime() - 4 * HOUR).toISOString(),
+					repeat: HOUR,
+				},
+				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
+			],
+		])("includes %s with resolved occurrence", async (_label, overrides, expected) => {
+			const { payload } = await getPayload([
+				makeMaintenanceWindow(overrides),
+			]);
+
+			expect(payload.maintenanceWindows).toHaveLength(1);
+			expect(payload.maintenanceWindows[0]).toMatchObject(expected);
 		});
 	});
 

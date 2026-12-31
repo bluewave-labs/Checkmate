@@ -14,6 +14,7 @@ export interface IMaintenanceWindowService {
 		teamId: string;
 		monitorIDs: string[];
 		name: string;
+		description?: string;
 		active: boolean;
 		duration: number;
 		durationUnit: DurationUnit;
@@ -99,6 +100,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		teamId,
 		monitorIDs,
 		name,
+		description,
 		active,
 		duration,
 		durationUnit,
@@ -109,6 +111,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		teamId: string;
 		monitorIDs: string[];
 		name: string;
+		description?: string;
 		active: boolean;
 		duration: number;
 		durationUnit: DurationUnit;
@@ -130,6 +133,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 			teamId,
 			monitorIds: monitorIDs,
 			name: name,
+			...(description !== undefined ? { description } : {}),
 			active: active,
 			duration: duration,
 			durationUnit: durationUnit,

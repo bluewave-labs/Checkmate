@@ -1,8 +1,16 @@
 import { z } from "zod";
 import { booleanCoercion } from "./shared.js";
-import { DurationUnits } from "@/domain/maintenance-windows/maintenance-window.type.js";
+import { DurationUnits, MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH } from "@/domain/maintenance-windows/maintenance-window.type.js";
 import { SortOrders } from "@/types/query.js";
 import { maintenanceWindowSchema } from "@/domain/maintenance-windows/maintenance-window.schema.js";
+
+const maintenanceWindowDescriptionValidation = z
+    .string()
+    .max(
+        MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH,
+        `Description must be at most ${MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH} characters`,
+    )
+    .optional();
 
 const dateToString = z
 	.string()
@@ -17,6 +25,7 @@ export const createMaintenanceWindowBodyValidation = z
 	.object({
 		monitors: z.array(z.string()).min(1, "At least one monitor is required"),
 		name: z.string().min(1, "Name is required"),
+		description: maintenanceWindowDescriptionValidation,
 		active: z.boolean().default(true),
 		duration: z.number().min(1, "Duration is required"),
 		durationUnit: z.enum(DurationUnits),
@@ -73,6 +82,7 @@ export const editMaintenanceByIdWindowBodyValidation = z
 	.object({
 		active: z.boolean().optional(),
 		name: z.string().optional(),
+		description: maintenanceWindowDescriptionValidation,
 		repeat: z.number().min(0, "Repeat must be a non-negative number").optional(),
 		start: dateToString.optional(),
 		end: dateToString.optional(),

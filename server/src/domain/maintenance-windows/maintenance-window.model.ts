@@ -34,6 +34,9 @@ const MaintenanceWindowSchema = new Schema<MaintenanceWindowDocument>(
 		name: {
 			type: String,
 		},
+		description: {
+			type: String,
+		},
 		duration: {
 			type: Number,
 		},
