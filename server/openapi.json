@@ -9709,7 +9709,8 @@
 									},
 									"description": {
 										"type": "string",
-										"maxLength": 500
+										"maxLength": 500,
+										"description": "Adding a description makes this maintenance window publicly visible if any of its monitors are included in a public status page."
 									},
 									"active": {
 										"type": "boolean",
@@ -10215,7 +10216,8 @@
 									},
 									"description": {
 										"type": "string",
-										"maxLength": 500
+										"maxLength": 500,
+										"description": "Adding a description makes this maintenance window publicly visible if any of its monitors are included in a public status page."
 									},
 									"repeat": {
 										"type": "number",

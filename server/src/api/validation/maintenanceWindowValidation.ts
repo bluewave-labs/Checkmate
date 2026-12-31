@@ -7,7 +7,8 @@ import { maintenanceWindowSchema } from "@/domain/maintenance-windows/maintenanc
 const maintenanceWindowDescriptionValidation = z
 	.string()
 	.max(MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH, `Description must be at most ${MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH} characters`)
-	.optional();
+	.optional()
+	.describe("Adding a description makes this maintenance window publicly visible if any of its monitors are included in a public status page.");
 
 const dateToString = z
 	.string()
