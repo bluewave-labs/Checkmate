@@ -49,10 +49,7 @@ export const getCurrentOrNextOccurrence = (window: MaintenanceWindow, now: Date 
 	const occurrenceStartDate = new Date(occurrenceStart);
 	const occurrenceEndDate = new Date(occurrenceEnd);
 
-	if (
-		Number.isNaN(occurrenceStartDate.getTime()) ||
-		Number.isNaN(occurrenceEndDate.getTime())
-	) {
+	if (Number.isNaN(occurrenceStartDate.getTime()) || Number.isNaN(occurrenceEndDate.getTime())) {
 		return null;
 	}
 

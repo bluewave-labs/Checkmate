@@ -142,20 +142,19 @@ describe("createMaintenanceWindowBodyValidation", () => {
 });
 
 describe("editMaintenanceByIdWindowBodyValidation", () => {
-
 	it("validates optional description on edit", () => {
-			const valid = editMaintenanceByIdWindowBodyValidation.safeParse({
-					description: "Updated maintenance details",
-			});
+		const valid = editMaintenanceByIdWindowBodyValidation.safeParse({
+			description: "Updated maintenance details",
+		});
 
-			expect(valid.success).toBe(true);
-			if (valid.success) {
-					expect(valid.data.description).toBe("Updated maintenance details");
-			}
+		expect(valid.success).toBe(true);
+		if (valid.success) {
+			expect(valid.data.description).toBe("Updated maintenance details");
+		}
 
-			expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: true }).success).toBe(false);
-			expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(500) }).success).toBe(true);
-			expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(501) }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: true }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(500) }).success).toBe(true);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(501) }).success).toBe(false);
 	});
 
 	it("accepts an empty body (all fields optional)", () => {

@@ -5,12 +5,9 @@ import { SortOrders } from "@/types/query.js";
 import { maintenanceWindowSchema } from "@/domain/maintenance-windows/maintenance-window.schema.js";
 
 const maintenanceWindowDescriptionValidation = z
-    .string()
-    .max(
-        MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH,
-        `Description must be at most ${MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH} characters`,
-    )
-    .optional();
+	.string()
+	.max(MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH, `Description must be at most ${MAINTENANCE_WINDOW_DESCRIPTION_MAX_LENGTH} characters`)
+	.optional();
 
 const dateToString = z
 	.string()

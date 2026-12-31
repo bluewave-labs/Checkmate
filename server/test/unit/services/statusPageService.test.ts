@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";import { StatusPageService } from "../../../src/domain/status-pages/status-page.service.ts";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { StatusPageService } from "../../../src/domain/status-pages/status-page.service.ts";
 import type { IStatusPagesRepository } from "../../../src/domain/status-pages/status-page-repository.interface.ts";
 import type { ISettingsService } from "../../../src/domain/app-settings/app-settings.service.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
@@ -567,10 +568,7 @@ describe("StatusPageService", () => {
 
 			(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue(windows);
 
-			const payload = await service.getPublicStatusPagePayload(
-				makeStatusPage({ monitors: ["mon-1"] }),
-				range,
-			);
+			const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), range);
 
 			return { payload, maintenanceWindowsRepo };
 		};
@@ -614,16 +612,19 @@ describe("StatusPageService", () => {
 		});
 
 		it("includes public maintenance windows in day-range responses", async () => {
-			const { payload } = await getPayload([
-				makeMaintenanceWindow({
-					id: "mw-range",
-					name: "Range Maintenance",
-					description: "Applies during 30d view",
-					start: "2026-06-01T14:00:00.000Z",
-					end: "2026-06-01T15:00:00.000Z",
-					repeat: 0,
-				}),
-			], "30d");
+			const { payload } = await getPayload(
+				[
+					makeMaintenanceWindow({
+						id: "mw-range",
+						name: "Range Maintenance",
+						description: "Applies during 30d view",
+						start: "2026-06-01T14:00:00.000Z",
+						end: "2026-06-01T15:00:00.000Z",
+						repeat: 0,
+					}),
+				],
+				"30d"
+			);
 
 			expect(payload.range).toBe("30d");
 			expect(payload.maintenanceWindows).toEqual([
@@ -652,9 +653,7 @@ describe("StatusPageService", () => {
 			["private monitors only", { monitorIds: ["mon-private-1", "mon-private-2"] }],
 			["invalid start date", { start: "not-a-date" }],
 		])("excludes %s", async (_label, overrides) => {
-			const { payload } = await getPayload([
-				makeMaintenanceWindow(overrides),
-			]);
+			const { payload } = await getPayload([makeMaintenanceWindow(overrides)]);
 
 			expect(payload.maintenanceWindows).toEqual([]);
 		});
@@ -715,9 +714,7 @@ describe("StatusPageService", () => {
 				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
 			],
 		])("includes %s with resolved occurrence", async (_label, overrides, expected) => {
-			const { payload } = await getPayload([
-				makeMaintenanceWindow(overrides),
-			]);
+			const { payload } = await getPayload([makeMaintenanceWindow(overrides)]);
 
 			expect(payload.maintenanceWindows).toHaveLength(1);
 			expect(payload.maintenanceWindows[0]).toMatchObject(expected);
