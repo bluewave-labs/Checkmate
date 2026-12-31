@@ -134,6 +134,18 @@ describe("PagerDutyProvider", () => {
 			}
 		});
 
+		it("uses the URL as source, or the name for a heartbeat monitor, which has no URL", async () => {
+			const { provider } = createProvider();
+			const message = makeMessage();
+			await provider.sendMessage(makeNotification() as any, message);
+			expect(mockGotPost.mock.calls[0][1].json.payload.source).toBe("https://example.com");
+
+			mockGotPost.mockClear();
+			message.monitor = { ...message.monitor, type: "heartbeat", url: "" };
+			await provider.sendMessage(makeNotification() as any, message);
+			expect(mockGotPost.mock.calls[0][1].json.payload.source).toBe("Test Monitor");
+		});
+
 		it("uses 'error' for unknown severity", async () => {
 			const { provider } = createProvider();
 			await provider.sendMessage(makeNotification() as any, makeMessage({ severity: "unknown" as any }));
