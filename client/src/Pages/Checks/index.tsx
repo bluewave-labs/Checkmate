@@ -30,6 +30,11 @@ const Checks = () => {
 	const [page, setPage] = useState<number>(0);
 	const [rowsPerPage, setRowsPerPage] = useState<number>(10);
 
+	const handleDateRangeChange = (range: DateRange) => {
+		setDateRange(range);
+		setPage(0);
+	};
+
 	const monitorsUrl = "/monitors/team";
 	// The summary boxes follow the monitor picker, like the table under them.
 	const summaryUrl =
@@ -181,7 +186,7 @@ const Checks = () => {
 				<HeaderTimeRange
 					isLoading={isLoading || isLoadingChecks}
 					dateRange={dateRange}
-					setDateRange={setDateRange}
+					setDateRange={handleDateRangeChange}
 				/>
 			</Stack>
 
