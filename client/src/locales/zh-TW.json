@@ -368,7 +368,7 @@
 					}
 				},
 				"settings": {
-					"description": "你的個人偏好以及整個執行個體的設定，例如預設警示門檻、檢查資料保留期、電子郵件和整合。",
+					"description": "你的個人偏好以及整個執行個體的設定，例如檢查資料保留期、電子郵件和整合。",
 					"examples": {
 						"first": "變更檢查歷史的保留時間，或新增 Google PageSpeed API 金鑰以避免稽核被限流。",
 						"second": "填寫 Checkmate 用來傳送電子郵件警示的 SMTP 伺服器。"

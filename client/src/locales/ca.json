@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Les teves preferències i la configuració de tota la instància, com els llindars d'alerta per defecte, la retenció de comprovacions, el correu i les integracions.",
+					"description": "Les teves preferències i la configuració de tota la instància, com la retenció de comprovacions, el correu i les integracions.",
 					"examples": {
 						"first": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin.",
 						"second": "Introdueix el servidor SMTP que Checkmate fa servir per enviar alertes per correu."

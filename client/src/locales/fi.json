@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten oletushälytysrajat, tarkistusten säilytys, sähköposti ja integraatiot.",
+					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten tarkistusten säilytys, sähköposti ja integraatiot.",
 					"examples": {
 						"first": "Muuta, kuinka kauan tarkistushistoriaa säilytetään, tai lisää Google PageSpeed -API-avain, jotta auditointeja ei rajoiteta.",
 						"second": "Anna SMTP-palvelin, jonka kautta Checkmate lähettää sähköpostihälytykset."

@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Tus preferencias y la configuración de toda la instancia, como los umbrales de alerta predeterminados, la retención de verificaciones, el correo y las integraciones.",
+					"description": "Tus preferencias y la configuración de toda la instancia, como la retención de verificaciones, el correo y las integraciones.",
 					"examples": {
 						"first": "Cambia cuánto tiempo se guarda el historial de verificaciones o añade una clave de API de Google PageSpeed para que las auditorías no se limiten.",
 						"second": "Introduce el servidor SMTP que usa Checkmate para enviar alertas por correo."

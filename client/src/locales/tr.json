@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin varsayılan uyarı eşikleri, kontrol saklama süresi, e-posta ve entegrasyonlar.",
+					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin kontrol saklama süresi, e-posta ve entegrasyonlar.",
 					"examples": {
 						"first": "Kontrol geçmişinin ne kadar süre saklanacağını değiştirin ya da denetimlerin sınırlanmaması için bir Google PageSpeed API anahtarı ekleyin.",
 						"second": "Checkmate'in e-posta uyarıları göndermek için kullandığı SMTP sunucusunu girin."

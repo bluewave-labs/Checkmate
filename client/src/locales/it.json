@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Le tue preferenze e la configurazione dell'intera istanza, come le soglie di avviso predefinite, la conservazione delle verifiche, l'email e le integrazioni.",
+					"description": "Le tue preferenze e la configurazione dell'intera istanza, come la conservazione delle verifiche, l'email e le integrazioni.",
 					"examples": {
 						"first": "Cambia per quanto tempo viene conservato lo storico delle verifiche, oppure aggiungi una chiave API di Google PageSpeed per evitare limiti sugli audit.",
 						"second": "Inserisci il server SMTP che Checkmate usa per inviare gli avvisi via email."

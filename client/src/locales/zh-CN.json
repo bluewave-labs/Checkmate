@@ -368,7 +368,7 @@
 					}
 				},
 				"settings": {
-					"description": "你的个人偏好以及整个实例的配置，例如默认告警阈值、检查数据保留期、邮件和集成。",
+					"description": "你的个人偏好以及整个实例的配置，例如检查数据保留期、邮件和集成。",
 					"examples": {
 						"first": "更改检查历史的保留时长，或添加 Google PageSpeed API 密钥以避免审核被限流。",
 						"second": "填写 Checkmate 用于发送邮件告警的 SMTP 服务器。"

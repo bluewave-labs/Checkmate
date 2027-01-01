@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Vos préférences personnelles et la configuration de toute l'instance, comme les seuils d'alerte par défaut, la conservation des vérifications, l'e-mail et les intégrations.",
+					"description": "Vos préférences personnelles et la configuration de toute l'instance, comme la conservation des vérifications, l'e-mail et les intégrations.",
 					"examples": {
 						"first": "Modifiez la durée de conservation de l'historique des vérifications, ou ajoutez une clé API Google PageSpeed pour éviter la limitation des audits.",
 						"second": "Saisissez le serveur SMTP que Checkmate utilise pour envoyer les alertes par e-mail."

@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Dina personliga inställningar samt instansövergripande konfiguration, som standardgränser för larm, lagringstid för kontroller, e-post och integrationer.",
+					"description": "Dina personliga inställningar samt instansövergripande konfiguration, som lagringstid för kontroller, e-post och integrationer.",
 					"examples": {
 						"first": "Ändra hur länge kontrollhistoriken sparas, eller lägg till en API-nyckel för Google PageSpeed för att undvika anropsgränser.",
 						"second": "Ange den SMTP-server som Checkmate använder för att skicka e-postlarm."

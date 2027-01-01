@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Ihre eigenen Einstellungen sowie instanzweite Konfiguration, etwa Standard-Warnschwellen, Aufbewahrung von Checks, E-Mail und Integrationen.",
+					"description": "Ihre eigenen Einstellungen sowie instanzweite Konfiguration, etwa Aufbewahrung von Checks, E-Mail und Integrationen.",
 					"examples": {
 						"first": "Ändern Sie, wie lange der Check-Verlauf aufbewahrt wird, oder fügen Sie einen Google-PageSpeed-API-Schlüssel hinzu, damit Audits nicht gedrosselt werden.",
 						"second": "Geben Sie den SMTP-Server ein, über den Checkmate E-Mail-Warnungen versendet."

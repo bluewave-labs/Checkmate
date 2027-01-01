@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Suas preferências e a configuração de toda a instância, como limites de alerta padrão, retenção de verificações, e-mail e integrações.",
+					"description": "Suas preferências e a configuração de toda a instância, como retenção de verificações, e-mail e integrações.",
 					"examples": {
 						"first": "Altere por quanto tempo o histórico de verificações é mantido ou adicione uma chave de API do Google PageSpeed para que as auditorias não sejam limitadas.",
 						"second": "Informe o servidor SMTP que o Checkmate usa para enviar alertas por e-mail."

@@ -371,7 +371,7 @@
 					}
 				},
 				"settings": {
-					"description": "Vaše vlastní předvolby a nastavení celé instance, například výchozí prahy upozornění, uchovávání kontrol, e-mail a integrace.",
+					"description": "Vaše vlastní předvolby a nastavení celé instance, například uchovávání kontrol, e-mail a integrace.",
 					"examples": {
 						"first": "Změňte, jak dlouho se uchovává historie kontrol, nebo přidejte API klíč Google PageSpeed, aby audity nebyly omezovány.",
 						"second": "Zadejte SMTP server, přes který Checkmate posílá e-mailová upozornění."

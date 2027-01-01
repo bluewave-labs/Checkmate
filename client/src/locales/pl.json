@@ -383,7 +383,7 @@
 					}
 				},
 				"settings": {
-					"description": "Twoje własne preferencje oraz konfiguracja całej instancji, np. domyślne progi alertów, przechowywanie kontroli, e-mail i integracje.",
+					"description": "Twoje własne preferencje oraz konfiguracja całej instancji, np. przechowywanie kontroli, e-mail i integracje.",
 					"examples": {
 						"first": "Zmień, jak długo przechowywana jest historia kontroli, lub dodaj klucz API Google PageSpeed, aby audyty nie były ograniczane.",
 						"second": "Wpisz serwer SMTP, przez który Checkmate wysyła alerty e-mail."
