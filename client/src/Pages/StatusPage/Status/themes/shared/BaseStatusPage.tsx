@@ -46,6 +46,17 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material";
 
 import { useDocumentTitle } from "@/Hooks/useDocumentTitle";
+import { useFavicon } from "@/Hooks/useFavicon";
+
+import upIconUrl from "@/assets/icons/status_up.svg";
+import downIconUrl from "@/assets/icons/status_down.svg";
+import warnIconUrl from "@/assets/icons/status_warn.svg";
+
+const FAVICON_URLS: Partial<Record<OverallTone, string>> = {
+	up: upIconUrl,
+	down: downIconUrl,
+	warn: warnIconUrl,
+};
 
 type StatusPageMonitor = Monitor;
 
@@ -151,6 +162,8 @@ export const BaseStatusPage = ({
 			: titleHealthMessage,
 		isPublic
 	);
+
+	useFavicon(FAVICON_URLS[overall.tone], isPublic);
 
 	const logoSrc = statusPage.logo?.data
 		? `data:${statusPage.logo.contentType};base64,${statusPage.logo.data}`
