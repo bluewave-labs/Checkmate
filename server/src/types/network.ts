@@ -112,6 +112,7 @@ export interface CaptureDockerContainer {
 	container_id: string;
 	container_name: string;
 	status: string;
+	exit_code?: number | null;
 	health?: {
 		healthy: boolean;
 		source: string;
