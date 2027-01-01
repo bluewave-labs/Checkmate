@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Les teves preferències i la configuració de tota la instància, com els llindars d'alerta per defecte, la retenció de comprovacions, el correu i les integracions.",
+					"description": "Les teves preferències i la configuració de tota la instància, com la retenció de comprovacions, el correu i les integracions.",
 					"examples": {
 						"first": "Canvia quant de temps es conserva l'historial de comprovacions o afegeix una clau d'API de Google PageSpeed perquè les auditories no es limitin.",
 						"second": "Introdueix el servidor SMTP que Checkmate fa servir per enviar alertes per correu."
@@ -1934,28 +1934,6 @@
 							"validation": {
 								"belowChecks": "L'historial a llarg termini no pot ser més curt que la retenció de comprovacions"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Llindars globals",
-					"description": "Estableix llindars globals de CPU, memòria, disc i temperatura per al monitoratge d'infraestructura. S'apliquen a tots els monitors de maquinari tret que se substitueixin.",
-					"option": {
-						"cpu": {
-							"label": "Llindar de CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Llindar de memòria (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Llindar de disc (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Llindar de temperatura (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

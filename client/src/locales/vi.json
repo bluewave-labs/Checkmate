@@ -368,7 +368,7 @@
 					}
 				},
 				"settings": {
-					"description": "Tùy chọn của riêng bạn cùng cấu hình cho toàn bộ hệ thống, như ngưỡng cảnh báo mặc định, thời gian lưu kiểm tra, email và tích hợp.",
+					"description": "Tùy chọn của riêng bạn cùng cấu hình cho toàn bộ hệ thống, như thời gian lưu kiểm tra, email và tích hợp.",
 					"examples": {
 						"first": "Thay đổi thời gian lưu lịch sử kiểm tra, hoặc thêm khóa API Google PageSpeed để các lần kiểm định không bị giới hạn.",
 						"second": "Nhập máy chủ SMTP mà Checkmate dùng để gửi cảnh báo qua email."
@@ -1931,28 +1931,6 @@
 							"validation": {
 								"belowChecks": "Lịch sử dài hạn không được ngắn hơn thời gian lưu kiểm tra"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Ngưỡng toàn cục",
-					"description": "Đặt ngưỡng CPU, Bộ nhớ, Ổ đĩa và Nhiệt độ toàn cục cho giám sát hạ tầng. Áp dụng cho tất cả trình giám sát phần cứng trừ khi bị ghi đè.",
-					"option": {
-						"cpu": {
-							"label": "Ngưỡng CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Ngưỡng bộ nhớ (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Ngưỡng ổ đĩa (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Ngưỡng nhiệt độ (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

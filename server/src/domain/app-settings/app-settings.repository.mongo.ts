@@ -32,7 +32,6 @@ class MongoSettingsRepository extends MongoRepository implements ISettingsReposi
 			showURL: doc.showURL ?? false,
 			singleton: doc.singleton,
 			version: doc.version ?? 1,
-			globalThresholds: doc.globalThresholds ?? undefined,
 			globalProxyEnabled: doc.globalProxyEnabled ?? false,
 			globalProxyId: doc.globalProxyId ?? undefined,
 			egressCheckEnabled: doc.egressCheckEnabled ?? false,

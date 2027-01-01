@@ -32,12 +32,6 @@ export const settingsSchema = z
 			.max(CHECK_TTL_SENTINEL, `Maximum ${CHECK_TTL_SENTINEL}`),
 		pagespeedApiKey: z.string().optional(),
 		clearPagespeedApiKey: z.boolean().optional(),
-		globalThresholds: z.object({
-			cpu: z.number().int().min(1).max(100),
-			memory: z.number().int().min(1).max(100),
-			disk: z.number().int().min(1).max(100),
-			temperature: z.number().int().min(1).max(150),
-		}),
 		globalProxyEnabled: z.boolean(),
 		globalProxyId: z.string().nullable().optional(),
 		egressCheckEnabled: z.boolean(),

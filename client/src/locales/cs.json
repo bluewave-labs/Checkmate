@@ -371,7 +371,7 @@
 					}
 				},
 				"settings": {
-					"description": "Vaše vlastní předvolby a nastavení celé instance, například výchozí prahy upozornění, uchovávání kontrol, e-mail a integrace.",
+					"description": "Vaše vlastní předvolby a nastavení celé instance, například uchovávání kontrol, e-mail a integrace.",
 					"examples": {
 						"first": "Změňte, jak dlouho se uchovává historie kontrol, nebo přidejte API klíč Google PageSpeed, aby audity nebyly omezovány.",
 						"second": "Zadejte SMTP server, přes který Checkmate posílá e-mailová upozornění."
@@ -1939,28 +1939,6 @@
 							"validation": {
 								"belowChecks": "Dlouhodobá historie nemůže být kratší než uchovávání kontrol"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Globální prahové hodnoty",
-					"description": "Nastavte globální prahové hodnoty CPU, paměti, disku a teploty pro sledování infrastruktury. Platí pro všechny monitory infrastruktury, pokud nejsou přepsány.",
-					"option": {
-						"cpu": {
-							"label": "Prahová hodnota CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Prahová hodnota paměti (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Prahová hodnota disku (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Prahová hodnota teploty (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

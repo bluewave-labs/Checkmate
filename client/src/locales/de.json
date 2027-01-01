@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Ihre eigenen Einstellungen sowie instanzweite Konfiguration, etwa Standard-Warnschwellen, Aufbewahrung von Checks, E-Mail und Integrationen.",
+					"description": "Ihre eigenen Einstellungen sowie instanzweite Konfiguration, etwa Aufbewahrung von Checks, E-Mail und Integrationen.",
 					"examples": {
 						"first": "Ändern Sie, wie lange der Check-Verlauf aufbewahrt wird, oder fügen Sie einen Google-PageSpeed-API-Schlüssel hinzu, damit Audits nicht gedrosselt werden.",
 						"second": "Geben Sie den SMTP-Server ein, über den Checkmate E-Mail-Warnungen versendet."
@@ -1933,28 +1933,6 @@
 							"validation": {
 								"belowChecks": "Der Langzeitverlauf darf nicht kürzer sein als die Check-Aufbewahrung"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Globale Schwellenwerte",
-					"description": "Legen Sie globale CPU-, Arbeitsspeicher-, Festplatten- und Temperaturschwellenwerte für die Infrastrukturüberwachung fest. Diese gelten für alle Hardware-Monitore, sofern nicht überschrieben.",
-					"option": {
-						"cpu": {
-							"label": "CPU-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Arbeitsspeicher-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Festplatten-Schwellenwert (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Temperatur-Schwellenwert (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

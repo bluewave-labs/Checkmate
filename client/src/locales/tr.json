@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin varsayılan uyarı eşikleri, kontrol saklama süresi, e-posta ve entegrasyonlar.",
+					"description": "Kendi tercihleriniz ve tüm örneği etkileyen yapılandırma; örneğin kontrol saklama süresi, e-posta ve entegrasyonlar.",
 					"examples": {
 						"first": "Kontrol geçmişinin ne kadar süre saklanacağını değiştirin ya da denetimlerin sınırlanmaması için bir Google PageSpeed API anahtarı ekleyin.",
 						"second": "Checkmate'in e-posta uyarıları göndermek için kullandığı SMTP sunucusunu girin."
@@ -1933,28 +1933,6 @@
 							"validation": {
 								"belowChecks": "Uzun vadeli geçmiş, kontrol saklama süresinden kısa olamaz"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Genel eşikler",
-					"description": "Altyapı izleme için genel CPU, bellek, disk ve sıcaklık eşiklerini ayarlayın. Bunlar, geçersiz kılınmadığı sürece tüm donanım monitörlerine uygulanır.",
-					"option": {
-						"cpu": {
-							"label": "CPU eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Bellek eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Disk eşiği (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Sıcaklık eşiği (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

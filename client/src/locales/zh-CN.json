@@ -368,7 +368,7 @@
 					}
 				},
 				"settings": {
-					"description": "你的个人偏好以及整个实例的配置，例如默认告警阈值、检查数据保留期、邮件和集成。",
+					"description": "你的个人偏好以及整个实例的配置，例如检查数据保留期、邮件和集成。",
 					"examples": {
 						"first": "更改检查历史的保留时长，或添加 Google PageSpeed API 密钥以避免审核被限流。",
 						"second": "填写 Checkmate 用于发送邮件告警的 SMTP 服务器。"
@@ -1931,28 +1931,6 @@
 							"validation": {
 								"belowChecks": "长期历史不能短于检查保留时间"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "全局阈值",
-					"description": "设置基础设施监控的全局 CPU、内存、磁盘和温度阈值。除非被覆盖，否则适用于所有硬件监控。",
-					"option": {
-						"cpu": {
-							"label": "CPU 阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "内存阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "磁盘阈值 (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "温度阈值 (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

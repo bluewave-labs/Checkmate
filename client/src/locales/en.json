@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Your own preferences plus instance-wide configuration, such as default alert thresholds, check retention, email and integrations.",
+					"description": "Your own preferences plus instance-wide configuration, such as check retention, email and integrations.",
 					"examples": {
 						"first": "Change how long check history is kept, or add a Google PageSpeed API key so audits aren't rate limited.",
 						"second": "Enter the SMTP server Checkmate uses to send email alerts."
@@ -2001,28 +2001,6 @@
 							"validation": {
 								"belowChecks": "Long-term history cannot be shorter than check retention"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Global thresholds",
-					"description": "Set global CPU, Memory, Disk, and Temperature thresholds for infrastructure monitoring. These apply to all hardware monitors unless overridden.",
-					"option": {
-						"cpu": {
-							"label": "CPU threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Memory threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Disk threshold (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Temperature threshold (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

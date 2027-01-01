@@ -1,10 +1,3 @@
-export interface SettingsThresholds {
-	cpu?: number;
-	memory?: number;
-	disk?: number;
-	temperature?: number;
-}
-
 export interface Settings {
 	id: string;
 	checkTTL: number;
@@ -26,7 +19,6 @@ export interface Settings {
 	pagespeedKeySet: boolean;
 	emailPasswordSet: boolean;
 	singleton: boolean;
-	globalThresholds?: SettingsThresholds;
 	globalProxyEnabled: boolean;
 	globalProxyId?: string | null;
 	egressCheckEnabled: boolean;

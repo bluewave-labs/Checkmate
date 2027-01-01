@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten oletushälytysrajat, tarkistusten säilytys, sähköposti ja integraatiot.",
+					"description": "Omat asetuksesi sekä koko instanssin määritykset, kuten tarkistusten säilytys, sähköposti ja integraatiot.",
 					"examples": {
 						"first": "Muuta, kuinka kauan tarkistushistoriaa säilytetään, tai lisää Google PageSpeed -API-avain, jotta auditointeja ei rajoiteta.",
 						"second": "Anna SMTP-palvelin, jonka kautta Checkmate lähettää sähköpostihälytykset."
@@ -1933,28 +1933,6 @@
 							"validation": {
 								"belowChecks": "Pitkän aikavälin historia ei voi olla lyhyempi kuin tarkistusten säilytys"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Yleiset kynnysarvot",
-					"description": "Aseta yleiset CPU:n, muistin, levyn ja lämpötilan kynnysarvot infrastruktuurin monitorointiin. Nämä koskevat kaikkia laitemonitoreja, ellei niitä ohiteta.",
-					"option": {
-						"cpu": {
-							"label": "CPU-kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Muistin kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Levyn kynnysarvo (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Lämpötilan kynnysarvo (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

@@ -381,7 +381,7 @@
 					}
 				},
 				"settings": {
-					"description": "Le tue preferenze e la configurazione dell'intera istanza, come le soglie di avviso predefinite, la conservazione delle verifiche, l'email e le integrazioni.",
+					"description": "Le tue preferenze e la configurazione dell'intera istanza, come la conservazione delle verifiche, l'email e le integrazioni.",
 					"examples": {
 						"first": "Cambia per quanto tempo viene conservato lo storico delle verifiche, oppure aggiungi una chiave API di Google PageSpeed per evitare limiti sugli audit.",
 						"second": "Inserisci il server SMTP che Checkmate usa per inviare gli avvisi via email."
@@ -1934,28 +1934,6 @@
 							"validation": {
 								"belowChecks": "La cronologia a lungo termine non può essere più breve della conservazione dei controlli"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Soglie globali",
-					"description": "Imposta soglie globali di CPU, memoria, disco e temperatura per il monitoraggio infrastrutturale. Si applicano a tutti i monitor hardware a meno che non vengano sovrascritte.",
-					"option": {
-						"cpu": {
-							"label": "Soglia CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Soglia memoria (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Soglia disco (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Soglia temperatura (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

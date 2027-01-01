@@ -369,7 +369,7 @@
 					}
 				},
 				"settings": {
-					"description": "Tus preferencias y la configuración de toda la instancia, como los umbrales de alerta predeterminados, la retención de verificaciones, el correo y las integraciones.",
+					"description": "Tus preferencias y la configuración de toda la instancia, como la retención de verificaciones, el correo y las integraciones.",
 					"examples": {
 						"first": "Cambia cuánto tiempo se guarda el historial de verificaciones o añade una clave de API de Google PageSpeed para que las auditorías no se limiten.",
 						"second": "Introduce el servidor SMTP que usa Checkmate para enviar alertas por correo."
@@ -1934,28 +1934,6 @@
 							"validation": {
 								"belowChecks": "El historial a largo plazo no puede ser más corto que la retención de comprobaciones"
 							}
-						}
-					}
-				},
-				"thresholds": {
-					"title": "Umbrales globales",
-					"description": "Establezca umbrales globales de CPU, memoria, disco y temperatura para monitoreo de infraestructura. Se aplican a todos los monitores de hardware a menos que se anulen.",
-					"option": {
-						"cpu": {
-							"label": "Umbral de CPU (%)",
-							"placeholder": "1 - 100"
-						},
-						"memory": {
-							"label": "Umbral de memoria (%)",
-							"placeholder": "1 - 100"
-						},
-						"disk": {
-							"label": "Umbral de disco (%)",
-							"placeholder": "1 - 100"
-						},
-						"temperature": {
-							"label": "Umbral de temperatura (°C)",
-							"placeholder": "1 - 150"
 						}
 					}
 				},

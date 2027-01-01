@@ -155,7 +155,6 @@ type SettingsTabKey = (typeof SETTINGS_TABS)[number]["key"];
 const FIELD_TAB: Record<string, SettingsTabKey> = {
 	checkTTL: "monitoring",
 	rollupTTL: "monitoring",
-	globalThresholds: "monitoring",
 	egressCheckEnabled: "monitoring",
 	egressCheckTargets: "monitoring",
 	pagespeedApiKey: "integrations",
@@ -169,11 +168,6 @@ const tabForField = (field: string): SettingsTabKey =>
 const FIELD_LABEL_KEY: Record<string, string> = {
 	checkTTL: "pages.settings.form.retention.option.days.label",
 	rollupTTL: "pages.settings.form.retention.option.summaryDays.label",
-	"globalThresholds.cpu": "pages.settings.form.thresholds.option.cpu.label",
-	"globalThresholds.memory": "pages.settings.form.thresholds.option.memory.label",
-	"globalThresholds.disk": "pages.settings.form.thresholds.option.disk.label",
-	"globalThresholds.temperature":
-		"pages.settings.form.thresholds.option.temperature.label",
 	pagespeedApiKey: "pages.settings.form.pagespeed.option.apiKey.label",
 	globalProxyEnabled: "pages.settings.form.globalProxy.option.enabled.label",
 	egressCheckEnabled: "pages.settings.form.egress.option.enabled.label",
@@ -628,54 +622,6 @@ export const SettingsPage = () => {
 						{/* monitoring tab */}
 						{activeTab === "monitoring" && (
 							<Stack gap={theme.spacing(LAYOUT.LG)}>
-								{/* Global Thresholds */}
-								{isAdmin && (
-									<ConfigBox
-										title={t("pages.settings.form.thresholds.title")}
-										subtitle={t("pages.settings.form.thresholds.description")}
-										rightContent={
-											<Stack spacing={theme.spacing(LAYOUT.MD)}>
-												<FormSliderField
-													name="globalThresholds.cpu"
-													fieldLabel={t(
-														"pages.settings.form.thresholds.option.cpu.label"
-													)}
-													valueLabelDisplay="auto"
-													min={1}
-													max={100}
-												/>
-												<FormSliderField
-													name="globalThresholds.memory"
-													fieldLabel={t(
-														"pages.settings.form.thresholds.option.memory.label"
-													)}
-													valueLabelDisplay="auto"
-													min={1}
-													max={100}
-												/>
-												<FormSliderField
-													name="globalThresholds.disk"
-													fieldLabel={t(
-														"pages.settings.form.thresholds.option.disk.label"
-													)}
-													valueLabelDisplay="auto"
-													min={1}
-													max={100}
-												/>
-
-												<FormSliderField
-													name="globalThresholds.temperature"
-													fieldLabel={t(
-														"pages.settings.form.thresholds.option.temperature.label"
-													)}
-													valueLabelDisplay="auto"
-													min={1}
-													max={150}
-												/>
-											</Stack>
-										}
-									/>
-								)}
 								{/* Check Retention */}
 								{isAdmin && (
 									<ConfigBox
