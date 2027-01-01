@@ -36,7 +36,7 @@ export const okJsonNoData = (description = "OK") => ({
 export const multipart = (fields: Record<string, z.ZodType>, fileField?: string) => {
 	const shape: Record<string, z.ZodType> = { ...fields };
 	if (fileField) {
-		shape[fileField] = z.string().meta({ type: "string", format: "binary" });
+		shape[fileField] = z.string().meta({ type: "string", format: "binary" }).optional();
 	}
 	return {
 		"multipart/form-data": { schema: z.object(shape) },
