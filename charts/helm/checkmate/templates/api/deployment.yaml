@@ -5,6 +5,13 @@ metadata:
   name: checkmate-api
 spec:
   replicas: 1 # single scheduler — seeds/reconciles the jobs collection
+  # Stop the old pod before starting the new one: two versions must not share the database while
+  # migrations run. Upgrades from 0.2.x need a patch first, see INSTALLATION.md "Upgrade procedure".
+  strategy:
+    type: Recreate
+  # Follows the startup probe (plus 5 min for scheduling and image pulls), so a long migration is not
+  # reported as a failed rollout. The Kubernetes default is 10 min.
+  progressDeadlineSeconds: {{ add (mul (int $api.probes.startup.periodSeconds) (int $api.probes.startup.failureThreshold)) 300 }}
   selector:
     matchLabels:
       app: checkmate-api
@@ -64,8 +71,10 @@ spec:
               {{- tpl ( . | toYaml) $ | nindent 12 }}
           {{- end }}
           env:
+          # CLIENT_HOST is the public URL the UI is served from — derived from the api ingress
+          # host, or an explicit secrets.CLIENT_HOST override (see the checkmate.clientHost helper).
           - name: CLIENT_HOST
-            value: "{{ .Values.client.protocol }}://{{ .Values.client.ingress.host }}"
+            value: {{ include "checkmate.clientHost" . | trim | quote }}
           - name: QUEUE_MODE
             value: "primary"
           # Derived: when a worker tier is deployed the API only schedules (false); otherwise it is

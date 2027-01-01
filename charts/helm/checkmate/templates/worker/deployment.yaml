@@ -8,6 +8,8 @@ spec:
   {{- if not .Values.worker.autoscaling.enabled }}
   replicas: {{ .Values.worker.replicas }} # omitted when autoscaling owns the replica count
   {{- end }}
+  # Follows the startup probe (plus 5 min), like the API: the worker runs the same startup migrations.
+  progressDeadlineSeconds: {{ add (mul (int .Values.worker.probes.startup.periodSeconds) (int .Values.worker.probes.startup.failureThreshold)) 300 }}
   selector:
     matchLabels:
       app: checkmate-worker
@@ -34,11 +36,12 @@ spec:
               containerPort: {{ .Values.worker.healthPort }}
           envFrom:
             - secretRef:
-                name: checkmate-secrets # DB_CONNECTION_STRING (+ JWT_SECRET/CLIENT_HOST for validateEnv)
+                name: checkmate-secrets # DB_CONNECTION_STRING (+ JWT_SECRET; CLIENT_HOST is set below)
           env:
-          # Secret default CLIENT_HOST is the non-URL "change_me"; override like the API so validateEnv passes.
+          # CLIENT_HOST is derived like the API's (see the checkmate.clientHost helper); worker
+          # mode still runs the shared env validation, which requires CLIENT_HOST to be a URL.
           - name: CLIENT_HOST
-            value: "{{ .Values.client.protocol }}://{{ .Values.client.ingress.host }}"
+            value: {{ include "checkmate.clientHost" . | trim | quote }}
           - name: QUEUE_MODE
             value: "worker"
           - name: HEALTH_PORT
