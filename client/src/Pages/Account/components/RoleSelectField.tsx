@@ -2,16 +2,23 @@ import FormHelperText from "@mui/material/FormHelperText";
 import { useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Select, MenuItem } from "@/Components/inputs";
-import { UserRoles } from "@/Types/User";
+import { UserRoles, canManageRole } from "@/Types/User";
 import type { UserRole } from "@/Types/User";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/Types/state";
 
 export const RoleSelectField = () => {
 	const { t } = useTranslation();
+	const currentUserRoles = useSelector((state: RootState) => state.auth.user?.role ?? []);
 	const { field, fieldState } = useController<{ role: UserRole[] }, "role">({
 		name: "role",
 	});
 
-	const editableRoles = UserRoles.filter((role) => role !== "superadmin");
+	const editableRoles = UserRoles.filter(
+		(role) =>
+			role !== "superadmin" &&
+			currentUserRoles.some((actorRole) => canManageRole(actorRole, role))
+	);
 	const roleOptions: { value: UserRole; label: string }[] = editableRoles.map((role) => ({
 		value: role,
 		label: t(`common.auth.roles.${role}`),

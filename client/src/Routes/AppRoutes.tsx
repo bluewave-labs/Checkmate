@@ -376,7 +376,7 @@ const AppRoutes = () => {
 				<Route
 					path="account/team/:userId"
 					element={
-						<RoleProtectedRoute roles={["superadmin"]}>
+						<RoleProtectedRoute roles={["admin", "superadmin"]}>
 							<EditUser />
 						</RoleProtectedRoute>
 					}
