@@ -104,7 +104,7 @@ export class HeartbeatService implements IHeartbeatService {
 		if (windows.some((window) => isWindowActive(window, new Date(now)))) return;
 
 		if (monitor.status === "maintenance") {
-			await this.deps.monitorsRepository.updateById(monitor.id, monitor.teamId, { status: "initializing" });
+			await this.deps.monitorsRepository.updateByIds([monitor.id], monitor.teamId, { status: "initializing" }, ["paused"]);
 		}
 
 		// Now that we received the ping, determine what kind of check to create

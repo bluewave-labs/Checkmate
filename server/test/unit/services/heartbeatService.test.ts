@@ -64,7 +64,7 @@ const setup = (opts?: SetupOptions) => {
 	} as unknown as jest.Mocked<IEncryptionService>;
 	const monitorsRepository = {
 		findHeartbeatBySlug: jest.fn<any>().mockResolvedValue(opts?.monitor === undefined ? makeMonitor() : opts.monitor),
-		updateById: jest.fn<any>().mockResolvedValue(makeMonitor({ status: "initializing" })),
+		updateByIds: jest.fn<any>().mockResolvedValue(1),
 	} as unknown as jest.Mocked<IMonitorsRepository>;
 	const maintenanceWindowsRepository = {
 		findByMonitorId: jest.fn<any>().mockResolvedValue(opts?.windows ?? []),
@@ -168,8 +168,8 @@ describe("HeartbeatService.recordPing", () => {
 
 		await service.recordPing({ pingKey: "k", slug: "s", action: "success" });
 
-		expect(monitorsRepository.updateById).toHaveBeenCalledWith("mon-1", "team-1", { status: "initializing" });
-		expect(monitorsRepository.updateById.mock.invocationCallOrder[0]).toBeLessThan(jobsRepository.upsertEvaluate.mock.invocationCallOrder[0]!);
+		expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-1"], "team-1", { status: "initializing" }, ["paused"]);
+		expect(monitorsRepository.updateByIds.mock.invocationCallOrder[0]).toBeLessThan(jobsRepository.upsertEvaluate.mock.invocationCallOrder[0]!);
 	});
 
 	it.each([
@@ -180,7 +180,7 @@ describe("HeartbeatService.recordPing", () => {
 
 		await service.recordPing({ pingKey: "k", slug: "s", action: "success" });
 
-		expect(monitorsRepository.updateById).not.toHaveBeenCalled();
+		expect(monitorsRepository.updateByIds).not.toHaveBeenCalled();
 	});
 
 	it("pushes the deadline back, stores an up check and queues it for evaluation", async () => {
