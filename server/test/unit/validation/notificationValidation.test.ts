@@ -242,6 +242,32 @@ describe("notification validation", () => {
 		});
 	});
 
+	describe("TeamPager", () => {
+		const url = "https://hooks.teampager.io/webhooks/org-1?scheduleId=board-1";
+
+		it("takes the webhook URL and the secret", () => {
+			const result = notificationChannelValidation.safeParse({
+				notificationName: "On call",
+				type: "teampager",
+				webhookUrl: url,
+				accessToken: "secret",
+			});
+
+			expect(result.data).toEqual({ notificationName: "On call", type: "teampager", webhookUrl: url, accessToken: "secret" });
+		});
+
+		it.each([
+			["a plain http URL", { webhookUrl: "http://hooks.teampager.io/webhooks/org-1", accessToken: "secret" }],
+			["no URL", { accessToken: "secret" }],
+			["no secret", { webhookUrl: url }],
+			["an empty secret", { webhookUrl: url, accessToken: "" }],
+		])("rejects %s", (_label, fields) => {
+			const result = notificationChannelValidation.safeParse({ notificationName: "On call", type: "teampager", ...fields });
+
+			expect(result.success).toBe(false);
+		});
+	});
+
 	describe("channels that keep address", () => {
 		it.each([
 			["email", { address: "alerts@example.com" }],

@@ -39,6 +39,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 				"telegram",
 				"pushover",
 				"signalgrid",
+				"teampager",
 				"twilio",
 				"ntfy",
 			] as NotificationChannel[],

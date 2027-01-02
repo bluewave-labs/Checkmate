@@ -125,6 +125,15 @@ export const notificationChannelValidation = z.discriminatedUnion("type", [
 		address: z.string().min(1, "Channel is required").describe("the channel"),
 		accessToken: z.string().min(1, "Client key is required").describe("the client key"),
 	}),
+	// TeamPager notification
+	z.object({
+		notificationName: z.string().min(1, "Notification name is required"),
+		type: z.literal("teampager"),
+		webhookUrl: z
+			.url({ protocol: /^https$/, message: "Please enter a valid TeamPager webhook URL" })
+			.describe("the webhook URL copied from TeamPager"),
+		accessToken: z.string().min(1, "Webhook secret is required").describe("the webhook secret"),
+	}),
 	// Twilio SMS notification
 	z.object({
 		notificationName: z.string().min(1, "Notification name is required"),

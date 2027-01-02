@@ -11,6 +11,7 @@ export const NotificationChannels = [
 	"telegram",
 	"pushover",
 	"signalgrid",
+	"teampager",
 	"twilio",
 	"ntfy",
 ] as const;
