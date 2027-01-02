@@ -155,14 +155,16 @@ export function createHeartbeatTestHarness(): HeartbeatTestHarness {
 		dispatcher: reactorDispatcher,
 	});
 
-	// Mirror the production check→evaluate flow: read the monitor fresh each cycle (so the
-	// accumulated statusWindow is visible), produce a check, then evaluate against that monitor.
+	// Mirror the production check→evaluate flow: read the monitor fresh before each stage (so the
+	// accumulated statusWindow and the status set by produce are visible).
 	const heartbeatJob = async (seedMonitor: Monitor) => {
 		const monitor = await monitorsRepo.findByIdLean(seedMonitor.id);
 		if (!monitor) return;
 		const result = await pipeline.produce(monitor);
 		if (!result) return; // skipped (e.g. maintenance window)
-		const evaluation = await pipeline.evaluateCheck(result.check, monitor);
+		const current = await monitorsRepo.findByIdLean(seedMonitor.id);
+		if (!current) return;
+		const evaluation = await pipeline.evaluateCheck(result.check, current);
 		await reactorDispatcher.dispatch(evaluation);
 	};
 

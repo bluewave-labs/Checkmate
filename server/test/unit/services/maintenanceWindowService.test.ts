@@ -181,7 +181,9 @@ describe("MaintenanceWindowService", () => {
 			await service.createMaintenanceWindow(defaultCreateParams);
 
 			expect(monitorsRepository.updateByIds).toHaveBeenCalledTimes(1);
-			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], "team-1", { status: "maintenance" }, ["paused"]);
+			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], "team-1", { status: "maintenance", statusWindow: [] }, [
+				"paused",
+			]);
 		});
 
 		it("does not touch monitor status when the created window is inactive", async () => {
@@ -552,7 +554,9 @@ describe("MaintenanceWindowService", () => {
 			});
 
 			expect(monitorsRepository.updateByIds).toHaveBeenCalledTimes(1);
-			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], "team-1", { status: "maintenance" }, ["paused"]);
+			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], "team-1", { status: "maintenance", statusWindow: [] }, [
+				"paused",
+			]);
 		});
 
 		it("sets all monitors to initializing when window transitions active → inactive", async () => {
@@ -584,7 +588,7 @@ describe("MaintenanceWindowService", () => {
 			});
 
 			expect(monitorsRepository.updateByIds).toHaveBeenCalledTimes(1);
-			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-2"], "team-1", { status: "maintenance" }, ["paused"]);
+			expect(monitorsRepository.updateByIds).toHaveBeenCalledWith(["mon-2"], "team-1", { status: "maintenance", statusWindow: [] }, ["paused"]);
 		});
 
 		it("flips only removed monitors to initializing when window stays active", async () => {

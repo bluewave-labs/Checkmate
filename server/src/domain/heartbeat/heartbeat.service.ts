@@ -103,6 +103,10 @@ export class HeartbeatService implements IHeartbeatService {
 		const windows = await this.deps.maintenanceWindowsRepository.findByMonitorId(monitor.id, monitor.teamId);
 		if (windows.some((window) => isWindowActive(window, new Date(now)))) return;
 
+		if (monitor.status === "maintenance") {
+			await this.deps.monitorsRepository.updateByIds([monitor.id], monitor.teamId, { status: "initializing" }, ["paused"]);
+		}
+
 		// Now that we received the ping, determine what kind of check to create
 		const exited = exitCode !== undefined && exitCode > 0;
 		const failed = action === "fail" || exited;
