@@ -19,6 +19,10 @@ const maintenanceWindowBaseSchema = z.object({
 		.string()
 		.min(1, "Name is required")
 		.max(100, "Name must be at most 100 characters"),
+	description: z
+		.string()
+		.max(500, "Description must be at most 500 characters")
+		.optional(),
 	repeat: z.string(),
 	startDate: z.string().min(1, "Start date is required"),
 	startTime: z.string().min(1, "Start time is required"),

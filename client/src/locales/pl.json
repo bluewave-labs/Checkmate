@@ -2340,6 +2340,9 @@
 			"preview": {
 				"title": "Podgląd strony statusu"
 			},
+			"maintenance": {
+				"endsIn": "Kończy się za {{duration}}"
+			},
 			"statusBar": {
 				"allBreached": "Wszystkie systemy przekroczyły progi",
 				"allDown": "Wszystkie systemy są niedostępne",

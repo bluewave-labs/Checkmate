@@ -2311,6 +2311,9 @@
 					"errorLoading": "Häiriöiden lataaminen epäonnistui."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Päättyy {{duration}} kuluttua"
+			},
 			"statusBar": {
 				"allDown": "Kaikki järjestelmät ovat alhaalla",
 				"allUp": "Kaikki järjestelmät toiminnassa",

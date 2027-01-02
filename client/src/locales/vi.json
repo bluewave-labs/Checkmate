@@ -2309,6 +2309,9 @@
 					"errorLoading": "Không thể tải sự cố."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Kết thúc sau {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "Tất cả hệ thống đều ngừng hoạt động",
 				"allUp": "Tất cả hệ thống đang hoạt động",

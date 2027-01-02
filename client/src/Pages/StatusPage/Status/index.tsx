@@ -222,6 +222,7 @@ const StatusPageView = () => {
 				<BaseStatusPage
 					statusPage={statusPage}
 					monitors={monitors}
+					maintenanceWindows={data.maintenanceWindows ?? []}
 					config={themeConfig}
 					range={range}
 					onRangeChange={onRangeChange}

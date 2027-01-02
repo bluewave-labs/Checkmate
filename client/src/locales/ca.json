@@ -2312,6 +2312,9 @@
 					"errorLoading": "No s'han pogut carregar les incidències."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Acaba en {{duration}}"
+			},
 			"statusBar": {
 				"monitoringSummary": "Monitorant {{count}} servei · S'actualitza cada 10 segons",
 				"monitoringSummary_other": "Monitorant {{count}} serveis · S'actualitza cada 10 segons",

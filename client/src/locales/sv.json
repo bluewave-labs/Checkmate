@@ -2372,6 +2372,9 @@
 					"errorLoading": "Det gick inte att läsa in incidenter."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Slutar om {{duration}}"
+			},
 			"statusBar": {
 				"monitoringSummary": "Övervakar {{count}} tjänst · Uppdateras var 10:e sekund",
 				"monitoringSummary_other": "Övervakar {{count}} tjänster · Uppdateras var 10:e sekund",

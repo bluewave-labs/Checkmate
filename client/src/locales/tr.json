@@ -2311,6 +2311,9 @@
 					"errorLoading": "Olaylar yüklenemedi."
 				}
 			},
+			"maintenance": {
+				"endsIn": "{{duration}} içinde sona eriyor"
+			},
 			"statusBar": {
 				"allDown": "Tüm sistemler çevrimdışı",
 				"allUp": "Tüm sistemler çalışıyor",

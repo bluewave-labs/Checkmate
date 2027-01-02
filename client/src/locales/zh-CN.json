@@ -2309,6 +2309,9 @@
 					"errorLoading": "无法加载事件。"
 				}
 			},
+			"maintenance": {
+				"endsIn": "{{duration}}后结束"
+			},
 			"statusBar": {
 				"allDown": "所有系统已宕机",
 				"allUp": "所有系统运行正常",

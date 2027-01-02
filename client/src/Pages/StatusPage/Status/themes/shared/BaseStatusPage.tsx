@@ -6,6 +6,7 @@ import { Info } from "lucide-react";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Monitor } from "@/Types/Monitor";
 import type {
+	PublicMaintenanceWindow,
 	StatusPage,
 	StatusPageChartMode,
 	StatusPageRange,
@@ -19,6 +20,7 @@ import type { StatusPageThemeTokens } from "@/Pages/StatusPage/Status/themes/tok
 import { ThemedHeatmap } from "@/Pages/StatusPage/Status/themes/shared/ThemedHeatmap";
 import { ThemedHistogram } from "@/Pages/StatusPage/Status/themes/shared/ThemedHistogram";
 import { IncidentModal } from "@/Pages/StatusPage/Status/themes/shared/IncidentModal";
+import { MaintenanceWindowsSection } from "@/Pages/StatusPage/Status/themes/shared/MaintenanceWindowsSection";
 import {
 	ThemedInfrastructure,
 	type GaugeFillLevel,
@@ -100,6 +102,7 @@ export interface ThemeConfig<S extends BaseStyles = BaseStyles> {
 interface Props {
 	statusPage: StatusPage;
 	monitors: StatusPageMonitor[];
+	maintenanceWindows?: PublicMaintenanceWindow[];
 	config: ThemeConfig<any>;
 	range: StatusPageRange;
 	onRangeChange: (range: StatusPageRange) => void;
@@ -114,6 +117,7 @@ interface Props {
 export const BaseStatusPage = ({
 	statusPage,
 	monitors,
+	maintenanceWindows = [],
 	config,
 	range,
 	onRangeChange,
@@ -183,6 +187,12 @@ export const BaseStatusPage = ({
 				monitorCount={monitors.length}
 				bucketTimezone={bucketTimezone}
 				styles={styles}
+			/>
+
+			<MaintenanceWindowsSection
+				maintenanceWindows={maintenanceWindows}
+				monitors={monitors}
+				bucketTimezone={bucketTimezone}
 			/>
 
 			{statusPage.showCharts && (
