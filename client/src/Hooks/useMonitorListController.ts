@@ -311,7 +311,13 @@ export const useMonitorListController = (config: MonitorListConfig) => {
 		void mutate(isMonitorListKey);
 	}, []);
 
-	const bulk = useBulkMonitorActions(refetch, page);
+	// Grouped rows are fetched per group and reported through rememberMonitors
+	const bulk = useBulkMonitorActions(
+		refetch,
+		page,
+		hasGroups ? null : monitorsWithChecksData?.monitors,
+		groupsUrl
+	);
 
 	// Delete ops
 	const { deleteFn, loading: isDeleting } = useDelete();

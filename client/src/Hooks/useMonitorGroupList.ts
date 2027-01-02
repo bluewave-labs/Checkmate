@@ -25,7 +25,8 @@ export const useMonitorGroupList = (
 	controller: MonitorListController,
 	summary: MonitorGroupSummary
 ): MonitorList => {
-	const { listQuery, selectedRows, setSelectedRows, refetch } = controller;
+	const { listQuery, selectedRows, setSelectedRows, rememberMonitors, refetch } =
+		controller;
 	const [page, setPage] = useState(0);
 
 	useEffect(() => {
@@ -33,7 +34,11 @@ export const useMonitorGroupList = (
 	}, [listQuery]);
 
 	const url = toMonitorListUrl(listQuery, page, summary.groupId ?? UNGROUPED_FILTER);
-	const { data, refetch: refetchRows } = useGet<MonitorsWithChecksResponse>(
+	const {
+		data,
+		isLoading,
+		refetch: refetchRows,
+	} = useGet<MonitorsWithChecksResponse>(
 		url,
 		{},
 		{
@@ -49,6 +54,11 @@ export const useMonitorGroupList = (
 		loadedCountsKey.current = countsKey;
 		void refetchRows();
 	}, [countsKey, refetchRows]);
+
+	// While loading, data still holds the previous query's rows
+	useEffect(() => {
+		if (!isLoading && data) rememberMonitors(data.monitors);
+	}, [isLoading, data, rememberMonitors]);
 
 	const monitors = data?.monitors ?? [];
 	const ids = monitors.map((monitor) => monitor.id);

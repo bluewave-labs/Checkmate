@@ -750,6 +750,14 @@
 					"resumed_other": "{{count}} övervakare återupptagna",
 					"partialFailure": "{{successCount}} övervakare uppdaterades, men {{failedCount}} kunde inte synkroniseras med jobbkön"
 				},
+				"bulkDelete": {
+					"title_one": "Ta bort {{count}} övervakare?",
+					"title_other": "Ta bort {{count}} övervakare?",
+					"deleted_one": "{{count}} övervakare borttagen",
+					"deleted_other": "{{count}} övervakare borttagna",
+					"partialFailure": "{{successCount}} övervakare togs bort, men rensningen misslyckades för {{failedCount}}",
+					"hidden": "Dold av den aktuella sökningen eller filtret"
+				},
 				"statBoxes": {
 					"activeFor": "Aktiv i",
 					"checkingEvery": "Kontrollintervall: {{interval}}",

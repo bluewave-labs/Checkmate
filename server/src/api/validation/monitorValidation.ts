@@ -459,12 +459,18 @@ export const pauseMonitorParamValidation = z.object({
 	monitorId: monitorIdValidation,
 });
 
+const bulkMonitorIdsValidation = z
+	.array(monitorIdValidation)
+	.min(1, "At least one monitor ID is required")
+	.max(100, "Cannot bulk update more than 100 monitors at once");
+
 export const bulkPauseMonitorBodyValidation = z.object({
-	monitorIds: z
-		.array(monitorIdValidation)
-		.min(1, "At least one monitor ID is required")
-		.max(100, "Cannot bulk update more than 100 monitors at once"),
+	monitorIds: bulkMonitorIdsValidation,
 	pause: z.boolean(),
+});
+
+export const bulkDeleteMonitorBodyValidation = z.object({
+	monitorIds: bulkMonitorIdsValidation,
 });
 
 export const getUptimeDetailsByIdParamValidation = z.object({
@@ -603,6 +609,11 @@ export const exportedMonitorListResponseSchema = z.array(
 
 export const bulkPauseResponseSchema = z.object({
 	monitors: z.array(monitorResponseSchema),
+	failedCount: z.number(),
+});
+
+export const bulkDeleteResponseSchema = z.object({
+	deletedCount: z.number(),
 	failedCount: z.number(),
 });
 
