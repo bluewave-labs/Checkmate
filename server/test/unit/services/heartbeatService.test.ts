@@ -64,6 +64,7 @@ const setup = (opts?: SetupOptions) => {
 	} as unknown as jest.Mocked<IEncryptionService>;
 	const monitorsRepository = {
 		findHeartbeatBySlug: jest.fn<any>().mockResolvedValue(opts?.monitor === undefined ? makeMonitor() : opts.monitor),
+		updateById: jest.fn<any>().mockResolvedValue(makeMonitor({ status: "initializing" })),
 	} as unknown as jest.Mocked<IMonitorsRepository>;
 	const maintenanceWindowsRepository = {
 		findByMonitorId: jest.fn<any>().mockResolvedValue(opts?.windows ?? []),
@@ -160,6 +161,26 @@ describe("HeartbeatService.recordPing", () => {
 		expect(checkService.createChecks).not.toHaveBeenCalled();
 		expect(jobsRepository.upsertEvaluate).not.toHaveBeenCalled();
 		expect(scheduler.wake).not.toHaveBeenCalled();
+	});
+
+	it("moves a monitor out of maintenance before its first ping after the window is evaluated", async () => {
+		const { service, monitorsRepository, jobsRepository } = setup({ monitor: makeMonitor({ status: "maintenance" }) });
+
+		await service.recordPing({ pingKey: "k", slug: "s", action: "success" });
+
+		expect(monitorsRepository.updateById).toHaveBeenCalledWith("mon-1", "team-1", { status: "initializing" });
+		expect(monitorsRepository.updateById.mock.invocationCallOrder[0]).toBeLessThan(jobsRepository.upsertEvaluate.mock.invocationCallOrder[0]!);
+	});
+
+	it.each([
+		{ name: "the window is still active", status: "maintenance" as const, windows: [activeWindow()] },
+		{ name: "it is not in maintenance", status: "down" as const, windows: [] },
+	])("keeps the status of a monitor when $name", async ({ status, windows }) => {
+		const { service, monitorsRepository } = setup({ monitor: makeMonitor({ status }), windows });
+
+		await service.recordPing({ pingKey: "k", slug: "s", action: "success" });
+
+		expect(monitorsRepository.updateById).not.toHaveBeenCalled();
 	});
 
 	it("pushes the deadline back, stores an up check and queues it for evaluation", async () => {
