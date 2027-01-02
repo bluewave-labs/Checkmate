@@ -135,7 +135,7 @@ You can also run Checkmate on any of these platforms:
     <td align="center" width="120"><a href="https://pethost.dev/templates/checkmate/"><img src="https://checkmate.so/img/brands/hosts/pethost.svg" height="28" alt="Pethost"></a><br><sub><b>Pethost</b></sub></td>
   </tr>
   <tr>
-    <td align="center" width="120"><a href="https://www.pikapods.com/pods?run=checkmate"><img src="https://checkmate.so/img/brands/hosts/pikapods.png" height="28" alt="PikaPods"></a><br><sub><b>PikaPods</b></sub></td>
+    <td align="center" width="120"><a href="https://www.pikapods.com/apps/checkmate"><img src="https://checkmate.so/img/brands/hosts/pikapods.png" height="28" alt="PikaPods"></a><br><sub><b>PikaPods</b></sub></td>
     <td align="center" width="120"><a href="https://podway.io/start?app=checkmate&ref=docs-checkmate"><img src="https://podway.io/icon.svg" height="28" alt="Podway"></a><br><sub><b>Podway</b></sub></td>
     <td align="center" width="120"><a href="https://railway.com/deploy/checkmate-production"><img src="https://railway.com/apple-touch-icon.png" height="28" alt="Railway"></a><br><sub><b>Railway</b></sub></td>
     <td align="center" width="120"><a href="https://railyard.run/templates/checkmate"><img src="https://checkmate.so/img/brands/hosts/railyard.svg" height="28" alt="Railyard"></a><br><sub><b>Railyard</b></sub></td>
