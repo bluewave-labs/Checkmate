@@ -1,5 +1,5 @@
 import { MonitorListPage } from "@/Components/monitors";
-import { InfraMonitorsTable } from "@/Pages/Infrastructure/Monitors/Components/MonitorsTable";
+import { InfraMonitorsTable } from "@/Pages/Infrastructure/Monitors/Components/InfraMonitorsTable";
 
 import { useMonitorListController } from "@/Hooks/useMonitorListController";
 
@@ -20,24 +20,26 @@ const InfrastructureMonitors = () => {
 			bulkActions
 			showTypeFilter={false}
 			summaryProps={{ showBreached: true }}
-		>
-			<InfraMonitorsTable
-				monitors={c.monitors || []}
-				tags={c.tags || []}
-				refetch={c.refetch}
-				setSelectedMonitor={c.setSelectedMonitor}
-				count={c.count || 0}
-				page={c.page}
-				setPage={c.setPage}
-				rowsPerPage={c.rowsPerPage}
-				sortField={c.sortField}
-				sortOrder={c.sortOrder}
-				setSort={c.setSort}
-				setRowsPerPage={c.handleSetRowsPerPage}
-				selectedRows={c.selectedRows}
-				onSelectionChange={c.setSelectedRows}
-			/>
-		</MonitorListPage>
+			renderTable={(monitorList) => (
+				<InfraMonitorsTable
+					monitors={monitorList.monitors}
+					tags={c.tags || []}
+					groups={c.teamGroups || []}
+					refetch={monitorList.refetch}
+					setSelectedMonitor={c.setSelectedMonitor}
+					count={monitorList.count}
+					page={monitorList.page}
+					setPage={monitorList.setPage}
+					rowsPerPage={c.rowsPerPage}
+					sortField={c.sortField}
+					sortOrder={c.sortOrder}
+					setSort={c.setSort}
+					setRowsPerPage={c.handleSetRowsPerPage}
+					selectedRows={monitorList.selectedRows}
+					onSelectionChange={monitorList.onSelectionChange}
+				/>
+			)}
+		/>
 	);
 };
 

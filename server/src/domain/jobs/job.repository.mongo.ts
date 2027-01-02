@@ -1,12 +1,15 @@
 import { IJobsRepository, JobPageQuery } from "@/domain/jobs/job.repository.interface.js";
 import JobModel, { JobDocument } from "@/domain/jobs/job.model.js";
 import { JobType, Job, JobSeed, BACKOFF_MS, LOCK_MS, PARKED, jobId, PendingCheck } from "@/domain/jobs/job.type.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 // Cap for rearm interval, never want to wait more than 15s.
 const REARM_JITTER_MAX_MS = 15_000;
 
-class MongoJobsRepository implements IJobsRepository {
-	constructor(private readonly workerId: string) {}
+class MongoJobsRepository extends MongoRepository implements IJobsRepository {
+	constructor(private readonly workerId: string) {
+		super();
+	}
 
 	private toEntity(doc: JobDocument): Job {
 		return {
@@ -207,7 +210,7 @@ class MongoJobsRepository implements IJobsRepository {
 		} catch (error) {
 			// Two callers can race the first insert for the same monitor, so the
 			// loser hits a duplicate _id. Retry once, the row now exists, so this becomes the $min.
-			if (error && typeof error === "object" && (error as { code?: number }).code === 11000) {
+			if (this.isDuplicateKeyError(error)) {
 				const res = await JobModel.updateOne(filter, update, { upsert: true });
 				return res.acknowledged;
 			}

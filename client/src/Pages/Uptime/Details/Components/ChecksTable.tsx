@@ -87,7 +87,7 @@ export const ChecksTable = ({
 				headers={headers}
 				data={checks}
 				onRowClick={(row) => {
-					navigate(`/checks/${row.id}`);
+					navigate(`/checks/${row.metadata.monitorId}`);
 				}}
 			/>
 			<Pagination

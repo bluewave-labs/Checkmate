@@ -1,0 +1,26 @@
+name: Format Check (Server)
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/check-format-server.yml"
+  workflow_dispatch:
+
+jobs:
+  format-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm install
+
+      - name: Check server formatting
+        working-directory: server
+        run: npm run format-check

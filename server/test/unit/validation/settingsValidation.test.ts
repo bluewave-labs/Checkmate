@@ -1,8 +1,26 @@
 import { describe, expect, it } from "@jest/globals";
-import { updateAppSettingsBodyValidation } from "../../../src/api/validation/settingsValidation.ts";
+import {
+	appSettingsResponseSchema,
+	updateAppSettingsBodyValidation,
+	updateEmailSettingsBodyValidation,
+} from "../../../src/api/validation/settingsValidation.ts";
 import { MAX_EGRESS_TARGETS } from "../../../src/domain/egress/egress.type.ts";
 
 describe("settingsValidation", () => {
+	describe("updateAppSettingsBodyValidation rollupTTL", () => {
+		it.each([1, 30, 365, 366])("accepts %s days", (rollupTTL) => {
+			expect(updateAppSettingsBodyValidation.parse({ rollupTTL }).rollupTTL).toBe(rollupTTL);
+		});
+
+		it.each([0, -1, 367, 30.5])("rejects %s", (rollupTTL) => {
+			expect(() => updateAppSettingsBodyValidation.parse({ rollupTTL })).toThrow();
+		});
+
+		it("is optional", () => {
+			expect(updateAppSettingsBodyValidation.parse({ checkTTL: 30 }).rollupTTL).toBeUndefined();
+		});
+	});
+
 	describe("updateAppSettingsBodyValidation egress fields", () => {
 		it("accepts a full set of valid egress settings", () => {
 			const parsed = updateAppSettingsBodyValidation.parse({
@@ -68,6 +86,122 @@ describe("settingsValidation", () => {
 
 		it("rejects a non-boolean enabled flag", () => {
 			expect(() => updateAppSettingsBodyValidation.parse({ egressCheckEnabled: "yes" })).toThrow();
+		});
+	});
+
+	describe("settings secrets", () => {
+		const SECRETS = [
+			["pagespeedApiKey", "clearPagespeedApiKey", updateAppSettingsBodyValidation],
+			["systemEmailPassword", "clearSystemEmailPassword", updateEmailSettingsBodyValidation],
+		] as const;
+
+		it.each(SECRETS)("accepts %s alone", (field, _clearField, schema) => {
+			expect(schema.parse({ [field]: "next-secret" })).toEqual({ [field]: "next-secret" });
+		});
+
+		it.each(SECRETS)("accepts an empty %s", (field, _clearField, schema) => {
+			expect(schema.safeParse({ [field]: "" }).success).toBe(true);
+		});
+
+		it.each(SECRETS)("rejects %s as null", (field, _clearField, schema) => {
+			const result = schema.safeParse({ [field]: null });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual([field]);
+		});
+
+		it.each(SECRETS)("accepts the clear flag for %s alone", (_field, clearField, schema) => {
+			expect(schema.parse({ [clearField]: true })).toEqual({ [clearField]: true });
+		});
+
+		it.each(SECRETS)("accepts the clear flag for %s with an empty or blank value", (field, clearField, schema) => {
+			for (const value of ["", "   "]) {
+				expect(schema.safeParse({ [field]: value, [clearField]: true }).success).toBe(true);
+			}
+		});
+
+		it.each(SECRETS)("accepts %s with its clear flag false", (field, clearField, schema) => {
+			expect(schema.safeParse({ [field]: "next-secret", [clearField]: false }).success).toBe(true);
+		});
+
+		it.each(SECRETS)("rejects %s sent with its clear flag", (field, clearField, schema) => {
+			const result = schema.safeParse({ [field]: "next-secret", [clearField]: true });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues).toEqual([expect.objectContaining({ path: [clearField], message: `Send ${field} or ${clearField}, not both` })]);
+		});
+
+		it("rejects a non-boolean clear flag", () => {
+			expect(updateAppSettingsBodyValidation.safeParse({ clearPagespeedApiKey: "yes" }).success).toBe(false);
+		});
+
+		it("still accepts null for a field that is not a secret", () => {
+			expect(updateEmailSettingsBodyValidation.parse({ systemEmailHost: null, systemEmailUser: null })).toEqual({
+				systemEmailHost: null,
+				systemEmailUser: null,
+			});
+		});
+
+		it("drops a stored flag sent in the body", () => {
+			const parsed = updateAppSettingsBodyValidation.parse({ checkTTL: 30, pagespeedKeySet: true, emailPasswordSet: true });
+
+			expect(parsed).toEqual({ checkTTL: 30 });
+		});
+
+		it("drops email settings sent to the general update", () => {
+			const parsed = updateAppSettingsBodyValidation.parse({
+				checkTTL: 30,
+				systemEmailHost: "smtp.example.com",
+				systemEmailPassword: "next-secret",
+				clearSystemEmailPassword: true,
+			});
+
+			expect(parsed).toEqual({ checkTTL: 30 });
+		});
+
+		it("drops other settings sent to the email update", () => {
+			const parsed = updateEmailSettingsBodyValidation.parse({ systemEmailHost: "smtp.example.com", checkTTL: 30, mcpEnabled: true });
+
+			expect(parsed).toEqual({ systemEmailHost: "smtp.example.com" });
+		});
+	});
+
+	describe("updateAppSettingsBodyValidation mcpEnabled", () => {
+		it.each([[true], [false]])("accepts %j", (mcpEnabled) => {
+			expect(updateAppSettingsBodyValidation.parse({ mcpEnabled })).toEqual({ mcpEnabled });
+		});
+
+		it("is optional", () => {
+			expect(updateAppSettingsBodyValidation.parse({ checkTTL: 30 })).toEqual({ checkTTL: 30 });
+		});
+
+		it.each([["true"], ["yes"], [1], [null]])("rejects %j", (mcpEnabled) => {
+			const result = updateAppSettingsBodyValidation.safeParse({ mcpEnabled });
+
+			expect(result.success).toBe(false);
+			expect(result.error?.issues[0]?.path).toEqual(["mcpEnabled"]);
+		});
+	});
+
+	describe("appSettingsResponseSchema", () => {
+		it("carries the secret flags inside settings and not at the top level", () => {
+			const settingsFields = Object.keys(appSettingsResponseSchema.shape.settings.shape);
+
+			expect(settingsFields).toEqual(expect.arrayContaining(["pagespeedKeySet", "emailPasswordSet"]));
+			expect(Object.keys(appSettingsResponseSchema.shape).sort()).toEqual(["globalProxy", "settings"]);
+		});
+
+		it("carries mcpEnabled inside settings and not at the top level", () => {
+			expect(Object.keys(appSettingsResponseSchema.shape.settings.shape)).toContain("mcpEnabled");
+			expect(Object.keys(appSettingsResponseSchema.shape)).not.toContain("mcpEnabled");
+		});
+
+		it("declares no secret in settings", () => {
+			const settingsFields = Object.keys(appSettingsResponseSchema.shape.settings.shape);
+
+			for (const field of ["pagespeedApiKey", "systemEmailPassword", "jwtSecret"]) {
+				expect(settingsFields).not.toContain(field);
+			}
 		});
 	});
 });

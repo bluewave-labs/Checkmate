@@ -13,6 +13,7 @@ type GrpcType = typeof grpc;
 type ProtoLoaderType = typeof protoLoader;
 
 const SERVICE_NAME = "GrpcProvider";
+const GRPC_TLS_URL = /^https:\/\//;
 
 export class GrpcProvider implements IStatusProvider<GrpcStatusPayload> {
 	readonly type = "grpc";
@@ -59,6 +60,12 @@ export class GrpcProvider implements IStatusProvider<GrpcStatusPayload> {
 		return statusNames[code] || "UNKNOWN";
 	}
 
+	private getCredentials(url: string, ignoreTlsErrors: boolean) {
+		if (!GRPC_TLS_URL.test(url)) return this.grpc.credentials.createInsecure();
+		if (ignoreTlsErrors) return this.grpc.credentials.createSsl(null, null, null, { rejectUnauthorized: false });
+		return this.grpc.credentials.createSsl();
+	}
+
 	async handle(monitor: Monitor): Promise<MonitorStatusResponse<GrpcStatusPayload>> {
 		try {
 			const { id, teamId, type, url, port, ignoreTlsErrors } = monitor;
@@ -100,15 +107,7 @@ export class GrpcProvider implements IStatusProvider<GrpcStatusPayload> {
 			};
 			const healthService = grpcObject.grpc.health.v1.Health;
 
-			let credentials;
-			if (ignoreTlsErrors) {
-				credentials = this.grpc.credentials.createSsl(null, null, null, {
-					checkServerIdentity: () => undefined,
-				});
-			} else {
-				credentials = this.grpc.credentials.createInsecure();
-			}
-
+			const credentials = this.getCredentials(url, ignoreTlsErrors);
 			const client = new healthService(target, credentials);
 
 			const TIMEOUT_MS = 10000;

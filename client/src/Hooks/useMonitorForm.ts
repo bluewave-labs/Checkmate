@@ -19,6 +19,7 @@ const getBaseDefaults = (data?: Monitor | null) => ({
 	interval: data?.interval || 60000,
 	notifications: data?.notifications || [],
 	tags: data?.tags || [],
+	groupId: data?.groupId || "",
 	statusWindowSize: data?.statusWindowSize || 5,
 	statusWindowThreshold: data?.statusWindowThreshold || 60,
 });
@@ -54,6 +55,8 @@ export const getMonitorDefaults = (
 				expectedValue: data?.expectedValue || "",
 				jsonPath: data?.jsonPath || "",
 				customUpCodes: data?.customUpCodes || [],
+				headers: (data?.headerKeys ?? []).map((key) => ({ key, value: "" })),
+				headerKeys: data?.headerKeys ?? [],
 			};
 			break;
 		case "ping":
@@ -77,8 +80,10 @@ export const getMonitorDefaults = (
 				...base,
 				type: "docker",
 				url: data?.url || "",
-				secret: data?.secret || "",
+				secret: "",
+				secretSet: data?.secretSet ?? false,
 				ignoreTlsErrors: data?.ignoreTlsErrors || false,
+				dockerTlsEnabled: data?.dockerTlsEnabled ?? true,
 				dockerTlsCa: data?.dockerTlsCa || "",
 				dockerTlsCert: data?.dockerTlsCert || "",
 				// The key is write-only; the API never returns it.
@@ -121,7 +126,9 @@ export const getMonitorDefaults = (
 				...base,
 				type: "hardware",
 				url: data?.url || "",
-				secret: data?.secret || "",
+				ignoreTlsErrors: data?.ignoreTlsErrors || false,
+				secret: "",
+				secretSet: data?.secretSet ?? false,
 				cpuAlertThreshold: data?.cpuAlertThreshold ?? 100,
 				memoryAlertThreshold: data?.memoryAlertThreshold ?? 100,
 				diskAlertThreshold: data?.diskAlertThreshold ?? 100,
@@ -173,6 +180,8 @@ export const getMonitorDefaults = (
 				expectedValue: "",
 				jsonPath: "",
 				customUpCodes: [],
+				headers: [],
+				headerKeys: [],
 			};
 	}
 

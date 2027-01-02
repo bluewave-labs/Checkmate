@@ -2,17 +2,20 @@ import { RequestHandler } from "express";
 
 import {
 	createNotificationBodyValidation,
+	notificationChannelValidation,
 	deleteNotificationParamValidation,
 	getNotificationByIdParamValidation,
 	testNotificationBodyValidation,
+	editNotificationBodyValidation,
 	editNotificationParamValidation,
 	testAllNotificationsBodyValidation,
 } from "@/api/validation/notificationValidation.js";
-import { AppError, internalError } from "@/utils/AppError.js";
+import { AppError } from "@/utils/AppError.js";
 import { INotificationsService } from "@/domain/notifications/notification.service.js";
 import { Handler, requireTeamId, requireUserId } from "./controllerUtils.js";
 import { IMonitorsRepository } from "@/domain/monitors/monitor.repository.interface.js";
 import { notificationErrors } from "@/domain/notifications/notification.errors.js";
+import type { Notification, NotificationEdit } from "@/domain/notifications/notification.type.js";
 
 const SERVICE_NAME = "notificationController";
 
@@ -34,8 +37,16 @@ class NotificationController implements INotificationController {
 		this.monitorsRepository = monitorsRepository;
 	}
 
+	private toChannel = async (id: string | undefined, teamId: string, body: NotificationEdit): Promise<Partial<Notification>> => {
+		if (!id) return body;
+		return await this.notificationsService.mergeWithStored(id, teamId, body);
+	};
+
 	testNotification: Handler = async (req, res) => {
-		const notification = testNotificationBodyValidation.parse(req.body);
+		const { id, ...body } = testNotificationBodyValidation.parse(req.body);
+		const teamId = requireTeamId(req.user?.teamId);
+		const channel = await this.toChannel(id, teamId, body);
+		const notification = notificationChannelValidation.parse(channel);
 		let success = false;
 		let reason: string | undefined;
 		try {
@@ -49,7 +60,8 @@ class NotificationController implements INotificationController {
 	};
 
 	createNotification: Handler = async (req, res) => {
-		const validatedBody = createNotificationBodyValidation.parse(req.body);
+		const body = createNotificationBodyValidation.parse(req.body);
+		const validatedBody = notificationChannelValidation.parse(body);
 		const teamId = requireTeamId(req.user?.teamId);
 		const userId = requireUserId(req.user?.id);
 		const data = await this.notificationsService.createNotification(validatedBody, userId, teamId);
@@ -79,9 +91,11 @@ class NotificationController implements INotificationController {
 	};
 
 	editNotification: Handler = async (req, res) => {
-		const validatedBody = createNotificationBodyValidation.parse(req.body);
+		const edit = editNotificationBodyValidation.parse(req.body);
 		const { id } = editNotificationParamValidation.parse(req.params);
 		const teamId = requireTeamId(req.user?.teamId);
+		const merged = await this.notificationsService.mergeWithStored(id, teamId, edit);
+		const validatedBody = notificationChannelValidation.parse(merged);
 		const data = await this.notificationsService.updateById(id, teamId, validatedBody);
 		res.json({ success: true, msg: "Notification updated successfully", data });
 	};
@@ -94,9 +108,10 @@ class NotificationController implements INotificationController {
 		if (notifications.length === 0) {
 			throw new AppError(notificationErrors.noneConfigured, { service: SERVICE_NAME });
 		}
-		const result = await this.notificationsService.testAllNotifications(notifications);
-		if (!result) {
-			throw new AppError(internalError, { message: "Failed to send all notifications", service: SERVICE_NAME });
+		const success = await this.notificationsService.testAllNotifications(notifications);
+		if (!success) {
+			res.json({ success, msg: "One or more notifications could not be sent — check each channel's details." });
+			return;
 		}
 		res.json({ success: true, msg: "All notifications sent successfully" });
 	};

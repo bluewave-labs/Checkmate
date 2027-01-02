@@ -25,6 +25,7 @@ Edit `values.yaml` to update:
   - Old: `persistence.mongodbSize` → New: `persistence.mongo.size`
   - Add: `persistence.mongo.storageClass` (leave empty for default)
 - Secrets under the `secrets` section (`JWT_SECRET`, email credentials, API keys, etc.) — replace all change_me values
+- `secrets.SETUP_TOKEN` (recommended): set it to a random value before creating the first account, and enter it on the setup page
 - **For TLS/HTTPS**: Configure ingress TLS settings (see section below)
 
 ### 3. Deploy the Helm chart

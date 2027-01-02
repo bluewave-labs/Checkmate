@@ -1,9 +1,10 @@
 import type { CorsOptions } from "cors";
 import type { IStatusPagesRepository } from "@/domain/status-pages/status-page-repository.interface.js";
 import { normalizeStatusPageDomain } from "@/utils/statusPageDomain.js";
+import { MS_PER_MINUTE } from "@/utils/time.js";
 
-const CUSTOM_DOMAIN_CORS_POSITIVE_CACHE_TTL_MS = 5 * 60 * 1000;
-const CUSTOM_DOMAIN_CORS_NEGATIVE_CACHE_TTL_MS = 60 * 1000;
+const CUSTOM_DOMAIN_CORS_POSITIVE_CACHE_TTL_MS = 5 * MS_PER_MINUTE;
+const CUSTOM_DOMAIN_CORS_NEGATIVE_CACHE_TTL_MS = MS_PER_MINUTE;
 
 type CustomDomainCorsCacheEntry = {
 	allowed: boolean;

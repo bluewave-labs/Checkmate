@@ -1,10 +1,12 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { StatusPageService } from "../../../src/domain/status-pages/status-page.service.ts";
 import type { IStatusPagesRepository } from "../../../src/domain/status-pages/status-page-repository.interface.ts";
 import type { ISettingsService } from "../../../src/domain/app-settings/app-settings.service.ts";
 import type { IMonitorsRepository } from "../../../src/domain/monitors/monitor.repository.interface.ts";
 import type { IChecksRepository } from "../../../src/domain/checks/check.repository.interface.ts";
 import type { IIncidentsRepository } from "../../../src/domain/incidents/incident.repository.interface.ts";
+import type { IMaintenanceWindowsRepository } from "../../../src/domain/maintenance-windows/maintenance-window.repository.interface.ts";
+import type { MaintenanceWindow } from "../../../src/domain/maintenance-windows/maintenance-window.type.ts";
 import type { CheckSnapshot } from "../../../src/domain/checks/check.type.ts";
 import type { Monitor } from "../../../src/domain/monitors/monitor.type.ts";
 import type { StatusPage } from "../../../src/domain/status-pages/status-page.type.ts";
@@ -19,6 +21,7 @@ const makeStatusPage = (overrides?: Partial<StatusPage>): StatusPage =>
 		userId: "user-1",
 		url: "my-status-page",
 		companyName: "Test Co",
+		timezone: "UTC",
 		monitors: ["mon-1"],
 		theme: "modern",
 		themeMode: "dark",
@@ -78,6 +81,7 @@ const createSettingsService = (themesEnabled: boolean, clientHost = "http://loca
 const createMonitorsRepo = () =>
 	({
 		findByIds: jest.fn().mockResolvedValue([makeMonitor()]),
+		countByIdsAndTeamId: jest.fn<IMonitorsRepository["countByIdsAndTeamId"]>().mockResolvedValue(1),
 	}) as unknown as jest.Mocked<IMonitorsRepository>;
 
 const createChecksRepo = () =>
@@ -90,14 +94,37 @@ const createIncidentsRepo = () =>
 		findByMonitorIdAndDate: jest.fn().mockResolvedValue([]),
 	}) as unknown as jest.Mocked<IIncidentsRepository>;
 
+const createMaintenanceWindowsRepo = () =>
+	({
+		findByMonitorIds: jest.fn().mockResolvedValue([]),
+	}) as unknown as jest.Mocked<IMaintenanceWindowsRepository>;
+
+const makeMaintenanceWindow = (overrides?: Partial<MaintenanceWindow>): MaintenanceWindow => ({
+	id: "mw-1",
+	monitorIds: ["mon-1"],
+	teamId: "team-1",
+	active: true,
+	name: "Scheduled Maintenance",
+	description: "Routine database maintenance",
+	duration: 60,
+	durationUnit: "minutes",
+	repeat: 0,
+	start: "2026-06-01T11:30:00.000Z",
+	end: "2026-06-01T12:30:00.000Z",
+	createdAt: "2026-05-01T00:00:00.000Z",
+	updatedAt: "2026-05-01T00:00:00.000Z",
+	...overrides,
+});
+
 const createService = (themesEnabled = true, clientHost = "http://localhost:5173", showURL = false) => {
 	const repo = createRepo();
 	const settingsService = createSettingsService(themesEnabled, clientHost, showURL);
 	const monitorsRepo = createMonitorsRepo();
 	const checksRepo = createChecksRepo();
 	const incidentsRepo = createIncidentsRepo();
-	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo);
-	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo };
+	const maintenanceWindowsRepo = createMaintenanceWindowsRepo();
+	const service = new StatusPageService(repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo);
+	return { service, repo, settingsService, monitorsRepo, checksRepo, incidentsRepo, maintenanceWindowsRepo };
 };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -105,12 +132,13 @@ const createService = (themesEnabled = true, clientHost = "http://localhost:5173
 describe("StatusPageService", () => {
 	describe("createStatusPage", () => {
 		it("delegates to repository with all parameters when themes enabled", async () => {
-			const { service, repo } = createService(true);
-			const data = { companyName: "New Co" };
+			const { service, repo, monitorsRepo } = createService(true);
+			const data = { companyName: "New Co", monitors: ["mon-1"], subMonitors: ["mon-1"] };
 			const file = { originalname: "logo.png" } as Express.Multer.File;
 
 			const result = await service.createStatusPage("user-1", "team-1", file, data);
 
+			expect(monitorsRepo.countByIdsAndTeamId).toHaveBeenCalledWith(["mon-1"], "team-1");
 			expect(repo.create).toHaveBeenCalledWith("user-1", "team-1", file, data);
 			expect(result).toEqual(makeStatusPage());
 		});
@@ -121,6 +149,14 @@ describe("StatusPageService", () => {
 			await service.createStatusPage("user-1", "team-1", undefined, {});
 
 			expect(repo.create).toHaveBeenCalledWith("user-1", "team-1", undefined, {});
+		});
+
+		it("rejects a monitor selection that the team cannot fully resolve", async () => {
+			const { service, repo } = createService();
+			const data = { monitors: ["mon-1", "unavailable"] };
+
+			await expect(service.createStatusPage("user-1", "team-1", undefined, data)).rejects.toMatchObject({ status: 404 });
+			expect(repo.create).not.toHaveBeenCalled();
 		});
 
 		it("strips theme fields from input and applies defaults to result when themes disabled", async () => {
@@ -228,15 +264,25 @@ describe("StatusPageService", () => {
 
 	describe("updateStatusPage", () => {
 		it("delegates to repository with all parameters", async () => {
-			const { service, repo } = createService(true);
+			const { service, repo, monitorsRepo } = createService(true);
 			const updated = makeStatusPage({ companyName: "Updated Co" });
 			(repo.updateById as jest.Mock).mockResolvedValue(updated);
 			const file = { originalname: "new-logo.png" } as Express.Multer.File;
 
-			const result = await service.updateStatusPage("sp-1", "team-1", file, { companyName: "Updated Co" });
+			const data = { companyName: "Updated Co", monitors: ["mon-1"] };
+			const result = await service.updateStatusPage("sp-1", "team-1", file, data);
 
-			expect(repo.updateById).toHaveBeenCalledWith("sp-1", "team-1", file, { companyName: "Updated Co" });
+			expect(monitorsRepo.countByIdsAndTeamId).toHaveBeenCalledWith(["mon-1"], "team-1");
+			expect(repo.updateById).toHaveBeenCalledWith("sp-1", "team-1", file, data);
 			expect(result).toBe(updated);
+		});
+
+		it("leaves the saved page untouched when any selected monitor is unavailable to the team", async () => {
+			const { service, repo } = createService();
+			const data = { monitors: ["mon-1"], subMonitors: ["unavailable"] };
+
+			await expect(service.updateStatusPage("sp-1", "team-1", undefined, data)).rejects.toMatchObject({ status: 404 });
+			expect(repo.updateById).not.toHaveBeenCalled();
 		});
 
 		it("passes theme and themeMode through to the repository when themes enabled", async () => {
@@ -283,22 +329,12 @@ describe("StatusPageService", () => {
 
 		const publishedPage = () => makeStatusPage({ isPublished: true });
 
-		it("never exposes secret or internal fields — even when showURL is ON (regression)", async () => {
-			const { service } = createService(true, "http://localhost:5173", true);
+		it.each([true, false])("never exposes sensitive monitor fields when showURL is %s", async (showURL) => {
+			const { service } = createService(true, "http://localhost:5173", showURL);
 
 			const { monitors } = await service.getPublicStatusPagePayload(publishedPage());
 
 			expect(monitors).toHaveLength(1);
-			for (const field of SENSITIVE_FIELDS) {
-				expect(monitors[0]).not.toHaveProperty(field);
-			}
-		});
-
-		it("withholds the same fields when showURL is OFF", async () => {
-			const { service } = createService(true, "http://localhost:5173", false);
-
-			const { monitors } = await service.getPublicStatusPagePayload(publishedPage());
-
 			for (const field of SENSITIVE_FIELDS) {
 				expect(monitors[0]).not.toHaveProperty(field);
 			}
@@ -344,6 +380,25 @@ describe("StatusPageService", () => {
 			expect(monitors.map((monitor) => monitor.id)).toEqual(["mon-2", "mon-1"]);
 		});
 
+		it.each(["latest", "30d"] as const)("limits %s page references to monitors returned for the page's team", async (range) => {
+			const { service, monitorsRepo, checksRepo } = createService();
+			monitorsRepo.findByIds.mockResolvedValue([makeMonitor({ id: "secondary" }), makeMonitor({ id: "primary" })]);
+			const page = makeStatusPage({
+				monitors: ["primary", "retired"],
+				subMonitors: ["secondary", "retired"],
+				originalMonitors: ["retired", "primary"],
+			});
+
+			const payload = await service.getPublicStatusPagePayload(page, range);
+
+			expect(monitorsRepo.findByIds).toHaveBeenCalledWith(["primary", "retired", "secondary"], expect.objectContaining({ teamId: page.teamId }));
+			expect(payload.statusPage).toMatchObject({ monitors: ["primary"], subMonitors: ["secondary"], originalMonitors: ["primary"] });
+			expect(payload.monitors.map((monitor) => monitor.id)).toEqual(["primary"]);
+			if (range === "30d") {
+				expect(checksRepo.getDailyStatusBuckets).toHaveBeenCalledWith(["primary"], 30, "UTC");
+			}
+		});
+
 		it("serves a published page to an anonymous requester", async () => {
 			const { service } = createService();
 
@@ -361,12 +416,12 @@ describe("StatusPageService", () => {
 
 				for (const payload of [implicitLatest, explicitLatest]) {
 					expect(payload).not.toHaveProperty("range");
-					expect(payload.bucketTimezone).toBe("Etc/UTC");
+					expect(payload.bucketTimezone).toBe("UTC");
 					expect(payload).not.toHaveProperty("checkTTLDays");
 					expect(payload.monitors[0]).not.toHaveProperty("dailyChecks");
 				}
 				expect(checksRepo.getDailyStatusBuckets).not.toHaveBeenCalled();
-				expect(monitorsRepo.findByIds).toHaveBeenCalledWith(["mon-1"], { recentChecks: "all" });
+				expect(monitorsRepo.findByIds).toHaveBeenCalledWith(["mon-1"], { teamId: "team-1", recentChecks: "all" });
 			});
 
 			it("returns the page's configured timezone for the latest range so tooltips are not rendered in UTC", async () => {
@@ -392,7 +447,7 @@ describe("StatusPageService", () => {
 				const payload = await service.getPublicStatusPagePayload(page, "30d");
 
 				expect(checksRepo.getDailyStatusBuckets).toHaveBeenCalledWith(["mon-1", "mon-2"], 30, "America/Toronto");
-				expect(monitorsRepo.findByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], { recentChecks: "latestHardware" });
+				expect(monitorsRepo.findByIds).toHaveBeenCalledWith(["mon-1", "mon-2"], { teamId: "team-1", recentChecks: "latestHardware" });
 				expect(payload).toMatchObject({ range: "30d", bucketTimezone: "America/Toronto", checkTTLDays: 30 });
 				expect(payload.monitors[0].recentChecks).toEqual([hardwareSnapshot]);
 				expect(payload.monitors[0].dailyChecks).toEqual([bucket]);
@@ -403,13 +458,13 @@ describe("StatusPageService", () => {
 				}
 			});
 
-			it("falls back to Etc/UTC when the page has no timezone and defaults dailyChecks to empty", async () => {
+			it("buckets in the page timezone and defaults dailyChecks to empty", async () => {
 				const { service, checksRepo } = createService();
 
 				const payload = await service.getPublicStatusPagePayload(publishedPage(), "60d");
 
-				expect(checksRepo.getDailyStatusBuckets).toHaveBeenCalledWith(["mon-1"], 60, "Etc/UTC");
-				expect(payload.bucketTimezone).toBe("Etc/UTC");
+				expect(checksRepo.getDailyStatusBuckets).toHaveBeenCalledWith(["mon-1"], 60, "UTC");
+				expect(payload.bucketTimezone).toBe("UTC");
 				expect(payload.monitors[0].dailyChecks).toEqual([]);
 			});
 		});
@@ -457,6 +512,16 @@ describe("StatusPageService", () => {
 			await expect(service.getPublicMonitorIncidents("my-status-page", "mon-99", "2026-08-01")).rejects.toMatchObject({ status: 404 });
 		});
 
+		it("skips the incident query for an unavailable monitor on a saved page", async () => {
+			const { service, repo, monitorsRepo, incidentsRepo } = createService();
+			repo.findByUrl.mockResolvedValue(publishedPage());
+			monitorsRepo.countByIdsAndTeamId.mockResolvedValue(0);
+
+			await expect(service.getPublicMonitorIncidents("my-status-page", "mon-1", "2026-08-01")).rejects.toMatchObject({ status: 404 });
+			expect(monitorsRepo.countByIdsAndTeamId).toHaveBeenCalledWith(["mon-1"], "team-1");
+			expect(incidentsRepo.findByMonitorIdAndDate).not.toHaveBeenCalled();
+		});
+
 		it("fetches and sanitizes incidents successfully", async () => {
 			const { service, repo, incidentsRepo } = createService();
 			(repo.findByUrl as jest.Mock).mockResolvedValue(publishedPage());
@@ -484,6 +549,155 @@ describe("StatusPageService", () => {
 			expect(results[0]).not.toHaveProperty("teamId");
 			expect(results[0]).not.toHaveProperty("resolvedBy");
 			expect(results[0]).not.toHaveProperty("updatedAt");
+		});
+	});
+
+	describe("public maintenance windows", () => {
+		const FROZEN_NOW = new Date("2026-06-01T12:00:00.000Z");
+
+		beforeEach(() => {
+			jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		const getPayload = async (windows: MaintenanceWindow[] = [], range = "latest") => {
+			const { service, maintenanceWindowsRepo } = createService(true);
+
+			(maintenanceWindowsRepo.findByMonitorIds as jest.Mock).mockResolvedValue(windows);
+
+			const payload = await service.getPublicStatusPagePayload(makeStatusPage({ monitors: ["mon-1"] }), range);
+
+			return { payload, maintenanceWindowsRepo };
+		};
+
+		it("returns empty maintenanceWindows when none exist", async () => {
+			const { payload, maintenanceWindowsRepo } = await getPayload();
+
+			expect(maintenanceWindowsRepo.findByMonitorIds).toHaveBeenCalledWith(["mon-1"], "team-1");
+			expect(payload.maintenanceWindows).toEqual([]);
+		});
+
+		it("strips internal metadata, trims description, and intersects mixed monitor IDs", async () => {
+			const { payload } = await getPayload([
+				makeMaintenanceWindow({
+					id: "mw-active",
+					name: "Active Upgrade",
+					description: "  Upgrading API nodes  ",
+					monitorIds: ["mon-1", "mon-private-99"],
+					start: "2026-06-01T11:30:00.000Z",
+					end: "2026-06-01T12:30:00.000Z",
+					repeat: 0,
+				}),
+			]);
+
+			expect(payload.maintenanceWindows).toEqual([
+				{
+					id: "mw-active",
+					name: "Active Upgrade",
+					description: "Upgrading API nodes",
+					monitorIds: ["mon-1"],
+					start: "2026-06-01T11:30:00.000Z",
+					end: "2026-06-01T12:30:00.000Z",
+					repeat: 0,
+					isActive: true,
+				},
+			]);
+
+			for (const field of ["teamId", "createdAt", "updatedAt", "duration", "durationUnit", "active"]) {
+				expect(payload.maintenanceWindows[0]).not.toHaveProperty(field);
+			}
+		});
+
+		it("includes public maintenance windows in day-range responses", async () => {
+			const { payload } = await getPayload(
+				[
+					makeMaintenanceWindow({
+						id: "mw-range",
+						name: "Range Maintenance",
+						description: "Applies during 30d view",
+						start: "2026-06-01T14:00:00.000Z",
+						end: "2026-06-01T15:00:00.000Z",
+						repeat: 0,
+					}),
+				],
+				"30d"
+			);
+
+			expect(payload.range).toBe("30d");
+			expect(payload.maintenanceWindows).toEqual([
+				{
+					id: "mw-range",
+					name: "Range Maintenance",
+					description: "Applies during 30d view",
+					monitorIds: ["mon-1"],
+					start: "2026-06-01T14:00:00.000Z",
+					end: "2026-06-01T15:00:00.000Z",
+					repeat: 0,
+					isActive: false,
+				},
+			]);
+		});
+
+		const DAILY = 86_400_000;
+		const HOUR = 3_600_000;
+
+		it.each([
+			["missing description", { description: undefined }],
+			["empty description", { description: "" }],
+			["whitespace-only description", { description: "   \n\t  " }],
+			["paused window", { active: false }],
+			["expired one-time window", { start: "2026-06-01T09:00:00.000Z", end: "2026-06-01T10:00:00.000Z", repeat: 0 }],
+			["private monitors only", { monitorIds: ["mon-private-1", "mon-private-2"] }],
+			["invalid start date", { start: "not-a-date" }],
+		])("excludes %s", async (_label, overrides) => {
+			const { payload } = await getPayload([makeMaintenanceWindow(overrides)]);
+
+			expect(payload.maintenanceWindows).toEqual([]);
+		});
+		it.each([
+			[
+				"active recurring window shifted to current occurrence",
+				{ start: "2026-05-30T11:30:00.000Z", end: "2026-05-30T12:30:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T11:30:00.000Z", end: "2026-06-01T12:30:00.000Z", isActive: true },
+			],
+			[
+				"upcoming recurring window shifted to next occurrence",
+				{ start: "2026-05-30T14:00:00.000Z", end: "2026-05-30T15:00:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T14:00:00.000Z", end: "2026-06-01T15:00:00.000Z", isActive: false },
+			],
+			[
+				"recurring window at exact occurrence start",
+				{ start: "2026-05-31T12:00:00.000Z", end: "2026-05-31T13:00:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
+			],
+			[
+				"recurring window at exact occurrence end",
+				{ start: "2026-05-31T11:00:00.000Z", end: "2026-05-31T12:00:00.000Z", repeat: DAILY },
+				{ start: "2026-06-01T11:00:00.000Z", end: "2026-06-01T12:00:00.000Z", isActive: true },
+			],
+			[
+				"recurring window 1ms before next occurrence",
+				{ start: "2026-05-31T12:00:00.001Z", end: "2026-05-31T13:00:00.001Z", repeat: DAILY },
+				{ start: "2026-06-01T12:00:00.001Z", end: "2026-06-01T13:00:00.001Z", isActive: false },
+			],
+			[
+				"recurring window 1ms after occurrence end",
+				{ start: "2026-05-31T10:59:59.999Z", end: "2026-05-31T11:59:59.999Z", repeat: DAILY },
+				{ start: "2026-06-02T10:59:59.999Z", end: "2026-06-02T11:59:59.999Z", isActive: false },
+			],
+			[
+				"recurring window with repeat equal to duration",
+				{ start: "2026-06-01T07:00:00.000Z", end: "2026-06-01T08:00:00.000Z", repeat: HOUR },
+				{ start: "2026-06-01T12:00:00.000Z", end: "2026-06-01T13:00:00.000Z", isActive: true },
+			],
+		])("includes %s with resolved occurrence", async (_label, overrides, expected) => {
+			const { payload } = await getPayload([makeMaintenanceWindow(overrides)]);
+
+			expect(payload.maintenanceWindows).toHaveLength(1);
+			expect(payload.maintenanceWindows[0]).toMatchObject(expected);
 		});
 	});
 

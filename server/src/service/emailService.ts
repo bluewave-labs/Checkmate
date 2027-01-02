@@ -40,6 +40,7 @@ export interface IEmailService {
 	init(): void;
 	buildEmail(template: string, context: Record<string, unknown>): Promise<string | undefined>;
 	sendEmail(to: string, subject: string, html: string, transportConfig?: EmailTransportConfig): Promise<string>;
+	assertConfigured(): Promise<void>;
 }
 
 export class EmailService implements IEmailService {
@@ -108,13 +109,35 @@ export class EmailService implements IEmailService {
 		}
 	};
 
+	private resolveStoredConfig = async (): Promise<EmailTransportConfig> => {
+		const settings = await this.settingsService.getDBSettings();
+		if (!settings.emailPasswordSet) return settings;
+		const storedPassword = await this.settingsService.getSystemEmailPassword();
+		return { ...settings, systemEmailPassword: storedPassword ?? undefined };
+	};
+
+	private resolveConfig = async (transportConfig?: EmailTransportConfig): Promise<EmailTransportConfig> => {
+		if (transportConfig?.systemEmailPassword?.trim()) return transportConfig;
+		const stored = await this.resolveStoredConfig();
+		if (!transportConfig) return stored;
+		return { ...transportConfig, systemEmailPassword: stored.systemEmailPassword };
+	};
+
+	private notConfiguredError = (): AppError => {
+		return new AppError(emailErrors.notConfigured, {
+			message: "Email is not configured. Set the system email host in settings.",
+			service: SERVICE_NAME,
+		});
+	};
+
+	assertConfigured = async (): Promise<void> => {
+		const { systemEmailHost } = await this.settingsService.getDBSettings();
+		if (systemEmailHost) return;
+		throw this.notConfiguredError();
+	};
+
 	sendEmail = async (to: string, subject: string, html: string, transportConfig?: EmailTransportConfig) => {
-		let config: EmailTransportConfig;
-		if (typeof transportConfig !== "undefined") {
-			config = transportConfig;
-		} else {
-			config = await this.settingsService.getDBSettings();
-		}
+		const config = await this.resolveConfig(transportConfig);
 		const {
 			systemEmailHost,
 			systemEmailPort,
@@ -132,10 +155,7 @@ export class EmailService implements IEmailService {
 		} = config;
 
 		if (!systemEmailHost) {
-			throw new AppError(emailErrors.notConfigured, {
-				message: "Email is not configured. Set the system email host in settings.",
-				service: SERVICE_NAME,
-			});
+			throw this.notConfiguredError();
 		}
 
 		const emailConfig = {

@@ -1,11 +1,24 @@
 import { z } from "zod";
 import RE2 from "re2";
-import { booleanCoercion, dnsHostnameRegex, dnsServerValidation } from "./shared.js";
+import {
+	booleanCoercion,
+	dnsHostnameRegex,
+	dnsServerValidation,
+	groupIdValidation,
+	monitorIdValidation,
+	objectIdRegex,
+	objectIdValidation,
+	refineSecretClear,
+} from "./shared.js";
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import {
 	DnsRecordTypes,
+	ForbiddenMonitorHeaderNameSet,
 	HttpMethods,
 	HttpStatusCodeSet,
+	MONITOR_HEADER_NAME_MAX_LENGTH,
+	MONITOR_HEADER_VALUE_MAX_LENGTH,
+	MONITOR_HEADERS_MAX,
 	MonitorMatchMethods,
 	MonitorStatuses,
 	MonitorTypes,
@@ -14,23 +27,57 @@ import {
 } from "@/domain/monitors/monitor.type.js";
 import { DateRanges, SortOrders } from "@/types/query.js";
 import { DOCKER_LOG_PAGE_DEFAULT, DOCKER_LOG_PAGE_MAX } from "@/domain/docker/docker-log.type.js";
-import { isCaptureDockerUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
+import { isCaptureDockerUrl, isDockerPlainTcpUrl, isDockerSocketUrl, isDockerTlsUrl } from "@/utils/dockerHost.js";
 import { X509Certificate } from "node:crypto";
 import { keyMatchesCertificate, parseCertificates, parsePrivateKey } from "@/utils/pem.js";
-import { monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
+import { monitorHeaderSchema, monitorResponseSchema } from "@/domain/monitors/monitor.schema.js";
 import { HEARTBEAT_SLUG_MAX_LENGTH, HEARTBEAT_SLUG_PATTERN } from "@/domain/heartbeat/heartbeat.type.js";
 
 const httpStatusCode = z.number().refine((code) => HttpStatusCodeSet.has(code), { message: "Must be a valid HTTP status code" });
+
+const headerName = z
+	.string()
+	.max(MONITOR_HEADER_NAME_MAX_LENGTH)
+	.regex(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/, "Header name contains characters that are not allowed")
+	.refine((name) => !ForbiddenMonitorHeaderNameSet.has(name.toLowerCase()), {
+		message: "This header is managed by the request and cannot be set",
+	});
+
+const headerValue = z
+	.string()
+	.min(1, "Header value is required")
+	.max(MONITOR_HEADER_VALUE_MAX_LENGTH)
+	.regex(/^[\t\x20-\x7e]+$/, "Header value must be printable ASCII");
+
+const refineUniqueHeaderNames = (headers: { key: string }[], ctx: z.RefinementCtx) => {
+	const seen = new Set<string>();
+	headers.forEach(({ key }, index) => {
+		const name = key.toLowerCase();
+		if (seen.has(name)) {
+			ctx.addIssue({ code: "custom", path: [index, "key"], message: `Header "${key}" appears more than once` });
+		}
+		seen.add(name);
+	});
+};
+
+const headersValidation = z
+	.array(z.object({ key: headerName, value: headerValue }))
+	.max(MONITOR_HEADERS_MAX)
+	.superRefine(refineUniqueHeaderNames);
+const editHeadersValidation = z
+	.array(z.object({ key: headerName, value: z.literal("").or(headerValue) }))
+	.max(MONITOR_HEADERS_MAX)
+	.superRefine(refineUniqueHeaderNames);
 
 // The client form submits proxyId: "" when no proxy is selected, set it to undefined
 const proxyIdValidation = z
 	.string()
 	.optional()
 	.transform((value) => (value === "" ? undefined : value))
-	.refine((value) => value === undefined || /^[0-9a-f]{24}$/i.test(value), { message: "Invalid proxy ID" });
+	.refine((value) => value === undefined || objectIdRegex.test(value), { message: "Invalid proxy ID" });
 
 export const getMonitorByIdParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getMonitorByIdQueryValidation = z.object({
@@ -44,10 +91,41 @@ export const getMonitorByIdQueryValidation = z.object({
 
 export const getMonitorsByTeamIdParamValidation = z.object({});
 
+const toGroupId = (value: string | null) => {
+	if (value === "") return null;
+	return value;
+};
+
+const monitorGroupIdValidation = z
+	.union([groupIdValidation, z.literal(""), z.null()])
+	.transform(toGroupId)
+	.optional()
+	.describe("The id of the group the monitor is in, from list_groups. null or an empty value takes the monitor out of its group.");
+
+const monitorGroupQuery = z
+	.union([groupIdValidation, z.literal("")])
+	.optional()
+	.describe("Only monitors in the group with this id, from list_groups. An empty value returns monitors that are in no group.");
+
+const tagIdValidation = objectIdValidation("Must be a valid tag ID");
+
+const monitorTagsQuery = z
+	.union([tagIdValidation, z.array(tagIdValidation)])
+	.optional()
+	.describe("Only monitors with at least one of the tags with these ids, from list_tags.");
+
 export const getMonitorsByTeamIdQueryValidation = z.object({
 	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
 	filter: z.union([z.string(), z.literal("")]).optional(),
-	tags: z.union([z.string(), z.array(z.string())]).optional(),
+	tags: monitorTagsQuery,
+	group: monitorGroupQuery,
+});
+
+export const getMonitorGroupsByTeamIdQueryValidation = z.object({
+	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
+	tags: monitorTagsQuery,
+	filter: z.union([z.string(), z.literal("")]).optional(),
+	field: z.string().optional(),
 });
 
 export const getMonitorsWithChecksQueryValidation = z.object({
@@ -58,7 +136,8 @@ export const getMonitorsWithChecksQueryValidation = z.object({
 	field: z.string().optional(),
 	order: z.enum(SortOrders).optional(),
 	type: z.union([z.enum(MonitorTypes), z.array(z.enum(MonitorTypes))]).optional(),
-	tags: z.union([z.string(), z.array(z.string())]).optional(),
+	tags: monitorTagsQuery,
+	group: monitorGroupQuery,
 	explain: booleanCoercion.optional(),
 });
 
@@ -68,11 +147,11 @@ export const getDashboardByTeamIdQueryValidation = z.object({
 });
 
 export const getCertificateParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getDomainParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 const refineDnsHostname = (body: { type?: string; url?: string }, ctx: z.RefinementCtx) => {
@@ -93,6 +172,15 @@ const refineStrategyType = (body: { type?: string; strategy?: string }, ctx: z.R
 			message: "Strategy is only valid for pagespeed monitors",
 		});
 	}
+};
+
+const refineHeadersType = (body: { type?: string; headers?: unknown[] }, ctx: z.RefinementCtx) => {
+	if (!body.headers?.length || body.type === undefined || body.type === "http") return;
+	ctx.addIssue({
+		code: "custom",
+		path: ["headers"],
+		message: "Request headers are only valid for http monitors",
+	});
 };
 
 // The regex is executed at check time with RE2, reject patterns RE2 won't accept
@@ -184,6 +272,7 @@ type DockerTlsFields = {
 	type?: string;
 	url?: string;
 	ignoreTlsErrors?: boolean;
+	dockerTlsEnabled?: boolean;
 	dockerTlsCa?: string;
 	dockerTlsCert?: string;
 	dockerTlsKey?: string;
@@ -192,6 +281,12 @@ type DockerTlsFields = {
 const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx: z.RefinementCtx) => {
 	if (data.type !== "docker" || !isDockerTlsUrl(data.url)) return;
 	const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+
+	if (isDockerPlainTcpUrl(data.url, data.dockerTlsEnabled)) return;
+	if (data.dockerTlsEnabled === false) {
+		issue("dockerTlsEnabled", "TLS can only be turned off for a tcp:// Docker host");
+		return;
+	}
 
 	if (!data.dockerTlsCert) issue("dockerTlsCert", "TLS certificate is required for a TLS Docker host");
 
@@ -223,6 +318,14 @@ const refineDockerTls = (mode: "create" | "edit") => (data: DockerTlsFields, ctx
 	}
 };
 
+// The TLS fields are read against the host they apply to, so an edit that sends any of them must also send the type and url.
+const refineDockerTlsTarget = (data: DockerTlsFields, ctx: z.RefinementCtx) => {
+	const tlsFields = [data.dockerTlsEnabled, data.dockerTlsCa, data.dockerTlsCert, data.dockerTlsKey];
+	if (tlsFields.every((field) => field === undefined)) return;
+	if (data.type === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Type is required when Docker TLS fields are sent" });
+	if (data.url === undefined) ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required when Docker TLS fields are sent" });
+};
+
 export const createMonitorBodyValidation = z
 	.object({
 		_id: z.string().optional(),
@@ -247,6 +350,7 @@ export const createMonitorBodyValidation = z
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).default([]),
 		secret: z.string().optional(),
+		headers: headersValidation.optional(),
 		jsonPath: z.union([z.string(), z.literal("")]).optional(),
 		expectedValue: z.union([z.string(), z.literal("")]).optional(),
 		matchMethod: z.union([z.enum(MonitorMatchMethods), z.literal("")]).optional(),
@@ -255,13 +359,14 @@ export const createMonitorBodyValidation = z
 		grpcServiceName: z.union([z.string(), z.literal("")]).default(""),
 		strategy: z.enum(PageSpeedStrategies).optional(),
 		selectedDisks: z.array(z.string()).optional(),
-		group: z.union([z.string().max(50).trim(), z.null(), z.literal("")]).optional(),
+		groupId: monitorGroupIdValidation,
 		geoCheckEnabled: z.boolean().optional(),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 		geoCheckInterval: z.number().min(300000).optional(),
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -283,21 +388,24 @@ export const createMonitorBodyValidation = z
 	.superRefine(refineDockerTls("create"))
 	.superRefine(refineUrlRequired("create"))
 	.superRefine(refineHeartbeat)
-	.superRefine(refineHeartbeatSlugRequired);
+	.superRefine(refineHeartbeatSlugRequired)
+	.superRefine(refineHeadersType);
 
 export const editMonitorBodyValidation = z
 	.object({
 		name: z.string().optional(),
 		type: z.enum(MonitorTypes).optional(),
 		url: z.string().optional(),
-		statusWindowSize: z.number().min(1).max(20).default(5),
-		statusWindowThreshold: z.number().min(1).max(100).default(60),
+		statusWindowSize: z.number().min(1).max(20).optional(),
+		statusWindowThreshold: z.number().min(1).max(100).optional(),
 		description: z.union([z.string(), z.literal("")]).optional(),
 		interval: z.number().optional(),
 		notifications: z.array(z.string()).optional(),
 		tags: z.array(z.string()).optional(),
 		customUpCodes: z.array(httpStatusCode).optional(),
 		secret: z.string().optional(),
+		clearSecret: z.boolean().optional(),
+		headers: editHeadersValidation.optional(),
 		ignoreTlsErrors: z.boolean().optional(),
 		proxyMode: z.enum(ProxyModes).optional(),
 		proxyId: proxyIdValidation,
@@ -315,13 +423,14 @@ export const editMonitorBodyValidation = z
 		grpcServiceName: z.union([z.string(), z.literal("")]).optional(),
 		strategy: z.enum(PageSpeedStrategies).optional(),
 		selectedDisks: z.array(z.string()).optional(),
-		group: z.union([z.string().max(50).trim(), z.null(), z.literal("")]).optional(),
+		groupId: monitorGroupIdValidation,
 		geoCheckEnabled: z.boolean().optional(),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 		geoCheckInterval: z.number().min(300000).optional(),
 		dockerLogsEnabled: z.boolean().optional(),
 		dockerAlertOnStopped: z.boolean().optional(),
 		dockerAlertOnUnhealthy: z.boolean().optional(),
+		dockerTlsEnabled: z.boolean().optional(),
 		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
 		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
@@ -339,16 +448,19 @@ export const editMonitorBodyValidation = z
 	.superRefine(refineRegexPattern)
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
+	.superRefine(refineDockerTlsTarget)
 	.superRefine(refineDockerTls("edit"))
 	.superRefine(refineUrlRequired("edit"))
-	.superRefine(refineHeartbeat);
+	.superRefine(refineHeartbeat)
+	.superRefine(refineHeadersType)
+	.superRefine(refineSecretClear("secret", "clearSecret"));
 
 export const pauseMonitorParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 const bulkMonitorIdsValidation = z
-	.array(z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid monitor ID"))
+	.array(monitorIdValidation)
 	.min(1, "At least one monitor ID is required")
 	.max(100, "Cannot bulk update more than 100 monitors at once");
 
@@ -362,7 +474,7 @@ export const bulkDeleteMonitorBodyValidation = z.object({
 });
 
 export const getUptimeDetailsByIdParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getUptimeDetailsByIdQueryValidation = z.object({
@@ -398,6 +510,7 @@ const importedMonitorSchema = z
 		tags: z.array(z.string()).default([]),
 		customUpCodes: z.array(httpStatusCode).default([]),
 		secret: z.string().optional(),
+		headers: headersValidation.default([]),
 		cpuAlertThreshold: z.number().default(100),
 		cpuAlertCounter: z.number().default(5),
 		memoryAlertThreshold: z.number().default(100),
@@ -410,13 +523,16 @@ const importedMonitorSchema = z
 		gameId: z.union([z.string(), z.literal("")]).optional(),
 		grpcServiceName: z.union([z.string(), z.literal("")]).default(""),
 		strategy: z.enum(PageSpeedStrategies).optional(),
-		group: z.union([z.string().max(50).trim(), z.null()]).default(null),
 		geoCheckEnabled: z.boolean().default(false),
 		geoCheckLocations: z.array(z.enum(GeoContinents)).default([]),
 		geoCheckInterval: z.number().min(300000).default(300000),
 		dockerLogsEnabled: z.boolean().default(false),
 		dockerAlertOnStopped: z.boolean().default(false),
 		dockerAlertOnUnhealthy: z.boolean().default(false),
+		dockerTlsEnabled: z.boolean().optional(),
+		dockerTlsCa: z.union([z.string(), z.literal("")]).optional(),
+		dockerTlsCert: z.union([z.string(), z.literal("")]).optional(),
+		dockerTlsKey: z.union([z.string(), z.literal("")]).optional(),
 		dnsServer: dnsServerValidation.optional(),
 		dnsRecordType: z.enum(DnsRecordTypes).optional(),
 		heartbeatSlug: z
@@ -434,8 +550,10 @@ const importedMonitorSchema = z
 	.superRefine(refineProxySelection)
 	.superRefine(refineDockerUrl)
 	.superRefine(refineCaptureSecret)
+	.superRefine(refineDockerTls("create"))
 	.superRefine(refineUrlRequired("create"))
-	.superRefine(refineHeartbeat);
+	.superRefine(refineHeartbeat)
+	.superRefine(refineHeadersType);
 
 export const importMonitorsBodyValidation = z.object({
 	monitors: z.array(importedMonitorSchema).min(1, "At least one monitor is required"),
@@ -444,18 +562,18 @@ export const importMonitorsBodyValidation = z.object({
 export type ImportedMonitor = z.output<typeof importedMonitorSchema>;
 
 export const getHardwareDetailsByIdParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getHardwareDetailsByIdQueryValidation = z.object({
 	dateRange: z.enum(DateRanges).default("recent"),
 });
 
-export const getDockerDetailsByIdParamValidation = z.object({ monitorId: z.string().min(1, "Monitor ID is required") });
+export const getDockerDetailsByIdParamValidation = z.object({ monitorId: monitorIdValidation });
 export const getDockerDetailsByIdQueryValidation = z.object({ dateRange: z.enum(DateRanges).default("recent") });
 
 export const getDockerContainerNameParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 	containerName: z.string().min(1, "Container name is required"),
 });
 export const getDockerContainerByNameQueryValidation = z.object({ dateRange: z.enum(DateRanges).default("recent") });
@@ -482,6 +600,12 @@ export const getDockerContainerLogsQueryValidation = z
 //****************************************
 
 export const monitorListResponseSchema = z.array(monitorResponseSchema);
+
+export const exportedMonitorListResponseSchema = z.array(
+	monitorResponseSchema.and(
+		z.object({ secret: z.string().optional(), headers: z.array(monitorHeaderSchema).optional(), dockerTlsKey: z.string().optional() })
+	)
+);
 
 export const bulkPauseResponseSchema = z.object({
 	monitors: z.array(monitorResponseSchema),

@@ -15,6 +15,11 @@ export const CONNECT_RECOVERY_KEY_FORMAT = "CMKB1";
 
 export const ConnectBackupKinds = ["full", "config"] as const;
 export type ConnectBackupKind = (typeof ConnectBackupKinds)[number];
+export const DEFAULT_SCHEDULE_KIND: ConnectBackupKind = "full";
+
+export const ConnectScheduleIntervalHours = [24, 72, 168] as const;
+export type ConnectScheduleInterval = (typeof ConnectScheduleIntervalHours)[number];
+export const DEFAULT_SCHEDULE_INTERVAL_HOURS: ConnectScheduleInterval = 24;
 
 export const ConnectOperations = ["backup", "restore", "verify"] as const;
 export type ConnectOperation = (typeof ConnectOperations)[number];
@@ -35,6 +40,7 @@ export const ConnectBackupCollections = [
 	"invites",
 	"monitors",
 	"checks",
+	"checkrollups",
 	"monitorstats",
 	"geochecks",
 	"dockerlogs",
@@ -44,17 +50,22 @@ export const ConnectBackupCollections = [
 	"statuspages",
 	"proxies",
 	"tags",
+	"groups",
+	"apikeys",
 	"migrations",
 ] as const;
 
 export const ConnectConfigExcludedCollections = [
 	"checks",
+	"checkrollups",
 	"monitorstats",
 	"geochecks",
 	"dockerlogs",
 ] as const satisfies readonly ConnectBackupCollection[];
 
 export const ConnectRuntimeCollections = [CONNECT_STATE_COLLECTION, "jobs", "queueworkers", "recoverytokens", "dlqitems"] as const;
+
+export const ConnectMigrationBackupCollections = ["checks_backup", "checks_backup_response_time"] as const;
 
 export type ConnectBackupCollection = (typeof ConnectBackupCollections)[number];
 
@@ -103,6 +114,12 @@ export type ConnectBackupUpload = ConnectSealedArchive & {
 export type ConnectDump = {
 	stdout: Readable;
 	exited: Promise<void>;
+};
+
+export type ConnectSchedule = {
+	enabled: boolean;
+	intervalHours: ConnectScheduleInterval;
+	kind: ConnectBackupKind;
 };
 
 export type ConnectBackupStatus = z.infer<typeof connectBackupStatusSchema>;

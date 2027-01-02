@@ -2,6 +2,7 @@ import { RequestHandler } from "express";
 import { Handler, requireTeamId, requireUserEmail, requireUserId, requireUserRoles } from "@/api/controllers/controllerUtils.js";
 
 import {
+	registerSetupTokenValidation,
 	registrationBodyValidation,
 	registerInviteTokenValidation,
 	loginValidation,
@@ -35,6 +36,7 @@ export interface IAuthController {
 	getAllUsers: RequestHandler;
 	getUserById: RequestHandler;
 	editUserById: RequestHandler;
+	markNotificationsSeen: RequestHandler;
 	editUserPasswordById: RequestHandler;
 }
 
@@ -47,8 +49,9 @@ class AuthController implements IAuthController {
 
 	registerUser: Handler = async (req, res) => {
 		const newUserToken = registerInviteTokenValidation.parse(req.body.token);
+		const setupToken = registerSetupTokenValidation.parse(req.body.setupToken);
 		const validatedBody = registrationBodyValidation.parse(req.body.user);
-		const { user, token } = await this.userService.registerUser(validatedBody, newUserToken, req?.file ?? null);
+		const { user, token } = await this.userService.registerUser(validatedBody, newUserToken, setupToken, req?.file ?? null);
 		res.json({ success: true, msg: "User registered successfully", data: { user, token } });
 	};
 
@@ -72,20 +75,20 @@ class AuthController implements IAuthController {
 		const validatedBody = editUserBodyValidation.parse(req.body);
 		const userId = requireUserId(req.user?.id);
 		const userEmail = requireUserEmail(req.user?.email);
-		const updatedUser = await this.userService.editUser(validatedBody, req?.file ?? null, userId, userEmail);
+		const { user, token } = await this.userService.editUser(validatedBody, req?.file ?? null, userId, userEmail);
 
-		res.json({ success: true, msg: "User updated successfully", data: updatedUser });
+		res.json({ success: true, msg: "User updated successfully", data: { ...user, ...(token && { token }) } });
 	};
 
 	checkSuperadminExists: Handler = async (req, res) => {
-		const superAdminExists = await this.userService.checkSuperadminExists();
-		res.json({ success: true, msg: "Superadmin existence checked successfully", data: superAdminExists });
+		const setupState = await this.userService.getSetupState();
+		res.json({ success: true, msg: "Superadmin existence checked successfully", data: setupState });
 	};
 
 	requestRecovery: Handler = async (req, res) => {
 		const { email } = recoveryValidation.parse(req.body);
 		await this.userService.requestRecovery(email);
-		res.json({ success: true, msg: "Password recovery email sent successfully" });
+		res.json({ success: true, msg: "If an account exists for this email, a recovery link is on its way" });
 	};
 
 	validateRecovery: Handler = async (req, res) => {
@@ -142,9 +145,14 @@ class AuthController implements IAuthController {
 		// If this is superadmin self edit, allow "superadmin" role
 		const validatedBody =
 			validatedParams.userId === actorId ? editSuperadminUserByIdBodyValidation.parse(req.body) : editUserByIdBodyValidation.parse(req.body);
-
 		await this.userService.editUserById(validatedParams.userId, validatedBody);
 		res.json({ success: true, msg: "ok" });
+	};
+
+	markNotificationsSeen: Handler = async (req, res) => {
+		const userId = requireUserId(req.user?.id);
+		const updatedUser = await this.userService.markNotificationsSeen(userId);
+		res.json({ success: true, msg: "Notifications marked as seen", data: updatedUser });
 	};
 
 	editUserPasswordById: Handler = async (req, res) => {

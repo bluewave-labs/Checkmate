@@ -7,4 +7,5 @@ export const middlewareErrors = {
 	fileTooLarge: { status: 413, description: "File too large" },
 	unsupportedFileType: { status: 415, description: "Unsupported file type" },
 	tooManyRequests: { status: 429, description: "Too many requests" },
+	mcpDisabled: { status: 404, description: "The MCP server is turned off" },
 } satisfies Record<string, ErrorDefinition>;

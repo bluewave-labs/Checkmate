@@ -43,6 +43,14 @@ spec:
             value: "worker"
           - name: HEALTH_PORT
             value: {{ .Values.worker.healthPort | quote }}
+          # The worker runs the same startup migrations as the API before its health server listens.
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: health
+            periodSeconds: {{ .Values.worker.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ .Values.worker.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ .Values.worker.probes.startup.failureThreshold }}
           livenessProbe:
             httpGet:
               path: /livez

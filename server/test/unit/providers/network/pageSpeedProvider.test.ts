@@ -33,7 +33,8 @@ const createMockHttpProvider = () =>
 
 const createMockSettingsService = (apiKey?: string) =>
 	({
-		getCachedDBSettings: jest.fn().mockResolvedValue({ pagespeedApiKey: apiKey }),
+		getCachedDBSettings: jest.fn().mockResolvedValue({ pagespeedKeySet: Boolean(apiKey) }),
+		getPagespeedApiKey: jest.fn().mockResolvedValue(apiKey ?? null),
 	}) as unknown as jest.Mocked<ISettingsService>;
 
 const createProvider = (opts?: { apiKey?: string }) => {
@@ -138,24 +139,66 @@ describe("PageSpeedProvider", () => {
 		await expect(provider.handle(makeMonitor())).rejects.toThrow("Error performing PageSpeed request");
 	});
 
-	it("handles null apiKey from DB settings", async () => {
-		const { provider, logger } = createProvider({ apiKey: null as any });
+	it("does not read the key when pagespeedKeySet is false", async () => {
+		const { provider, httpProvider, settingsService } = createProvider({ apiKey: undefined });
 
 		await provider.handle(makeMonitor());
 
-		expect(logger.warn).toHaveBeenCalledWith({ url: "https://example.com" }, "PageSpeed API key not found, performance may be throttled");
+		const calledUrl = (httpProvider.handle as jest.Mock).mock.calls[0][0].url;
+		expect(settingsService.getPagespeedApiKey).not.toHaveBeenCalled();
+		expect(calledUrl).not.toContain("key=");
 	});
 
-	it("handles null dbSettings response", async () => {
+	it("reads the key through the settings service when pagespeedKeySet is true", async () => {
+		const { provider, settingsService } = createProvider({ apiKey: "my-key" });
+
+		await provider.handle(makeMonitor());
+
+		expect(settingsService.getCachedDBSettings).toHaveBeenCalledTimes(1);
+		expect(settingsService.getPagespeedApiKey).toHaveBeenCalledTimes(1);
+	});
+
+	it("ignores a key left on the cached settings when pagespeedKeySet is false", async () => {
 		const logger = createMockLogger();
 		const httpProvider = createMockHttpProvider();
 		const settingsService = {
-			getCachedDBSettings: jest.fn().mockResolvedValue(null),
+			getCachedDBSettings: jest.fn().mockResolvedValue({ pagespeedKeySet: false, pagespeedApiKey: "stale-key" }),
+			getPagespeedApiKey: jest.fn().mockResolvedValue("stale-key"),
 		} as unknown as jest.Mocked<ISettingsService>;
 		const provider = new PageSpeedProvider(httpProvider, settingsService, logger as any);
 
 		await provider.handle(makeMonitor());
 
+		const calledUrl = (httpProvider.handle as jest.Mock).mock.calls[0][0].url;
+		expect(calledUrl).not.toContain("key=");
+	});
+
+	it("omits the key and warns when pagespeedKeySet is true but no key is stored", async () => {
+		const logger = createMockLogger();
+		const httpProvider = createMockHttpProvider();
+		const settingsService = {
+			getCachedDBSettings: jest.fn().mockResolvedValue({ pagespeedKeySet: true }),
+			getPagespeedApiKey: jest.fn().mockResolvedValue(null),
+		} as unknown as jest.Mocked<ISettingsService>;
+		const provider = new PageSpeedProvider(httpProvider, settingsService, logger as any);
+
+		await provider.handle(makeMonitor());
+
+		const calledUrl = (httpProvider.handle as jest.Mock).mock.calls[0][0].url;
+		expect(calledUrl).not.toContain("key=");
 		expect(logger.warn).toHaveBeenCalledWith({ url: "https://example.com" }, "PageSpeed API key not found, performance may be throttled");
+	});
+
+	it("fails the check when the key lookup throws", async () => {
+		const logger = createMockLogger();
+		const httpProvider = createMockHttpProvider();
+		const settingsService = {
+			getCachedDBSettings: jest.fn().mockResolvedValue({ pagespeedKeySet: true }),
+			getPagespeedApiKey: jest.fn().mockRejectedValue(new Error("db down")),
+		} as unknown as jest.Mocked<ISettingsService>;
+		const provider = new PageSpeedProvider(httpProvider, settingsService, logger as any);
+
+		await expect(provider.handle(makeMonitor())).rejects.toThrow();
+		expect(httpProvider.handle).not.toHaveBeenCalled();
 	});
 });

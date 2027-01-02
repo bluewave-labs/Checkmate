@@ -5,6 +5,7 @@ import type { ILogger } from "@/utils/logger/logger.js";
 import type { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { DockerLog } from "@/domain/docker/docker-log.type.js";
 import { IDockerLogsService } from "@/domain/docker/docker-log.service.js";
+import { MS_PER_SECOND, MS_PER_MINUTE } from "@/utils/time.js";
 const SERVICE_NAME = "BufferService";
 
 export type CheckIngest = (checks: Check[]) => Promise<void>;
@@ -37,7 +38,7 @@ export class BufferService implements IBufferService {
 		settingsService: ISettingsService,
 		private ingest: CheckIngest
 	) {
-		this.BUFFER_TIMEOUT = settingsService.getSettings().nodeEnv === "development" ? 1000 : 1000 * 60 * 1; // 1 minute
+		this.BUFFER_TIMEOUT = settingsService.getSettings().nodeEnv === "development" ? MS_PER_SECOND : MS_PER_MINUTE;
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.geoChecksService = geoChecksService;
 		this.dockerLogsService = dockerLogsService;
@@ -94,16 +95,17 @@ export class BufferService implements IBufferService {
 	}
 
 	async flushGeoBuffer() {
+		if (this.geoBuffer.length === 0) {
+			return;
+		}
+		// Take the batch first so a write that drains it can't be appended to mid-flush
+		const batch = this.geoBuffer;
+		this.geoBuffer = [];
 		try {
-			if (this.geoBuffer.length > 0) {
-				this.logger.debug({ count: this.geoBuffer.length }, "Flushing geo checks to database");
-				await this.geoChecksService.createGeoChecks(this.geoBuffer);
-				this.geoBuffer = [];
-			}
+			this.logger.debug({ count: batch.length }, "Flushing geo checks to database");
+			await this.geoChecksService.createGeoChecks(batch);
 		} catch (error: unknown) {
 			this.logger.error({ err: error }, "Failed to flush geo checks to database");
-			// Clear buffer even on error to prevent infinite retry loops
-			this.geoBuffer = [];
 		}
 	}
 

@@ -124,9 +124,39 @@ describe("createMaintenanceWindowBodyValidation", () => {
 		const result = createMaintenanceWindowBodyValidation.safeParse(withoutName);
 		expect(result.success).toBe(false);
 	});
+
+	it("accepts an optional description string", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		const result = createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "Planned database upgrade" }));
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data.description).toBe("Planned database upgrade");
+		}
+	});
+
+	it("accepts a description at the 500-character limit and rejects 501", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "a".repeat(500) })).success).toBe(true);
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ description: "a".repeat(501) })).success).toBe(false);
+	});
 });
 
 describe("editMaintenanceByIdWindowBodyValidation", () => {
+	it("validates optional description on edit", () => {
+		const valid = editMaintenanceByIdWindowBodyValidation.safeParse({
+			description: "Updated maintenance details",
+		});
+
+		expect(valid.success).toBe(true);
+		if (valid.success) {
+			expect(valid.data.description).toBe("Updated maintenance details");
+		}
+
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: true }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(500) }).success).toBe(true);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ description: "a".repeat(501) }).success).toBe(false);
+	});
+
 	it("accepts an empty body (all fields optional)", () => {
 		const result = editMaintenanceByIdWindowBodyValidation.safeParse({});
 		expect(result.success).toBe(true);
@@ -153,6 +183,11 @@ describe("editMaintenanceByIdWindowBodyValidation", () => {
 		if (!result.success) {
 			expect(result.error.issues).toEqual(expect.arrayContaining([expect.objectContaining({ message: "End must be after start", path: ["end"] })]));
 		}
+	});
+
+	it("rejects a negative repeat", () => {
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ repeat: -1 }).success).toBe(false);
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ repeat: 0 }).success).toBe(true);
 	});
 
 	it("does not apply the start/end ordering rule when only end is provided", () => {
@@ -187,5 +222,49 @@ describe("editMaintenanceByIdWindowBodyValidation", () => {
 				expect.arrayContaining([expect.objectContaining({ message: "At least one monitor is required", path: ["monitors"] })])
 			);
 		}
+	});
+});
+
+describe("maintenance window dates", () => {
+	it("returns start and end as ISO strings", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		const parsed = createMaintenanceWindowBodyValidation.parse(baseCreateBody({ start: "2026-05-07T13:00:00+02:00", end: "2026-05-07T15:00:00Z" }));
+
+		expect(parsed.start).toBe("2026-05-07T11:00:00.000Z");
+		expect(parsed.end).toBe("2026-05-07T15:00:00.000Z");
+	});
+
+	it("returns an expiry as an ISO string", () => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		const parsed = createMaintenanceWindowBodyValidation.parse(baseCreateBody({ expiry: "2026-06-01T00:00:00Z" }));
+
+		expect(parsed.expiry).toBe("2026-06-01T00:00:00.000Z");
+	});
+
+	it.each([
+		["a number of milliseconds", FROZEN_NOW + 60 * 60 * 1000],
+		["null", null],
+		["a boolean", true],
+		["text that is not a date", "tomorrow morning"],
+	])("rejects %s as a start on create", (_label, start) => {
+		jest.useFakeTimers().setSystemTime(FROZEN_NOW);
+
+		expect(createMaintenanceWindowBodyValidation.safeParse(baseCreateBody({ start })).success).toBe(false);
+	});
+
+	it.each([
+		["a number of milliseconds", FROZEN_NOW],
+		["null", null],
+		["text that is not a date", "next week"],
+	])("rejects %s as an end on edit", (_label, end) => {
+		expect(editMaintenanceByIdWindowBodyValidation.safeParse({ end }).success).toBe(false);
+	});
+
+	it("returns an edited start as an ISO string", () => {
+		const parsed = editMaintenanceByIdWindowBodyValidation.parse({ start: "2026-05-08T09:30:00Z" });
+
+		expect(parsed.start).toBe("2026-05-08T09:30:00.000Z");
 	});
 });

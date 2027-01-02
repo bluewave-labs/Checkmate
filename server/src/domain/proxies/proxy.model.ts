@@ -24,7 +24,8 @@ const ProxySchema = new Schema<ProxyDocument>(
 		host: { type: String, required: true },
 		port: { type: Number, required: true },
 		username: { type: String, required: false },
-		password: { type: String, required: false },
+		password: { type: String, required: false, select: false },
+		passwordSet: { type: Boolean, default: false },
 	},
 	{ timestamps: true }
 );

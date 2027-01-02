@@ -34,6 +34,15 @@ spec:
           # Probes hit the Express /api/v1/health endpoint — proves the HTTP server is responsive.
           # NOTE: this does NOT detect a wedged job loop when queuePrimaryProcesses=true (the API is
           # also a worker). Worker-aware health for that mode is a follow-up — see worker-health-checks.md §7.5.
+          # Database migrations run before the server listens and can take minutes on a large check
+          # history. Liveness waits for this probe, so a migration is not killed partway through.
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: {{ $api.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ $api.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ $api.probes.startup.failureThreshold }}
           livenessProbe:
             httpGet:
               path: /api/v1/health

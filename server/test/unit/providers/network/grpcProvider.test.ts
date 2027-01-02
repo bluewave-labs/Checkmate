@@ -233,26 +233,44 @@ describe("GrpcProvider", () => {
 	// ── Credentials ──────────────────────────────────────────────────────
 
 	describe("credentials", () => {
-		it("uses insecure credentials by default", async () => {
-			const { provider, grpc } = createProvider();
+		it.each([
+			["a bare host", "grpc.example.com"],
+			["an http:// host", "http://grpc.example.com"],
+		])("uses plaintext for %s", async (_label, url) => {
+			const { provider, grpc, Health } = createProvider();
 
-			await provider.handle(makeMonitor({ ignoreTlsErrors: false }));
+			await provider.handle(makeMonitor({ url, ignoreTlsErrors: false }));
 
 			expect(grpc.credentials.createInsecure).toHaveBeenCalled();
+			expect(grpc.credentials.createSsl).not.toHaveBeenCalled();
+			expect(Health).toHaveBeenCalledWith("grpc.example.com:50051", "insecure-creds");
 		});
 
-		it("uses SSL credentials with checkServerIdentity override when ignoreTlsErrors is true", async () => {
+		it("stays plaintext without https:// even when ignoreTlsErrors is true", async () => {
 			const { provider, grpc } = createProvider();
 
-			await provider.handle(makeMonitor({ ignoreTlsErrors: true }));
+			await provider.handle(makeMonitor({ url: "grpc.example.com", ignoreTlsErrors: true }));
 
-			expect(grpc.credentials.createSsl).toHaveBeenCalledWith(null, null, null, {
-				checkServerIdentity: expect.any(Function),
-			});
+			expect(grpc.credentials.createInsecure).toHaveBeenCalled();
+			expect(grpc.credentials.createSsl).not.toHaveBeenCalled();
+		});
 
-			// Verify checkServerIdentity returns undefined
-			const opts = (grpc.credentials.createSsl as jest.Mock).mock.calls[0][3];
-			expect(opts.checkServerIdentity()).toBeUndefined();
+		it("verifies the certificate for an https:// host", async () => {
+			const { provider, grpc, Health } = createProvider();
+
+			await provider.handle(makeMonitor({ url: "https://grpc.example.com", ignoreTlsErrors: false }));
+
+			expect(grpc.credentials.createSsl).toHaveBeenCalledWith();
+			expect(grpc.credentials.createInsecure).not.toHaveBeenCalled();
+			expect(Health).toHaveBeenCalledWith("grpc.example.com:50051", "ssl-creds");
+		});
+
+		it("accepts any certificate for an https:// host when ignoreTlsErrors is true", async () => {
+			const { provider, grpc } = createProvider();
+
+			await provider.handle(makeMonitor({ url: "https://grpc.example.com", ignoreTlsErrors: true }));
+
+			expect(grpc.credentials.createSsl).toHaveBeenCalledWith(null, null, null, { rejectUnauthorized: false });
 		});
 	});
 

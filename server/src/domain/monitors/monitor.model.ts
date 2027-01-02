@@ -1,5 +1,5 @@
 import { Query, Schema, model, Types } from "mongoose";
-import type { Monitor, MonitorMatchMethod, CheckSnapshot } from "@/domain/monitors/monitor.type.js";
+import type { Monitor, MonitorHeader, MonitorMatchMethod, CheckSnapshot } from "@/domain/monitors/monitor.type.js";
 import { DnsRecordTypes, MonitorTypes, MonitorStatuses, PageSpeedStrategies, HttpMethods, ProxyModes } from "@/domain/monitors/monitor.type.js";
 import type {
 	CheckAudits,
@@ -15,7 +15,18 @@ type CheckSnapshotDocument = Omit<CheckSnapshot, "createdAt"> & { createdAt: Dat
 
 type MonitorDocumentBase = Omit<
 	Monitor,
-	"id" | "userId" | "teamId" | "notifications" | "tags" | "selectedDisks" | "statusWindow" | "recentChecks" | "proxyId" | "createdAt" | "updatedAt"
+	| "id"
+	| "userId"
+	| "teamId"
+	| "notifications"
+	| "tags"
+	| "selectedDisks"
+	| "statusWindow"
+	| "recentChecks"
+	| "proxyId"
+	| "groupId"
+	| "createdAt"
+	| "updatedAt"
 > & {
 	statusWindow: boolean[];
 	recentChecks: CheckSnapshotDocument[];
@@ -23,6 +34,7 @@ type MonitorDocumentBase = Omit<
 	tags: Types.ObjectId[];
 	selectedDisks: string[];
 	matchMethod?: MonitorMatchMethod;
+	groupId: Types.ObjectId | null;
 	proxyId?: Types.ObjectId;
 };
 
@@ -118,6 +130,14 @@ const checkSnapshotSchema = new Schema<CheckSnapshotDocument>(
 		createdAt: { type: Date, required: true },
 	},
 	{ _id: false, suppressReservedKeysWarning: true }
+);
+
+const headerSchema = new Schema<MonitorHeader>(
+	{
+		key: { type: String, required: true },
+		value: { type: String, required: true },
+	},
+	{ _id: false }
 );
 
 const MonitorSchema = new Schema<MonitorDocument>(
@@ -239,9 +259,23 @@ const MonitorSchema = new Schema<MonitorDocument>(
 		},
 		secret: {
 			type: String,
+			select: false,
+		},
+		secretSet: {
+			type: Boolean,
+			default: false,
 		},
 		heartbeatSlug: {
 			type: String,
+		},
+		headers: {
+			type: [headerSchema],
+			default: undefined,
+			select: false,
+		},
+		headerKeys: {
+			type: [String],
+			default: [],
 		},
 		cpuAlertThreshold: {
 			type: Number,
@@ -290,14 +324,10 @@ const MonitorSchema = new Schema<MonitorDocument>(
 			type: String,
 			enum: PageSpeedStrategies,
 		},
-		group: {
-			type: String,
-			trim: true,
-			maxLength: 50,
+		groupId: {
+			type: Schema.Types.ObjectId,
+			ref: "Group",
 			default: null,
-			set(value: string | null) {
-				return value && value.trim() ? value.trim() : null;
-			},
 		},
 		geoCheckEnabled: {
 			type: Boolean,
@@ -322,6 +352,10 @@ const MonitorSchema = new Schema<MonitorDocument>(
 		dockerAlertOnUnhealthy: {
 			type: Boolean,
 			default: false,
+		},
+		dockerTlsEnabled: {
+			type: Boolean,
+			default: true,
 		},
 		dockerTlsCa: {
 			type: String,

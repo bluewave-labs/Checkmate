@@ -15,10 +15,12 @@ import {
 	dockerStatsSchema,
 	groupedCheckSchema,
 	groupedUptimeCheckSchema,
-	hardwareStatsSchema,
 	pageSpeedGroupedCheckSchema,
 } from "@/domain/checks/check.schema.js";
+import { hardwareMetricsSchema } from "@/domain/checks/check.hardware.schema.js";
 import { monitorStatsSchema } from "@/domain/monitor-stats/monitor-stats.schema.js";
+
+export const monitorHeaderSchema = z.object({ key: z.string(), value: z.string() });
 
 export const monitorSchema = z.object({
 	id: z.string(),
@@ -48,6 +50,9 @@ export const monitorSchema = z.object({
 	tags: z.array(z.string()),
 	customUpCodes: z.array(z.number()),
 	secret: z.string().optional(),
+	secretSet: z.boolean().optional(),
+	headers: z.array(monitorHeaderSchema).optional(),
+	headerKeys: z.array(z.string()).optional(),
 	heartbeatSlug: z.string().optional(),
 	cpuAlertThreshold: z.number(),
 	cpuAlertCounter: z.number(),
@@ -61,13 +66,15 @@ export const monitorSchema = z.object({
 	gameId: z.string().optional(),
 	grpcServiceName: z.string().optional(),
 	strategy: z.enum(PageSpeedStrategies).optional(),
-	group: z.string().nullable(),
+	groupId: z.string().nullable(),
 	geoCheckEnabled: z.boolean().optional(),
 	geoCheckLocations: z.array(z.enum(GeoContinents)).optional(),
 	geoCheckInterval: z.number().optional(),
 	dockerLogsEnabled: z.boolean().optional(),
 	dockerAlertOnStopped: z.boolean().optional(),
 	dockerAlertOnUnhealthy: z.boolean().optional(),
+	// Only a tcp:// host can turn TLS off. Missing on monitors saved before the switch existed, which use TLS.
+	dockerTlsEnabled: z.boolean().optional(),
 	dockerTlsCa: z.string().optional(),
 	dockerTlsCert: z.string().optional(),
 	// EncryptionService ciphertext. Never copied by toEntity; omitted from the response schema.
@@ -110,7 +117,7 @@ const monitorExample = {
 	tempAlertThreshold: 80,
 	tempAlertCounter: 0,
 	selectedDisks: [],
-	group: null,
+	groupId: null,
 	geoCheckEnabled: false,
 	geoCheckLocations: [],
 	geoCheckInterval: 300000,
@@ -122,7 +129,9 @@ const monitorExample = {
 	lastEvaluatedAt: 1776254400000,
 } satisfies Omit<z.infer<typeof monitorSchema>, "dockerTlsKey">;
 
-export const monitorResponseSchema = monitorSchema.omit({ dockerTlsKey: true }).meta({ id: "Monitor", example: monitorExample });
+export const monitorResponseSchema = monitorSchema
+	.omit({ dockerTlsKey: true, secret: true, headers: true })
+	.meta({ id: "Monitor", example: monitorExample });
 
 export const monitorsSummarySchema = z.object({
 	totalMonitors: z.number(),
@@ -133,6 +142,13 @@ export const monitorsSummarySchema = z.object({
 	maintenanceMonitors: z.number(),
 	breachedMonitors: z.number(),
 });
+
+export const monitorGroupSummarySchema = monitorsSummarySchema.extend({
+	groupId: z.string().nullable(),
+	groupName: z.string().nullable(),
+});
+
+export const monitorGroupsByTeamIdResultSchema = z.array(monitorGroupSummarySchema).meta({ id: "MonitorGroups" });
 
 export const monitorsWithChecksByTeamIdResultSchema = z.object({
 	summary: monitorsSummarySchema.nullable(),
@@ -145,6 +161,14 @@ export const dashboardMonitorSchema = monitorSchema
 	.extend({
 		lastCheckTimestamp: z.number().optional(), // epoch ms
 	});
+
+export const monitorStatusSummarySchema = monitorSchema.pick({ id: true, name: true, type: true, status: true, uptimePercentage: true }).extend({
+	avgResponseTime: z.number().optional(),
+	lastResponseTime: z.number().optional(),
+	lastCheckTimestamp: z.number().optional(),
+});
+
+export const statusSummariesByTeamIdResultSchema = z.array(monitorStatusSummarySchema).meta({ id: "MonitorsStatus" });
 
 export const monitorTypeCountSchema = z.object({
 	type: z.enum(MonitorTypes),
@@ -174,13 +198,12 @@ export const uptimeDetailsResultSchema = z
 	})
 	.meta({ id: "UptimeDetails" });
 
-export const hardwareDetailsResultSchema = z
-	.object({
+export const hardwareMetricsResultSchema = hardwareMetricsSchema
+	.extend({
 		monitor: monitorResponseSchema,
-		stats: hardwareStatsSchema,
 		monitorStats: monitorStatsSchema.or(z.null()),
 	})
-	.meta({ id: "HardwareDetails" });
+	.meta({ id: "HardwareMetrics" });
 
 export const pageSpeedDetailsResultSchema = z
 	.object({

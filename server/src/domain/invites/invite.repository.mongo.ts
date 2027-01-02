@@ -5,10 +5,11 @@ import { AppError } from "@/utils/AppError.js";
 import crypto from "crypto";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { inviteErrors } from "@/domain/invites/invite.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "InvitesRepository";
 
-class MongoInvitesRepository implements IInvitesRepository {
+class MongoInvitesRepository extends MongoRepository implements IInvitesRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: InviteDocument): Invite => {

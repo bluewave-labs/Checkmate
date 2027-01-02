@@ -38,7 +38,6 @@ export const geoCheckSchema = z.object({
 	id: z.string(),
 	metadata: geoCheckMetadataSchema,
 	results: z.array(geoCheckResultSchema),
-	expiry: z.string(),
 	__v: z.number(),
 	createdAt: z.string(),
 	updatedAt: z.string(),

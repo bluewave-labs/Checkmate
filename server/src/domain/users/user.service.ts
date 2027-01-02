@@ -18,10 +18,16 @@ import crypto from "crypto";
 type CryptoType = typeof crypto;
 type JwtType = typeof jwt;
 const SERVICE_NAME = "userService";
+const UNKNOWN_USER_PASSWORD = "unknown-user-password";
 
 export interface IUserService {
 	issueToken(payload: Partial<User>, appSettings: EnvConfig): string;
-	registerUser(user: Partial<User>, inviteToken: string, file: Express.Multer.File | null): Promise<{ user: UserResponse; token: string }>;
+	registerUser(
+		user: Partial<User>,
+		inviteToken: string,
+		setupToken: string,
+		file: Express.Multer.File | null
+	): Promise<{ user: UserResponse; token: string }>;
 	createUser(userData: Partial<User>, teamId: string, actorRoles: UserRole[], file: Express.Multer.File | null): Promise<UserResponse>;
 	loginUser(email: string, password: string): Promise<{ user: UserResponse; token: string }>;
 	editUser(
@@ -29,9 +35,10 @@ export interface IUserService {
 		file: Express.Multer.File | null,
 		currentUserId: string,
 		currentUserEmail: string
-	): Promise<UserResponse>;
+	): Promise<{ user: UserResponse; token?: string }>;
 	checkSuperadminExists(): Promise<boolean>;
-	requestRecovery(email: string): Promise<string>;
+	getSetupState(): Promise<{ superAdminExists: boolean; setupTokenRequired: boolean }>;
+	requestRecovery(email: string): Promise<void>;
 	validateRecovery(recoveryToken: string): Promise<void>;
 	resetPassword(password: string, recoveryToken: string): Promise<{ user: UserResponse; token: string }>;
 	deleteUser(params: { userId: string; teamId: string; roles: UserRole[] }): Promise<void>;
@@ -40,6 +47,7 @@ export interface IUserService {
 	getUserById(roles: UserRole[], userId: string): Promise<UserResponse>;
 	editUserById(userId: string, patch: Partial<User>): Promise<void>;
 	setPasswordByUserId(userId: string, password: string): Promise<UserResponse>;
+	markNotificationsSeen(userId: string): Promise<UserResponse>;
 }
 
 export class UserService implements IUserService {
@@ -49,6 +57,19 @@ export class UserService implements IUserService {
 		const salt = bcrypt.genSaltSync(10);
 		return bcrypt.hashSync(password, salt);
 	};
+
+	private unknownUserPasswordHash: string | null = null;
+
+	private getUnknownUserPasswordHash = (): string => {
+		if (this.unknownUserPasswordHash) return this.unknownUserPasswordHash;
+		this.unknownUserPasswordHash = this.hashPassword(UNKNOWN_USER_PASSWORD);
+		return this.unknownUserPasswordHash;
+	};
+
+	private newPasswordPatch = (password: string): { password: string; passwordChangedAt: string } => ({
+		password: this.hashPassword(password),
+		passwordChangedAt: new Date().toISOString(),
+	});
 
 	private emailService: IEmailService;
 	private settingsService: ISettingsService;
@@ -108,7 +129,16 @@ export class UserService implements IUserService {
 		return this.jwt.sign(payload, appSettings.jwtSecret, { expiresIn: appSettings.jwtTTL });
 	};
 
-	registerUser = async (user: Partial<User>, inviteToken: string, file: Express.Multer.File | null) => {
+	private assertSetupToken = (setupToken: string) => {
+		const expectedToken = this.settingsService.getSettings().setupToken;
+		if (!expectedToken) return;
+		const submittedDigest = this.crypto.createHash("sha256").update(setupToken).digest();
+		const expectedDigest = this.crypto.createHash("sha256").update(expectedToken).digest();
+		if (this.crypto.timingSafeEqual(submittedDigest, expectedDigest)) return;
+		throw new AppError(userErrors.setupTokenInvalid, { service: SERVICE_NAME });
+	};
+
+	private createRegisteredUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
 		// Create a new user
 		// If superAdmin exists, a token should be attached to all further register requests
 		const superAdminExists = await this.usersRepository.findSuperAdmin();
@@ -116,8 +146,9 @@ export class UserService implements IUserService {
 			const invite = await this.invitesRepository.findByTokenAndDelete(inviteToken);
 			user.role = invite.role ?? ["user"];
 			user.teamId = invite.teamId;
-			user.email = invite.email;
+			user.email = invite.email.toLowerCase();
 		} else {
+			this.assertSetupToken(setupToken);
 			// This is the first account, create JWT secret to use if one is not supplied by env
 			const jwtSecret = this.crypto.randomBytes(64).toString("hex");
 			await this.settingsRepository.update({ jwtSecret });
@@ -162,6 +193,20 @@ export class UserService implements IUserService {
 		return { user: newUser, token };
 	};
 
+	private isRegistering = false;
+
+	registerUser = async (user: Partial<User>, inviteToken: string, setupToken: string, file: Express.Multer.File | null) => {
+		if (this.isRegistering) {
+			throw new AppError(userErrors.registrationInProgress, { service: SERVICE_NAME });
+		}
+		this.isRegistering = true;
+		try {
+			return await this.createRegisteredUser(user, inviteToken, setupToken, file);
+		} finally {
+			this.isRegistering = false;
+		}
+	};
+
 	createUser = async (userData: Partial<User>, teamId: string, actorRoles: UserRole[], file: Express.Multer.File | null) => {
 		// Validate that the creator can assign the requested roles
 		const targetRoles = userData.role ?? [];
@@ -188,12 +233,11 @@ export class UserService implements IUserService {
 	};
 
 	loginUser = async (email: string, password: string) => {
-		// Check if user exists
-		const user = await this.usersRepository.findByEmail(email);
-		// Compare password
-		const match = await bcrypt.compare(password, user.password);
+		const user = await this.usersRepository.findByEmailOrNull(email);
+		const passwordHash = user?.password ?? this.getUnknownUserPasswordHash();
+		const match = await bcrypt.compare(password, passwordHash);
 
-		if (match !== true) {
+		if (!user || !match) {
 			throw new AppError(userErrors.invalidCredentials, { service: SERVICE_NAME });
 		}
 
@@ -222,29 +266,49 @@ export class UserService implements IUserService {
 				throw new AppError(userErrors.incorrectCurrentPassword, { service: SERVICE_NAME });
 			}
 			// If a match, update the password
-			updates.password = this.hashPassword(updates.newPassword);
+			Object.assign(updates, this.newPasswordPatch(updates.newPassword));
 			delete updates.newPassword;
+
+			await this.recoveryTokensRepository.deleteManyByEmail(user.email);
+			const updatedUser = await this.usersRepository.updateById(currentUserId, updates, file);
+			const token = this.issueToken({ ...updatedUser, avatarImage: "" }, this.settingsService.getSettings());
+			return { user: updatedUser, token };
 		}
 
-		return await this.usersRepository.updateById(currentUserId, updates, file);
+		return { user: await this.usersRepository.updateById(currentUserId, updates, file) };
 	};
 
 	checkSuperadminExists = async () => {
 		return await this.usersRepository.findSuperAdmin();
 	};
 
-	requestRecovery = async (email: string) => {
-		const user = await this.usersRepository.findByEmail(email);
+	getSetupState = async () => {
+		const superAdminExists = await this.usersRepository.findSuperAdmin();
+		const expectedToken = this.settingsService.getSettings().setupToken;
+		const setupTokenRequired = !superAdminExists && Boolean(expectedToken);
+		return { superAdminExists, setupTokenRequired };
+	};
 
+	requestRecovery = async (email: string) => {
+		await this.emailService.assertConfigured();
+
+		const user = await this.usersRepository.findByEmailOrNull(email);
+		if (!user) return;
+
+		this.sendRecoveryEmail(user).catch((error: unknown) => {
+			this.logger.error({ err: error, userId: user.id }, "Failed to send password recovery email");
+		});
+	};
+
+	private sendRecoveryEmail = async ({ email, firstName }: User) => {
 		// Delete existing tokens
 		await this.recoveryTokensRepository.deleteManyByEmail(email);
 		const recoveryToken = await this.recoveryTokensRepository.create(email);
-		const name = user.firstName;
 		const settings = this.settingsService.getSettings();
 		const url = `${settings.clientHost}/set-new-password/${recoveryToken.token}`;
 
 		const html = await this.emailService.buildEmail("passwordResetTemplate", {
-			name,
+			name: firstName,
 			email,
 			url,
 		});
@@ -254,8 +318,7 @@ export class UserService implements IUserService {
 				service: SERVICE_NAME,
 			});
 		}
-		const msgId = await this.emailService.sendEmail(email, "Checkmate Password Reset", html);
-		return msgId;
+		await this.emailService.sendEmail(email, "Checkmate Password Reset", html);
 	};
 
 	validateRecovery = async (recoveryToken: string) => {
@@ -272,8 +335,7 @@ export class UserService implements IUserService {
 			throw new AppError(userErrors.passwordUnchanged, { service: SERVICE_NAME });
 		}
 
-		const hashedPassword = this.hashPassword(password);
-		await this.usersRepository.updateById(existingUser.id, { password: hashedPassword }, null);
+		await this.usersRepository.updateById(existingUser.id, this.newPasswordPatch(password), null);
 		await this.recoveryTokensRepository.deleteManyByEmail(existingUser.email);
 
 		const userResponse = toUserResponse(existingUser);
@@ -350,8 +412,13 @@ export class UserService implements IUserService {
 	};
 
 	setPasswordByUserId = async (userId: string, password: string) => {
-		const hashedPassword = this.hashPassword(password);
-		const updatedUser = await this.usersRepository.updateById(userId, { password: hashedPassword }, null);
+		const { email } = await this.usersRepository.findById(userId);
+		await this.recoveryTokensRepository.deleteManyByEmail(email);
+		const updatedUser = await this.usersRepository.updateById(userId, this.newPasswordPatch(password), null);
 		return updatedUser;
+	};
+
+	markNotificationsSeen = async (userId: string) => {
+		return await this.usersRepository.updateById(userId, { notificationsSeenAt: new Date().toISOString() });
 	};
 }

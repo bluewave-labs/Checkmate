@@ -1,19 +1,24 @@
 const SERVICE_NAME = "DiscordProvider";
 import type { AlertDiscordPayload, DiscordEmbedField, Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
-import { getTestMessage } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, truncate } from "@/domain/notifications/providers/utils.js";
 import type { NotificationMessage, NotificationSeverity } from "@/domain/notifications/notification.type.js";
 import got from "got";
+
+const DISCORD_MAX_TITLE_LENGTH = 256;
+const DISCORD_MAX_DESCRIPTION_LENGTH = 4096;
+const DISCORD_MAX_FIELD_VALUE_LENGTH = 1024;
+const DISCORD_MAX_EMBED_LENGTH = 6000;
 
 export class DiscordProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	sendTestAlert = async (notification: Partial<Notification>) => {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { content: getTestMessage() },
 				headers: {
 					"Content-Type": "application/json",
@@ -28,7 +33,7 @@ export class DiscordProvider extends NotificationProvider {
 	};
 
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			this.logger.warn("Discord notification missing webhook URL");
 			return false;
 		}
@@ -36,7 +41,7 @@ export class DiscordProvider extends NotificationProvider {
 		const embed = this.buildDiscordEmbed(message);
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { embeds: [embed] },
 				headers: {
 					"Content-Type": "application/json",
@@ -81,12 +86,13 @@ export class DiscordProvider extends NotificationProvider {
 			inline: true,
 		});
 
-		// Add monitor URL
-		fields.push({
-			name: "URL",
-			value: message.monitor.url,
-			inline: false,
-		});
+		if (message.monitor.url) {
+			fields.push({
+				name: "URL",
+				value: message.monitor.url,
+				inline: false,
+			});
+		}
 
 		// Add threshold breaches if present
 		if (message.content.thresholds && message.content.thresholds.length > 0) {
@@ -111,11 +117,16 @@ export class DiscordProvider extends NotificationProvider {
 			});
 		}
 
+		const title = truncate(message.content.title, DISCORD_MAX_TITLE_LENGTH);
+		const cappedFields = fields.map((field) => ({ ...field, value: truncate(field.value, DISCORD_MAX_FIELD_VALUE_LENGTH) }));
+		const usedLength = title.length + cappedFields.reduce((total, field) => total + field.name.length + field.value.length, 0);
+		const maxDescriptionLength = Math.min(DISCORD_MAX_DESCRIPTION_LENGTH, DISCORD_MAX_EMBED_LENGTH - usedLength);
+
 		return {
-			title: message.content.title,
-			description: message.content.summary,
+			title,
+			description: truncate(message.content.summary, maxDescriptionLength),
 			color,
-			fields,
+			fields: cappedFields,
 			timestamp: message.content.timestamp.toISOString(),
 		};
 	}

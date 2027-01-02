@@ -1,5 +1,5 @@
-import { BasePage } from "@/Components/design-elements";
-import { HeaderTimeRange } from "@/Components/common";
+import { BasePage, Icon } from "@/Components/design-elements";
+import { HeaderTimeRange, RangeExceedsRetentionNotice } from "@/Components/common";
 import Stack from "@mui/material/Stack";
 import {
 	HistogramStatus,
@@ -29,8 +29,9 @@ import type {
 } from "@/Types/GeoCheck";
 import { t } from "i18next";
 import { Typography } from "@mui/material";
-import type { DateRange } from "@/Types/Query";
+import { DateRangesWithLongRanges, type DateRange } from "@/Types/Query";
 import { useFormatDate } from "@/Hooks/useFormatDate";
+import { LAYOUT } from "@/Utils/Theme/constants";
 
 interface CertificateResponse {
 	certificateDate: string;
@@ -52,6 +53,12 @@ const UptimeDetailsPage = () => {
 	const [geoRowsPerPage, setGeoRowsPerPage] = useState<number>(5);
 	const [dateRange, setDateRange] = useState<DateRange>("recent");
 	const [selectedLocation, setSelectedLocation] = useState<GeoContinent>("NA");
+
+	const handleDateRangeChange = (range: DateRange) => {
+		setDateRange(range);
+		setPage(0);
+		setGeoPage(0);
+	};
 
 	const monitorDetailsUrl = useMemo(() => {
 		if (!monitorId) {
@@ -117,6 +124,7 @@ const UptimeDetailsPage = () => {
 		if (!monitorId || !monitor?.type) {
 			return null;
 		}
+
 		const params = new URLSearchParams();
 		params.append("type", monitor.type);
 		params.append("sortOrder", "desc");
@@ -184,6 +192,7 @@ const UptimeDetailsPage = () => {
 		return null;
 	}
 	const isHeartbeat = monitor.type === "heartbeat";
+	const histogramMetric = isHeartbeat ? "checkCount" : "responseTime";
 
 	const geoChecksForTable = geoChecksTableData?.geoChecks ?? [];
 	const geoChecksCount = geoChecksTableData?.geoChecksCount ?? 0;
@@ -211,24 +220,40 @@ const UptimeDetailsPage = () => {
 				isLoading={monitorIsLoading || checksIsLoading}
 				hasDateRange={true}
 				dateRange={dateRange}
-				setDateRange={setDateRange}
+				setDateRange={handleDateRangeChange}
+				ranges={DateRangesWithLongRanges}
 			/>
+			<RangeExceedsRetentionNotice dateRange={dateRange} />
 
 			<Stack
 				direction={{ xs: "column", md: "row" }}
-				gap={theme.spacing(8)}
+				gap={theme.spacing(LAYOUT.MD)}
 			>
 				<HistogramStatus
 					title={t("common.charts.labels.uptime")}
-					icon={<TrendingUp />}
+					icon={
+						<Icon
+							icon={TrendingUp}
+							size={20}
+						/>
+					}
 					checks={monitorData?.groupedUpChecks ?? []}
 					range={dateRange}
+					metric={histogramMetric}
+					countColor="success"
 				/>
 				<HistogramStatus
 					title={t("common.charts.labels.downtime")}
-					icon={<AlertTriangle />}
+					icon={
+						<Icon
+							icon={AlertTriangle}
+							size={20}
+						/>
+					}
 					checks={monitorData?.groupedDownChecks ?? []}
 					range={dateRange}
+					metric={histogramMetric}
+					countColor="error"
 				/>
 				{!isHeartbeat && (
 					<RadialAvgResponse

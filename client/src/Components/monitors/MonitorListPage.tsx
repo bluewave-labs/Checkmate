@@ -1,13 +1,20 @@
 import { HeaderCreate } from "@/Components/common";
-import { ColoredLabel, MonitorBasePageWithStates } from "@/Components/design-elements";
+import {
+	ColoredLabel,
+	MonitorBasePageWithStates,
+	Icon,
+} from "@/Components/design-elements";
 import { BulkActionsBar } from "@/Components/monitors/BulkActionsBar";
 import { BulkDeleteList } from "@/Components/monitors/BulkDeleteList";
 import { ControlsFilter } from "@/Components/monitors/ControlsFilter";
 import { HeaderMonitorsSummary } from "@/Components/monitors/HeaderMonitorsSummary";
 import { useIsAdmin } from "@/Hooks/useIsAdmin";
-import type { MonitorListController } from "@/Hooks/useMonitorListController";
+import type {
+	MonitorListController,
+	MonitorList,
+} from "@/Hooks/useMonitorListController";
 import { useMediaQuery, useTheme } from "@mui/material";
-import { SPACING } from "@/Utils/Theme/constants";
+import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -15,6 +22,7 @@ import { TextField, Button, Dialog } from "@/Components/inputs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pause, Play, Trash2 } from "lucide-react";
+import { MonitorGroupSections } from "@/Components/monitors/MonitorGroupSections";
 
 const SEARCH_FIELD_WIDTH = 320;
 
@@ -29,7 +37,7 @@ interface MonitorListPageProps {
 	priorityFallback?: ReactNode;
 	extraLoading?: boolean;
 	extraError?: unknown;
-	children: ReactNode;
+	renderTable: (monitorList: MonitorList) => ReactNode;
 }
 
 // Base monitor list page, all monitors pages are nearly identical, but with different tables.
@@ -45,13 +53,14 @@ export const MonitorListPage = ({
 	priorityFallback,
 	extraLoading,
 	extraError,
-	children,
+	renderTable,
 }: MonitorListPageProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 	const isAdmin = useIsAdmin();
 	const isLoading = controller.isLoading || Boolean(extraLoading);
+	const showGroups = controller.hasGroups && controller.groupSummaries.length > 0;
 
 	return (
 		<MonitorBasePageWithStates
@@ -76,7 +85,7 @@ export const MonitorListPage = ({
 			<Stack
 				direction={isSmall ? "column" : "row"}
 				justifyContent={isSmall ? "flex-start" : "space-between"}
-				gap={theme.spacing(4)}
+				gap={theme.spacing(LAYOUT.XS)}
 			>
 				<ControlsFilter
 					{...(showTypeFilter === false
@@ -133,14 +142,14 @@ export const MonitorListPage = ({
 				>
 					<Button
 						size="small"
-						startIcon={<Play size={16} />}
+						startIcon={<Icon icon={Play} />}
 						onClick={controller.handleBulkResume}
 					>
 						{t("common.buttons.resume")}
 					</Button>
 					<Button
 						size="small"
-						startIcon={<Pause size={16} />}
+						startIcon={<Icon icon={Pause} />}
 						onClick={controller.handleBulkPause}
 					>
 						{t("common.buttons.pause")}
@@ -148,7 +157,7 @@ export const MonitorListPage = ({
 					<Button
 						size="small"
 						color="error"
-						startIcon={<Trash2 size={16} />}
+						startIcon={<Icon icon={Trash2} />}
 						onClick={controller.handleOpenBulkDelete}
 					>
 						{t("common.buttons.delete")}
@@ -169,11 +178,18 @@ export const MonitorListPage = ({
 					loading={controller.isBulkDeleting}
 					maxWidth="sm"
 					fullWidth
+					framed={false}
 				>
 					<BulkDeleteList targets={controller.bulkDeleteTargets} />
 				</Dialog>
 			)}
-			{children}
+			{showGroups && (
+				<MonitorGroupSections
+					controller={controller}
+					renderTable={renderTable}
+				/>
+			)}
+			{!showGroups && renderTable(controller.monitorList)}
 			<Dialog
 				open={controller.isDialogOpen}
 				title={t("common.dialogs.delete.title")}

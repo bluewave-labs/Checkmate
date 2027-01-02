@@ -34,7 +34,7 @@ describe("RocketChatProvider", () => {
 
 		expect(result).toBe(true);
 		expect(mockGotPost).toHaveBeenCalledWith(
-			"https://hooks.example.com/webhook",
+			"https://hooks.example.com/services/T000/B000",
 			expect.objectContaining({
 				json: {
 					text: "This is a test notification from Checkmate",
@@ -64,7 +64,7 @@ describe("RocketChatProvider", () => {
 	it("returns false when the test webhook URL is missing", async () => {
 		const { provider } = createProvider();
 
-		const result = await provider.sendTestAlert(makeNotification({ type: "rocket_chat", address: "" }));
+		const result = await provider.sendTestAlert(makeNotification({ type: "rocket_chat", webhookUrl: "" }));
 
 		expect(result).toBe(false);
 		expect(mockGotPost).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("RocketChatProvider", () => {
 
 		expect(result).toBe(true);
 		expect(mockGotPost).toHaveBeenCalledWith(
-			"https://hooks.example.com/webhook",
+			"https://hooks.example.com/services/T000/B000",
 			expect.objectContaining({
 				timeout: { request: 30000 },
 				retry: { limit: 0 },
@@ -257,7 +257,7 @@ describe("RocketChatProvider", () => {
 	it("returns false when the message webhook URL is missing", async () => {
 		const { provider } = createProvider();
 
-		const result = await provider.sendMessage(makeNotification({ type: "rocket_chat", address: "" }), makeMessage());
+		const result = await provider.sendMessage(makeNotification({ type: "rocket_chat", webhookUrl: "" }), makeMessage());
 
 		expect(result).toBe(false);
 		expect(mockGotPost).not.toHaveBeenCalled();

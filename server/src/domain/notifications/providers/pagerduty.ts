@@ -3,8 +3,10 @@ import got from "got";
 import type { Notification } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
 import type { NotificationMessage } from "@/domain/notifications/notification.type.js";
-import { getTestMessage } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, truncate } from "@/domain/notifications/providers/utils.js";
 import { AlertPagerDutyPayload } from "@/domain/notifications/notification.type.js";
+
+const PAGERDUTY_MAX_SUMMARY_LENGTH = 1024;
 
 export class PagerDutyProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
@@ -13,7 +15,7 @@ export class PagerDutyProvider extends NotificationProvider {
 		try {
 			await got.post("https://events.pagerduty.com/v2/enqueue", {
 				json: {
-					routing_key: notification.address,
+					routing_key: notification.accessToken,
 					event_action: "trigger",
 					payload: {
 						summary: getTestMessage(),
@@ -36,7 +38,7 @@ export class PagerDutyProvider extends NotificationProvider {
 	 * New unified message format implementation
 	 */
 	async sendMessage(notification: Notification, message: NotificationMessage): Promise<boolean> {
-		if (!notification.address) {
+		if (!notification.accessToken) {
 			this.logger.warn("PagerDuty notification missing routing key");
 			return false;
 		}
@@ -106,13 +108,13 @@ export class PagerDutyProvider extends NotificationProvider {
 		}
 
 		return {
-			routing_key: notification.address,
+			routing_key: notification.accessToken,
 			dedup_key: dedupKey,
 			event_action: eventAction,
 			payload: {
-				summary,
+				summary: truncate(summary, PAGERDUTY_MAX_SUMMARY_LENGTH),
 				severity,
-				source: message.monitor.url,
+				source: message.monitor.url || message.monitor.name,
 				timestamp: message.content.timestamp.toISOString(),
 				custom_details: customDetails,
 			},

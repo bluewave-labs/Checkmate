@@ -30,7 +30,7 @@ describe("PagerDutyProvider", () => {
 			expect(mockGotPost).toHaveBeenCalledWith(
 				"https://events.pagerduty.com/v2/enqueue",
 				expect.objectContaining({
-					json: expect.objectContaining({ routing_key: "https://hooks.example.com/webhook", event_action: "trigger" }),
+					json: expect.objectContaining({ routing_key: "token-abc", event_action: "trigger" }),
 				})
 			);
 		});
@@ -54,14 +54,14 @@ describe("PagerDutyProvider", () => {
 			const { provider } = createProvider();
 			expect(await provider.sendMessage(makeNotification() as any, makeMessage())).toBe(true);
 			const payload = mockGotPost.mock.calls[0][1].json;
-			expect(payload.routing_key).toBe("https://hooks.example.com/webhook");
+			expect(payload.routing_key).toBe("token-abc");
 			expect(payload.event_action).toBe("trigger");
 			expect(payload.dedup_key).toBe("checkmate-mon-1");
 		});
 
-		it("returns false when address is missing", async () => {
+		it("returns false when the integration key is missing", async () => {
 			const { provider } = createProvider();
-			expect(await provider.sendMessage(makeNotification({ address: "" }) as any, makeMessage())).toBe(false);
+			expect(await provider.sendMessage(makeNotification({ accessToken: "" }) as any, makeMessage())).toBe(false);
 		});
 
 		it("returns false and logs on error", async () => {
@@ -109,6 +109,16 @@ describe("PagerDutyProvider", () => {
 			expect(payload.payload.custom_details.threshold_breaches).toBeDefined();
 		});
 
+		it("keeps the summary within PagerDuty's limit", async () => {
+			const { provider } = createProvider();
+			const msg = makeMessage();
+			msg.content.summary = "x".repeat(5000);
+			await provider.sendMessage(makeNotification() as any, msg);
+			const { summary } = mockGotPost.mock.calls[0][1].json.payload;
+			expect(summary).toHaveLength(1024);
+			expect(summary.endsWith("x…")).toBe(true);
+		});
+
 		it("includes details in custom_details", async () => {
 			const { provider } = createProvider();
 			await provider.sendMessage(makeNotification() as any, makeMessage());
@@ -122,6 +132,18 @@ describe("PagerDutyProvider", () => {
 				await provider.sendMessage(makeNotification() as any, makeMessage({ severity }));
 				expect(mockGotPost.mock.calls[0][1].json.payload.severity).toBeTruthy();
 			}
+		});
+
+		it("uses the URL as source, or the name for a heartbeat monitor, which has no URL", async () => {
+			const { provider } = createProvider();
+			const message = makeMessage();
+			await provider.sendMessage(makeNotification() as any, message);
+			expect(mockGotPost.mock.calls[0][1].json.payload.source).toBe("https://example.com");
+
+			mockGotPost.mockClear();
+			message.monitor = { ...message.monitor, type: "heartbeat", url: "" };
+			await provider.sendMessage(makeNotification() as any, message);
+			expect(mockGotPost.mock.calls[0][1].json.payload.source).toBe("Test Monitor");
 		});
 
 		it("uses 'error' for unknown severity", async () => {

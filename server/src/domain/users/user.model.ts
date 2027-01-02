@@ -5,7 +5,7 @@ import { MonitorModel } from "@/domain/monitors/monitor.model.js";
 import Team from "../teams/team.model.js";
 import NotificationModel from "../notifications/notification.model.js";
 
-type UserDocumentBase = Omit<User, "id" | "teamId" | "createdAt" | "updatedAt"> & {
+type UserDocumentBase = Omit<User, "id" | "teamId" | "notificationsSeenAt" | "passwordChangedAt" | "createdAt" | "updatedAt"> & {
 	teamId?: Types.ObjectId;
 	profileImage?: Required<UserProfileImage>;
 };
@@ -13,6 +13,8 @@ type UserDocumentBase = Omit<User, "id" | "teamId" | "createdAt" | "updatedAt"> 
 interface UserDocument extends UserDocumentBase {
 	_id: Types.ObjectId;
 	teamId?: Types.ObjectId;
+	notificationsSeenAt?: Date;
+	passwordChangedAt?: Date;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -46,6 +48,9 @@ const UserSchema = new Schema<UserDocument>(
 			immutable: true,
 		},
 		checkTTL: { type: Number },
+		whatsNewSeen: { type: String },
+		notificationsSeenAt: { type: Date },
+		passwordChangedAt: { type: Date },
 	},
 	{ timestamps: true }
 );

@@ -3,13 +3,7 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import MongoChecksRepository from "../../src/domain/checks/check.repository.mongo.ts";
 import { CheckModel } from "../../src/domain/checks/check.model.ts";
-import type {
-	Check,
-	DockerChecksResult,
-	HardwareChecksResult,
-	PageSpeedChecksResult,
-	UptimeChecksResult,
-} from "../../src/domain/checks/check.type.ts";
+import type { Check, DockerChecksResult, PageSpeedChecksResult, UptimeChecksResult } from "../../src/domain/checks/check.type.ts";
 import { NETWORK_ERROR } from "../../src/types/network.ts";
 import type { ILogger } from "../../src/utils/logger.ts";
 import { createMockLogger } from "../helpers/createMockLogger.ts";
@@ -41,6 +35,7 @@ beforeEach(async () => {
 
 const MONITOR_ID = new mongoose.Types.ObjectId();
 const TEAM_ID = new mongoose.Types.ObjectId();
+const INTERVAL_MS = 60 * 1000;
 
 // One shared createdAt keeps every seeded check in the same bucket of the "day" range.
 const BUCKET_TIME = new Date(Date.now() - 10 * 60 * 1000);
@@ -56,8 +51,6 @@ const seedCheck = (overrides: Record<string, unknown> = {}) =>
 
 const seedDegradedFailure = (overrides: Record<string, unknown> = {}) =>
 	seedCheck({ status: false, responseTime: 300, egressStatus: "degraded", ...overrides });
-
-const utcDate = (date: Date) => date.toISOString().slice(0, 10);
 
 const makeCheck = (overrides: Partial<Check> = {}): Check =>
 	({
@@ -166,21 +159,6 @@ describe("MongoChecksRepository degraded-egress exclusion", () => {
 		expect(summary).toEqual({ totalChecks: 0, downChecks: 0, degradedChecks: 1 });
 	});
 
-	it("excludes degraded checks from the daily status buckets, dropping a day that saw nothing else", async () => {
-		const otherMonitor = new mongoose.Types.ObjectId();
-		await seedCheck();
-		await seedCheck({ status: false });
-		await seedDegradedFailure();
-		await seedDegradedFailure({ metadata: { monitorId: otherMonitor, teamId: TEAM_ID, type: "http" } });
-
-		const buckets = await repo.getDailyStatusBuckets([MONITOR_ID.toString(), otherMonitor.toString()], 7, "UTC");
-
-		// The other monitor saw only degraded checks that day, so it gets no row rather than a 0/0 bucket.
-		expect(buckets).toEqual([
-			{ monitorId: MONITOR_ID.toString(), date: utcDate(BUCKET_TIME), totalChecks: 2, upChecks: 1, downChecks: 1, avgResponseTime: 100 },
-		]);
-	});
-
 	it("keeps degraded checks in the paginated listing so they can be shown as such", async () => {
 		await seedCheck({ status: false });
 		await seedDegradedFailure();
@@ -233,11 +211,10 @@ describe("MongoChecksRepository degraded-egress exclusion", () => {
 		await seedDegradedFailure({ metadata: hardwareMeta });
 
 		const docker = (await repo.findByDateRangeAndMonitorId(dockerMonitor.toString(), "day", { type: "docker" })) as DockerChecksResult;
-		const hardware = (await repo.findByDateRangeAndMonitorId(hardwareMonitor.toString(), "day", { type: "hardware" })) as HardwareChecksResult;
+		const hardware = await repo.findHardwareMetrics(hardwareMonitor.toString(), "day", INTERVAL_MS);
 
 		expect(docker.aggregateData.totalChecks).toBe(1);
 		expect(docker.aggregate[0]).toMatchObject({ upCount: 1, totalCount: 1 });
-		expect(hardware.aggregateData.totalChecks).toBe(1);
-		expect(hardware.upChecks.totalChecks).toBe(1);
+		expect(hardware.checks).toEqual({ total: 1, up: 1 });
 	});
 });

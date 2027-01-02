@@ -9,7 +9,7 @@ export class WebhookProvider extends NotificationProvider {
 	protected readonly serviceName = SERVICE_NAME;
 
 	sendMessage = async (notification: Notification, message: NotificationMessage): Promise<boolean> => {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 
@@ -17,7 +17,7 @@ export class WebhookProvider extends NotificationProvider {
 		const payload = this.buildWebhookPayload(message);
 
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: payload,
 				headers: {
 					"Content-Type": "application/json",
@@ -85,11 +85,11 @@ export class WebhookProvider extends NotificationProvider {
 	}
 
 	sendTestAlert = async (notification: Partial<Notification>) => {
-		if (!notification.address) {
+		if (!notification.webhookUrl) {
 			return false;
 		}
 		try {
-			await got.post(notification.address, {
+			await got.post(notification.webhookUrl, {
 				json: { text: getTestMessage() },
 				headers: {
 					"Content-Type": "application/json",

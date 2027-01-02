@@ -10,6 +10,12 @@ import type {
 export const DockerContainerStates = ["created", "running", "paused", "restarting", "removing", "exited", "dead"] as const;
 export type DockerContainerState = (typeof DockerContainerStates)[number];
 
+export const DockerContainerMetrics = ["cpuPct", "memoryUsedBytes", "memoryPct"] as const;
+export type DockerContainerMetric = (typeof DockerContainerMetrics)[number];
+
+export const DockerSummaryMetrics = ["running", "total", "unhealthy"] as const;
+export type DockerSummaryMetric = (typeof DockerSummaryMetrics)[number];
+
 export const DockerHealthStatuses = ["healthy", "unhealthy", "starting", "none"] as const;
 export type DockerHealthStatus = (typeof DockerHealthStatuses)[number];
 

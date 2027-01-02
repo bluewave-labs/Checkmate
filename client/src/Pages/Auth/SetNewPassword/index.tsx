@@ -1,4 +1,5 @@
-import { BaseAuthPage, BulletPointCheck, TextLink } from "@/Components/design-elements";
+import { BulletPointCheck, TextLink } from "@/Components/design-elements";
+import { BaseAuthPage } from "@/Pages/Auth/components/BaseAuthPage";
 import { Button } from "@/Components/inputs";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
@@ -13,6 +14,7 @@ import { usePost } from "@/Hooks/UseApi";
 import { useDispatch } from "react-redux";
 import { setAuthState } from "@/Features/Auth/authSlice";
 import { FormTextField } from "@/Components/inputs/forms/FormTextField";
+import { LAYOUT } from "@/Utils/Theme/constants";
 
 const SetNewPasswordPage = () => {
 	const theme = useTheme();
@@ -78,29 +80,35 @@ const SetNewPasswordPage = () => {
 					placeholder={t("pages.auth.common.form.option.password.placeholder")}
 				/>
 
-				<Stack gap={theme.spacing(4)}>
+				<Stack gap={theme.spacing(LAYOUT.XS)}>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.length")}
+						noHighlightText={t("pages.auth.common.passwordRules.length.beginning")}
+						text={t("pages.auth.common.passwordRules.length.highlighted")}
 						variant={getVariant(hasLength)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.special")}
+						noHighlightText={t("pages.auth.common.passwordRules.special.beginning")}
+						text={t("pages.auth.common.passwordRules.special.highlighted")}
 						variant={getVariant(hasSpecial)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.number")}
+						noHighlightText={t("pages.auth.common.passwordRules.number.beginning")}
+						text={t("pages.auth.common.passwordRules.number.highlighted")}
 						variant={getVariant(hasNumber)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.uppercase")}
+						noHighlightText={t("pages.auth.common.passwordRules.uppercase.beginning")}
+						text={t("pages.auth.common.passwordRules.uppercase.highlighted")}
 						variant={getVariant(hasUppercase)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.lowercase")}
+						noHighlightText={t("pages.auth.common.passwordRules.lowercase.beginning")}
+						text={t("pages.auth.common.passwordRules.lowercase.highlighted")}
 						variant={getVariant(hasLowercase)}
 					/>
 					<BulletPointCheck
-						text={t("pages.auth.common.passwordRules.match")}
+						noHighlightText={t("pages.auth.common.passwordRules.match.beginning")}
+						text={t("pages.auth.common.passwordRules.match.highlighted")}
 						variant={getVariant(passwordsMatch)}
 					/>
 				</Stack>

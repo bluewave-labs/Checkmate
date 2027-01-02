@@ -24,8 +24,10 @@ import { ConnectToolsService } from "@/domain/connect/connect-tools.service.js";
 import { ConnectApiService } from "@/domain/connect/connect-api.service.js";
 import { ConnectBackupService } from "@/domain/connect/connect-backup.service.js";
 import { ConnectOperationService } from "@/domain/connect/connect-operation.service.js";
+import { ConnectScheduleService } from "@/domain/connect/connect-schedule.service.js";
 import { IQueueWorker, JobHandlers } from "@/worker/worker.interface.js";
 import { WorkerHelper } from "@/worker/worker.helper.js";
+import { CheckRollupService } from "@/domain/check-rollups/check-rollup.service.js";
 import { GeoChecksPipeline } from "@/worker/worker.geo-pipeline.js";
 import { NotificationReactor } from "@/worker/reactors/reactor.notification.js";
 import { IncidentReactor } from "@/worker/reactors/reactor.incident.js";
@@ -71,6 +73,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		monitorsRepository,
 		encryptionService,
 		checksRepository,
+		checkRollupsRepository,
 		geoChecksRepository,
 		dockerLogsRepository,
 		monitorStatsRepository,
@@ -115,7 +118,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 	const bufferService = new BufferService(logger, geoChecksService, dockerLogsService, settingsService, (checks): Promise<void> =>
 		pipeline.ingestChecks(checks)
 	);
-	const statusService = new StatusService(logger, monitorsRepository, monitorStatsRepository);
+	const statusService = new StatusService(logger, monitorsRepository, monitorStatsRepository, incidentsRepository);
 	const egressService = new EgressService(settingsService, workerId, queueWorkersRepository, providerRegistry, proxyResolver, logger);
 	const telemetryService = new TelemetryService(got, settingsService, settingsRepository, monitorsRepository, logger);
 	const connectHeartbeatService = new ConnectHeartbeatService(got, connectRepository, encryptionService, logger);
@@ -150,6 +153,8 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 	// Worker
 	// ***********************
 
+	const checkRollupService = new CheckRollupService(checkRollupsRepository, checksRepository, settingsService, monitorsRepository);
+
 	const workerHelper = new WorkerHelper(
 		logger,
 		checkService,
@@ -163,18 +168,22 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		geoChecksRepository,
 		dockerLogsRepository,
 		telemetryService,
-		connectHeartbeatService
+		connectHeartbeatService,
+		checkRollupsRepository,
+		checkRollupService
 	);
 
 	const handlers: JobHandlers = {
 		check: pipeline.handleCheck,
 		evaluate: pipeline.handleEvaluate,
+		"rollup-checks": workerHelper.getRollupChecksJob(),
 		"geo-check": geoCheckPipeline.handle,
 		"cleanup-orphaned": workerHelper.getCleanupOrphanedJob(),
 		"cleanup-retention": workerHelper.getCleanupRetentionJob(),
 		telemetry: workerHelper.getTelemetryJob(),
 		"connect-heartbeat": workerHelper.getConnectHeartbeatJob(),
 		"connect-operation": () => connectOperationService.handleJob(),
+		"connect-backup": () => connectScheduleService.handleJob(),
 	};
 
 	const worker = new DBQueueWorker({
@@ -200,6 +209,7 @@ export const buildWorker = async (shared: SharedServices, envSettings: EnvConfig
 		worker,
 		logger
 	);
+	const connectScheduleService = new ConnectScheduleService(connectRepository, worker, logger);
 
 	await worker.init();
 

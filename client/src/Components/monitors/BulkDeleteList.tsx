@@ -5,12 +5,12 @@ import { EyeOff } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
-import { StatusLabel } from "@/Components/design-elements";
+import { Icon, StatusLabel } from "@/Components/design-elements";
 import { getMonitorTypeLabel } from "@/Types/Monitor";
 import type { BulkDeleteTarget } from "@/Hooks/useBulkMonitorActions";
 import { formatUrl } from "@/Utils/MonitorUtils";
 import { LAYOUT } from "@/Utils/Theme/constants";
-import { typographyLevels } from "@/Utils/Theme/Palette";
+import { fontWeights, typographyLevels } from "@/Utils/Theme/Palette";
 
 interface BulkDeleteListProps {
 	targets: BulkDeleteTarget[];
@@ -53,7 +53,7 @@ export const BulkDeleteList = ({ targets }: BulkDeleteListProps) => {
 							gap={theme.spacing(LAYOUT.XXS)}
 						>
 							<Typography
-								fontWeight={500}
+								fontWeight={fontWeights.medium}
 								color={theme.palette.text.primary}
 								overflow="hidden"
 								textOverflow="ellipsis"
@@ -78,7 +78,10 @@ export const BulkDeleteList = ({ targets }: BulkDeleteListProps) => {
 									gap={theme.spacing(LAYOUT.XS)}
 									color={theme.palette.warning.main}
 								>
-									<EyeOff size={14} />
+									<Icon
+										icon={EyeOff}
+										size={14}
+									/>
 									<Typography
 										fontSize={typographyLevels.s}
 										color={theme.palette.warning.main}

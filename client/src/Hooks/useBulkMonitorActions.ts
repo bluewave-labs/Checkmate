@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
 import { post } from "@/Utils/ApiClient";
 import { useToast } from "@/Hooks/UseToast";
@@ -34,6 +34,7 @@ export interface BulkDeleteTarget {
 interface UseBulkMonitorActionsReturn {
 	selectedRows: string[];
 	setSelectedRows: (rows: string[]) => void;
+	rememberMonitors: (monitors: Monitor[]) => void;
 	handleBulkPause: () => Promise<void>;
 	handleBulkResume: () => Promise<void>;
 	handleCancelSelection: () => void;
@@ -58,13 +59,17 @@ const getErrorMessage = (err: unknown) => {
 export const useBulkMonitorActions = (
 	refetch: () => void,
 	page?: number,
-	monitors?: Monitor[] | null
+	// Null when the list is grouped, rows then arrive through rememberMonitors
+	monitors?: Monitor[] | null,
+	filterKey?: string | null
 ): UseBulkMonitorActionsReturn => {
 	const [selectedRows, setSelectedRows] = useState<string[]>([]);
 	const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
 	const [bulkDeleteTargets, setBulkDeleteTargets] = useState<BulkDeleteTarget[]>([]);
 	const [isBulkDeleting, setIsBulkDeleting] = useState(false);
-	const knownMonitors = useRef(new Map<string, Monitor>());
+	const knownMonitors = useRef(
+		new Map<string, { monitor: Monitor; filterKey?: string | null }>()
+	);
 	const { toastSuccess, toastError, toastInfo, toastWarning } = useToast();
 	const { t } = useTranslation();
 
@@ -75,9 +80,17 @@ export const useBulkMonitorActions = (
 
 	// Remember every listed monitor, so the delete dialog can describe a selected
 	// monitor even after a search or filter has hidden it
+	const rememberMonitors = useCallback(
+		(listed: Monitor[]) =>
+			listed.forEach((monitor) =>
+				knownMonitors.current.set(monitor.id, { monitor, filterKey })
+			),
+		[filterKey]
+	);
+
 	useEffect(() => {
-		monitors?.forEach((monitor) => knownMonitors.current.set(monitor.id, monitor));
-	}, [monitors]);
+		if (monitors) rememberMonitors(monitors);
+	}, [monitors, rememberMonitors]);
 
 	const executeBulkAction = async (pause: boolean) => {
 		try {
@@ -121,11 +134,15 @@ export const useBulkMonitorActions = (
 	const handleOpenBulkDelete = () => {
 		const listedIds = new Set(monitors?.map((monitor) => monitor.id));
 		setBulkDeleteTargets(
-			selectedRows.map((id) => ({
-				id,
-				monitor: knownMonitors.current.get(id),
-				hidden: !listedIds.has(id),
-			}))
+			selectedRows.map((id) => {
+				const known = knownMonitors.current.get(id);
+				return {
+					id,
+					monitor: known?.monitor,
+					// A collapsed group or another group page does not count as hidden
+					hidden: monitors ? !listedIds.has(id) : known?.filterKey !== filterKey,
+				};
+			})
 		);
 		setIsBulkDeleteDialogOpen(true);
 	};
@@ -185,6 +202,7 @@ export const useBulkMonitorActions = (
 	return {
 		selectedRows,
 		setSelectedRows,
+		rememberMonitors,
 		handleBulkPause,
 		handleBulkResume,
 		handleCancelSelection,

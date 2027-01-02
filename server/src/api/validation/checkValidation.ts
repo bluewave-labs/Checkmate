@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { booleanCoercion } from "./shared.js";
+import { booleanCoercion, monitorIdValidation } from "./shared.js";
 import { GeoContinents } from "@/domain/geo-checks/geo-check.type.js";
 import { MonitorTypes } from "@/domain/monitors/monitor.type.js";
 import { CheckFilters, DateRanges, SortOrders } from "@/types/query.js";
@@ -9,7 +9,7 @@ import { CheckFilters, DateRanges, SortOrders } from "@/types/query.js";
 //****************************************
 
 export const getChecksParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getChecksQueryValidation = z.object({
@@ -36,16 +36,13 @@ export const getTeamChecksQueryValidation = z.object({
 });
 
 export const deleteChecksParamValidation = z.object({
-	monitorId: z.string().min(1, "Monitor ID is required"),
+	monitorId: monitorIdValidation,
 });
 
 export const getChecksSummaryByTeamIdQueryValidation = z.object({
 	dateRange: z.enum(DateRanges).optional(),
 	// Narrows the summary to one of the team's monitors, matching the Checks page's monitor picker.
-	monitorId: z
-		.string()
-		.regex(/^[0-9a-fA-F]{24}$/, "Must be a valid monitor ID")
-		.optional(),
+	monitorId: monitorIdValidation.optional(),
 });
 
 export const deletedCountResponseSchema = z.object({ deletedCount: z.number() });

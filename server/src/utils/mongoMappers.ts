@@ -13,3 +13,8 @@ export const toDateString = (value?: Date | string | null): string => {
 	}
 	return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 };
+
+export const toOptionalDateString = (value?: Date | string | null): string | undefined => {
+	if (!value) return undefined;
+	return toDateString(value);
+};

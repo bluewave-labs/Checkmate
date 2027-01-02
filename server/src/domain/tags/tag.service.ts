@@ -32,7 +32,7 @@ export class TagsService implements ITagsService {
 		return await this.tagsRepository.updateById(tagId, teamId, patch);
 	};
 	deleteTag = async (tagId: string, teamId: string): Promise<Tag> => {
-		await this.monitorsRepository.removeTagFromMonitors(tagId);
+		await this.monitorsRepository.removeTagFromMonitors(tagId, teamId);
 		return await this.tagsRepository.deleteById(tagId, teamId);
 	};
 }

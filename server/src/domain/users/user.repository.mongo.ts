@@ -1,13 +1,14 @@
 import { IUsersRepository } from "@/domain/users/user.repository.interface.js";
 import { UserModel, type UserDocument } from "@/domain/users/user.model.js";
-import { toUserResponse, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
+import { toUserResponse, type AuthenticatedUser, type User, type UserProfileImage, type UserResponse } from "@/domain/users/user.type.js";
 import { GenerateAvatarImage } from "@/utils/imageProcessing.js";
 import { AppError, internalError } from "@/utils/AppError.js";
-import { toStringId, toDateString } from "@/utils/mongoMappers.js";
+import { toStringId, toDateString, toOptionalDateString } from "@/utils/mongoMappers.js";
 import { userErrors } from "@/domain/users/user.errors.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 const SERVICE_NAME = "MongoUsersRepository";
 
-class MongoUsersRepository implements IUsersRepository {
+class MongoUsersRepository extends MongoRepository implements IUsersRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private mapProfileImage = (image?: (UserProfileImage & { data?: Buffer }) | null) => {
@@ -34,6 +35,9 @@ class MongoUsersRepository implements IUsersRepository {
 			role: doc.role ?? [],
 			teamId: toStringId(doc.teamId),
 			checkTTL: doc.checkTTL ?? undefined,
+			whatsNewSeen: doc.whatsNewSeen ?? undefined,
+			notificationsSeenAt: toOptionalDateString(doc.notificationsSeenAt),
+			passwordChangedAt: toOptionalDateString(doc.passwordChangedAt),
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
 		};
@@ -63,12 +67,17 @@ class MongoUsersRepository implements IUsersRepository {
 		return this.toResponse(sanitizedUser);
 	};
 
-	findByEmail = async (email: string) => {
+	findByEmailOrNull = async (email: string) => {
 		const user = await UserModel.findOne({ email: email }).select("-profileImage");
+		return user ? this.toEntity(user) : null;
+	};
+
+	findByEmail = async (email: string) => {
+		const user = await this.findByEmailOrNull(email);
 		if (!user) {
 			throw new AppError(userErrors.notFound, { service: SERVICE_NAME });
 		}
-		return this.toEntity(user);
+		return user;
 	};
 
 	findById = async (id: string) => {
@@ -78,6 +87,20 @@ class MongoUsersRepository implements IUsersRepository {
 		}
 
 		return this.toResponse(user);
+	};
+
+	findAuthenticatedUser = async (id: string): Promise<AuthenticatedUser | null> => {
+		const user = await UserModel.findById(id, { teamId: 1, role: 1, email: 1, firstName: 1, lastName: 1, passwordChangedAt: 1 }).lean();
+		if (!user) return null;
+		return {
+			id: toStringId(user._id),
+			teamId: toStringId(user.teamId),
+			role: user.role ?? [],
+			email: user.email,
+			firstName: user.firstName,
+			lastName: user.lastName,
+			passwordChangedAt: toOptionalDateString(user.passwordChangedAt),
+		};
 	};
 
 	findAll = async () => {

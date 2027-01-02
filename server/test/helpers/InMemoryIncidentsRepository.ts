@@ -35,11 +35,6 @@ export class InMemoryIncidentsRepository implements IIncidentsRepository {
 		return { ...incident };
 	}
 
-	async findActiveByIncidentId(incidentId: string, teamId: string): Promise<Incident | null> {
-		const incident = this.incidents.find((i) => i.id === incidentId && i.teamId === teamId && i.status === true);
-		return incident ? { ...incident } : null;
-	}
-
 	async findActiveByMonitorId(monitorId: string, teamId: string): Promise<Incident | null> {
 		const incident = this.incidents.find((i) => i.monitorId === monitorId && i.teamId === teamId && i.status === true);
 		return incident ? { ...incident } : null;

@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { Handler } from "@/api/controllers/controllerUtils.js";
-import { updateAppSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
+import { updateAppSettingsBodyValidation, updateEmailSettingsBodyValidation } from "@/api/validation/settingsValidation.js";
 import { sendTestEmailBodyValidation } from "@/api/validation/notificationValidation.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
@@ -9,6 +9,7 @@ import { IProxiesService } from "@/domain/proxies/proxy.service.js";
 import { Settings } from "@/domain/app-settings/app-settings.type.js";
 import { appSettingsErrors } from "@/domain/app-settings/app-settings.errors.js";
 import { IAppVersionService } from "@/domain/app-version/app-version.service.js";
+import { ICheckService } from "@/domain/checks/check.service.js";
 
 const SERVICE_NAME = "SettingsController";
 
@@ -16,6 +17,7 @@ export interface ISettingsController {
 	getAppSettings: RequestHandler;
 	getVersionInfo: RequestHandler;
 	updateAppSettings: RequestHandler;
+	updateEmailSettings: RequestHandler;
 	sendTestEmail: RequestHandler;
 }
 
@@ -26,16 +28,20 @@ class SettingsController implements ISettingsController {
 	private emailService: IEmailService;
 	private proxiesService: IProxiesService;
 	private appVersionService: IAppVersionService;
+	private checkService: ICheckService;
+
 	constructor(
 		settingsService: ISettingsService,
 		emailService: IEmailService,
 		proxiesService: IProxiesService,
-		appVersionService: IAppVersionService
+		appVersionService: IAppVersionService,
+		checkService: ICheckService
 	) {
 		this.settingsService = settingsService;
 		this.emailService = emailService;
 		this.proxiesService = proxiesService;
 		this.appVersionService = appVersionService;
+		this.checkService = checkService;
 	}
 
 	buildAppSettings = async (dbSettings: Settings) => {
@@ -45,23 +51,10 @@ class SettingsController implements ISettingsController {
 		delete sanitizedSettings.telemetryInstanceId;
 		const globalProxy =
 			dbSettings.globalProxyEnabled && dbSettings.globalProxyId ? await this.proxiesService.getProxySummary(dbSettings.globalProxyId) : null;
-		const returnSettings: Record<string, unknown | null> = {
-			pagespeedKeySet: false,
-			emailPasswordSet: false,
+		return {
 			globalProxy,
-			settings: null,
+			settings: sanitizedSettings,
 		};
-
-		if (typeof sanitizedSettings.pagespeedApiKey !== "undefined") {
-			returnSettings.pagespeedKeySet = true;
-			delete sanitizedSettings.pagespeedApiKey;
-		}
-		if (typeof sanitizedSettings.systemEmailPassword !== "undefined") {
-			returnSettings.emailPasswordSet = true;
-			delete sanitizedSettings.systemEmailPassword;
-		}
-		returnSettings.settings = sanitizedSettings;
-		return returnSettings;
 	};
 
 	getAppSettings: Handler = async (req, res) => {
@@ -85,9 +78,16 @@ class SettingsController implements ISettingsController {
 		}
 
 		const updatedSettings = await this.settingsService.updateDbSettings(validatedBody);
-
+		await this.checkService.applyRetention(updatedSettings.checkTTL, updatedSettings.rollupTTL);
 		const data = await this.buildAppSettings(updatedSettings);
 		res.json({ success: true, msg: "App settings updated successfully", data });
+	};
+
+	updateEmailSettings: Handler = async (req, res) => {
+		const validatedBody = updateEmailSettingsBodyValidation.parse(req.body);
+		const updatedSettings = await this.settingsService.updateEmailSettings(validatedBody);
+		const data = await this.buildAppSettings(updatedSettings);
+		res.json({ success: true, msg: "Email settings updated successfully", data });
 	};
 
 	sendTestEmail: Handler = async (req, res) => {

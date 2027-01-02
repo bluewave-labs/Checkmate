@@ -7,6 +7,7 @@ export const useRegisterForm = () => {
 		email: "",
 		password: "",
 		confirm: "",
+		setupToken: "",
 	};
 
 	return {

@@ -53,7 +53,8 @@ const envSchema = z.object({
 	QUEUE_MODE: z.enum(QueueModes).default("primary"),
 	QUEUE_PRIMARY_PROCESSES: booleanCoercion.default(true),
 
-	// JWT Authentication
+	// Secrets and JWT
+	SETUP_TOKEN: z.string().optional(),
 	JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
 	TOKEN_TTL: z.string().default("99d"),
 

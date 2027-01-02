@@ -184,6 +184,7 @@ Read `docs/coding-conventions.md` before touching any `.tsx` or `.ts` file. The 
 10. Centralize validation enums in `types/*` const tuples; never inline `z.enum([…])` more than once.
 11. Entity shapes are one Zod schema in `domain/<entity>/<entity>.schema.ts`; the TS type is inferred from it and the auto-generated OpenAPI spec reads it. New fields go there and in the Mongoose model, nowhere else.
 12. Every `AppError` is built from a definition: client errors from `domain/<entity>/<entity>.errors.ts`, server errors from `internalError`. Route tables list definitions by reference and the OpenAPI spec is generated from them; `npm run test:route-errors` checks both directions.
+13. Secrets are write-only: the response carries `<field>Set`, and on edit an empty secret is kept, a value replaces it, `clear<Field>: true` removes it. Use `toSecretAction` (`utils/secretField.ts`) in the service, `refineSecretClear` (`api/validation/shared.ts`) in the edit schema, and `FormSecretField` in the form.
 
 ### Internationalization
 All user-facing strings must use the translation function:

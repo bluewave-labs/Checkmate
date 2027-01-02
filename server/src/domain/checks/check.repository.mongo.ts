@@ -10,9 +10,11 @@ import type {
 	CheckMemoryInfo,
 	CheckMetadata,
 	CheckNetworkInterfaceInfo,
+	CheckRaidInfo,
 	CheckTimings,
 	DockerContainerStats,
-	HardwareCheckStats,
+	HardwareMetrics,
+	DailyCheckBucket,
 } from "@/domain/checks/check.type.js";
 import type { MonitorType } from "@/domain/monitors/monitor.type.js";
 import { CheckModel, type CheckDocument } from "@/domain/checks/check.model.js";
@@ -22,7 +24,24 @@ import { getDateFormat, getDateForRange } from "@/utils/dataUtils.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 
-import { getHardwareUpChecks, getHardwareStats, getHardwareTotalChecks } from "@/domain/checks/check.hardware.aggregations.js";
+import {
+	buildHardwareDisksStages,
+	buildHardwareInterfacesStages,
+	buildHardwareRaidStages,
+	buildHardwareLevelsStages,
+	hardwareChecksFilter,
+	toHardwareBuckets,
+	toHardwareCheckCounts,
+	toHardwareDisks,
+	toHardwareInterfaces,
+	toHardwareRaid,
+	toHardwareLatest,
+	type HardwareDiskRow,
+	type HardwareInterfaceRow,
+	type HardwareRaidRow,
+	type HardwareLevelsFacet,
+} from "@/domain/checks/check.hardware.pipeline.js";
+import { HARDWARE_COUNTER_MAX_GAP_INTERVALS } from "@/domain/checks/check.type.js";
 import { CheckFilter, DateRange } from "@/types/query.js";
 import { AppError, internalError } from "@/utils/AppError.js";
 import { NETWORK_ERROR } from "@/types/network.js";
@@ -35,14 +54,16 @@ import {
 	getDockerUpChecks,
 } from "@/domain/checks/check.docker.aggregation.js";
 import { PendingCheck } from "@/domain/jobs/job.type.js";
+import { MS_PER_DAY } from "@/utils/time.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "ChecksRepository";
-
-class MongoChecksRepository implements IChecksRepository {
+class MongoChecksRepository extends MongoRepository implements IChecksRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private logger: ILogger;
 	constructor(logger: ILogger) {
+		super();
 		this.logger = logger.child({ service: SERVICE_NAME });
 	}
 
@@ -72,61 +93,73 @@ class MongoChecksRepository implements IChecksRepository {
 			};
 		};
 
-		const mapCpu = (cpu?: CheckCpuInfo): CheckCpuInfo => ({
-			physical_core: cpu?.physical_core ?? 0,
-			logical_core: cpu?.logical_core ?? 0,
-			frequency: cpu?.frequency ?? 0,
-			current_frequency: cpu?.current_frequency ?? 0,
-			temperature: cpu?.temperature ?? [],
-			free_percent: cpu?.free_percent ?? 0,
-			usage_percent: cpu?.usage_percent ?? 0,
-		});
+		const mapCpu = (cpu?: CheckCpuInfo): CheckCpuInfo | undefined => {
+			if (!cpu) return undefined;
+			return {
+				physical_core: cpu.physical_core,
+				logical_core: cpu.logical_core,
+				frequency: cpu.frequency,
+				current_frequency: cpu.current_frequency,
+				temperature: cpu.temperature,
+				free_percent: cpu.free_percent,
+				usage_percent: cpu.usage_percent,
+			};
+		};
 
-		const mapMemory = (memory?: CheckMemoryInfo): CheckMemoryInfo => ({
-			total_bytes: memory?.total_bytes ?? 0,
-			available_bytes: memory?.available_bytes ?? 0,
-			used_bytes: memory?.used_bytes ?? 0,
-			usage_percent: memory?.usage_percent ?? 0,
-		});
+		const mapMemory = (memory?: CheckMemoryInfo): CheckMemoryInfo | undefined => {
+			if (!memory) return undefined;
+			return {
+				total_bytes: memory.total_bytes,
+				available_bytes: memory.available_bytes,
+				used_bytes: memory.used_bytes,
+				usage_percent: memory.usage_percent,
+			};
+		};
 
-		const mapHost = (host?: CheckHostInfo): CheckHostInfo => ({
-			os: host?.os ?? "",
-			platform: host?.platform ?? "",
-			kernel_version: host?.kernel_version ?? "",
-			pretty_name: host?.pretty_name ?? "",
-		});
+		const mapHost = (host?: CheckHostInfo): CheckHostInfo | undefined => {
+			if (!host) return undefined;
+			return {
+				os: host.os,
+				platform: host.platform,
+				kernel_version: host.kernel_version,
+				pretty_name: host.pretty_name,
+			};
+		};
 
-		const mapCapture = (capture?: CheckCaptureInfo): CheckCaptureInfo => ({
-			version: capture?.version ?? "",
-			mode: capture?.mode ?? "",
-		});
+		const mapCapture = (capture?: CheckCaptureInfo): CheckCaptureInfo | undefined => {
+			if (!capture) return undefined;
+			return {
+				version: capture.version ?? "",
+				mode: capture.mode ?? "",
+			};
+		};
 
-		const mapDisks = (disks?: CheckDiskInfo[]): CheckDiskInfo[] =>
-			(disks ?? []).map((disk) => ({
+		const mapDisks = (disks?: CheckDiskInfo[]): CheckDiskInfo[] | undefined =>
+			disks?.map((disk) => ({
 				device: disk?.device ?? "",
 				mountpoint: disk?.mountpoint ?? "",
-				total_bytes: disk?.total_bytes ?? 0,
-				free_bytes: disk?.free_bytes ?? 0,
-				used_bytes: disk?.used_bytes ?? 0,
-				usage_percent: disk?.usage_percent ?? 0,
-				total_inodes: disk?.total_inodes ?? 0,
-				free_inodes: disk?.free_inodes ?? 0,
-				used_inodes: disk?.used_inodes ?? 0,
-				inodes_usage_percent: disk?.inodes_usage_percent ?? 0,
-				read_bytes: disk?.read_bytes ?? 0,
-				write_bytes: disk?.write_bytes ?? 0,
-				read_time: disk?.read_time ?? 0,
-				write_time: disk?.write_time ?? 0,
+				total_bytes: disk?.total_bytes,
+				free_bytes: disk?.free_bytes,
+				used_bytes: disk?.used_bytes,
+				usage_percent: disk?.usage_percent,
+				total_inodes: disk?.total_inodes,
+				free_inodes: disk?.free_inodes,
+				used_inodes: disk?.used_inodes,
+				inodes_usage_percent: disk?.inodes_usage_percent,
+				read_bytes: disk?.read_bytes,
+				write_bytes: disk?.write_bytes,
+				read_time: disk?.read_time,
+				write_time: disk?.write_time,
 			}));
 
-		const mapErrors = (errors?: CheckErrorInfo[]): CheckErrorInfo[] =>
-			(errors ?? []).map((error) => ({
+		const mapErrors = (errors?: CheckErrorInfo[]): CheckErrorInfo[] | undefined =>
+			errors?.map((error) => ({
 				metric: error?.metric ?? [],
 				err: error?.err ?? "",
 			}));
 
-		const mapNet = (net?: CheckNetworkInterfaceInfo[]): CheckNetworkInterfaceInfo[] =>
-			(net ?? []).map((iface) => ({
+		const mapNet = (net?: CheckNetworkInterfaceInfo[]): CheckNetworkInterfaceInfo[] | undefined =>
+			net?.map((iface) => ({
 				name: iface?.name ?? "",
 				bytes_sent: iface?.bytes_sent ?? 0,
 				bytes_recv: iface?.bytes_recv ?? 0,
@@ -138,6 +171,21 @@ class MongoChecksRepository implements IChecksRepository {
 				drop_out: iface?.drop_out ?? 0,
 				fifo_in: iface?.fifo_in ?? 0,
 				fifo_out: iface?.fifo_out ?? 0,
+			}));
+
+		const mapRaid = (raid?: CheckRaidInfo[]): CheckRaidInfo[] | undefined =>
+			raid?.map((array) => ({
+				device: array?.device ?? "",
+				level: array?.level ?? "",
+				state: array?.state ?? "",
+				raid_disks: array?.raid_disks ?? null,
+				degraded_disks: array?.degraded_disks ?? null,
+				sync_action: array?.sync_action ?? null,
+				sync_progress: array?.sync_progress ?? null,
+				members: (array?.members ?? []).map((member) => ({
+					device: member?.device ?? "",
+					state: member?.state ?? "",
+				})),
 			}));
 
 		const mapAudits = (audits?: CheckAudits): CheckAudits | undefined => {
@@ -174,6 +222,7 @@ class MongoChecksRepository implements IChecksRepository {
 			errors: mapErrors(doc.errors),
 			capture: mapCapture(doc.capture),
 			net: mapNet(doc.net),
+			raid: mapRaid(doc.raid),
 			accessibility: doc.accessibility,
 			bestPractices: doc.bestPractices,
 			seo: doc.seo,
@@ -204,10 +253,10 @@ class MongoChecksRepository implements IChecksRepository {
 			});
 		}
 		return {
-			_id: id ? new mongoose.Types.ObjectId(id) : new mongoose.Types.ObjectId(),
+			_id: id ? this.toObjectId(id) : new mongoose.Types.ObjectId(),
 			metadata: {
-				monitorId: new mongoose.Types.ObjectId(metadata.monitorId),
-				teamId: new mongoose.Types.ObjectId(metadata.teamId),
+				monitorId: this.toObjectId(metadata.monitorId),
+				teamId: this.toObjectId(metadata.teamId),
 				type: metadata.type,
 			},
 			...rest,
@@ -246,6 +295,11 @@ class MongoChecksRepository implements IChecksRepository {
 		}
 	};
 
+	findOldestCreatedAt = async (): Promise<Date | null> => {
+		const oldest = await CheckModel.findOne().sort({ createdAt: 1 }).select({ createdAt: 1 }).lean();
+		return oldest?.createdAt ?? null;
+	};
+
 	findByMonitorId = async (
 		monitorId: string,
 		sortOrder: string,
@@ -257,7 +311,7 @@ class MongoChecksRepository implements IChecksRepository {
 	) => {
 		// Match
 		const matchStage: Record<string, unknown> = {
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			...(typeof status !== "undefined" && { status }),
 			createdAt: { $gte: getDateForRange(dateRange) },
 			...this.filterToMatch(filter),
@@ -282,7 +336,7 @@ class MongoChecksRepository implements IChecksRepository {
 
 	findByTeamId = async (sortOrder: string, dateRange: DateRange, page: number, rowsPerPage: number, teamId: string, filter?: CheckFilter) => {
 		const matchStage: Record<string, unknown> = {
-			"metadata.teamId": new mongoose.Types.ObjectId(teamId),
+			"metadata.teamId": this.toObjectId(teamId),
 			createdAt: { $gte: getDateForRange(dateRange) },
 			...this.filterToMatch(filter),
 		};
@@ -303,15 +357,11 @@ class MongoChecksRepository implements IChecksRepository {
 		return { checksCount, checks: this.mapDocuments(checks) };
 	};
 
-	findByDateRangeAndMonitorId = async (monitorId: string, dateRange: DateRange, options?: { type?: MonitorType }) => {
-		const monitorObjectId = new mongoose.Types.ObjectId(monitorId);
+	findByDateRangeAndMonitorId = async (monitorId: string, dateRange: DateRange, options?: { type?: Exclude<MonitorType, "hardware"> }) => {
+		const monitorObjectId = this.toObjectId(monitorId);
 		const start = getDateForRange(dateRange);
 		const dateString = getDateFormat(dateRange);
-
 		const end = new Date();
-		if (options?.type === "hardware") {
-			return this.findHardwareDateRangeChecks(monitorObjectId, start, end, dateString);
-		}
 		if (options?.type === "pagespeed") {
 			return this.findPageSpeedDateRangeChecks(monitorObjectId, start, end, dateString);
 		}
@@ -328,9 +378,10 @@ class MongoChecksRepository implements IChecksRepository {
 	): Promise<Omit<DockerContainerStats, "restartsInRange">> => {
 		const dates = { start: getDateForRange(dateRange), end: new Date() };
 		const dateString = getDateFormat(dateRange);
+		const monitorObjectId = this.toObjectId(monitorId);
 		const [aggregate, latestDoc] = await Promise.all([
-			getDockerContainerStats(monitorId, containerName, dates, dateString),
-			getDockerContainerLatestCheck(monitorId, containerName),
+			getDockerContainerStats(monitorObjectId, containerName, dates, dateString),
+			getDockerContainerLatestCheck(monitorObjectId, containerName),
 		]);
 		const latestContainer = latestDoc?.containers?.find((c) => c.name === containerName);
 		return {
@@ -345,11 +396,41 @@ class MongoChecksRepository implements IChecksRepository {
 		};
 	};
 
+	findHardwareMetrics = async (monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics> => {
+		const monitorObjectId = this.toObjectId(monitorId);
+		const window = {
+			monitorId: monitorObjectId,
+			from: getDateForRange(dateRange),
+			to: new Date(),
+			dateFormat: getDateFormat(dateRange),
+		};
+		const maxGapMs = HARDWARE_COUNTER_MAX_GAP_INTERVALS * intervalMs;
+		const [facets, diskRows, interfaceRows, raidRows, latest] = await Promise.all([
+			CheckModel.aggregate<HardwareLevelsFacet>(buildHardwareLevelsStages(window)),
+			CheckModel.aggregate<HardwareDiskRow>(buildHardwareDisksStages({ ...window, maxGapMs })),
+			CheckModel.aggregate<HardwareInterfaceRow>(buildHardwareInterfacesStages({ ...window, maxGapMs })),
+			CheckModel.aggregate<HardwareRaidRow>(buildHardwareRaidStages(window)),
+			CheckModel.findOne({ ...hardwareChecksFilter(monitorObjectId), status: true })
+				.sort({ createdAt: -1 })
+				.lean<CheckDocument>(),
+		]);
+		const facet = facets[0];
+
+		return {
+			checks: toHardwareCheckCounts(facet),
+			latest: toHardwareLatest(latest),
+			buckets: toHardwareBuckets(facet),
+			disks: toHardwareDisks(diskRows, latest),
+			interfaces: toHardwareInterfaces(interfaceRows, latest),
+			raid: toHardwareRaid(raidRows, latest),
+		};
+	};
+
 	findSummaryByTeamId = async (teamId: string, dateRange: DateRange, monitorId?: string) => {
 		// Matching on the team as well keeps another team's monitor id from returning its counts.
 		const rangeMatch = {
-			"metadata.teamId": new mongoose.Types.ObjectId(teamId),
-			...(monitorId && { "metadata.monitorId": new mongoose.Types.ObjectId(monitorId) }),
+			"metadata.teamId": this.toObjectId(teamId),
+			...(monitorId && { "metadata.monitorId": this.toObjectId(monitorId) }),
 			createdAt: { $gte: getDateForRange(dateRange) },
 		};
 		// One pass over the team's range. Degraded checks sit outside the totals; counting them separately lets the
@@ -377,7 +458,7 @@ class MongoChecksRepository implements IChecksRepository {
 	findUnevaluatedByMonitorId = async (monitorId: string, pending: PendingCheck[]) => {
 		if (pending.length === 0) return [];
 
-		const ids = pending.map((entry) => new mongoose.Types.ObjectId(entry.checkId));
+		const ids = pending.map((entry) => this.toObjectId(entry.checkId));
 
 		// Bound the query to the pending time range so the monitorId + createdAt index is used
 		let from = Number.POSITIVE_INFINITY;
@@ -388,7 +469,7 @@ class MongoChecksRepository implements IChecksRepository {
 		}
 
 		const docs = await CheckModel.find({
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			createdAt: { $gte: new Date(from), $lte: new Date(to) },
 			_id: { $in: ids },
 		})
@@ -397,11 +478,10 @@ class MongoChecksRepository implements IChecksRepository {
 		return docs.map(this.toEntity);
 	};
 
-	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string) => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
-		// One extra day so the oldest rendered day is complete; the client enumerates exactly `days` days and ignores the partial extra bucket
-		const windowStart = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-		const results = await CheckModel.aggregate([
+	getDailyStatusBuckets = async (monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]> => {
+		const objectIds = this.toObjectIds(monitorIds);
+		const windowStart = new Date(Date.now() - days * MS_PER_DAY);
+		return CheckModel.aggregate<DailyCheckBucket>([
 			{
 				$match: {
 					"metadata.monitorId": { $in: objectIds },
@@ -433,11 +513,10 @@ class MongoChecksRepository implements IChecksRepository {
 				},
 			},
 		]);
-		return results;
 	};
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
-		const result = await CheckModel.deleteMany({ "metadata.monitorId": new mongoose.Types.ObjectId(monitorId) });
+		const result = await CheckModel.deleteMany({ "metadata.monitorId": this.toObjectId(monitorId) });
 		return result.deletedCount;
 	};
 
@@ -447,36 +526,19 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await CheckModel.deleteMany({ "metadata.monitorId": { $nin: objectIds } });
 		return result.deletedCount ?? 0;
 	};
 
 	deleteOlderThan = async (cutoffDate: Date, batchDays: number = 30): Promise<number> => {
-		// Find the oldest check that is older than the cutoff
-		const oldest = await CheckModel.findOne({ createdAt: { $lt: cutoffDate } })
-			.sort({ createdAt: 1 })
-			.select({ createdAt: 1 });
-		if (!oldest?.createdAt) return 0;
-
-		let totalDeleted = 0;
-		let batchStart = new Date(oldest.createdAt);
-		const batchMs = batchDays * 24 * 60 * 60 * 1000;
-
-		// Delete in 30 day chunks until we reach the cutoff
-		while (batchStart < cutoffDate) {
-			// Advance startTime by batchMs to get to the end of last batch
-			const nextStart = batchStart.getTime() + batchMs;
-			const batchEnd = new Date(Math.min(nextStart, cutoffDate.getTime()));
-			const result = await CheckModel.deleteMany({
-				createdAt: { $gte: batchStart, $lt: batchEnd },
-			});
-			totalDeleted += result.deletedCount ?? 0;
-			batchStart = batchEnd;
-		}
-
-		return totalDeleted;
+		return this.deleteCreatedBefore(CheckModel.collection, cutoffDate, batchDays);
 	};
+
+	setExpireAfterSeconds = async (seconds: number | null): Promise<boolean> => {
+		return this.setCollectionExpireAfterSeconds(CheckModel.collection.collectionName, seconds, SERVICE_NAME);
+	};
+
 	private findUptimeDateRangeChecks = async (
 		monitorType: Exclude<MonitorType, "hardware" | "pagespeed" | "docker">,
 		monitorObjectId: mongoose.Types.ObjectId,
@@ -596,59 +658,6 @@ class MongoChecksRepository implements IChecksRepository {
 		};
 	};
 
-	private findHardwareDateRangeChecks = async (monitorObjectId: mongoose.Types.ObjectId, startDate: Date, endDate: Date, dateString: string) => {
-		const monitorId = monitorObjectId.toHexString();
-		const dates = { start: startDate, end: endDate };
-		const [aggregateDataDoc, upChecksDoc, hardwareMetrics] = await Promise.all([
-			getHardwareTotalChecks(monitorId, dates),
-			getHardwareUpChecks(monitorId, dates),
-			getHardwareStats(monitorId, dates, dateString),
-		]);
-
-		const aggregateData = {
-			totalChecks: aggregateDataDoc ?? 0,
-		};
-
-		const upChecks = {
-			totalChecks: upChecksDoc?.totalChecks ?? 0,
-		};
-
-		const checks = (hardwareMetrics ?? []).map((metric): HardwareCheckStats => ({
-			bucketDate: metric._id,
-			avgCpuUsage: metric.avgCpuUsage ?? 0,
-			avgMemoryUsage: metric.avgMemoryUsage ?? 0,
-			avgTemperature: metric.avgTemperature ?? [],
-			disks: (metric.disks ?? []).map((disk) => ({
-				name: disk?.name ?? "",
-				readSpeed: disk?.readSpeed ?? 0,
-				writeSpeed: disk?.writeSpeed ?? 0,
-				totalBytes: disk?.totalBytes ?? 0,
-				freeBytes: disk?.freeBytes ?? 0,
-				usagePercent: disk?.usagePercent ?? 0,
-			})),
-			net: (metric.net ?? []).map((iface) => ({
-				name: iface?.name ?? "",
-				bytesSentPerSecond: iface?.bytesSentPerSecond ?? 0,
-				deltaBytesRecv: iface?.deltaBytesRecv ?? 0,
-				deltaPacketsSent: iface?.deltaPacketsSent ?? 0,
-				deltaPacketsRecv: iface?.deltaPacketsRecv ?? 0,
-				deltaErrIn: iface?.deltaErrIn ?? 0,
-				deltaErrOut: iface?.deltaErrOut ?? 0,
-				deltaDropIn: iface?.deltaDropIn ?? 0,
-				deltaDropOut: iface?.deltaDropOut ?? 0,
-				deltaFifoIn: iface?.deltaFifoIn ?? 0,
-				deltaFifoOut: iface?.deltaFifoOut ?? 0,
-			})),
-		}));
-
-		return {
-			monitorType: "hardware" as const,
-			aggregateData,
-			upChecks,
-			checks,
-		};
-	};
-
 	private findPageSpeedDateRangeChecks = async (monitorObjectId: mongoose.Types.ObjectId, startDate: Date, endDate: Date, dateString: string) => {
 		const matchStage = {
 			"metadata.monitorId": monitorObjectId,
@@ -698,13 +707,12 @@ class MongoChecksRepository implements IChecksRepository {
 	};
 
 	private findDockerDateRangeChecks = async (monitorObjectId: mongoose.Types.ObjectId, startDate: Date, endDate: Date, dateString: string) => {
-		const monitorId = monitorObjectId.toHexString();
 		const dates = { start: startDate, end: endDate };
 		const [totalChecks, upChecks, aggregate, latestDoc] = await Promise.all([
-			getDockerTotalChecks(monitorId, dates),
-			getDockerUpChecks(monitorId, dates),
-			getDockerStats(monitorId, dates, dateString),
-			getDockerLatestCheck(monitorId),
+			getDockerTotalChecks(monitorObjectId, dates),
+			getDockerUpChecks(monitorObjectId, dates),
+			getDockerStats(monitorObjectId, dates, dateString),
+			getDockerLatestCheck(monitorObjectId),
 		]);
 		return {
 			monitorType: "docker" as const,

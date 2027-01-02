@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { UserRoles } from "@/domain/users/user.type.js";
 import { nameValidation, lowercaseEmailValidation, passwordValidation, booleanCoercion } from "@/api/validation/shared.js";
-import { userResponseSchema } from "@/domain/users/user.schema.js";
+import { userExample, userResponseSchema } from "@/domain/users/user.schema.js";
 
 //****************************************
 // User Validations
@@ -48,6 +48,7 @@ export const editUserBodyValidation = z
 		password: passwordValidation.optional(),
 		newPassword: passwordValidation.optional(),
 		deleteProfileImage: booleanCoercion.optional(),
+		whatsNewSeen: z.string().trim().min(1).max(64).optional(),
 	})
 	// Changing a password requires both the current password and the new one.
 	// The service only runs the change-password flow when both are present, so
@@ -56,5 +57,7 @@ export const editUserBodyValidation = z
 		message: "Both current password and new password are required to change your password",
 		path: ["newPassword"],
 	});
+
+export const editUserResponseSchema = userResponseSchema.extend({ token: z.string().optional() }).meta({ id: "EditedUser", example: userExample });
 
 export const userListResponseSchema = z.array(userResponseSchema);

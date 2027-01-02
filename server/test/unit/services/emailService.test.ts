@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { EmailService } from "../../../src/service/emailService.ts";
+import { emailErrors } from "../../../src/service/email.errors.ts";
 import { createMockLogger } from "../../helpers/createMockLogger.ts";
 import type { ISettingsService } from "../../../src/domain/app-settings/app-settings.service.ts";
 import type { EmailTransportConfig } from "../../../src/domain/app-settings/app-settings.type.ts";
@@ -26,6 +27,7 @@ const makeTransportConfig = (overrides?: Partial<EmailTransportConfig>): EmailTr
 const createMockSettingsService = () =>
 	({
 		getDBSettings: jest.fn().mockResolvedValue(makeTransportConfig()),
+		getSystemEmailPassword: jest.fn().mockResolvedValue(null),
 	}) as unknown as jest.Mocked<ISettingsService>;
 
 const createMockFs = (templateContent: string = "<mjml><mj-body></mj-body></mjml>") =>
@@ -205,6 +207,25 @@ describe("EmailService", () => {
 
 	// ── sendEmail ────────────────────────────────────────────────────────
 
+	describe("assertConfigured", () => {
+		it("resolves when a system email host is stored", async () => {
+			const { service } = createService();
+
+			await expect(service.assertConfigured()).resolves.toBeUndefined();
+		});
+
+		it.each([undefined, null, ""])("rejects when the stored host is %p", async (systemEmailHost) => {
+			const settingsService = createMockSettingsService();
+			settingsService.getDBSettings.mockResolvedValue(makeTransportConfig({ systemEmailHost }));
+			const { service } = createService({ settingsService });
+
+			await expect(service.assertConfigured()).rejects.toMatchObject({
+				definition: emailErrors.notConfigured,
+				message: "Email is not configured. Set the system email host in settings.",
+			});
+		});
+	});
+
 	describe("sendEmail", () => {
 		it("sends email with provided transport config and returns messageId", async () => {
 			const transporter = createMockTransporter();
@@ -233,6 +254,102 @@ describe("EmailService", () => {
 			await service.sendEmail("to@example.com", "Subject", "<p>body</p>");
 
 			expect(settingsService.getDBSettings).toHaveBeenCalled();
+		});
+
+		describe("stored password", () => {
+			const createStoredSettingsService = (emailPasswordSet: boolean, storedPassword: string | null) =>
+				({
+					getDBSettings: jest.fn().mockResolvedValue({
+						...makeTransportConfig({ systemEmailHost: "stored.example.com", systemEmailPassword: undefined }),
+						emailPasswordSet,
+					}),
+					getSystemEmailPassword: jest.fn().mockResolvedValue(storedPassword),
+				}) as unknown as jest.Mocked<ISettingsService>;
+
+			const sentAuth = (nodemailer: any) => nodemailer.createTransport.mock.calls[0][0].auth;
+			const sentHost = (nodemailer: any) => nodemailer.createTransport.mock.calls[0][0].host;
+
+			it("uses the stored password when no transport config is given and emailPasswordSet is true", async () => {
+				const settingsService = createStoredSettingsService(true, "stored-pass");
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>");
+
+				expect(settingsService.getSystemEmailPassword).toHaveBeenCalledTimes(1);
+				expect(sentAuth(nodemailer).pass).toBe("stored-pass");
+				expect(sentHost(nodemailer)).toBe("stored.example.com");
+			});
+
+			it("does not read the password when emailPasswordSet is false", async () => {
+				const settingsService = createStoredSettingsService(false, "stale-pass");
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>");
+
+				expect(settingsService.getSystemEmailPassword).not.toHaveBeenCalled();
+				expect(sentAuth(nodemailer).pass).toBeUndefined();
+			});
+
+			it("sends without a password when emailPasswordSet is true but none is stored", async () => {
+				const settingsService = createStoredSettingsService(true, null);
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>");
+
+				expect(sentAuth(nodemailer).pass).toBeUndefined();
+			});
+
+			it("uses a transport config's own password without reading settings", async () => {
+				const settingsService = createStoredSettingsService(true, "stored-pass");
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>", makeTransportConfig({ systemEmailPassword: "typed-pass" }));
+
+				expect(settingsService.getDBSettings).not.toHaveBeenCalled();
+				expect(settingsService.getSystemEmailPassword).not.toHaveBeenCalled();
+				expect(sentAuth(nodemailer).pass).toBe("typed-pass");
+			});
+
+			it.each([
+				["no password", undefined],
+				["an empty password", ""],
+				["a password of only spaces", "   "],
+			])("fills in the stored password for a transport config with %s", async (_label, systemEmailPassword) => {
+				const settingsService = createStoredSettingsService(true, "stored-pass");
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+				const config = makeTransportConfig({ systemEmailHost: "typed.example.com", systemEmailUser: "typed-user", systemEmailPassword });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>", config);
+
+				expect(sentAuth(nodemailer)).toEqual({ user: "typed-user", pass: "stored-pass" });
+				expect(sentHost(nodemailer)).toBe("typed.example.com");
+			});
+
+			it("sends a transport config without a password when none is stored", async () => {
+				const settingsService = createStoredSettingsService(false, null);
+				const nodemailer = createMockNodemailer();
+				const { service } = createService({ settingsService, nodemailer });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>", makeTransportConfig({ systemEmailPassword: undefined }));
+
+				expect(settingsService.getSystemEmailPassword).not.toHaveBeenCalled();
+				expect(sentAuth(nodemailer).pass).toBeUndefined();
+			});
+
+			it("does not change the transport config it was given", async () => {
+				const settingsService = createStoredSettingsService(true, "stored-pass");
+				const { service } = createService({ settingsService });
+				const config = makeTransportConfig({ systemEmailPassword: "" });
+
+				await service.sendEmail("to@example.com", "Subject", "<p>body</p>", config);
+
+				expect(config.systemEmailPassword).toBe("");
+			});
 		});
 
 		it("creates transporter with correct email config", async () => {

@@ -10,7 +10,7 @@ export type QueueMode = (typeof QueueModes)[number];
 export const LogLevels = ["error", "warn", "info", "debug"] as const;
 export type LogLevel = (typeof LogLevels)[number];
 import type { z } from "zod";
-import type { emailTransportConfigSchema, settingsSchema, settingsThresholdsSchema } from "./app-settings.schema.js";
+import type { emailTransportConfigSchema, settingsSchema } from "./app-settings.schema.js";
 
 // Rendered into GET /config.js as window.__CHECKMATE_CONFIG__; keys left unset
 // fall back to the client's same-origin defaults.
@@ -24,6 +24,10 @@ export type SettingsUpdate = {
 	[K in keyof Settings]?: Settings[K] | null;
 };
 
-export type SettingsThresholds = z.infer<typeof settingsThresholdsSchema>;
+export type SettingsUpdateInput = SettingsUpdate & {
+	clearPagespeedApiKey?: boolean;
+	clearSystemEmailPassword?: boolean;
+};
+
 export type Settings = z.infer<typeof settingsSchema>;
 export type EmailTransportConfig = z.infer<typeof emailTransportConfigSchema>;

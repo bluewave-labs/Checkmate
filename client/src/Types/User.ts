@@ -18,8 +18,14 @@ export interface User {
 	role: UserRole[];
 	teamId: string;
 	checkTTL?: number;
+	whatsNewSeen?: string;
 	createdAt: string;
 	updatedAt: string;
+}
+
+export interface SetupState {
+	superAdminExists: boolean;
+	setupTokenRequired: boolean;
 }
 
 export interface AuthResponse {

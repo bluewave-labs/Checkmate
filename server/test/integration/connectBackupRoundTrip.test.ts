@@ -102,6 +102,38 @@ describeWithTools("Connect backup round trip (real mongodump and mongorestore)",
 		expect(await restored.collection("checks").countDocuments()).toBe(0);
 	}, 120_000);
 
+	it.each(["full", "config"] as const)(
+		"leaves the collections migrations keep as backups out of a %s dump",
+		async (kind) => {
+			const dbName = `leftover_${kind}_db`;
+			const source = mongoose.connection.useDb(dbName);
+			await source.collection("monitors").insertOne({ name: "a" });
+			await source.collection("checks_backup").insertOne({ name: "leftover" });
+			await source.collection("checks_backup_response_time").insertOne({ name: "leftover" });
+			const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "connect-roundtrip-"));
+			const archive = path.join(dir, "dump.archive.gz");
+
+			try {
+				const tools = toolsFor(dbName);
+				await tools.withWorkDir(async (_dir, configFile) => {
+					const dump = tools.dump(configFile, dbName, kind);
+					await Promise.all([fs.promises.writeFile(archive, dump.stdout), dump.exited]);
+				});
+				execFileSync(
+					"mongorestore",
+					[`--uri=${mongod.getUri()}`, `--archive=${archive}`, "--gzip", `--nsFrom=${dbName}.*`, `--nsTo=${dbName}_unfiltered.*`],
+					{ stdio: "ignore" }
+				);
+			} finally {
+				await fs.promises.rm(dir, { recursive: true, force: true });
+			}
+
+			const restored = await mongoose.connection.useDb(`${dbName}_unfiltered`).listCollections();
+			expect(restored.map(({ name }) => name)).toEqual(["monitors"]);
+		},
+		120_000
+	);
+
 	it("replaces what was there (--drop)", async () => {
 		const target = mongoose.connection.useDb("dropped_db");
 		await target.collection("monitors").insertMany([{ name: "stale-1" }, { name: "stale-2" }, { name: "stale-3" }, { name: "stale-4" }]);

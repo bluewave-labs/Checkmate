@@ -3,16 +3,22 @@ import {
 	DeploymentType,
 	Settings,
 	SettingsUpdate,
+	SettingsUpdateInput,
 	type ClientRuntimeConfig,
 	type DbType,
 	type QueueMode,
 } from "@/domain/app-settings/app-settings.type.js";
 import { AppError, internalError } from "@/utils/AppError.js";
+import { appSettingsErrors } from "@/domain/app-settings/app-settings.errors.js";
 import { ValidatedEnv } from "@/config/envValidation.js";
 import type { StringValue } from "ms";
+import { MS_PER_MINUTE } from "@/utils/time.js";
+import { toSecretAction } from "@/utils/secretField.js";
+
 const SERVICE_NAME = "SettingsService";
 
 export type EnvConfig = {
+	setupToken: string | null;
 	jwtSecret: string;
 	jwtTTL: StringValue;
 	nodeEnv: string;
@@ -39,10 +45,16 @@ export interface ISettingsService {
 	areStatusPageThemesEnabled(): boolean;
 	getDBSettings(): Promise<Settings>;
 	getCachedDBSettings(): Promise<Settings>;
-	updateDbSettings(newSettings: SettingsUpdate): Promise<Settings>;
+	updateDbSettings(newSettings: SettingsUpdateInput): Promise<Settings>;
+	updateEmailSettings(newSettings: SettingsUpdateInput): Promise<Settings>;
+	getPagespeedApiKey(): Promise<string | null>;
+	getSystemEmailPassword(): Promise<string | null>;
 }
 
-const DB_SETTINGS_CACHE_TTL_MS = 60_000;
+const DB_SETTINGS_CACHE_TTL_MS = MS_PER_MINUTE;
+
+type SecretField = "pagespeedApiKey" | "systemEmailPassword";
+type SecretFlag = "pagespeedKeySet" | "emailPasswordSet";
 
 type CachedSettings = {
 	value: Promise<Settings>;
@@ -59,6 +71,7 @@ export class SettingsService implements ISettingsService {
 		private dbSettingsTTLMs: number = DB_SETTINGS_CACHE_TTL_MS
 	) {
 		this.settings = {
+			setupToken: env.SETUP_TOKEN || null,
 			jwtSecret: env.JWT_SECRET,
 			jwtTTL: env.TOKEN_TTL as StringValue,
 			nodeEnv: env.NODE_ENV,
@@ -109,10 +122,51 @@ export class SettingsService implements ISettingsService {
 		return this.settingsRepository;
 	}
 
-	updateDbSettings = async (newSettings: SettingsUpdate) => {
-		const updated = await this.getRepository().update(newSettings);
+	private assertRollupTTLNotBelowCheckTTL = async (newSettings: SettingsUpdate): Promise<void> => {
+		if (typeof newSettings.rollupTTL !== "number") return;
+		const checkTTL = newSettings.checkTTL ?? (await this.getDBSettings()).checkTTL;
+		if (newSettings.rollupTTL >= checkTTL) return;
+		throw new AppError(appSettingsErrors.rollupTTLBelowCheckTTL, { service: SERVICE_NAME });
+	};
+
+	private applySecret = (update: SettingsUpdate, field: SecretField, flag: SecretFlag, clear: boolean | undefined): void => {
+		const action = toSecretAction(update[field] ?? undefined, clear);
+		if (action === "keep") {
+			delete update[field];
+			return;
+		}
+		if (action === "clear") {
+			update[field] = null;
+			update[flag] = false;
+			return;
+		}
+		update[flag] = true;
+	};
+
+	private writeSettings = async (newSettings: SettingsUpdateInput): Promise<Settings> => {
+		const { clearPagespeedApiKey, clearSystemEmailPassword, ...update } = newSettings;
+		this.applySecret(update, "pagespeedApiKey", "pagespeedKeySet", clearPagespeedApiKey);
+		this.applySecret(update, "systemEmailPassword", "emailPasswordSet", clearSystemEmailPassword);
+		const updated = await this.getRepository().update(update);
 		this.dbSettingsCache = null;
 		return updated;
+	};
+
+	updateDbSettings = async (newSettings: SettingsUpdateInput) => {
+		await this.assertRollupTTLNotBelowCheckTTL(newSettings);
+		return this.writeSettings(newSettings);
+	};
+
+	updateEmailSettings = async (newSettings: SettingsUpdateInput) => {
+		return this.writeSettings(newSettings);
+	};
+
+	getPagespeedApiKey = async () => {
+		return this.getRepository().findPagespeedApiKey();
+	};
+
+	getSystemEmailPassword = async () => {
+		return this.getRepository().findSystemEmailPassword();
 	};
 
 	getDBSettings = async () => {

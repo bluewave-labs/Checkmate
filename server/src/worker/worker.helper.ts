@@ -1,7 +1,6 @@
 const SERVICE_NAME = "JobQueueHelper";
 import { ISettingsService } from "@/domain/app-settings/app-settings.service.js";
 import { ICheckService } from "@/domain/checks/check.service.js";
-import { CHECK_TTL_SENTINEL } from "@/domain/checks/check.type.js";
 import { IChecksRepository } from "@/domain/checks/check.repository.interface.js";
 import { IGeoChecksRepository } from "@/domain/geo-checks/geo-check.repository.interface.js";
 import { IIncidentsRepository } from "@/domain/incidents/incident.repository.interface.js";
@@ -13,10 +12,12 @@ import { ILogger } from "@/utils/logger/logger.js";
 import { IDockerLogsRepository } from "@/domain/docker/docker-log.repository.interface.js";
 import { ITelemetryService } from "@/domain/telemetry/telemetry.service.js";
 import { IConnectHeartbeatService } from "@/domain/connect/connect-heartbeat.service.js";
-
+import { ICheckRollupsRepository } from "@/domain/check-rollups/check-rollup.repository.interface.js";
+import { ICheckRollupService } from "@/domain/check-rollups/check-rollup.service.js";
 export interface IWorkerHelper {
 	getCleanupOrphanedJob(): () => Promise<void>;
 	getCleanupRetentionJob(): () => Promise<void>;
+	getRollupChecksJob(): () => Promise<void>;
 	getTelemetryJob(): () => Promise<void>;
 	getConnectHeartbeatJob(): () => Promise<void>;
 }
@@ -37,6 +38,8 @@ export class WorkerHelper implements IWorkerHelper {
 	private dockerLogsRepository: IDockerLogsRepository;
 	private telemetryService: ITelemetryService;
 	private connectHeartbeatService: IConnectHeartbeatService;
+	private checkRollupsRepository: ICheckRollupsRepository;
+	private checkRollupService: ICheckRollupService;
 
 	constructor(
 		logger: ILogger,
@@ -51,7 +54,9 @@ export class WorkerHelper implements IWorkerHelper {
 		geoChecksRepository: IGeoChecksRepository,
 		dockerLogsRepository: IDockerLogsRepository,
 		telemetryService: ITelemetryService,
-		connectHeartbeatService: IConnectHeartbeatService
+		connectHeartbeatService: IConnectHeartbeatService,
+		checkRollupsRepository: ICheckRollupsRepository,
+		checkRollupService: ICheckRollupService
 	) {
 		this.logger = logger.child({ service: SERVICE_NAME });
 		this.checkService = checkService;
@@ -66,6 +71,8 @@ export class WorkerHelper implements IWorkerHelper {
 		this.dockerLogsRepository = dockerLogsRepository;
 		this.telemetryService = telemetryService;
 		this.connectHeartbeatService = connectHeartbeatService;
+		this.checkRollupsRepository = checkRollupsRepository;
+		this.checkRollupService = checkRollupService;
 	}
 
 	getTelemetryJob = () => {
@@ -110,6 +117,12 @@ export class WorkerHelper implements IWorkerHelper {
 					this.logger.info({ count: deletedChecksCount }, "Deleted orphaned checks");
 				}
 
+				// Remove orphaned rollups
+				const deletedRollupsCount = await this.checkRollupsRepository.deleteByMonitorIdsNotIn(allMonitorIds);
+				if (deletedRollupsCount > 0) {
+					this.logger.info({ count: deletedRollupsCount }, "Deleted orphaned check rollups");
+				}
+
 				// Remove orphaned incidents
 				const deletedIncidentsCount = await this.incidentsRepository.deleteByMonitorIdsNotIn(allMonitorIds);
 				if (deletedIncidentsCount > 0) {
@@ -145,19 +158,19 @@ export class WorkerHelper implements IWorkerHelper {
 		return async () => {
 			try {
 				const settings = await this.settingsService.getDBSettings();
-
-				const checkTTL = settings.checkTTL; // Check TTL is in DAYS, not MS
-
-				if (checkTTL === CHECK_TTL_SENTINEL) {
-					this.logger.info("Check TTL is set to unlimited, skipping cleanup");
-					return;
-				}
-				const checkTTLInMs = checkTTL * 24 * 60 * 60 * 1000;
-				const cutoffDate = new Date(Date.now() - checkTTLInMs);
-				const deleteCount = await this.checkService.deleteOlderThan(cutoffDate);
-				this.logger.info({ count: deleteCount, cutoff: cutoffDate.toISOString() }, "Deleted checks older than the retention cutoff");
+				await this.checkService.applyRetention(settings.checkTTL, settings.rollupTTL);
 			} catch (error: unknown) {
 				this.logger.error({ err: error }, "Retention cleanup failed");
+			}
+		};
+	};
+
+	getRollupChecksJob = () => {
+		return async () => {
+			try {
+				await this.checkRollupService.rollUpClosedBuckets();
+			} catch (error: unknown) {
+				this.logger.error({ err: error }, "Check rollup failed");
 			}
 		};
 	};

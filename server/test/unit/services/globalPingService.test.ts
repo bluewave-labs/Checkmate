@@ -276,18 +276,42 @@ describe("GlobalPingService", () => {
 	// ── transformResults (via pollForResults) ────────────────────────────
 
 	describe("transformResults", () => {
-		it("skips probes with non-finished status", async () => {
+		it.each([
+			["offline probes", { status: "offline" }],
+			["internal failures", { status: "failed", failureSource: "internal" }],
+			["resolver failures", { status: "failed", failureSource: "resolver" }],
+		])("skips %s", async (_label, result) => {
 			const { service } = createService();
 			mockGotGet.mockResolvedValue({
 				body: {
 					status: "finished",
-					results: [makeProbeResult({ result: { status: "failed" } }), makeProbeResult({ result: { status: "timeout" } })],
+					results: [makeProbeResult({ result })],
 				},
 			});
 
 			const results = await service.pollForResults("meas-123");
 
 			expect(results).toEqual([]);
+		});
+
+		it.each([
+			["target failures", { status: "failed", failureSource: "target" }],
+			["failures without a source", { status: "failed" }],
+		])("reports %s as down", async (_label, result) => {
+			const { service } = createService();
+			mockGotGet.mockResolvedValue({
+				body: {
+					status: "finished",
+					results: [makeProbeResult({ result })],
+				},
+			});
+
+			const results = await service.pollForResults("meas-123");
+
+			expect(results).toHaveLength(1);
+			expect(results[0].status).toBe(false);
+			expect(results[0].statusCode).toBe(5000);
+			expect(results[0].timings.total).toBe(0);
 		});
 
 		it("transforms HTTP results with statusCode and timings", async () => {

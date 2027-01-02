@@ -1,18 +1,23 @@
-import { type DateRange } from "@/types/query.js";
+import { RawOnlyDateRanges, type DateRange } from "@/types/query.js";
+import { MS_PER_HOUR, MS_PER_DAY, MS_PER_WEEK } from "@/utils/time.js";
+
+export const usesRollups = (dateRange: DateRange): boolean => !RawOnlyDateRanges.some((range) => range === dateRange);
 
 export const getDateForRange = (dateRange: DateRange): Date => {
 	const now = Date.now();
 	switch (dateRange) {
 		case "recent":
-			return new Date(now - 2 * 60 * 60 * 1000); // 2 hours
+			return new Date(now - 2 * MS_PER_HOUR);
 		case "hour":
-			return new Date(now - 60 * 60 * 1000); // 1 hour
+			return new Date(now - MS_PER_HOUR);
 		case "day":
-			return new Date(now - 24 * 60 * 60 * 1000); // 1 day
+			return new Date(now - MS_PER_DAY);
 		case "week":
-			return new Date(now - 7 * 24 * 60 * 60 * 1000); // 7 days
+			return new Date(now - MS_PER_WEEK);
 		case "month":
-			return new Date(now - 30 * 24 * 60 * 60 * 1000); // 30 days
+			return new Date(now - 30 * MS_PER_DAY);
+		case "year":
+			return new Date(now - 365 * MS_PER_DAY);
 		case "all":
 			return new Date(0);
 		default:
@@ -27,6 +32,7 @@ export const getDateFormat = (dateRange: DateRange): string => {
 		day: "%Y-%m-%dT%H:00:00Z",
 		week: "%Y-%m-%dT00:00:00Z",
 		month: "%Y-%m-%dT00:00:00Z",
+		year: "%Y-%m-%dT00:00:00Z",
 		all: "%Y-%m-%dT00:00:00Z",
 	};
 	return formatLookup[dateRange];

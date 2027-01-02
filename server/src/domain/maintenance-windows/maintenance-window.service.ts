@@ -14,6 +14,7 @@ export interface IMaintenanceWindowService {
 		teamId: string;
 		monitorIDs: string[];
 		name: string;
+		description?: string;
 		active: boolean;
 		duration: number;
 		durationUnit: DurationUnit;
@@ -99,6 +100,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		teamId,
 		monitorIDs,
 		name,
+		description,
 		active,
 		duration,
 		durationUnit,
@@ -109,6 +111,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		teamId: string;
 		monitorIDs: string[];
 		name: string;
+		description?: string;
 		active: boolean;
 		duration: number;
 		durationUnit: DurationUnit;
@@ -130,6 +133,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 			teamId,
 			monitorIds: monitorIDs,
 			name: name,
+			...(description !== undefined ? { description } : {}),
 			active: active,
 			duration: duration,
 			durationUnit: durationUnit,
@@ -195,6 +199,7 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		body: Partial<Omit<MaintenanceWindow, "monitorIds">> & { monitors?: string[] };
 	}) => {
 		const existing = await this.maintenanceWindowsRepository.findById(id, teamId);
+		this.assertValidSchedule(existing, body);
 
 		const { monitors, ...rest } = body;
 		const update: Partial<MaintenanceWindow> = rest;
@@ -229,5 +234,20 @@ export class MaintenanceWindowService implements IMaintenanceWindowService {
 		}
 
 		return updated;
+	};
+
+	private assertValidSchedule = (existing: MaintenanceWindow, body: Partial<MaintenanceWindow>) => {
+		if (body.start === undefined && body.end === undefined && body.repeat === undefined) return;
+
+		const start = new Date(body.start ?? existing.start).getTime();
+		const end = new Date(body.end ?? existing.end).getTime();
+		const repeat = body.repeat ?? existing.repeat;
+
+		if (end <= start) {
+			throw new AppError(maintenanceWindowErrors.endNotAfterStart, { service: SERVICE_NAME });
+		}
+		if (repeat === 0 && end <= Date.now()) {
+			throw new AppError(maintenanceWindowErrors.endInPast, { service: SERVICE_NAME });
+		}
 	};
 }

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { guardErrors } from "../../../openapi/registerRoutes.ts";
 import type { RouteTable } from "../../../src/api/routes/defineRoutes.ts";
+import { acceptsApiKey } from "../../../src/api/routes/buildRouter.ts";
 import type { ErrorDefinition } from "../../../src/utils/AppError.ts";
 import { createThrowScanner, definitionId, type ThrowSite } from "../../helpers/throwScanner.ts";
 
@@ -70,7 +71,7 @@ const reportsFor = (names: Map<ErrorDefinition, string>, { name, table }: Resour
 		const listed = (route.errors ?? []).map(nameOf);
 		return {
 			label,
-			documented: [...guardErrors(route, route.auth ?? table.auth).map(nameOf), ...listed],
+			documented: [...guardErrors(route, route.auth ?? table.auth, acceptsApiKey(table, route)).map(nameOf), ...listed],
 			listed,
 			thrown: scanner.throwSitesOf(`${controllersDir}/${name}Controller.ts`, route.handler),
 		};

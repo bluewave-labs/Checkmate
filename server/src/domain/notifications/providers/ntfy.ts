@@ -49,7 +49,7 @@ export class NtfyProvider extends NotificationProvider {
 			await got.post(this.buildTopicUrl(notification.address, notification.topic), {
 				body: this.buildNtfyText(message),
 				headers: {
-					Title: message.content.title,
+					Title: this.encodeTitle(message.content.title),
 					Priority: this.mapPriority(message.severity),
 					Tags: this.mapTags(message.severity),
 					...authHeaders,
@@ -66,6 +66,11 @@ export class NtfyProvider extends NotificationProvider {
 
 	private buildTopicUrl(address: string, topic: string): string {
 		return `${address.replace(/\/+$/, "")}/${encodeURIComponent(topic)}`;
+	}
+
+	private encodeTitle(title: string): string {
+		if (/^[\x20-\x7e]*$/.test(title)) return title;
+		return `=?UTF-8?B?${Buffer.from(title).toString("base64")}?=`;
 	}
 
 	/**

@@ -7,9 +7,10 @@ import {
 	type QueueWorkerDocument,
 	type WorkerEgressDocument,
 } from "@/domain/queue-workers/queue-worker.model.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 const SERVICE_NAME = "MongoQueueWorkersRepository";
 
-class MongoQueueWorkersRepository implements IQueueWorkersRepository {
+class MongoQueueWorkersRepository extends MongoRepository implements IQueueWorkersRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEgressEntity = (egress: WorkerEgressDocument): WorkerEgress => {

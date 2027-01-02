@@ -1,37 +1,39 @@
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import {
 	Table,
 	type Header,
 	Pagination,
 	StatusLabel,
 	ColoredLabel,
+	SignalLabel,
+	Icon,
 } from "@/Components/design-elements";
 import { HeatmapResponseTime, HistogramResponseTime } from "@/Components/common";
-import { ActionsMenu } from "@/Components/actions-menu";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { MonitorActionsMenu } from "@/Components/monitors/MonitorActionsMenu";
 
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
-import { usePost } from "@/Hooks/UseApi";
 import { useSelector } from "react-redux";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 import type { Monitor } from "@/Types/Monitor";
-import type { ActionMenuItem } from "@/Components/actions-menu";
 import type { RootState } from "@/Types/state";
 import { Checkbox } from "@/Components/inputs";
 import type { Tag } from "@/Types/Tag";
+import type { Group } from "@/Types/Group";
 import type { SortOrder } from "@/Types/Query";
-import { SPACING } from "@/Utils/Theme/constants";
+import { SPACING, LAYOUT } from "@/Utils/Theme/constants";
 import { getNextMonitorSort, getUptimePercentageColor } from "@/Utils/MonitorUtils";
 import { formatPercentage } from "@/Utils/FormatUtils";
+import { toSignalKey } from "@/Utils/Theme/Palette";
 
 interface MonitorTableProps {
 	monitors: Monitor[];
 	tags: Tag[];
+	groups: Group[];
 	refetch: () => void;
 	setSelectedMonitor: (monitor: Monitor | null) => void;
 	sortField: string;
@@ -49,6 +51,7 @@ interface MonitorTableProps {
 export const MonitorTable = ({
 	monitors,
 	tags,
+	groups,
 	refetch,
 	setSelectedMonitor,
 	sortField,
@@ -66,7 +69,6 @@ export const MonitorTable = ({
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const chartType = useSelector((state: RootState) => state.ui?.chartType ?? "histogram");
-	const { post } = usePost<Record<string, never>, Monitor>();
 	const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 
 	const selectedSet = new Set(selectedRows);
@@ -94,74 +96,6 @@ export const MonitorTable = ({
 		setSort(nextSort.field, nextSort.order);
 	};
 
-	const isBrowserOpenable = (monitor: Monitor): boolean => {
-		if (monitor.type !== "http" && monitor.type !== "pagespeed") return false;
-		return /^https?:\/\//i.test(monitor.url ?? "");
-	};
-
-	const getActions = (monitor: Monitor): ActionMenuItem[] => {
-		const actions: ActionMenuItem[] = [];
-		if (isBrowserOpenable(monitor)) {
-			actions.push({
-				id: 1,
-				label: t("pages.common.monitors.actions.openSite"),
-				action: () => {
-					window.open(monitor.url, "_blank", "noreferrer");
-				},
-				closeMenu: true,
-			});
-		}
-		actions.push(
-			{
-				id: 2,
-				label: t("pages.common.monitors.actions.details"),
-				action: () => {
-					navigate(`${monitor.id}`);
-				},
-			},
-			{
-				id: 3,
-				label: t("pages.common.monitors.actions.incidents"),
-				action: () => {
-					navigate(`/incidents?monitorId=${monitor.id}`);
-				},
-			},
-			{
-				id: 4,
-				label: t("pages.common.monitors.actions.configure"),
-				adminOnly: true,
-				action: () => {
-					navigate(`/uptime/configure/${monitor.id}`);
-				},
-			},
-			{
-				id: 6,
-				label:
-					monitor.isActive === false
-						? t("pages.common.monitors.actions.resume")
-						: t("pages.common.monitors.actions.pause"),
-				adminOnly: true,
-				action: async () => {
-					await post(`/monitors/pause/${monitor.id}`, {});
-					refetch();
-				},
-				closeMenu: true,
-			},
-			{
-				id: 7,
-				label: (
-					<Typography color={theme.palette.error.main}>
-						{t("pages.common.monitors.actions.delete")}
-					</Typography>
-				),
-				adminOnly: true,
-				action: () => setSelectedMonitor(monitor),
-				closeMenu: true,
-			}
-		);
-		return actions;
-	};
-
 	const getHeaders = (chartType: string) => {
 		const renderSortIcon = (isActive: boolean) => (
 			<Box
@@ -171,9 +105,9 @@ export const MonitorTable = ({
 			>
 				{isActive ? (
 					sortOrder === "asc" ? (
-						<ArrowUp size={16} />
+						<Icon icon={ArrowUp} />
 					) : (
-						<ArrowDown size={16} />
+						<Icon icon={ArrowDown} />
 					)
 				) : null}
 			</Box>
@@ -210,7 +144,7 @@ export const MonitorTable = ({
 				mobileLabel: t("common.table.headers.name"),
 				content: (
 					<Stack
-						gap={theme.spacing(4)}
+						gap={theme.spacing(LAYOUT.XS)}
 						direction={"row"}
 						alignItems={"center"}
 						onClick={(e) => handleSort(e, "name")}
@@ -230,14 +164,14 @@ export const MonitorTable = ({
 				mobileLabel: t("common.table.headers.status"),
 				content: (
 					<Stack
-						gap={theme.spacing(4)}
+						gap={theme.spacing(LAYOUT.XS)}
 						direction={"row"}
 						justifyContent={"center"}
 						alignItems={"center"}
 						onClick={(e) => handleSort(e, "status")}
 						sx={{ cursor: "pointer" }}
 					>
-						<Box width={theme.spacing(8)} />
+						<Box width={theme.spacing(LAYOUT.MD)} />
 						{t("common.table.headers.status")}
 						{renderSortIcon(sortField === "status")}
 					</Stack>
@@ -264,12 +198,11 @@ export const MonitorTable = ({
 					const uptimePercentage = row.uptimePercentage ?? 0;
 					const formattedPercentage = formatPercentage(uptimePercentage);
 					const paletteKey = getUptimePercentageColor(uptimePercentage);
-					const color = theme.palette[paletteKey].main;
 					return (
 						<Stack alignItems={"center"}>
-							<ColoredLabel
+							<SignalLabel
 								text={formattedPercentage}
-								color={color}
+								signal={toSignalKey(paletteKey)}
 							/>
 						</Stack>
 					);
@@ -307,14 +240,14 @@ export const MonitorTable = ({
 				mobileLabel: t("common.table.headers.type"),
 				content: (
 					<Stack
-						gap={theme.spacing(4)}
+						gap={theme.spacing(LAYOUT.XS)}
 						direction={"row"}
 						justifyContent={"center"}
 						alignItems={"center"}
 						onClick={(e) => handleSort(e, "type")}
 						sx={{ cursor: "pointer" }}
 					>
-						<Box width={theme.spacing(8)} />
+						<Box width={theme.spacing(LAYOUT.MD)} />
 						{t("common.table.headers.type")}
 						{renderSortIcon(sortField === "type")}
 					</Stack>
@@ -329,7 +262,15 @@ export const MonitorTable = ({
 				id: "actions",
 				content: t("common.table.headers.actions"),
 				render: (row) => {
-					return <ActionsMenu items={getActions(row)} />;
+					return (
+						<MonitorActionsMenu
+							monitor={row}
+							groups={groups}
+							configurePath={`/uptime/configure/${row.id}`}
+							refetch={refetch}
+							onDelete={setSelectedMonitor}
+						/>
+					);
 				},
 			},
 		];
@@ -347,6 +288,8 @@ export const MonitorTable = ({
 					navigate(`/uptime/${row.id}`);
 				}}
 				isRowSelected={(row) => isRowSelected(row.id)}
+				sortedColumnId={sortField || undefined}
+				sortDirection={sortOrder}
 			/>
 			<Pagination
 				component="div"

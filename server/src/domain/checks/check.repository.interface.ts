@@ -5,7 +5,7 @@ import type {
 	DailyCheckBucket,
 	DockerChecksResult,
 	DockerContainerStats,
-	HardwareChecksResult,
+	HardwareMetrics,
 	PageSpeedChecksResult,
 	UptimeChecksResult,
 } from "@/domain/checks/check.type.js";
@@ -19,6 +19,7 @@ export interface IChecksRepository {
 	createChecks(checks: Check[]): Promise<Check[]>;
 
 	// single fetch
+	findOldestCreatedAt(): Promise<Date | null>;
 	// collection fetch
 	findByMonitorId(
 		monitorId: string,
@@ -40,17 +41,18 @@ export interface IChecksRepository {
 	findByDateRangeAndMonitorId(
 		monitorId: string,
 		dateRange: DateRange,
-		options?: { type?: MonitorType }
-	): Promise<UptimeChecksResult | HardwareChecksResult | PageSpeedChecksResult | DockerChecksResult>;
+		options?: { type?: Exclude<MonitorType, "hardware"> }
+	): Promise<UptimeChecksResult | PageSpeedChecksResult | DockerChecksResult>;
 	findDockerContainerChecks(monitorId: string, containerName: string, dateRange: DateRange): Promise<Omit<DockerContainerStats, "restartsInRange">>;
+	findHardwareMetrics(monitorId: string, dateRange: DateRange, intervalMs: number): Promise<HardwareMetrics>;
 	findSummaryByTeamId(teamId: string, dateRange: DateRange, monitorId?: string): Promise<ChecksSummary>;
 	findUnevaluatedByMonitorId(monitorId: string, pending: PendingCheck[]): Promise<Check[]>;
 	getDailyStatusBuckets(monitorIds: string[], days: number, timezone: string): Promise<DailyCheckBucket[]>;
-
 	// update
 	//delete
 	deleteByMonitorId(monitorId: string): Promise<number>;
 	deleteByTeamId(teamId: string): Promise<number>;
 	deleteByMonitorIdsNotIn(monitorIds: string[]): Promise<number>;
 	deleteOlderThan(date: Date): Promise<number>;
+	setExpireAfterSeconds(seconds: number | null): Promise<boolean>;
 }

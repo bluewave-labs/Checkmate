@@ -8,6 +8,7 @@ export const geoCheckRoutes: RouteTable<IGeoCheckController> = {
 	prefix: "/geo-checks",
 	tag: "geo-checks",
 	auth: "jwt",
+	apiKey: true,
 	routes: [
 		{
 			method: "get",

@@ -1,0 +1,26 @@
+name: Build Check (Server)
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/check-build-server.yml"
+  workflow_dispatch:
+
+jobs:
+  build-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm install
+
+      - name: Check server build
+        working-directory: server
+        run: npm run build

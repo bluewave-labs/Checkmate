@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { publicIncidentSchema } from "@/domain/incidents/incident.schema.js";
-import { booleanCoercion, dnsHostnameRegex, timezoneValidation } from "./shared.js";
+import { booleanCoercion, dnsHostnameRegex, monitorIdValidation, timezoneValidation } from "./shared.js";
 import { StatusPageTypes, StatusPageThemes, StatusPageThemeModes, StatusPageRanges } from "@/domain/status-pages/status-page.type.js";
 import { normalizeStatusPageDomain } from "@/utils/statusPageDomain.js";
 import { cssReferencesExternalResource } from "@/utils/customCss.js";
@@ -17,7 +17,7 @@ export const getStatusPageParamValidation = z.object({
 
 export const getPublicMonitorIncidentsParamValidation = z.object({
 	url: z.string().min(1, "URL is required"),
-	monitorId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Must be a valid monitor ID"),
+	monitorId: monitorIdValidation,
 });
 
 export const getPublicMonitorIncidentsQueryValidation = z.object({
@@ -53,8 +53,8 @@ export const createStatusPageBodyValidation = z
 		customDomain: customDomainValidation,
 		timezone: timezoneValidation.optional(),
 		color: z.string().optional(),
-		monitors: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/, "Must be a valid monitor ID")).min(1, "At least one monitor is required"),
-		subMonitors: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/)).optional(),
+		monitors: z.array(monitorIdValidation).min(1, "At least one monitor is required"),
+		subMonitors: z.array(monitorIdValidation).optional(),
 		deleteSubmonitors: z.boolean().optional(),
 		isPublished: booleanCoercion,
 		showCharts: booleanCoercion.optional(),

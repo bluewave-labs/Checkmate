@@ -4,9 +4,9 @@ import { DOCKER_LOG_TAIL_LINES, DockerLogLine } from "@/domain/docker/docker.typ
 import { DockerStatusPayload, MonitorStatusResponse } from "@/types/network.js";
 import { ILogger } from "@/utils/logger/logger.js";
 import mongoose from "mongoose";
+import { MS_PER_DAY } from "@/utils/time.js";
 
 const SERVICE_NAME = "DockerLogsService";
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface IDockerLogsService {
 	buildDockerLogs(status: MonitorStatusResponse<DockerStatusPayload>): Promise<DockerLog[]>;

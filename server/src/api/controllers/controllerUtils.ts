@@ -5,6 +5,7 @@ import sslChecker, { SSLDetails } from "ssl-checker";
 import * as whoiser from "whoiser";
 import { parse as parseDomain } from "tldts";
 import { Request, Response } from "express";
+import { MS_PER_MINUTE, MS_PER_HOUR } from "@/utils/time.js";
 
 type SSLCheckerType = typeof sslChecker;
 type WhoisModule = typeof whoiser;
@@ -29,8 +30,8 @@ export const fetchMonitorCertificate = async (checker: SSLCheckerType, monitor: 
 };
 
 const WHOIS_TIMEOUT_MS = 10_000;
-const DOMAIN_EXPIRY_CACHE_POSITIVE_TTL_MS = 60 * 60 * 1000; // 1 hour
-const DOMAIN_EXPIRY_CACHE_NEGATIVE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const DOMAIN_EXPIRY_CACHE_POSITIVE_TTL_MS = MS_PER_HOUR;
+const DOMAIN_EXPIRY_CACHE_NEGATIVE_TTL_MS = 10 * MS_PER_MINUTE;
 const EXPIRY_DATE_KEY_PATTERN = /(expiry date|expiration|paid-?till|registration expiration)/i;
 // TODO: remove once whoiser is upgraded to 2.x, which already has the current .tr server.
 const WHOIS_SERVER_OVERRIDES: Record<string, string> = {

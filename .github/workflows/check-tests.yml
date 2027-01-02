@@ -1,6 +1,9 @@
 name: Test Check (Server)
 on:
   pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/check-tests.yml"
   workflow_dispatch:
 
 jobs:

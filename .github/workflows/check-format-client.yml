@@ -1,0 +1,26 @@
+name: Format Check (Client)
+on:
+  pull_request:
+    paths:
+      - "client/**"
+      - ".github/workflows/check-format-client.yml"
+  workflow_dispatch:
+
+jobs:
+  format-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm install
+
+      - name: Check client formatting
+        working-directory: client
+        run: npm run format-check

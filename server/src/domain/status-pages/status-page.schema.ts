@@ -17,7 +17,7 @@ export const statusPageSchema = z
 		companyName: z.string(),
 		url: z.string(),
 		customDomain: z.string().nullable(),
-		timezone: z.string().optional(),
+		timezone: z.string(),
 		color: z.string(),
 		monitors: z.array(z.string()),
 		subMonitors: z.array(z.string()),
@@ -86,7 +86,21 @@ const publicStatusPagePayloadExample = {
 			],
 		},
 	],
+	maintenanceWindows: [],
 };
+
+export const publicMaintenanceWindowSchema = z
+	.object({
+		id: z.string(),
+		name: z.string(),
+		description: z.string(),
+		monitorIds: z.array(z.string()),
+		start: z.string(),
+		end: z.string(),
+		repeat: z.number(),
+		isActive: z.boolean(),
+	})
+	.meta({ id: "PublicMaintenanceWindow" });
 
 // range and checkTTLDays are present only when range !== "latest"; bucketTimezone is always
 // present so public pages can render check times in the page's configured timezone.
@@ -94,6 +108,7 @@ export const publicStatusPagePayloadSchema = z
 	.object({
 		statusPage: statusPageSchema,
 		monitors: z.array(publicStatusPageMonitorSchema),
+		maintenanceWindows: z.array(publicMaintenanceWindowSchema),
 		range: z.enum(StatusPageDayRanges).optional(),
 		bucketTimezone: z.string().optional(),
 		checkTTLDays: z.number().optional(),

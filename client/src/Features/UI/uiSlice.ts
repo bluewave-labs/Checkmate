@@ -45,6 +45,7 @@ interface UIState {
 	dashboardHiddenCards: DashboardCardKey[];
 	dashboardCardOrder: DashboardCardKey[];
 	dashboardUptimeOrder: SortOrder;
+	openMonitorGroups: Partial<Record<TableName, string[]>>;
 }
 
 const initialMode: ThemeMode = window?.matchMedia?.("(prefers-color-scheme: dark)")
@@ -88,6 +89,7 @@ const initialState: UIState = {
 	dashboardHiddenCards: [],
 	dashboardCardOrder: [...dashboardCardKeys],
 	dashboardUptimeOrder: "asc",
+	openMonitorGroups: {},
 };
 
 const uiSlice = createSlice({
@@ -150,6 +152,18 @@ const uiSlice = createSlice({
 		setDashboardUptimeOrder: (state, action: PayloadAction<SortOrder>) => {
 			state.dashboardUptimeOrder = action.payload;
 		},
+		toggleMonitorGroup: (
+			state,
+			action: PayloadAction<{ table: TableName; key: string }>
+		) => {
+			const { table, key } = action.payload;
+			const openKeys = state.openMonitorGroups[table] ?? [];
+			if (openKeys.includes(key)) {
+				state.openMonitorGroups[table] = openKeys.filter((openKey) => openKey !== key);
+				return;
+			}
+			state.openMonitorGroups[table] = [...openKeys, key];
+		},
 	},
 });
 
@@ -171,4 +185,5 @@ export const {
 	setDashboardHiddenCards,
 	setDashboardCardOrder,
 	setDashboardUptimeOrder,
+	toggleMonitorGroup,
 } = uiSlice.actions;

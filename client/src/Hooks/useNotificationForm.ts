@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { notificationSchema } from "@/Validation/notifications";
+import { createNotificationSchema } from "@/Validation/notifications";
 import type { NotificationFormData } from "@/Validation/notifications";
 import type { Notification } from "@/Types/Notification";
 
@@ -12,19 +12,21 @@ function buildDefaults(data: Notification | null): NotificationFormData {
 		type: data?.type ?? "email",
 		notificationName: data?.notificationName || "",
 		address: data?.address || "",
-		accessToken: data?.accessToken || "",
+		webhookUrl: "",
+		accessToken: "",
 		accountSid: data?.accountSid || "",
 		phone: data?.phone || "",
 		twilioPhoneNumber: data?.twilioPhoneNumber || "",
 		homeserverUrl: data?.homeserverUrl || "",
 		roomId: data?.roomId || "",
-		topic: data?.topic || "",
+		topic: "",
+		telegramThreadId: data?.telegramThreadId || "",
 	};
 }
 
 export const useNotificationForm = ({ data = null }: UseNotificationFormOptions = {}) => {
 	return useMemo(() => {
 		const defaults = buildDefaults(data);
-		return { schema: notificationSchema, defaults };
+		return { schema: createNotificationSchema(data), defaults };
 	}, [data]);
 };

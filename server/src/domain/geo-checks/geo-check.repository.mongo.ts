@@ -9,14 +9,15 @@ import type {
 	FlatGeoChecksQueryResult,
 } from "@/domain/geo-checks/geo-check.type.js";
 import { GeoCheckMetadataDocument, GeoCheckModel, type GeoCheckDocument } from "@/domain/geo-checks/geo-check.model.js";
-import mongoose, { PipelineStage } from "mongoose";
+import { PipelineStage } from "mongoose";
 import { getDateForRange, getDateFormat } from "@/utils/dataUtils.js";
 import { toStringId, toDateString } from "@/utils/mongoMappers.js";
 import { DateRange } from "@/types/query.js";
+import { MongoRepository } from "@/db/db.mongo.repository.base.js";
 
 const SERVICE_NAME = "GeoChecksRepository";
 
-class MongoGeoChecksRepository implements IGeoChecksRepository {
+class MongoGeoChecksRepository extends MongoRepository implements IGeoChecksRepository {
 	static SERVICE_NAME = SERVICE_NAME;
 
 	private toEntity = (doc: GeoCheckDocument): GeoCheck => {
@@ -57,7 +58,6 @@ class MongoGeoChecksRepository implements IGeoChecksRepository {
 			id: toStringId(doc._id),
 			metadata: mapMetadata(doc.metadata),
 			results: mapResults(doc.results),
-			expiry: toDateString(doc.expiry),
 			__v: doc.__v ?? 0,
 			createdAt: toDateString(doc.createdAt),
 			updatedAt: toDateString(doc.updatedAt),
@@ -68,12 +68,11 @@ class MongoGeoChecksRepository implements IGeoChecksRepository {
 		const docs = await GeoCheckModel.insertMany(
 			geoChecks.map((geoCheck) => ({
 				metadata: {
-					monitorId: new mongoose.Types.ObjectId(geoCheck.metadata.monitorId),
-					teamId: new mongoose.Types.ObjectId(geoCheck.metadata.teamId),
+					monitorId: this.toObjectId(geoCheck.metadata.monitorId),
+					teamId: this.toObjectId(geoCheck.metadata.teamId),
 					type: geoCheck.metadata.type,
 				},
 				results: geoCheck.results,
-				expiry: new Date(geoCheck.expiry),
 			}))
 		);
 		return docs.map((doc) => this.toEntity(doc));
@@ -88,7 +87,7 @@ class MongoGeoChecksRepository implements IGeoChecksRepository {
 		continents?: GeoContinent[]
 	): Promise<FlatGeoChecksQueryResult> => {
 		const matchStage: Record<string, unknown> = {
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 			createdAt: { $gte: getDateForRange(dateRange) },
 		};
 
@@ -177,7 +176,7 @@ class MongoGeoChecksRepository implements IGeoChecksRepository {
 			// Match geo checks for this monitor in date range
 			{
 				$match: {
-					"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+					"metadata.monitorId": this.toObjectId(monitorId),
 					createdAt: {
 						$gte: start,
 						$lte: end,
@@ -257,22 +256,30 @@ class MongoGeoChecksRepository implements IGeoChecksRepository {
 
 	deleteByMonitorId = async (monitorId: string): Promise<number> => {
 		const result = await GeoCheckModel.deleteMany({
-			"metadata.monitorId": new mongoose.Types.ObjectId(monitorId),
+			"metadata.monitorId": this.toObjectId(monitorId),
 		});
 		return result.deletedCount || 0;
 	};
 
 	deleteByTeamId = async (teamId: string): Promise<number> => {
 		const result = await GeoCheckModel.deleteMany({
-			"metadata.teamId": new mongoose.Types.ObjectId(teamId),
+			"metadata.teamId": this.toObjectId(teamId),
 		});
 		return result.deletedCount || 0;
 	};
 
 	deleteByMonitorIdsNotIn = async (monitorIds: string[]): Promise<number> => {
-		const objectIds = monitorIds.map((id) => new mongoose.Types.ObjectId(id));
+		const objectIds = this.toObjectIds(monitorIds);
 		const result = await GeoCheckModel.deleteMany({ "metadata.monitorId": { $nin: objectIds } });
 		return result.deletedCount || 0;
+	};
+
+	deleteOlderThan = async (cutoffDate: Date, batchDays: number = 30): Promise<number> => {
+		return this.deleteCreatedBefore(GeoCheckModel.collection, cutoffDate, batchDays);
+	};
+
+	setExpireAfterSeconds = async (seconds: number | null): Promise<boolean> => {
+		return this.setCollectionExpireAfterSeconds(GeoCheckModel.collection.collectionName, seconds, SERVICE_NAME);
 	};
 }
 

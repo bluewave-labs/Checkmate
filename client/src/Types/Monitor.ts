@@ -7,7 +7,7 @@ import type {
 	DockerContainerSummary,
 	DockerLog,
 } from "@/Types/Check";
-import type { PageSpeedGroupedCheck } from "@/Types/Check";
+import type { CheckErrorInfo, PageSpeedGroupedCheck } from "@/Types/Check";
 import type { GeoContinent } from "@/Types/GeoCheck";
 export type { GeoContinent } from "@/Types/GeoCheck";
 
@@ -71,6 +71,22 @@ export const getMonitorTypeLabel = (
 	return monitorLabel ? t(`pages.common.monitors.monitorTypes.${monitorLabel}`) : type;
 };
 export const MIN_MONITOR_INTERVAL_MS = 10000;
+
+export const MONITOR_HEADERS_MAX = 20;
+export const MONITOR_HEADER_NAME_MAX_LENGTH = 256;
+export const MONITOR_HEADER_VALUE_MAX_LENGTH = 4096;
+export const ForbiddenMonitorHeaderNames = [
+	"connection",
+	"content-length",
+	"expect",
+	"keep-alive",
+	"te",
+	"trailer",
+	"transfer-encoding",
+	"upgrade",
+	"__proto__",
+] as const;
+export type ForbiddenMonitorHeaderName = (typeof ForbiddenMonitorHeaderNames)[number];
 
 export const MonitorIntervalOptions = [
 	{ value: 15000, labelKey: "fifteenSeconds" },
@@ -176,7 +192,8 @@ export interface Monitor {
 	notifications: string[];
 	tags: string[];
 	customUpCodes?: number[];
-	secret?: string;
+	secretSet?: boolean;
+	headerKeys?: string[];
 	cpuAlertThreshold: number;
 	cpuAlertCounter: number;
 	memoryAlertThreshold: number;
@@ -189,13 +206,14 @@ export interface Monitor {
 	gameId?: string;
 	grpcServiceName?: string;
 	strategy?: PageSpeedStrategy;
-	group: string | null;
+	groupId: string | null;
 	geoCheckEnabled?: boolean;
 	geoCheckLocations?: GeoContinent[];
 	geoCheckInterval?: number;
 	dockerLogsEnabled?: boolean;
 	dockerAlertOnStopped?: boolean;
 	dockerAlertOnUnhealthy?: boolean;
+	dockerTlsEnabled?: boolean;
 	dockerTlsCa?: string;
 	dockerTlsCert?: string;
 	dockerTlsKeySet?: boolean;
@@ -219,6 +237,35 @@ export interface MonitorsSummary {
 	maintenanceMonitors: number;
 	breachedMonitors: number;
 }
+
+export interface MonitorGroupSummary extends MonitorsSummary {
+	groupId: string | null;
+	groupName: string | null;
+}
+
+const emptyMonitorsSummary: MonitorsSummary = {
+	totalMonitors: 0,
+	upMonitors: 0,
+	downMonitors: 0,
+	pausedMonitors: 0,
+	initializingMonitors: 0,
+	maintenanceMonitors: 0,
+	breachedMonitors: 0,
+};
+
+export const sumGroupSummaries = (summaries: MonitorGroupSummary[]): MonitorsSummary => {
+	const total = { ...emptyMonitorsSummary };
+	for (const summary of summaries) {
+		total.totalMonitors += summary.totalMonitors;
+		total.upMonitors += summary.upMonitors;
+		total.downMonitors += summary.downMonitors;
+		total.pausedMonitors += summary.pausedMonitors;
+		total.initializingMonitors += summary.initializingMonitors;
+		total.maintenanceMonitors += summary.maintenanceMonitors;
+		total.breachedMonitors += summary.breachedMonitors;
+	}
+	return total;
+};
 
 export interface MonitorTypeCount {
 	type: MonitorType;
@@ -269,52 +316,140 @@ export interface PageSpeedDetailsResponse {
 	monitorStats: MonitorStats | null;
 }
 
-export interface HardwareDiskStats {
-	name: string;
-	readSpeed: number;
-	writeSpeed: number;
-	totalBytes: number;
-	freeBytes: number;
-	usagePercent: number;
+export interface HardwareMetricsLatest {
+	checkedAt: string;
+	host: {
+		os: string | null;
+		platform: string | null;
+		kernelVersion: string | null;
+		prettyName: string | null;
+	};
+	capture: {
+		version: string | null;
+		mode: string | null;
+	};
+	cpu: {
+		physicalCore: number | null;
+		logicalCore: number | null;
+		frequency: number | null;
+		currentFrequency: number | null;
+		usage: number | null;
+		temperature: number[] | null;
+	};
+	memory: {
+		totalBytes: number | null;
+		usedBytes: number | null;
+		availableBytes: number | null;
+		usage: number | null;
+	};
+	errors: CheckErrorInfo[];
 }
 
-export interface HardwareNetStats {
-	name: string;
-	bytesSentPerSecond: number;
-	deltaBytesRecv: number;
-	deltaPacketsSent: number;
-	deltaPacketsRecv: number;
-	deltaErrIn: number;
-	deltaErrOut: number;
-	deltaDropIn: number;
-	deltaDropOut: number;
-	deltaFifoIn: number;
-	deltaFifoOut: number;
-}
-
-export interface HardwareCheckStats {
+export interface HardwareMetricsBucket {
 	bucketDate: string;
-	avgCpuUsage: number;
-	avgMemoryUsage: number;
-	avgTemperature: number[];
-	disks: HardwareDiskStats[];
-	net: HardwareNetStats[];
+	cpu: {
+		usage: number | null;
+		currentFrequency: number | null;
+		temperature: (number | null)[];
+	};
+	memory: {
+		usedBytes: number | null;
+		availableBytes: number | null;
+		usage: number | null;
+	};
 }
 
-export interface HardwareStats {
-	aggregateData: {
-		totalChecks: number;
-	};
-	upChecks: {
-		totalChecks: number;
-	};
-	checks: HardwareCheckStats[];
+export interface HardwareMetricsDiskLatest {
+	totalBytes: number | null;
+	usedBytes: number | null;
+	freeBytes: number | null;
+	usage: number | null;
+	totalInodes: number | null;
+	usedInodes: number | null;
+	freeInodes: number | null;
+	inodesUsage: number | null;
 }
 
-export interface HardwareDetailsResponse {
+export interface HardwareMetricsDiskBucket {
+	bucketDate: string;
+	usedBytes: number | null;
+	freeBytes: number | null;
+	usage: number | null;
+	usedInodes: number | null;
+	freeInodes: number | null;
+	inodesUsage: number | null;
+	readBytesPerSecond: number | null;
+	writeBytesPerSecond: number | null;
+	readQueueDepth: number | null;
+	writeQueueDepth: number | null;
+}
+
+export interface HardwareMetricsDisk {
+	device: string;
+	mountpoint: string;
+	latest: HardwareMetricsDiskLatest | null;
+	buckets: HardwareMetricsDiskBucket[];
+}
+
+export interface HardwareMetricsInterfaceBucket {
+	bucketDate: string;
+	bytesSentPerSecond: number | null;
+	bytesRecvPerSecond: number | null;
+	packetsSentPerSecond: number | null;
+	packetsRecvPerSecond: number | null;
+	errIn: number | null;
+	errOut: number | null;
+	dropIn: number | null;
+	dropOut: number | null;
+	fifoIn: number | null;
+	fifoOut: number | null;
+}
+
+export interface HardwareMetricsInterface {
+	name: string;
+	buckets: HardwareMetricsInterfaceBucket[];
+}
+
+export interface HardwareMetricsRaidMember {
+	device: string;
+	state: string;
+}
+
+export interface HardwareMetricsRaidLatest {
+	level: string | null;
+	state: string | null;
+	raidDisks: number | null;
+	degradedDisks: number | null;
+	syncAction: string | null;
+	syncProgress: number | null;
+	members: HardwareMetricsRaidMember[];
+}
+
+export interface HardwareMetricsRaidBucket {
+	bucketDate: string;
+	states: string[];
+	syncActions: string[];
+	maxDegradedDisks: number | null;
+}
+
+export interface HardwareMetricsRaid {
+	device: string;
+	latest: HardwareMetricsRaidLatest | null;
+	buckets: HardwareMetricsRaidBucket[];
+}
+
+export interface HardwareMetricsResponse {
 	monitor: Monitor;
-	stats: HardwareStats;
 	monitorStats: MonitorStats | null;
+	checks: {
+		total: number;
+		up: number;
+	};
+	latest: HardwareMetricsLatest | null;
+	buckets: HardwareMetricsBucket[];
+	disks: HardwareMetricsDisk[];
+	interfaces: HardwareMetricsInterface[];
+	raid: HardwareMetricsRaid[];
 }
 
 export interface DockerStatsBucket {

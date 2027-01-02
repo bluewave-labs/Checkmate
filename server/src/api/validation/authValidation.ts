@@ -24,10 +24,11 @@ export const registrationBodyValidation = z.object({
 	inviteToken: z.string().optional().default(""),
 });
 
+export const registerSetupTokenValidation = z.string().optional().default("");
 export const registerInviteTokenValidation = z.string().optional().default("");
 
 export const recoveryValidation = z.object({
-	email: z.email("Must be a valid email address"),
+	email: lowercaseEmailValidation,
 });
 
 export const recoveryTokenBodyValidation = z.object({
@@ -44,7 +45,7 @@ export const newPasswordValidation = z.object({
 });
 
 export const inviteBodyValidation = z.object({
-	email: z.email("Must be a valid email address"),
+	email: lowercaseEmailValidation,
 	role: z.array(z.enum(UserRoles)).min(1, "At least one role is required"),
 	teamId: z.string().min(1, "Team ID is required"),
 });
@@ -60,4 +61,4 @@ export const authPayloadResponseSchema = z
 	})
 	.meta({ id: "AuthPayload", example: { user: userExample, token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." } });
 
-export const superadminExistsResponseSchema = z.object({ superAdminExists: z.boolean() });
+export const superadminExistsResponseSchema = z.object({ superAdminExists: z.boolean(), setupTokenRequired: z.boolean() });

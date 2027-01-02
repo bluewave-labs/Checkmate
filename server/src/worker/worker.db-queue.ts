@@ -21,11 +21,13 @@ const CONCURRENCY: Record<JobType, number> = {
 	check: 500,
 	"geo-check": 20,
 	evaluate: 20,
+	"rollup-checks": 1,
 	"cleanup-orphaned": 1,
 	"cleanup-retention": 1,
 	telemetry: 1,
 	"connect-heartbeat": 1,
 	"connect-operation": 1,
+	"connect-backup": 1,
 };
 
 export interface DBQueueWorkerDependencies {
@@ -53,11 +55,13 @@ export class DBQueueWorker extends JobScheduler implements IQueueWorker {
 		check: 0,
 		"geo-check": 0,
 		evaluate: 0,
+		"rollup-checks": 0,
 		"cleanup-orphaned": 0,
 		"cleanup-retention": 0,
 		telemetry: 0,
 		"connect-heartbeat": 0,
 		"connect-operation": 0,
+		"connect-backup": 0,
 	};
 
 	private bufferService: IBufferService;

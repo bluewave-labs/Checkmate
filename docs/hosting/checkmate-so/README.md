@@ -31,7 +31,9 @@ Kept next to this compose file on the host:
   (`DB_CONNECTION_STRING`, `JWT_SECRET`, `CLIENT_HOST=https://demo.checkmate.so`
   etc.). The old `UPTIME_APP_*` client vars are no-ops now and can be removed;
   if a client override is ever needed, use the `CLIENT_CONFIG_*` vars (see the
-  Configuration section of the root README).
+  Configuration section of the root README). Set `SETUP_TOKEN` here too: both
+  instances are public, and if a database is ever reset, the first account can
+  only be created by someone who has the token.
 - `mongo-prod.env` / `mongo-staging.env` — Mongo credentials.
 - `mongo/data-prod` / `mongo/data-staging` — Mongo data directories.
 
