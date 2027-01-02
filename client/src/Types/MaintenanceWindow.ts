@@ -6,6 +6,7 @@ export interface MaintenanceWindow {
 	teamId: string;
 	active: boolean;
 	name: string;
+	description?: string;
 	duration: number;
 	durationUnit: DurationUnit;
 	repeat: number;

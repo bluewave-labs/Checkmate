@@ -85,9 +85,21 @@ export interface StatusPage {
 	updatedAt: string;
 }
 
+export interface PublicMaintenanceWindow {
+	id: string;
+	name: string;
+	description: string;
+	monitorIds: string[];
+	start: string;
+	end: string;
+	repeat: number;
+	isActive: boolean;
+}
+
 export interface StatusPageResponse {
 	statusPage: StatusPage;
 	monitors: Monitor[];
+	maintenanceWindows?: PublicMaintenanceWindow[];
 	range?: StatusPageDayRange; // present only when range !== "latest"
 	bucketTimezone?: string;
 	checkTTLDays?: number;

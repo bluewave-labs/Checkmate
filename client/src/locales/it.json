@@ -2290,6 +2290,9 @@
 					"errorLoading": "Impossibile caricare gli incidenti."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Termina tra {{duration}}"
+			},
 			"statusBar": {
 				"monitoringSummary": "Monitoraggio di {{count}} servizio · aggiornamenti ogni 10 secondi",
 				"monitoringSummary_other": "Monitoraggio di {{count}} servizi · aggiornamenti ogni 10 secondi",

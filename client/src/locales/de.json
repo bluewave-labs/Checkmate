@@ -2289,6 +2289,9 @@
 					"errorLoading": "Vorfälle konnten nicht geladen werden."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Endet in {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "Alle Systeme sind ausgefallen",
 				"allUp": "Alle Systeme funktionsfähig",

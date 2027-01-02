@@ -2290,6 +2290,9 @@
 					"errorLoading": "Échec du chargement des incidents."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Se termine dans {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "Tous les systèmes sont hors service",
 				"allUp": "Tous les systèmes sont opérationnels",

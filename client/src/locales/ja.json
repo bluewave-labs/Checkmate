@@ -2287,6 +2287,9 @@
 					"errorLoading": "インシデントの読み込みに失敗しました。"
 				}
 			},
+			"maintenance": {
+				"endsIn": "{{duration}}後に終了"
+			},
 			"statusBar": {
 				"allDown": "すべてのシステムがダウンしています",
 				"allUp": "すべてのシステムが正常に稼働しています",

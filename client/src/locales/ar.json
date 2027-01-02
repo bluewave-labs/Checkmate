@@ -2301,6 +2301,9 @@
 					"errorLoading": "فشل تحميل الحوادث."
 				}
 			},
+			"maintenance": {
+				"endsIn": "ينتهي خلال {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "جميع الأنظمة متوقفة",
 				"allUp": "جميع الأنظمة تعمل بشكل طبيعي",

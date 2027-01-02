@@ -2295,6 +2295,9 @@
 					"errorLoading": "Nepodařilo se načíst incidenty."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Končí za {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "Všechny systémy jsou nedostupné",
 				"allUp": "Všechny systémy fungují",

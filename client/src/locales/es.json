@@ -2290,6 +2290,9 @@
 					"errorLoading": "Error al cargar incidentes."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Termina en {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "Todos los sistemas están caídos",
 				"allUp": "Todos los sistemas operativos",

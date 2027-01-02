@@ -2287,6 +2287,9 @@
 					"errorLoading": "無法載入事件。"
 				}
 			},
+			"maintenance": {
+				"endsIn": "{{duration}}後結束"
+			},
 			"statusBar": {
 				"allDown": "所有系統已停機",
 				"allUp": "所有系統運作正常",

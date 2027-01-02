@@ -2358,6 +2358,9 @@
 					"errorLoading": "Falha ao carregar os incidentes."
 				}
 			},
+			"maintenance": {
+				"endsIn": "Termina em {{duration}}"
+			},
 			"statusBar": {
 				"monitoringSummary": "Monitorando {{count}} serviço · Atualizações a cada 10 segundos",
 				"monitoringSummary_other": "Monitorando {{count}} serviços · Atualizações a cada 10 segundos",

@@ -2287,6 +2287,9 @@
 					"errorLoading": "ไม่สามารถโหลดเหตุการณ์ได้"
 				}
 			},
+			"maintenance": {
+				"endsIn": "สิ้นสุดใน {{duration}}"
+			},
 			"statusBar": {
 				"allDown": "ระบบทั้งหมดล่ม",
 				"allUp": "ระบบทั้งหมดทำงานปกติ",
